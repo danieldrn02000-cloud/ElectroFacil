@@ -1,0 +1,12 @@
+#variable privadas
+.env
+backend/.env
+
+#entorno virtual de python
+.venv/
+backend/.venv/
+
+#archivos temporales de python
+__pycache__/
+*.pyc
+
