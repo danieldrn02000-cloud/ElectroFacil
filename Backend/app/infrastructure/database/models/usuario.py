@@ -5,7 +5,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.database import Base
+from app.infrastructure.database.database import Base
 
 class Usuario(Base):
     __tablename__ = "usuarios"

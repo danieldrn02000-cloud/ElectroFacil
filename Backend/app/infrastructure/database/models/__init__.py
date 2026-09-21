@@ -1,5 +1,5 @@
 from .usuario import Usuario
-from .categoria import Categoria
+from .categoria import CategoriaModel
 from .producto import Producto
 
 #se utiliza para importar las clases de los modelos de la base de datos, lo que permite acceder a ellas desde otros módulos del proyecto.

@@ -4,14 +4,14 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING #type checking es una herramienta que permite verificar el tipo de datos en tiempo de desarrollo 
 #pero no afecta el rendimiento en tiempo de ejecución.
-from app.db.database import Base
-from app.db.models.producto import Producto
+from app.infrastructure.database.database import Base
+from app.infrastructure.database.models.producto import Producto
 
 if TYPE_CHECKING:
     from .producto import Producto 
     #se utiliza para evitar errores de importación circular, ya que la clase Producto también importa la clase Categoria.
 
-class Categoria(Base):
+class CategoriaModel(Base):
     __tablename__ = "categorias"
 
     id: Mapped[int] = mapped_column(
