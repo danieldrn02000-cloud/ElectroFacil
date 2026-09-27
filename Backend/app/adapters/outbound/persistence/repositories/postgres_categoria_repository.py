@@ -22,3 +22,64 @@ class PostgresCategoriaRepostory(CategoriaRepository):
                 )
             )
         return categorias
+
+
+    def crear(self, categoria: Categoria) -> Categoria:
+        modelo= CategoriaModel(
+            nombre= categoria.nombre,
+            activa = categoria.activa
+        )
+
+        self.db.add(modelo)
+        self.db.commit()
+        self.db.refresh(modelo)
+
+        return Categoria(
+            id = modelo.id,
+            nombre= modelo.nombre,
+            activa= modelo.activa
+        )
+################################
+    def obtener_por_id(self, id:int):
+        modelo = self.db.query(CategoriaModel).filter(CategoriaModel.id == id).filter(CategoriaModel.activa).first()
+
+        if modelo is None:
+            return False
+
+        return Categoria(
+            id = modelo.id,
+            nombre= modelo.nombre,
+            activa= modelo.activa
+        )
+#################################################   
+    def actualizar(self, categoria: Categoria, id: int):
+        modelo = self.db.query(CategoriaModel).filter(CategoriaModel.id == id).filter(CategoriaModel.activa).first() 
+
+        if modelo is None:
+            return False
+
+        modelo.nombre = categoria.nombre
+        modelo.activa = categoria.activa
+
+        self.db.commit()
+        self.db.refresh(modelo)
+
+        return Categoria(
+            id = modelo.id,
+            nombre= modelo.nombre,
+            activa = modelo.activa
+        )
+
+
+    def eliminar(self, id:int):
+        modelo = self.db.query(CategoriaModel).filter(CategoriaModel.id == id).first() 
+
+        if modelo is None:
+            return False
+
+        modelo.activa = False
+        self.db.commit()
+        self.db.refresh(modelo)
+
+        return True
+        

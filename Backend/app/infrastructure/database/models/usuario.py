@@ -1,13 +1,14 @@
 from datetime import datetime
-
 from sqlalchemy import (
     Boolean, CheckConstraint, DateTime, Integer, String, func, text
 )
-from sqlalchemy.orm import Mapped, mapped_column
-
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.database.database import Base
+from typing import TYPE_CHECKING
 
-class Usuario(Base):
+if TYPE_CHECKING:
+    from .carrito import CarritoModel
+class UsuarioModel(Base):
     __tablename__ = "usuarios"
 
 #__table_args__ es un atributo especial que se utiliza en SQLAlchemy para definir restricciones adicionales en la tabla de base de datos. 
@@ -18,11 +19,14 @@ class Usuario(Base):
             "rol IN ('cliente', 'trabajador', 'administrador')",
             name="ck_usuarios_rol",
         ),
-        #restriccion de que el registro sea de 8 digitos y que no sea negativo
         CheckConstraint(
-            "registro >= 10000000 AND registro <= 99999999",
-            name="ck_usuarios_registro",
+            "registro > 0 ",
+            name="ck_usuarios_registro2",
         ),
+        CheckConstraint(
+            "estado IN('activo', 'suspendido', 'baja')",
+            name="ck_usuarios_estado"
+        )
     )
 
 #mapped es un tipo de dato que se utiliza en SQLAlchemy para definir columnas en una tabla de base de datos.
@@ -57,10 +61,10 @@ class Usuario(Base):
         server_default=text("'cliente'"),
     )
 
-    estado: Mapped[bool] = mapped_column(
-        Boolean,
+    estado: Mapped[str] = mapped_column(
+        String(20),
         nullable=False,
-        server_default=text("true"),
+        server_default=text("'activo'"),
     )
 
 #esta columna almacena la fecha y hora en que se creó el registro del usuario en la base de datos.
@@ -72,3 +76,5 @@ class Usuario(Base):
         nullable=False,
         server_default=func.now(),
     )
+
+    carrito : Mapped[list[CarritoModel]] = relationship(back_populates="usuario")

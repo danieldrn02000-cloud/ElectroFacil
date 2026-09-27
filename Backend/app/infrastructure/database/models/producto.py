@@ -7,9 +7,10 @@ from app.infrastructure.database.database import Base
 
 if TYPE_CHECKING:
     from .categoria import CategoriaModel 
+    from .carritoItem import ItemCarritoModel
     #se utiliza para evitar errores de importación circular, ya que la clase Categoria también importa la clase Producto.
 
-class Producto(Base):
+class ProductoModel(Base):
     __tablename__ = "productos"
 
     __table_args__ = (
@@ -79,5 +80,6 @@ class Producto(Base):
     doc_tecnico_url: Mapped[str|None] = mapped_column(Text)
 
     categoria :Mapped[CategoriaModel] = relationship(back_populates="productos")
+    items : Mapped[list[ItemCarritoModel]] = relationship(back_populates="productos")
     #esto sirve para establecer una relación entre la tabla productos y la tabla categorias,
     # lo que permite acceder a la categoría asociada a un producto específico y viceversa.

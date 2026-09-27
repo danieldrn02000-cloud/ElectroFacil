@@ -1,6 +1,8 @@
-from .usuario import Usuario
+from .usuario import UsuarioModel
 from .categoria import CategoriaModel
-from .producto import Producto
+from .producto import ProductoModel
+from .carrito import CarritoModel
+from .carritoItem import ItemCarritoModel
 
 #se utiliza para importar las clases de los modelos de la base de datos, lo que permite acceder a ellas desde otros módulos del proyecto.
 #se importa de esta manera para evitar errores de importación circular, ya que las clases de los modelos pueden depender unas de otras.

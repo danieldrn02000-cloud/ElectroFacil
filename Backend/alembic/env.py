@@ -1,10 +1,10 @@
 from logging.config import fileConfig
-from app.infrastructure.config import settings
+from app.infrastructure.database.config import settings
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-from app.db import models #importar los modelos de la base de datos para que alembic pueda detectar los cambios en la estructura de la base de datos 
+from app.infrastructure.database import models #importar los modelos de la base de datos para que alembic pueda detectar los cambios en la estructura de la base de datos 
 #y generar las migraciones correspondientes.
 
 #PARTE MIA:
@@ -24,7 +24,7 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-from app.db.database import Base
+from app.infrastructure.database.database import Base
 target_metadata = Base.metadata  #Se corrobora que la metadata de la base de datos es la misma que la de los modelos
 
 # other values from the config, defined by the needs of env.py,

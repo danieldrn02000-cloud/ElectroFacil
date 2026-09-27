@@ -1,0 +1,17 @@
+from datetime import datetime
+
+class Carrito:
+    def __init__(
+            self, 
+            estado: bool,
+            registro_usuario: int,
+            creado_en: datetime|None = None,
+            id: int | None = None
+            ):
+        self.id = id,
+        self.estado = estado
+        self.creado_en = creado_en
+        self.registro_usuario = registro_usuario 
+    
+
+
