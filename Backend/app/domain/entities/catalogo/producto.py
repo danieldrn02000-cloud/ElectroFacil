@@ -1,17 +1,21 @@
+from decimal import Decimal
+
 class Producto:
     def __init__(
             self, 
             id: None, 
             nombre: str,
             descripcion:str,
-            precio: float,
-            stock_fisico: float,
-            stock_referencia: float,
-            porcentaje_escasez: float,
-            imagen_url: float,
-            doc_tecnico_url: float,
+            precio: Decimal,
+            stock_fisico: int,
+            stock_referencia: int,
+            stock_reservado : int,
+            stock_disponible : int,
+            imagen_url: str,
+            doc_tecnico_url: str,
             activo: bool,
-            categoria_id : int
+            categoria_id : int,
+            porcentaje_escasez: Decimal 
             ):
         self.id = id
         self.nombre = nombre
@@ -24,5 +28,7 @@ class Producto:
         self.doc_tecnico_url = doc_tecnico_url
         self.activo = activo
         self.categoria_id = categoria_id
+        self.stock_reservado = stock_reservado
+        self.stock_disponible = stock_disponible
 
 

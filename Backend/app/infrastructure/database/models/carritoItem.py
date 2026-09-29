@@ -23,6 +23,7 @@ class ItemCarritoModel(Base):
     carrito_id: Mapped[int] = mapped_column(Integer, ForeignKey("carritos.id", ondelete="CASCADE"), nullable=False)
     producto_id: Mapped[int] = mapped_column(Integer, ForeignKey("productos.id", ondelete="RESTRICT"), nullable=False)
     cantidad: Mapped[int] = mapped_column(Integer, nullable=False)
+    activo : Mapped[bool] = mapped_column(Boolean,server_default=text("true" ), nullable=False)
 
     carrito: Mapped[CarritoModel] = relationship("CarritoModel", back_populates="items")
     productos: Mapped[ProductoModel] = relationship("ProductoModel", back_populates="items" )

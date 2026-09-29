@@ -3,8 +3,8 @@ from datetime import datetime
 class Carrito:
     def __init__(
             self, 
-            estado: bool,
             registro_usuario: int,
+            estado: bool,
             creado_en: datetime|None = None,
             id: int | None = None
             ):

@@ -1,5 +1,5 @@
-from app.domain.entities.categoria import Categoria
-from app.domain.ports.categoria_repository import CategoriaRepository
+from app.domain.entities.catalogo.categoria import Categoria
+from app.domain.ports.catalogo.categoria_repository import CategoriaRepository
 
 class CrearCategoria():
     def __init__(self, repositorio: CategoriaRepository):

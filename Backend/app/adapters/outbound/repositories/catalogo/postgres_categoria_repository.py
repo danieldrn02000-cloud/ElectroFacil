@@ -1,5 +1,5 @@
-from app.domain.entities.categoria import Categoria
-from app.domain.ports.categoria_repository import CategoriaRepository
+from app.domain.entities.catalogo.categoria import Categoria
+from app.domain.ports.catalogo.categoria_repository import CategoriaRepository
 from app.infrastructure.database.models.categoria import CategoriaModel
 
 class PostgresCategoriaRepostory(CategoriaRepository):
@@ -46,6 +46,7 @@ class PostgresCategoriaRepostory(CategoriaRepository):
         if modelo is None:
             return False
 
+        
         return Categoria(
             id = modelo.id,
             nombre= modelo.nombre,

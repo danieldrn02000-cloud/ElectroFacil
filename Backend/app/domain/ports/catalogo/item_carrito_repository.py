@@ -1,21 +1,21 @@
-from app.domain.entities.categoria import Categoria
+from app.domain.entities.catalogo.item_carrito import ItemCarrito
 from abc import ABC, abstractmethod 
 
-class CategoriaRepository(ABC):
+class ItemCarritoRepository(ABC):
     @abstractmethod
-    def crear(self, categoria: Categoria) -> Categoria:
+    def crear(self, item: ItemCarrito) -> ItemCarrito:
        pass #no hacer nada, solo se define la firma del metodo, la implementacion se hace en la clase que hereda de esta.
 
     @abstractmethod
-    def obtener_todos(self) -> list[Categoria]:
+    def obtener_todos(self) -> list[ItemCarrito]:
         pass
     
     @abstractmethod
-    def obtener_por_id(self, id: int) -> Categoria | None:
+    def obtener_por_id(self, id: int) -> ItemCarrito | None:
          pass
         
     @abstractmethod
-    def actualizar(self, categoria: Categoria, id: int) -> Categoria:
+    def actualizar(self, item: ItemCarrito, id: int) -> ItemCarrito:
        pass
 
     @abstractmethod

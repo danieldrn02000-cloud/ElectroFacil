@@ -1,4 +1,4 @@
-from app.domain.entities.producto import Producto
+from app.domain.entities.catalogo.producto import Producto
 from abc import ABC, abstractmethod 
 
 class ProductoRepository(ABC):

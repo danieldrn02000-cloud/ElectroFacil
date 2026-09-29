@@ -1,5 +1,5 @@
-from app.domain.entities.producto import Producto
-from app.domain.ports.producto_repository import ProductoRepository
+from app.domain.entities.catalogo.producto import Producto
+from app.domain.ports.catalogo.producto_repository import ProductoRepository
 from app.infrastructure.database.models.producto import ProductoModel
 
 class PostgresProductoRepository(ProductoRepository):
@@ -26,7 +26,9 @@ class PostgresProductoRepository(ProductoRepository):
                 porcentaje_escasez = p.porcentaje_escasez,
                 imagen_url = p.imagen_url,
                 doc_tecnico_url = p.doc_tecnico_url,
-                categoria_id = p.categoria_id
+                categoria_id = p.categoria_id,
+                stock_reservado = p.stock_reservado,
+                stock_disponible= p.stock_disponible
                 )
             )
         return productos
@@ -41,10 +43,12 @@ class PostgresProductoRepository(ProductoRepository):
             activo= producto.activo,
             stock_fisico= producto.stock_fisico,
             stock_referencia= producto.stock_referencia,
-            porcentaje_escasez= producto.porcentaje_escasez,
-            imagen_url= producto.imagen_url or None,
+            imagen_url= producto.imagen_url,
             doc_tecnico_url= producto.doc_tecnico_url,
-            categoria_id= producto.categoria_id
+            categoria_id= producto.categoria_id,
+            stock_reservado = producto.stock_reservado,
+            stock_disponible= producto.stock_disponible,
+            porcentaje_escasez= producto.porcentaje_escasez
         )
 
         self.db.add(modelo)
@@ -62,7 +66,9 @@ class PostgresProductoRepository(ProductoRepository):
             porcentaje_escasez= modelo.porcentaje_escasez,
             imagen_url= modelo.imagen_url,
             doc_tecnico_url= modelo.doc_tecnico_url,
-            categoria_id= modelo.categoria_id
+            categoria_id= modelo.categoria_id,
+            stock_reservado = modelo.stock_reservado,
+            stock_disponible= modelo.stock_disponible
         )
 ################################
     def obtener_por_id(self, id:int):
@@ -82,7 +88,9 @@ class PostgresProductoRepository(ProductoRepository):
             porcentaje_escasez= modelo.porcentaje_escasez,
             imagen_url= modelo.imagen_url,
             doc_tecnico_url= modelo.doc_tecnico_url,
-            categoria_id= modelo.categoria_id
+            categoria_id= modelo.categoria_id,
+            stock_reservado = modelo.stock_reservado,
+            stock_disponible= modelo.stock_disponible            
         )
 #################################################    
     def actualizar(self, producto: Producto, id: int):
@@ -99,6 +107,9 @@ class PostgresProductoRepository(ProductoRepository):
         modelo.imagen_url = producto.imagen_url 
         modelo.doc_tecnico_url = producto.doc_tecnico_url
         modelo.categoria_id = producto.categoria_id
+        modelo.stock_reservado = producto.stock_reservado
+        modelo.stock_disponible = producto.stock_disponible
+        modelo.porcentaje_escasez = producto.porcentaje_escasez
 
         self.db.commit()
         self.db.refresh(modelo)
@@ -114,7 +125,9 @@ class PostgresProductoRepository(ProductoRepository):
             porcentaje_escasez= modelo.porcentaje_escasez,
             imagen_url= modelo.imagen_url,
             doc_tecnico_url= modelo.doc_tecnico_url,
-            categoria_id= modelo.categoria_id
+            categoria_id= modelo.categoria_id,
+            stock_reservado = modelo.stock_reservado,
+            stock_disponible= modelo.stock_disponible
         )
 
 

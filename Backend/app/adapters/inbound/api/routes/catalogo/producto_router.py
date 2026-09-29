@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends #APIRouter permite agrupar endpoints relacionados
 from app.infrastructure.database.database import SessionLocal
-from app.application.dto.schemas.producto_request import ProductoRequest #request 
-from app.adapters.outbound.persistence.repositories.postgres_producto_repository import(
+from app.application.dto.schemas.catalogo.producto_request import ProductoRequest #request 
+from app.application.dto.schemas.catalogo.producto_request_update import ProductoRequestUpdate
+from app.adapters.outbound.repositories.catalogo.postgres_producto_repository import(
     PostgresProductoRepository as po) #repositorio
 #casos de uso:
-from app.application.use_cases.producto_useCases.Crear import Crear
-from app.application.use_cases.producto_useCases.Actualizar import Actualizar
+from app.application.use_cases.catalogo.producto_useCases.Crear import Crear
+from app.application.use_cases.catalogo.producto_useCases.Actualizar import Actualizar
 
 router= APIRouter(
     prefix="/productos",
@@ -54,14 +55,15 @@ def crear(
         stock_fisico= request.stock_fisico,
         stock_referencia= request.stock_referencia,
         imagen_url= request.imagen_url,
-        doc_tecnico_url= request.doc_tecnico
+        doc_tecnico_url= request.doc_tecnico,
+        porcentaje_escasez= request.porcentaje_escasez
     )
 
 
 @router.put("/{id}")
 def actualizar(
     id:int,
-    request:ProductoRequest,
+    request:ProductoRequestUpdate,
     db=Depends(get_db)
 ): 
     repositorio = po(db)
@@ -77,6 +79,8 @@ def actualizar(
         stock_referencia= request.stock_referencia,
         imagen_url= request.imagen_url,
         doc_tecnico_url= request.doc_tecnico,
+        stock_reservado= request.stock_reservado,
+        porcentaje_escasez= request.porcentaje_escasez
     )
 
 

@@ -1,7 +1,7 @@
-from sqlalchemy import Null, null
 
-from app.domain.entities.producto import Producto
-from app.domain.ports.producto_repository import ProductoRepository
+from decimal import Decimal
+from app.domain.entities.catalogo.producto import Producto
+from app.domain.ports.catalogo.producto_repository import ProductoRepository
 
 class Actualizar() :
     def __init__(self, repositorio: ProductoRepository):
@@ -12,12 +12,14 @@ class Actualizar() :
             id: int,
             nombre: str,
             descripcion: str | None,
-            precio: float,
+            precio: Decimal,
             categoria_id: int,
-            stock_fisico: float,
-            stock_referencia: float,
+            stock_fisico: int,
+            stock_referencia: int,
+            stock_reservado: int ,
+            porcentaje_escasez: Decimal,
             imagen_url: str | None,
-            doc_tecnico_url: str | None
+            doc_tecnico_url: str | None,
     ) -> Producto:
         if not nombre.strip():
             raise ValueError("El nombre no debe estar vacio")
@@ -30,7 +32,7 @@ class Actualizar() :
         if stock_referencia < 0:
             raise ValueError("El stock de referencia no puede ser negativo")
 
-        porcentaje_escasez = stock_referencia * 0.15  # Calcular el 15% del stock de referencia
+        stock_disponible = stock_fisico - stock_reservado
 
         producto = Producto(
             id= id,
@@ -40,6 +42,8 @@ class Actualizar() :
             activo= True,
             stock_fisico= stock_fisico,
             stock_referencia= stock_referencia,
+            stock_disponible= stock_disponible,
+            stock_reservado= stock_reservado,
             porcentaje_escasez= porcentaje_escasez,
             imagen_url= imagen_url,
             doc_tecnico_url= doc_tecnico_url,

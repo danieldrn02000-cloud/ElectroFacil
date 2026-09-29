@@ -67,7 +67,19 @@ class ProductoModel(Base):
 
     stock_referencia: Mapped[int] = mapped_column(
         Integer,
-        nullable=False
+        nullable=False,
+        server_default=text("0")
+    )
+    stock_reservado: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        server_default=text("0")
+    )
+    
+    stock_disponible: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        server_default=text("0")
     )
 
     porcentaje_escasez: Mapped[float] = mapped_column(
