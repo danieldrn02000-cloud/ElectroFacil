@@ -23,7 +23,6 @@ def get_db():
         db.close()
 
 
-#endpoint GET/categorias
 @router.get("/")
 def obtener_todo(
     db=Depends(get_db)
@@ -41,7 +40,7 @@ def obtener(
 
 
 @router.post("/")
-def crear_categoria(
+def crear(
     request: Request,
     db=Depends(get_db)
 ): 

@@ -7,6 +7,11 @@ from app.adapters.inbound.api.routes.usuario_router import (router as usuario_ro
 from app.adapters.inbound.api.routes.catalogo.carrito_router import (router as carrito_router)
 from app.adapters.inbound.api.routes.catalogo.item_carrito_router import (router as item_carrito_router)
 
+from app.adapters.inbound.api.routes.pedido.franja_recoleccion_router import (router as franja_router)
+from app.adapters.inbound.api.routes.pedido.orden_pedido_router import (router as orden_pedido_router)  
+from app.adapters.inbound.api.routes.pedido.detalle_pedido_router import (router as detalle_pedido_router)
+from app.adapters.inbound.api.routes.pedido.historial_pedido_router import (router as historial_pedido_router)  
+
 app = FastAPI(
     title="ElectroFacil API",
     description="API REST del sistema electroFacil",
@@ -24,3 +29,9 @@ app.include_router(producto_router)
 app.include_router(usuario_router)
 app.include_router(carrito_router)
 app.include_router(item_carrito_router)
+
+#modulo de pedidos:
+app.include_router(franja_router)
+app.include_router(orden_pedido_router)
+app.include_router(detalle_pedido_router)
+app.include_router(historial_pedido_router)

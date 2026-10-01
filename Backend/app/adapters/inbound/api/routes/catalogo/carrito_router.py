@@ -42,7 +42,7 @@ def obtener(
 
 
 @router.post("/")
-def crear_categoria(
+def crear(
     request: Request,
     db=Depends(get_db)
 ): 
