@@ -51,9 +51,13 @@ class PostgresProductoRepository(ProductoRepository):
             porcentaje_escasez= producto.porcentaje_escasez
         )
 
-        self.db.add(modelo)
-        self.db.commit()
-        self.db.refresh(modelo)
+        try:
+            self.db.add(modelo)
+            self.db.commit()
+            self.db.refresh(modelo)
+        except Exception:
+            self.db.rollback()
+            raise
 
         return Producto(
             id = modelo.id,

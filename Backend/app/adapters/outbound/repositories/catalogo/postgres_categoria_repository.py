@@ -29,10 +29,13 @@ class PostgresCategoriaRepostory(CategoriaRepository):
             nombre= categoria.nombre,
             activa = categoria.activa
         )
-
-        self.db.add(modelo)
-        self.db.commit()
-        self.db.refresh(modelo)
+        try:
+            self.db.add(modelo)
+            self.db.commit()
+            self.db.refresh(modelo)
+        except Exception:
+            self.db.rollback()
+            raise
 
         return Categoria(
             id = modelo.id,
@@ -62,8 +65,12 @@ class PostgresCategoriaRepostory(CategoriaRepository):
         modelo.nombre = categoria.nombre
         modelo.activa = categoria.activa
 
-        self.db.commit()
-        self.db.refresh(modelo)
+        try:
+            self.db.commit()
+            self.db.refresh(modelo)
+        except Exception:
+            self.db.rollback()
+            raise
 
         return Categoria(
             id = modelo.id,

@@ -21,6 +21,8 @@ class OrdenPedido:
         cancelado_en: datetime | None = None, 
         motivo_cancelacion: str | None = None, 
         id: int | None = None,
+        token_recoleccion_hash : str|None = None,
+        codigo_recoleccion_hash : str|None = None
     ) :
         self.registro_usuario = registro_usuario
         self.franja_id = franja_id
@@ -37,3 +39,5 @@ class OrdenPedido:
         self.cancelado_en = cancelado_en
         self.motivo_cancelacion = motivo_cancelacion
         self.id = id
+        self.token_recoleccion_hash = token_recoleccion_hash
+        self.codigo_recoleccion_hash = codigo_recoleccion_hash

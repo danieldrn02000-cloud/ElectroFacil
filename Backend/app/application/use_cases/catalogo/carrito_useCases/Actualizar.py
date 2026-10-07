@@ -1,6 +1,6 @@
 from app.domain.ports.catalogo.carrito_repository import CarritoRepository as Repository
 from app.domain.entities.catalogo.carrito import Carrito as Entidad
-from app.domain.ports.usuario_repository import UsuarioRepository 
+from app.domain.ports.usuario.usuario_repository import UsuarioRepository 
 
 class Actualizar():
     def __init__(self, repositorio: Repository, repositorioUsuario : UsuarioRepository, id: int):

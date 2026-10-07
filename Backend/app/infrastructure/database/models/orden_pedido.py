@@ -39,6 +39,8 @@ class OrdenPedidoModel(Base):
     cancelado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     motivo_cancelacion: Mapped[str | None] = mapped_column(Text)
     clave_idempotencia: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    token_recoleccion_hash: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
+    codigo_recoleccion_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     usuario: Mapped[UsuarioModel] = relationship("UsuarioModel")
     franja: Mapped[FranjaRecoleccionModel] = relationship("FranjaRecoleccionModel")

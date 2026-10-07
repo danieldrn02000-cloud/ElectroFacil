@@ -1,4 +1,4 @@
-from app.domain.entities.usuario import Usuario
+from app.domain.entities.usuario.usuario import Usuario
 from abc import ABC, abstractmethod 
 
 class UsuarioRepository(ABC):

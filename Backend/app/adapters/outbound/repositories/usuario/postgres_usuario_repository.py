@@ -1,5 +1,5 @@
-from app.domain.ports.usuario_repository import UsuarioRepository
-from app.domain.entities.usuario import Usuario
+from app.domain.ports.usuario.usuario_repository import UsuarioRepository
+from app.domain.entities.usuario.usuario import Usuario
 from app.infrastructure.database.models.usuario import UsuarioModel
 
 class PostgresUsuarioRepository(UsuarioRepository):
@@ -40,9 +40,13 @@ class PostgresUsuarioRepository(UsuarioRepository):
             creado_en = usuario.creado_en
         )
 
-        self.db.add(modelo)
-        self.db.commit()
-        self.db.refresh(modelo)
+        try:
+            self.db.add(modelo)
+            self.db.commit()
+            self.db.refresh(modelo)
+        except Exception:
+            self.db.rollback()
+            raise
 
         return Usuario(
             registro = modelo.registro,

@@ -1,5 +1,5 @@
-from app.domain.ports.usuario_repository import UsuarioRepository
-from app.domain.entities.usuario import Usuario
+from app.domain.ports.usuario.usuario_repository import UsuarioRepository
+from app.domain.entities.usuario.usuario import Usuario
 
 
 class ActualizarUsuario():

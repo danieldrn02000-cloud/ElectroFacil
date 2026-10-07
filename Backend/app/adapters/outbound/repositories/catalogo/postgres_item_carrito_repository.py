@@ -39,10 +39,13 @@ class PostgresRepository(Repositorio):
 ################################################
     def crear(self, clase: Entidad) -> Entidad:
         modelo= conversionClaseModelo(clase)
-
-        self.db.add(modelo)
-        self.db.commit()
-        self.db.refresh(modelo)
+        try:
+            self.db.add(modelo)
+            self.db.commit()
+            self.db.refresh(modelo)
+        except Exception:
+            self.db.rollback()
+            raise
 
         return conversionModeloEntidad(modelo)
 ###############################################
@@ -60,9 +63,13 @@ class PostgresRepository(Repositorio):
             return False
         
         modelo.cantidad = clase.cantidad
-        
-        self.db.commit()
-        self.db.refresh(modelo)
+
+        try:
+            self.db.commit()
+            self.db.refresh(modelo)
+        except Exception:
+            self.db.rollback()
+            raise
 
         return conversionModeloEntidad(modelo)
 

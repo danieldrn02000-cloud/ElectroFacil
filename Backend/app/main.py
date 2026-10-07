@@ -3,7 +3,7 @@ from sqlalchemy import text
 from app.adapters.inbound.api.routes.catalogo.producto_router import (router as producto_router)
 from app.infrastructure.database.database import engine
 from app.adapters.inbound.api.routes.catalogo.categoria_router import (router as categoria_router)
-from app.adapters.inbound.api.routes.usuario_router import (router as usuario_router)
+from app.adapters.inbound.api.routes.usuario.usuario_router import (router as usuario_router)
 from app.adapters.inbound.api.routes.catalogo.carrito_router import (router as carrito_router)
 from app.adapters.inbound.api.routes.catalogo.item_carrito_router import (router as item_carrito_router)
 
@@ -11,6 +11,10 @@ from app.adapters.inbound.api.routes.pedido.franja_recoleccion_router import (ro
 from app.adapters.inbound.api.routes.pedido.orden_pedido_router import (router as orden_pedido_router)  
 from app.adapters.inbound.api.routes.pedido.detalle_pedido_router import (router as detalle_pedido_router)
 from app.adapters.inbound.api.routes.pedido.historial_pedido_router import (router as historial_pedido_router)  
+
+from app.adapters.inbound.api.routes.pago.pago_virtual_router import (router as pago_virtual_router)  
+from app.adapters.inbound.api.routes.pago.evento_pago_router import (router as evento_pago_router)  
+from app.adapters.inbound.api.routes.pago.reembolso_router import (router as reembolso_router)  
 
 app = FastAPI(
     title="ElectroFacil API",
@@ -35,3 +39,8 @@ app.include_router(franja_router)
 app.include_router(orden_pedido_router)
 app.include_router(detalle_pedido_router)
 app.include_router(historial_pedido_router)
+
+#modulo de pagos:
+app.include_router(pago_virtual_router)
+app.include_router(evento_pago_router)
+app.include_router(reembolso_router)

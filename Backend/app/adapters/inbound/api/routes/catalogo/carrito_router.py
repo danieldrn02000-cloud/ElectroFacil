@@ -6,7 +6,7 @@ from app.adapters.outbound.repositories.catalogo.postgres_carrito_repository imp
 #casos de uso:
 from app.application.use_cases.catalogo.carrito_useCases.Crear import Crear
 from app.application.use_cases.catalogo.carrito_useCases.Actualizar import Actualizar
-from app.adapters.outbound.repositories.postgres_usuario_repository import(
+from app.adapters.outbound.repositories.usuario.postgres_usuario_repository import(
     PostgresUsuarioRepository )
 
 router= APIRouter(

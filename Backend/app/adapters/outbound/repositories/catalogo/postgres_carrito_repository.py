@@ -31,9 +31,13 @@ class PostgresRepository(Repositorio):
             estado = clase.estado
         )
 
-        self.db.add(modelo)
-        self.db.commit()
-        self.db.refresh(modelo)
+        try:
+            self.db.add(modelo)
+            self.db.commit()
+            self.db.refresh(modelo)
+        except Exception:
+            self.db.rollback()
+            raise
 
         return Carrito(
             registro_usuario=  modelo.registro_usuario,
@@ -64,8 +68,12 @@ class PostgresRepository(Repositorio):
         modelo.registro_usuario = clase.registro_usuario
         modelo.estado = clase.estado
 
-        self.db.commit()
-        self.db.refresh(modelo)
+        try:
+            self.db.commit()
+            self.db.refresh(modelo)
+        except Exception:
+            self.db.rollback()
+            raise
 
         return Carrito(
             registro_usuario=  modelo.registro_usuario,

@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends #APIRouter permite agrupar endpoints relacionados
 from app.infrastructure.database.database import SessionLocal
-from app.application.dto.schemas.usuario_request import UsuarioRequest #request 
-from app.adapters.outbound.repositories.postgres_usuario_repository import(
+from app.application.dto.schemas.usuario.usuario_request import UsuarioRequest #request 
+from app.adapters.outbound.repositories.usuario.postgres_usuario_repository import(
     PostgresUsuarioRepository) #repositorio
 #casos de uso:
-from app.application.use_cases.usuario_useCases.Crear import CrearUsuario
-from app.application.use_cases.usuario_useCases.Actualizar import ActualizarUsuario
-from app.application.dto.schemas.usuario_request_update import UsuarioRequestUpdate #request 
+from app.application.use_cases.usuario.usuario_useCases.Crear import CrearUsuario
+from app.application.use_cases.usuario.usuario_useCases.Actualizar import ActualizarUsuario
+from app.application.dto.schemas.usuario.usuario_request_update import UsuarioRequestUpdate #request 
 
 router= APIRouter(
     prefix="/usuarios", 
