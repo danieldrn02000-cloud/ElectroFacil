@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .detalle_pedido import DetallePedidoModel
-    from .usuario import UsuarioModel
-    from .franja_recolecion import FranjaRecoleccionModel
+    from ..usuario.usuario import UsuarioModel
+    from ..catalogo.franja_recolecion import FranjaRecoleccionModel
     
 class OrdenPedidoModel(Base):
     __tablename__ = "ordenes_pedido"

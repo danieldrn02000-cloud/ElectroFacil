@@ -1,11 +1,15 @@
 from fastapi import FastAPI
 from sqlalchemy import text
-from app.adapters.inbound.api.routes.catalogo.producto_router import (router as producto_router)
 from app.infrastructure.database.database import engine
-from app.adapters.inbound.api.routes.catalogo.categoria_router import (router as categoria_router)
+
 from app.adapters.inbound.api.routes.usuario.usuario_router import (router as usuario_router)
+from app.adapters.inbound.api.routes.usuario.sesiones_usuarios_router import (router as sesion_router)
+
+from app.adapters.inbound.api.routes.catalogo.producto_router import (router as producto_router)
+from app.adapters.inbound.api.routes.catalogo.categoria_router import (router as categoria_router)
 from app.adapters.inbound.api.routes.catalogo.carrito_router import (router as carrito_router)
 from app.adapters.inbound.api.routes.catalogo.item_carrito_router import (router as item_carrito_router)
+from app.adapters.inbound.api.routes.catalogo.movimiento_inventario_router import (router as movimiento_inventario_router)
 
 from app.adapters.inbound.api.routes.pedido.franja_recoleccion_router import (router as franja_router)
 from app.adapters.inbound.api.routes.pedido.orden_pedido_router import (router as orden_pedido_router)  
@@ -16,6 +20,8 @@ from app.adapters.inbound.api.routes.pago.pago_virtual_router import (router as 
 from app.adapters.inbound.api.routes.pago.evento_pago_router import (router as evento_pago_router)  
 from app.adapters.inbound.api.routes.pago.reembolso_router import (router as reembolso_router)  
 
+from app.adapters.inbound.api.routes.miscelaneos.informes_router import (router as informes_router)  
+from app.adapters.inbound.api.routes.miscelaneos.notificaciones_router import (router as notificaciones_router)  
 app = FastAPI(
     title="ElectroFacil API",
     description="API REST del sistema electroFacil",
@@ -28,11 +34,14 @@ def database_test():
         result = connection.execute(text("SELECT 1"))
         return {"database":result.scalar()}
 
+app.include_router(usuario_router)
+app.include_router(sesion_router)
+
 app.include_router(categoria_router)
 app.include_router(producto_router)
-app.include_router(usuario_router)
 app.include_router(carrito_router)
 app.include_router(item_carrito_router)
+app.include_router(movimiento_inventario_router)
 
 #modulo de pedidos:
 app.include_router(franja_router)
@@ -44,3 +53,7 @@ app.include_router(historial_pedido_router)
 app.include_router(pago_virtual_router)
 app.include_router(evento_pago_router)
 app.include_router(reembolso_router)
+
+#miscelaneos
+app.include_router(notificaciones_router)
+app.include_router(informes_router)

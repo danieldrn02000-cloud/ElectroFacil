@@ -10,7 +10,7 @@ from app.infrastructure.database.database import Base
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .usuario import UsuarioModel
+    from ..usuario.usuario import UsuarioModel
     from .carritoItem import ItemCarritoModel
 
 class CarritoModel(Base):

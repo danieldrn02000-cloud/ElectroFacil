@@ -5,10 +5,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.database.database import Base
 from typing import TYPE_CHECKING
-from .carrito import CarritoModel
+from ..catalogo.carrito import CarritoModel
 
 if TYPE_CHECKING:
-    from .carrito import CarritoModel
+    from ..catalogo.carrito import CarritoModel
 class UsuarioModel(Base):
     __tablename__ = "usuarios"
 

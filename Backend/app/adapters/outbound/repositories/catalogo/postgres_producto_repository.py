@@ -1,6 +1,6 @@
 from app.domain.entities.catalogo.producto import Producto
 from app.domain.ports.catalogo.producto_repository import ProductoRepository
-from app.infrastructure.database.models.producto import ProductoModel
+from app.infrastructure.database.models.catalogo.producto import ProductoModel
 
 class PostgresProductoRepository(ProductoRepository):
     def __init__(self,db): 

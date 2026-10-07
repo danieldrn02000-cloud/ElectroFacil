@@ -1,6 +1,6 @@
 from app.domain.entities.pago.pago_virtual import PagoVirtual as Entidad
 from app.domain.ports.pago.pago_virtual_repository import PagoVirtualRepository as Repositorio
-from app.infrastructure.database.models.pago_virtual import PagoVirtualModel as Modelo
+from app.infrastructure.database.models.pago.pago_virtual import PagoVirtualModel as Modelo
 
 def conversionModeloEntidad(modelo: Modelo) -> Entidad:
     return Entidad(

@@ -1,6 +1,6 @@
 from app.domain.entities.catalogo.carrito import Carrito
 from app.domain.ports.catalogo.carrito_repository import CarritoRepository as Repositorio
-from app.infrastructure.database.models.carrito import CarritoModel as Modelo
+from app.infrastructure.database.models.catalogo.carrito import CarritoModel as Modelo
 
 class PostgresRepository(Repositorio):
     def __init__(self,db): 

@@ -1,6 +1,6 @@
 from app.domain.entities.pago.evento_pago import EventoPago as Entidad
 from app.domain.ports.pago.evento_pago_repository import EventoPagoRepository as Repositorio
-from app.infrastructure.database.models.evento_pago import EventoPagoModel as Modelo
+from app.infrastructure.database.models.pago.evento_pago import EventoPagoModel as Modelo
 
 def conversionModeloEntidad(modelo: Modelo) -> Entidad:
     return Entidad(

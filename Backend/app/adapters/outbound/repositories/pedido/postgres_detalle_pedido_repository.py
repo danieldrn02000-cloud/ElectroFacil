@@ -1,6 +1,6 @@
 from app.domain.entities.pedido.detalle_pedido import DetallePedido as Entidad
 from app.domain.ports.pedido.detalle_pedido_repository import DetallePedidoRepository as Repositorio
-from app.infrastructure.database.models.detalle_pedido import DetallePedidoModel as Modelo
+from app.infrastructure.database.models.pedido.detalle_pedido import DetallePedidoModel as Modelo
 
 def conversionModeloEntidad(modelo: Modelo) -> Entidad:
         return Entidad(

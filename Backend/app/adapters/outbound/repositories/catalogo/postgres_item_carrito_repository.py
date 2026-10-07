@@ -1,6 +1,6 @@
 from app.domain.entities.catalogo.item_carrito import ItemCarrito as Entidad
 from app.domain.ports.catalogo.item_carrito_repository import ItemCarritoRepository as Repositorio
-from app.infrastructure.database.models.carritoItem import ItemCarritoModel as Modelo
+from app.infrastructure.database.models.catalogo.carritoItem import ItemCarritoModel as Modelo
 
 def conversionModeloEntidad(modelo: Modelo) -> Entidad:
         return Entidad(

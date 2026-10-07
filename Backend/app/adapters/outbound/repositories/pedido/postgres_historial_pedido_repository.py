@@ -1,6 +1,6 @@
 from app.domain.entities.pedido.historial_pedido import HistorialPedido as Entidad
 from app.domain.ports.pedido.historial_pedido_repository import HistorialPedidoRepository as Repositorio
-from app.infrastructure.database.models.historial_pedido import HistorialPedidoModel as Modelo
+from app.infrastructure.database.models.pedido.historial_pedido import HistorialPedidoModel as Modelo
 
 def conversionModeloEntidad(modelo: Modelo) -> Entidad:
         return Entidad(

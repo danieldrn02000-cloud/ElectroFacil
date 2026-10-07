@@ -1,6 +1,6 @@
 from app.domain.entities.pedido.franja_recoleccion import FranjaRecoleccion as Entidad
 from app.domain.ports.pedido.franja_recoleccion_repository import FranjaRecoleccionRepository as Repositorio
-from app.infrastructure.database.models.franja_recolecion import FranjaRecoleccionModel as Modelo
+from app.infrastructure.database.models.catalogo.franja_recolecion import FranjaRecoleccionModel as Modelo
 
 def conversionModeloEntidad(modelo: Modelo) -> Entidad:
         return Entidad(

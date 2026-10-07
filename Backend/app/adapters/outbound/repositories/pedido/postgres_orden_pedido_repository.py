@@ -1,6 +1,6 @@
 from app.domain.entities.pedido.orden_pedido import OrdenPedido as Entidad
 from app.domain.ports.pedido.orden_pedido_repository import OrdenPedidoRepository as Repositorio
-from app.infrastructure.database.models.orden_pedido import OrdenPedidoModel as Modelo
+from app.infrastructure.database.models.pedido.orden_pedido import OrdenPedidoModel as Modelo
 
 
 def conversionModeloEntidad(modelo: Modelo) -> Entidad:

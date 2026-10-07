@@ -1,6 +1,6 @@
 from app.domain.entities.catalogo.categoria import Categoria
 from app.domain.ports.catalogo.categoria_repository import CategoriaRepository
-from app.infrastructure.database.models.categoria import CategoriaModel
+from app.infrastructure.database.models.catalogo.categoria import CategoriaModel
 
 class PostgresCategoriaRepostory(CategoriaRepository):
     def __init__(self,db): 

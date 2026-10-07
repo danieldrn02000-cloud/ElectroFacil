@@ -11,9 +11,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.database.database import Base
 from typing import TYPE_CHECKING
 
+
 if TYPE_CHECKING:
     from .orden_pedido import OrdenPedidoModel
-    from .usuario import UsuarioModel
+    from ..usuario.usuario import UsuarioModel
 
 class HistorialPedidoModel(Base):
     __tablename__ = "historial_pedido"

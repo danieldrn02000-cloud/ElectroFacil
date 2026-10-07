@@ -1,16 +1,23 @@
-from .usuario import UsuarioModel
-from .categoria import CategoriaModel
-from .producto import ProductoModel
-from .carrito import CarritoModel
-from .carritoItem import ItemCarritoModel
-from .franja_recolecion import FranjaRecoleccionModel
-from .orden_pedido import OrdenPedidoModel
-from .detalle_pedido import DetallePedidoModel
-from .historial_pedido import HistorialPedidoModel
-from .pago_virtual import PagoVirtualModel
-from .evento_pago import EventoPagoModel
-from .reembolso import ReembolsoModel
+from .usuario.usuario import UsuarioModel
+from .usuario.sesiones_usuarios_model import SesionUsuarioModel
 
+from .catalogo.categoria import CategoriaModel
+from .catalogo.producto import ProductoModel
+from .catalogo.carrito import CarritoModel
+from .catalogo.carritoItem import ItemCarritoModel
+from .catalogo.franja_recolecion import FranjaRecoleccionModel
+from .catalogo.movimiento_inventario_model  import MovimientoInventarioModel
+
+from .pedido.orden_pedido import OrdenPedidoModel
+from .pedido.detalle_pedido import DetallePedidoModel
+from .pedido.historial_pedido import HistorialPedidoModel
+
+from .pago.pago_virtual import PagoVirtualModel
+from .pago.evento_pago import EventoPagoModel
+from .pago.reembolso import ReembolsoModel
+
+from .miscelaneos.notificaciones_model import NotificacionModel
+from .miscelaneos.informes_model import InformeModel
 #se utiliza para importar las clases de los modelos de la base de datos, lo que permite acceder a ellas desde otros módulos del proyecto.
 #se importa de esta manera para evitar errores de importación circular, ya que las clases de los modelos pueden depender unas de otras.
 #la importacion circular ocurre cuando dos o más módulos se importan entre sí, lo que puede causar errores de importación y problemas de rendimiento.

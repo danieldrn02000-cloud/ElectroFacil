@@ -1,6 +1,6 @@
 from app.domain.ports.usuario.usuario_repository import UsuarioRepository
 from app.domain.entities.usuario.usuario import Usuario
-from app.infrastructure.database.models.usuario import UsuarioModel
+from app.infrastructure.database.models.usuario.usuario import UsuarioModel
 
 class PostgresUsuarioRepository(UsuarioRepository):
     def __init__(self,db): 

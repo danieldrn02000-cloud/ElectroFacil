@@ -1,8 +1,8 @@
 from sqlalchemy import func
-from app.infrastructure.database.models.pago_virtual import PagoVirtualModel
+from app.infrastructure.database.models.pago.pago_virtual import PagoVirtualModel
 from app.domain.entities.pago.reembolso import Reembolso as Entidad
 from app.domain.ports.pago.reembolso_solicitud_repository import ReembolsoRepository as Repositorio
-from app.infrastructure.database.models.reembolso import ReembolsoModel as Modelo
+from app.infrastructure.database.models.pago.reembolso import ReembolsoModel as Modelo
 
 def conversionModeloEntidad(modelo: Modelo) -> Entidad:
     return Entidad(
