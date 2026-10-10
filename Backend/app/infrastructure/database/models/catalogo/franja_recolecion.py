@@ -12,7 +12,7 @@ from app.infrastructure.database.database import Base
 class FranjaRecoleccionModel(Base):
     __tablename__ = "franjas_recoleccion"
     __table_args__ = (
-        CheckConstraint("cupo >= 0 and cupo <5", name="ck_franjas_cupo"),
+        CheckConstraint("cupo >= 0 and cupo <6", name="ck_franjas_cupo"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
-class Request(BaseModel):
+class CarritoRequest(BaseModel):
+    model_config = ConfigDict(extra = "forbid")
     registro_usuario: int

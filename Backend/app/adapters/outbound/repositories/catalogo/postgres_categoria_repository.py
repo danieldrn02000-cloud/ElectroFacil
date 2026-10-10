@@ -1,34 +1,28 @@
-from app.domain.entities.catalogo.categoria import Categoria
-from app.domain.ports.catalogo.categoria_repository import CategoriaRepository
-from app.infrastructure.database.models.catalogo.categoria import CategoriaModel
+from app.domain.entities.catalogo.categoria import Categoria as Entidad
+from app.domain.ports.catalogo.categoria_repository import CategoriaRepository as Repositorio
+from app.infrastructure.database.models.catalogo.categoria import CategoriaModel as Modelo
 
-class PostgresCategoriaRepostory(CategoriaRepository):
-    def __init__(self,db): 
-        self.db= db
+def conversionModeloEntidad(modelo: Modelo) -> Entidad:
+    entidad = Entidad(
+        id=modelo.id,
+        nombre=modelo.nombre,
+        activa=modelo.activa,
+    )
+    return entidad
 
-    def obtener_todos(self):
-        categorias_model=self.db.query(  #consultar base de datos con query y asignamos a una variable que se llama categorias_model
-            CategoriaModel     #la tabla que queremos consultar
-        ).filter(CategoriaModel.activa)   #filtra si la categoria está activa
+def conversionClaseModelo(clase: Entidad) -> Modelo:
+    valores = {
+        "nombre": clase.nombre,
+        "activa": clase.activa,
+    }
+    return Modelo(**{campo: valor for campo, valor in valores.items() if valor is not None})
 
-        categorias=[]   #arreglo de objetos de categoria
+class PostgresRepository(Repositorio):
+    def __init__(self, db):
+        self.db = db
 
-        for c in categorias_model:   #recorrer posiciones en el arreglo
-            categorias.append(  #agregar objeto a la lista
-            Categoria(    #asignar objeto Categoria
-                id= c.id,
-                nombre = c.nombre,
-                activa = c.activa
-                )
-            )
-        return categorias
-
-
-    def crear(self, categoria: Categoria) -> Categoria:
-        modelo= CategoriaModel(
-            nombre= categoria.nombre,
-            activa = categoria.activa
-        )
+    def crear(self, entidad: Entidad) -> Entidad:
+        modelo = conversionClaseModelo(entidad)
         try:
             self.db.add(modelo)
             self.db.commit()
@@ -36,58 +30,43 @@ class PostgresCategoriaRepostory(CategoriaRepository):
         except Exception:
             self.db.rollback()
             raise
+        return conversionModeloEntidad(modelo)
 
-        return Categoria(
-            id = modelo.id,
-            nombre= modelo.nombre,
-            activa= modelo.activa
-        )
-################################
-    def obtener_por_id(self, id:int):
-        modelo = self.db.query(CategoriaModel).filter(CategoriaModel.id == id).filter(CategoriaModel.activa).first()
+    def obtener_por_id(self, id: int) -> Entidad | None:
+        modelo = self.db.get(Modelo, id)
+        return conversionModeloEntidad(modelo) if modelo is not None else None
 
+    def obtener_todos(self, limite=100, desplazamiento=0, filtros=None):
+        if not 1 <= limite <= 500 or desplazamiento < 0:
+            raise ValueError("Paginacion invalida")
+        consulta = self.db.query(Modelo)
+        for campo, valor in (filtros or {}).items():
+            if campo not in Modelo.__table__.columns.keys():
+                raise ValueError("Filtro desconocido: " + campo)
+            consulta = consulta.filter(getattr(Modelo, campo) == valor)
+        return [conversionModeloEntidad(m) for m in consulta.order_by(Modelo.id).offset(desplazamiento).limit(limite).all()]
+
+    def actualizar(self, entidad: Entidad, id: int) -> Entidad:
+        modelo = self.db.get(Modelo, id)
         if modelo is None:
-            return False
-
-        
-        return Categoria(
-            id = modelo.id,
-            nombre= modelo.nombre,
-            activa= modelo.activa
-        )
-#################################################   
-    def actualizar(self, categoria: Categoria, id: int):
-        modelo = self.db.query(CategoriaModel).filter(CategoriaModel.id == id).filter(CategoriaModel.activa).first() 
-
-        if modelo is None:
-            return False
-
-        modelo.nombre = categoria.nombre
-        modelo.activa = categoria.activa
-
+            raise LookupError("Registro no encontrado")
         try:
+            modelo.nombre = entidad.nombre
+            modelo.activa = entidad.activa
             self.db.commit()
             self.db.refresh(modelo)
         except Exception:
             self.db.rollback()
             raise
+        return conversionModeloEntidad(modelo)
 
-        return Categoria(
-            id = modelo.id,
-            nombre= modelo.nombre,
-            activa = modelo.activa
-        )
-
-
-    def eliminar(self, id:int):
-        modelo = self.db.query(CategoriaModel).filter(CategoriaModel.id == id).first() 
-
+    def eliminar(self, id: int) -> None:
+        modelo = self.db.get(Modelo, id)
         if modelo is None:
-            return False
-
-        modelo.activa = False
-        self.db.commit()
-        self.db.refresh(modelo)
-
-        return True
-        
+            raise LookupError("Registro no encontrado")
+        try:
+            modelo.activa = False
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise

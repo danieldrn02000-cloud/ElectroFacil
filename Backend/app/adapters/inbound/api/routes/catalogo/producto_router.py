@@ -1,93 +1,110 @@
-from fastapi import APIRouter, Depends #APIRouter permite agrupar endpoints relacionados
+from decimal import Decimal
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.exc import IntegrityError
 from app.infrastructure.database.database import SessionLocal
-from app.application.dto.schemas.catalogo.producto_request import ProductoRequest #request 
+from app.adapters.outbound.repositories.catalogo.postgres_producto_repository import PostgresRepository
+from app.application.dto.schemas.catalogo.producto_request import ProductoRequest
 from app.application.dto.schemas.catalogo.producto_request_update import ProductoRequestUpdate
-from app.adapters.outbound.repositories.catalogo.postgres_producto_repository import(
-    PostgresProductoRepository as po) #repositorio
-#casos de uso:
 from app.application.use_cases.catalogo.producto_useCases.Crear import Crear
+from app.application.use_cases.catalogo.producto_useCases.ObtenerPorId import ObtenerPorId
+from app.application.use_cases.catalogo.producto_useCases.ObtenerTodos import ObtenerTodos
 from app.application.use_cases.catalogo.producto_useCases.Actualizar import Actualizar
+from app.application.use_cases.catalogo.producto_useCases.Eliminar import Eliminar
 
-router= APIRouter(
-    prefix="/productos",
-    tags=["Productos"]
-)
+router = APIRouter(prefix="/productos", tags=["producto"])
 
-#Inicar sesion de la base de datos
 def get_db():
-    db=SessionLocal()
-
+    db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
 
-
-#endpoint GET/categorias
 @router.get("/")
-def obtener(
-    db=Depends(get_db)
-): 
-    repositorio = po(db)
-    return repositorio.obtener_todos()
+def obtener_todos(nombre: str | None = None, 
+                precio: Decimal | None = None, 
+                categoria_id: int | None = None, 
+                stock_fisico: int | None = None, 
+                stock_referencia: int | None = None, 
+                descripcion: str | None = None, 
+                imagen_url: str | None = None, 
+                doc_tecnico_url: str | None = None, 
+                porcentaje_escasez: Decimal | None = None,
+                activo: bool | None = None, id: int | None = None, 
+                stock_reservado: int | None = None, 
+                stock_disponible: int | None = None, 
+                limite: int = Query(100, ge=1, le=500), 
+                desplazamiento: int = Query(0, ge=0), 
+                db=Depends(get_db)):
+    filtros = {campo: valor for campo, valor in {
+        "nombre": nombre,
+        "precio": precio,
+        "categoria_id": categoria_id,
+        "stock_fisico": stock_fisico,
+        "stock_referencia": stock_referencia,
+        "descripcion": descripcion,
+        "imagen_url": imagen_url,
+        "doc_tecnico_url": doc_tecnico_url,
+        "porcentaje_escasez": porcentaje_escasez,
+        "activo": activo,
+        "id": id,
+        "stock_reservado": stock_reservado,
+        "stock_disponible": stock_disponible,
+    }.items() if valor is not None}
+    try:
+        return ObtenerTodos(PostgresRepository(db)).ejecutar(limite, desplazamiento, filtros)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
 @router.get("/{id}")
-def obtener(
-    id: int,
-    db=Depends(get_db)
-): 
-    repositorio = po(db)
-    return repositorio.obtener_por_id(id)
+def obtener_por_id(id: int, db=Depends(get_db)):
+    try:
+        return ObtenerPorId(PostgresRepository(db)).ejecutar(id)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
-@router.post("/")
-def crear(
-    request: ProductoRequest,
-    db=Depends(get_db)
-): 
-    repositorio = po(db)
-    caso_uso = Crear(repositorio)
+@router.post("/", status_code=201)
+def crear(request: ProductoRequest, db=Depends(get_db)):
+    try:
+        return Crear(PostgresRepository(db)).ejecutar(**request.model_dump())
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
-    return caso_uso.ejecutar(
-        nombre= request.nombre,
-        descripcion= request.descripcion,
-        precio= request.precio,
-        categoria_id= request.categoria_id,
-        stock_fisico= request.stock_fisico,
-        stock_referencia= request.stock_referencia,
-        imagen_url= request.imagen_url,
-        doc_tecnico_url= request.doc_tecnico,
-        porcentaje_escasez= request.porcentaje_escasez
-    )
-
-
-@router.put("/{id}")
-def actualizar(
-    id:int,
-    request:ProductoRequestUpdate,
-    db=Depends(get_db)
-): 
-    repositorio = po(db)
-    caso_uso = Actualizar(repositorio)
-
-    return caso_uso.ejecutar(
-        id=id,
-        nombre= request.nombre,
-        descripcion= request.descripcion,
-        precio= request.precio,
-        categoria_id= request.categoria_id,
-        stock_fisico= request.stock_fisico,
-        stock_referencia= request.stock_referencia,
-        imagen_url= request.imagen_url,
-        doc_tecnico_url= request.doc_tecnico,
-        stock_reservado= request.stock_reservado,
-        porcentaje_escasez= request.porcentaje_escasez
-    )
-
+@router.patch("/{id}")
+def actualizar(id: int, request: ProductoRequestUpdate, db=Depends(get_db)):
+    try:
+        return Actualizar(PostgresRepository(db)).ejecutar(id, request.model_dump(exclude_unset=True))
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
 @router.delete("/{id}")
-def Eliminar(
-    id: int,
-    db = Depends(get_db)
-):
-    repositorio = po(db)
-    return repositorio.eliminar(id)
+def eliminar(id: int, db=Depends(get_db)):
+    try:
+        return Eliminar(PostgresRepository(db)).ejecutar(id)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error

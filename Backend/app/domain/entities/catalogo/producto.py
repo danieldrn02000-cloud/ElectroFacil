@@ -9,7 +9,7 @@ class Producto:
             precio: Decimal,
             stock_fisico: int,
             stock_referencia: int,
-            stock_reservado : int,
+            stock_reservado : Decimal,
             stock_disponible : int,
             imagen_url: str,
             doc_tecnico_url: str,

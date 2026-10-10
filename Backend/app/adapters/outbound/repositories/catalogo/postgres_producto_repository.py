@@ -1,56 +1,48 @@
-from app.domain.entities.catalogo.producto import Producto
-from app.domain.ports.catalogo.producto_repository import ProductoRepository
-from app.infrastructure.database.models.catalogo.producto import ProductoModel
+from app.domain.entities.catalogo.producto import Producto as Entidad
+from app.domain.ports.catalogo.producto_repository import ProductoRepository as Repositorio
+from app.infrastructure.database.models.catalogo.producto import ProductoModel as Modelo
 
-class PostgresProductoRepository(ProductoRepository):
-    def __init__(self,db): 
-        self.db= db
+def conversionModeloEntidad(modelo: Modelo) -> Entidad:
+    entidad = Entidad(
+        id=modelo.id,
+        nombre=modelo.nombre,
+        descripcion=modelo.descripcion,
+        precio=modelo.precio,
+        stock_fisico=modelo.stock_fisico,
+        stock_referencia=modelo.stock_referencia,
+        stock_reservado=modelo.stock_reservado,
+        stock_disponible=modelo.stock_disponible,
+        imagen_url=modelo.imagen_url,
+        doc_tecnico_url=modelo.doc_tecnico_url,
+        activo=modelo.activo,
+        categoria_id=modelo.categoria_id,
+        porcentaje_escasez=modelo.porcentaje_escasez,
+    )
+    return entidad
 
-    def obtener_todos(self):
-        productos_model=self.db.query(  #consultar base de datos con query y asignamos a una variable que se llama productos_model
-            ProductoModel     #la tabla que queremos consultar
-        ).filter(ProductoModel.activo)   #filtra si el producto está activo
+def conversionClaseModelo(clase: Entidad) -> Modelo:
+    valores = {
+        "nombre": clase.nombre,
+        "descripcion": clase.descripcion,
+        "precio": clase.precio,
+        "stock_fisico": clase.stock_fisico,
+        "stock_referencia": clase.stock_referencia,
+        "stock_reservado": clase.stock_reservado,
+        "stock_disponible": clase.stock_disponible,
+        "imagen_url": clase.imagen_url,
+        "doc_tecnico_url": clase.doc_tecnico_url,
+        "activo": clase.activo,
+        "categoria_id": clase.categoria_id,
+        "porcentaje_escasez": clase.porcentaje_escasez,
+    }
+    return Modelo(**{campo: valor for campo, valor in valores.items() if valor is not None})
 
-        productos=[]   #arreglo de objetos de producto
+class PostgresRepository(Repositorio):
+    def __init__(self, db):
+        self.db = db
 
-        for p in productos_model:   #recorrer posiciones en el arreglo
-            productos.append(  #agregar objeto a la lista
-            Producto(    #asignar objeto Producto
-                id= p.id,
-                nombre = p.nombre,
-                descripcion = p.descripcion,
-                precio = p.precio,
-                activo = p.activo,
-                stock_fisico = p.stock_fisico,
-                stock_referencia = p.stock_referencia,
-                porcentaje_escasez = p.porcentaje_escasez,
-                imagen_url = p.imagen_url,
-                doc_tecnico_url = p.doc_tecnico_url,
-                categoria_id = p.categoria_id,
-                stock_reservado = p.stock_reservado,
-                stock_disponible= p.stock_disponible
-                )
-            )
-        return productos
-
-
-    def crear(self, producto: Producto) -> Producto:
-        modelo= ProductoModel(
-            id= producto.id,
-            nombre= producto.nombre,
-            descripcion= producto.descripcion or None,
-            precio= producto.precio,
-            activo= producto.activo,
-            stock_fisico= producto.stock_fisico,
-            stock_referencia= producto.stock_referencia,
-            imagen_url= producto.imagen_url,
-            doc_tecnico_url= producto.doc_tecnico_url,
-            categoria_id= producto.categoria_id,
-            stock_reservado = producto.stock_reservado,
-            stock_disponible= producto.stock_disponible,
-            porcentaje_escasez= producto.porcentaje_escasez
-        )
-
+    def crear(self, entidad: Entidad) -> Entidad:
+        modelo = conversionClaseModelo(entidad)
         try:
             self.db.add(modelo)
             self.db.commit()
@@ -58,92 +50,53 @@ class PostgresProductoRepository(ProductoRepository):
         except Exception:
             self.db.rollback()
             raise
+        return conversionModeloEntidad(modelo)
 
-        return Producto(
-            id = modelo.id,
-            nombre= modelo.nombre,
-            descripcion= modelo.descripcion,
-            precio= modelo.precio,
-            activo= modelo.activo,
-            stock_fisico= modelo.stock_fisico,
-            stock_referencia= modelo.stock_referencia,
-            porcentaje_escasez= modelo.porcentaje_escasez,
-            imagen_url= modelo.imagen_url,
-            doc_tecnico_url= modelo.doc_tecnico_url,
-            categoria_id= modelo.categoria_id,
-            stock_reservado = modelo.stock_reservado,
-            stock_disponible= modelo.stock_disponible
-        )
-################################
-    def obtener_por_id(self, id:int):
-        modelo = self.db.query(ProductoModel).filter(ProductoModel.id == id).filter(ProductoModel.activo).first()
+    def obtener_por_id(self, id: int) -> Entidad | None:
+        modelo = self.db.get(Modelo, id)
+        return conversionModeloEntidad(modelo) if modelo is not None else None
 
+    def obtener_todos(self, limite=100, desplazamiento=0, filtros=None):
+        if not 1 <= limite <= 500 or desplazamiento < 0:
+            raise ValueError("Paginacion invalida")
+        consulta = self.db.query(Modelo)
+        for campo, valor in (filtros or {}).items():
+            if campo not in Modelo.__table__.columns.keys():
+                raise ValueError("Filtro desconocido: " + campo)
+            consulta = consulta.filter(getattr(Modelo, campo) == valor)
+        return [conversionModeloEntidad(m) for m in consulta.order_by(Modelo.id).offset(desplazamiento).limit(limite).all()]
+
+    def actualizar(self, entidad: Entidad, id: int) -> Entidad:
+        modelo = self.db.get(Modelo, id)
         if modelo is None:
-            return False
+            raise LookupError("Registro no encontrado")
+        try:
+            modelo.nombre = entidad.nombre
+            modelo.descripcion = entidad.descripcion
+            modelo.precio = entidad.precio
+            modelo.stock_fisico = entidad.stock_fisico
+            modelo.stock_referencia = entidad.stock_referencia
+            modelo.stock_reservado = entidad.stock_reservado
+            modelo.stock_disponible = entidad.stock_disponible
+            modelo.imagen_url = entidad.imagen_url
+            modelo.doc_tecnico_url = entidad.doc_tecnico_url
+            modelo.activo = entidad.activo
+            modelo.categoria_id = entidad.categoria_id
+            modelo.porcentaje_escasez = entidad.porcentaje_escasez
+            self.db.commit()
+            self.db.refresh(modelo)
+        except Exception:
+            self.db.rollback()
+            raise
+        return conversionModeloEntidad(modelo)
 
-        return Producto(
-            id = modelo.id,
-            nombre= modelo.nombre,
-            descripcion= modelo.descripcion,
-            precio= modelo.precio,
-            activo= modelo.activo,
-            stock_fisico= modelo.stock_fisico,
-            stock_referencia= modelo.stock_referencia,
-            porcentaje_escasez= modelo.porcentaje_escasez,
-            imagen_url= modelo.imagen_url,
-            doc_tecnico_url= modelo.doc_tecnico_url,
-            categoria_id= modelo.categoria_id,
-            stock_reservado = modelo.stock_reservado,
-            stock_disponible= modelo.stock_disponible            
-        )
-#################################################    
-    def actualizar(self, producto: Producto, id: int):
-        modelo = self.db.query(ProductoModel).filter(ProductoModel.id == id).filter(ProductoModel.activo).first() 
-
+    def eliminar(self, id: int) -> None:
+        modelo = self.db.get(Modelo, id)
         if modelo is None:
-            return False
-
-        modelo.nombre = producto.nombre
-        modelo.descripcion = producto.descripcion 
-        modelo.precio = producto.precio
-        modelo.stock_fisico = producto.stock_fisico
-        modelo.stock_referencia = producto.stock_referencia
-        modelo.imagen_url = producto.imagen_url 
-        modelo.doc_tecnico_url = producto.doc_tecnico_url
-        modelo.categoria_id = producto.categoria_id
-        modelo.stock_reservado = producto.stock_reservado
-        modelo.stock_disponible = producto.stock_disponible
-        modelo.porcentaje_escasez = producto.porcentaje_escasez
-
-        self.db.commit()
-        self.db.refresh(modelo)
-
-        return Producto(
-            id = modelo.id,
-            nombre= modelo.nombre,
-            descripcion= modelo.descripcion,
-            precio= modelo.precio,
-            activo= modelo.activo,
-            stock_fisico= modelo.stock_fisico,
-            stock_referencia= modelo.stock_referencia,
-            porcentaje_escasez= modelo.porcentaje_escasez,
-            imagen_url= modelo.imagen_url,
-            doc_tecnico_url= modelo.doc_tecnico_url,
-            categoria_id= modelo.categoria_id,
-            stock_reservado = modelo.stock_reservado,
-            stock_disponible= modelo.stock_disponible
-        )
-
-
-    def eliminar(self, id:int):
-        modelo = self.db.query(ProductoModel).filter(ProductoModel.id == id).first() 
-
-        if modelo is None:
-            return False
-
-        modelo.activo = False
-        self.db.commit()
-        self.db.refresh(modelo)
-
-        return True
-        
+            raise LookupError("Registro no encontrado")
+        try:
+            modelo.activo = False
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise

@@ -11,7 +11,7 @@ class UsuarioRepository(ABC):
         pass
 
     @abstractmethod
-    def obtener_por_id(self, id: int) -> Usuario | None:
+    def obtener_por_registro(self, id: int) -> Usuario | None:
        pass
 
     @abstractmethod

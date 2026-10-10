@@ -1,45 +1,39 @@
-from app.domain.ports.usuario.usuario_repository import UsuarioRepository
-from app.domain.entities.usuario.usuario import Usuario
-from app.infrastructure.database.models.usuario.usuario import UsuarioModel
+from app.domain.entities.usuario.usuario import Usuario as Entidad
+from app.domain.ports.usuario.usuario_repository import UsuarioRepository as Repositorio
+from app.infrastructure.database.models.usuario.usuario import UsuarioModel as Modelo
 
-class PostgresUsuarioRepository(UsuarioRepository):
-    def __init__(self,db): 
-        self.db= db
-##########################################################################
-    def obtener_todos(self):
-        usuarios_model=self.db.query(  #consultar base de datos con query y asignamos a una variable que se llama usuarios_model
-            UsuarioModel     #la tabla que queremos consultar
-        ).filter(UsuarioModel.estado != "baja")   #filtra si el usuario está activo
+def conversionModeloEntidad(modelo: Modelo) -> Entidad:
+    entidad = Entidad(
+        registro=modelo.registro,
+        nombre=modelo.nombre,
+        apellidos=modelo.apellidos,
+        password_hash=modelo.password_hash,
+        correo=modelo.correo,
+        rol=modelo.rol,
+        estado=modelo.estado,
+        creado_en=modelo.creado_en,
+    )
+    return entidad
 
-        usuarios=[]   #arreglo de objetos de usuario
+def conversionClaseModelo(clase: Entidad) -> Modelo:
+    valores = {
+        "registro": clase.registro,
+        "nombre": clase.nombre,
+        "apellidos": clase.apellidos,
+        "password_hash": clase.password_hash,
+        "correo": clase.correo,
+        "rol": clase.rol,
+        "estado": clase.estado,
+        "creado_en": clase.creado_en,
+    }
+    return Modelo(**{campo: valor for campo, valor in valores.items() if valor is not None})
 
-        for u in usuarios_model:   #recorrer posiciones en el arreglo
-            usuarios.append(  #agregar objeto a la lista
-            Usuario(    #asignar objeto Usuario
-                registro = u.registro,
-                nombre = u.nombre,
-                apellidos = u.apellidos,
-                correo = u.correo,
-                rol = u.rol,
-                estado = u.estado,
-                password_hash = u.password_hash,
-                creado_en = u.creado_en
-            )
-        )
-        return usuarios
-##########################################################################
-    def crear(self, usuario: Usuario) -> Usuario:
-        modelo = UsuarioModel(
-            registro = usuario.registro,
-            nombre = usuario.nombre,
-            apellidos = usuario.apellidos,
-            correo = usuario.correo,
-            rol = usuario.rol,
-            estado = usuario.estado,
-            password_hash = usuario.password_hash,
-            creado_en = usuario.creado_en
-        )
+class PostgresRepository(Repositorio):
+    def __init__(self, db):
+        self.db = db
 
+    def crear(self, entidad: Entidad) -> Entidad:
+        modelo = conversionClaseModelo(entidad)
         try:
             self.db.add(modelo)
             self.db.commit()
@@ -47,70 +41,47 @@ class PostgresUsuarioRepository(UsuarioRepository):
         except Exception:
             self.db.rollback()
             raise
+        return conversionModeloEntidad(modelo)
 
-        return Usuario(
-            registro = modelo.registro,
-            nombre = modelo.nombre,
-            apellidos = modelo.apellidos,
-            correo = modelo.correo,
-            rol = modelo.rol,
-            estado = modelo.estado,
-            password_hash = modelo.password_hash,
-            creado_en = modelo.creado_en
-        )
-################################
-    def obtener_por_id(self, id:int):
-        modelo = self.db.query(UsuarioModel).filter(UsuarioModel.registro == id).filter(UsuarioModel.estado!="baja").first()
+    def obtener_por_registro(self, registro: int) -> Entidad | None:
+        modelo = self.db.get(Modelo, registro)
+        return conversionModeloEntidad(modelo) if modelo is not None else None
 
+    def obtener_todos(self, limite=100, desplazamiento=0, filtros=None):
+        if not 1 <= limite <= 500 or desplazamiento < 0:
+            raise ValueError("Paginacion invalida")
+        consulta = self.db.query(Modelo)
+        for campo, valor in (filtros or {}).items():
+            if campo not in Modelo.__table__.columns.keys():
+                raise ValueError("Filtro desconocido: " + campo)
+            consulta = consulta.filter(getattr(Modelo, campo) == valor)
+        return [conversionModeloEntidad(m) for m in consulta.order_by(Modelo.registro).offset(desplazamiento).limit(limite).all()]
+
+    def actualizar(self, entidad: Entidad, registro: int) -> Entidad:
+        modelo = self.db.get(Modelo, registro)
         if modelo is None:
-            return False
+            raise LookupError("Registro no encontrado")
+        try:
+            modelo.nombre = entidad.nombre
+            modelo.apellidos = entidad.apellidos
+            modelo.password_hash = entidad.password_hash
+            modelo.correo = entidad.correo
+            modelo.rol = entidad.rol
+            modelo.estado = entidad.estado
+            self.db.commit()
+            self.db.refresh(modelo)
+        except Exception:
+            self.db.rollback()
+            raise
+        return conversionModeloEntidad(modelo)
 
-        return Usuario(
-            registro = modelo.registro,
-            nombre = modelo.nombre,
-            apellidos = modelo.apellidos,
-            correo = modelo.correo,
-            rol = modelo.rol,
-            estado = modelo.estado,
-            password_hash = modelo.password_hash,
-            creado_en = modelo.creado_en
-        )
-#################################################
-    def actualizar(self, usuario: Usuario, registro: int):
-        modelo = self.db.query(UsuarioModel).filter(UsuarioModel.registro == registro).filter(UsuarioModel.estado!="baja").first() 
-
+    def eliminar(self, registro: int) -> None:
+        modelo = self.db.get(Modelo, registro)
         if modelo is None:
-            return False
-
-        modelo.nombre = usuario.nombre
-        modelo.apellidos = usuario.apellidos
-        modelo.correo = usuario.correo
-        modelo.rol = usuario.rol
-        modelo.password_hash = usuario.password_hash
-
-        self.db.commit()
-        self.db.refresh(modelo)
-
-        return Usuario(
-            registro = modelo.registro,
-            nombre = modelo.nombre,
-            apellidos = modelo.apellidos,
-            correo = modelo.correo,
-            rol = modelo.rol,
-            estado = modelo.estado,
-            password_hash = modelo.password_hash,
-            creado_en = modelo.creado_en
-        )
-##########################################################################
-    def eliminar(self, registro: int):
-        modelo = self.db.query(UsuarioModel).filter(UsuarioModel.registro == registro).first() 
-
-        if modelo is None:
-            return False
-
-        modelo.estado = "baja"
-        self.db.commit()
-        self.db.refresh(modelo)
-
-        return True
-        
+            raise LookupError("Registro no encontrado")
+        try:
+            modelo.estado = "baja"
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise

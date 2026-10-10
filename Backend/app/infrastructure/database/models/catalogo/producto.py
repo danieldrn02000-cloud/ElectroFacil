@@ -65,8 +65,8 @@ class ProductoModel(Base):
         # indica que el valor predeterminado de la columna será 0 en el momento en que se inserte un nuevo registro.
     )
 
-    stock_referencia: Mapped[int] = mapped_column(
-        Integer,
+    stock_referencia: Mapped[float] = mapped_column(
+        Numeric(5,2),
         nullable=False,
         server_default=text("0")
     )

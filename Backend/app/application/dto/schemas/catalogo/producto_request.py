@@ -1,12 +1,13 @@
-from pydantic import BaseModel
 from decimal import Decimal
+from pydantic import BaseModel, ConfigDict
+
 class ProductoRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     nombre: str
-    descripcion: str
     precio: Decimal
     categoria_id: int
     stock_fisico: int
-    stock_referencia: int
-    imagen_url: str
-    doc_tecnico: str
-    porcentaje_escasez: Decimal 
+    descripcion: str | None = None
+    imagen_url: str | None = None
+    doc_tecnico_url: str | None = None
+    porcentaje_escasez: Decimal = Decimal("15")

@@ -13,7 +13,3 @@ class DetallePedidoRepository(ABC):
     @abstractmethod
     def obtener_por_id(self, id: int) -> Entidad | None:
          pass
-
-    @abstractmethod
-    def eliminar(self, id: int) -> None:
-       pass

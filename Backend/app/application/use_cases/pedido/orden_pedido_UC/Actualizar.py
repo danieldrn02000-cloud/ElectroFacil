@@ -1,108 +1,72 @@
-from datetime import date, datetime, timedelta
+from app.domain.entities.pedido.orden_pedido import OrdenPedido as Entidad
+from app.domain.ports.pedido.orden_pedido_repository import OrdenPedidoRepository as Repository
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from app.domain.ports.pedido.orden_pedido_repository import OrdenPedidoRepository as Repository
-from app.domain.entities.pedido.orden_pedido import OrdenPedido as Entidad
-
-class Actualizar():
+class Actualizar:
     def __init__(self, repositorio: Repository):
         self.repositorio = repositorio
 
-    def ejecutar(
-            self,
-            id: int,
-            cambios: dict
-    ) -> Entidad:
-
-
-        #se busca que la clave no sea la misma, asi no se repite una accion
+    def ejecutar(self, id: int, cambios: dict) -> Entidad:
         if not cambios:
-            raise ValueError("Debes enviar al menos un campo")
-
+            raise ValueError("Envia al menos un cambio")
+        permitidos = ('estado_pedido', 'estado_pago', 'motivo_cancelacion')
+        if any(campo not in permitidos for campo in cambios):
+            raise ValueError("Campo no modificable")
+        if any(valor is None and campo not in ['motivo_cancelacion'] for campo, valor in cambios.items()):
+            raise ValueError("El campo no admite null")
         actual = self.repositorio.obtener_por_id(id)
-
         if actual is None:
-            raise LookupError("El producto no existe o esta inactivo")
-
-        #obtenemos valores que estan guardados
-        datos = {
-            "registro_usuario" : actual.registro_usuario,
-            "franja_id" : actual.franja_id,
-            "metodo_pago" : actual.metodo_pago,
-            "total" : actual.total,
-            "estado_pedido" : actual.estado_pedido,
-            "estado_pago": actual.estado_pago,
-            "clave_idempotencia": actual.clave_idempotencia,
-            "motivo_cancelacion": actual.motivo_cancelacion,
-            "listo_en": actual.listo_en,
-            "limite_retiro": actual.limite_retiro,
-            "limite_prorroga": actual.limite_prorroga,
-            "entregado_en": actual.entregado_en,
-            "cancelado_en": actual.cancelado_en
-        }
-
+            raise LookupError("Registro no encontrado")
+        datos = vars(actual).copy()
         datos.update(cambios)
-
-        #validaciones
-        if datos["estado_pedido"] not in ["pendiente", "listo", "prorroga", "finalizado", "cancelado"]:
-            raise ValueError("El estado del pedido no es valido")
-
-        if datos["estado_pago"] not in ["pendiente", "rechazado", "finalizado", "reembolso", "reembolso pendiente"]:
-            raise ValueError("El estado del pago no es valido")
-
-        if datos["clave_idempotencia"] is None or datos["clave_idempotencia"] == "" or datos["clave_idempotencia"] == actual.clave_idempotencia:
-            raise ValueError("La clave de idempotencia no puede ser nula o vacia, tambien no puede ser la misma que la anterior")
-
-        if datos["estado_pedido"] == "finalizado" and datos["estado_pago"] == "pendiente":
-            raise ValueError("El pedido no puede finalizarse si el pago esta pendiente")
-
-        if datos["estado_pedido"] == actual.estado_pedido and datos["estado_pago"] == actual.estado_pago:
-            raise ValueError("No se puede actualizar el pedido con los mismos valores")
-            
-        if datos["estado_pedido"] == "finalizado" and actual.estado_pedido == "pendiente" or actual.estado_pedido == "cancelado":
-            raise ValueError("No se puede finalizar el pedido si aun no esta listo para entregarse o si esta cancelado")
-
-        #logica de negocio para actualizar los campos de la entidad
-        if datos["estado_pedido"] == "listo":
-            actual.listo_en = datetime.now(ZoneInfo("America/Mexico_City")).replace(second=0, microsecond=0)
-            actual.limite_retiro = sumar_un_dia_habil(actual.listo_en)
-            actual.limite_prorroga = sumar_un_dia_habil(actual.limite_retiro)
+        if datos['estado_pago'] not in ('pendiente', 'rechazado', 'finalizado', 'reembolso', 'reembolso pendiente'):
+            raise ValueError('Estado de pago invalido')
+        transiciones = {
+            'pendiente': ('listo', 'cancelado'),
+            'listo': ('prorroga', 'finalizado', 'cancelado'),
+            'prorroga': ('finalizado', 'cancelado'),
+            'cancelado': (),
+            'finalizado': (),
+        }
+        nuevo = datos['estado_pedido']
+        if nuevo != actual.estado_pedido and nuevo not in transiciones[actual.estado_pedido]:
+            raise ValueError('Transicion de pedido invalida')
         
-        if datos["estado_pedido"] == "finalizado":
-            actual.entregado_en = datetime.now(ZoneInfo("America/Mexico_City")).replace(second=0, microsecond=0)
+        ahora = datetime.now(ZoneInfo('America/Mexico_City')).replace(second=0, microsecond=0)
+        if actual.estado_pago == 'finalizado' and datos['estado_pago'] in ('pendiente', 'rechazado'):
+            raise ValueError('Un pago finalizado no puede volver a pendiente o rechazado')
+        if actual.estado_pedido == 'prorroga' and actual.estado_pago != 'finalizado' and datos['estado_pago'] == 'finalizado' and actual.metodo_pago != 'fisico':
+            raise ValueError('En prorroga solo se paga fisicamente')
+        
+        if nuevo == 'listo' and actual.estado_pedido != 'listo':
+            if actual.listo_en is None:
+                datos['listo_en'] = ahora
+                retiro = ahora + timedelta(days=1)
+                while retiro.weekday() >= 5:
+                    retiro += timedelta(days=1)
+                prorroga = retiro + timedelta(days=1)
+                while prorroga.weekday() >= 5:
+                    prorroga += timedelta(days=1)
+                datos['limite_retiro'] = retiro
+                datos['limite_prorroga'] = prorroga
 
-#CANCELACION DE PEDIDO
-#Se corrobora que el pedido no haya finalizado y que si se pago se cambie el estado del pedido a "en espera de reembolso" y se guarde la fecha de cancelacion
-        if datos["estado_pedido"] == "cancelado":
-            if datos["motivo_cancelacion"] is None or datos["motivo_cancelacion"] == "":
-                raise ValueError("Debes proporcionar un motivo de cancelación")
-            if actual.estado_pedido == "finalizado":
-                raise ValueError("No se puede cancelar un pedido que ya ha sido finalizado")
-            if datos["estado_pago"] == "finalizado":
-                datos["estado_pago"] = "reembolso pendiente"
+        if nuevo == 'prorroga' and actual.estado_pedido != 'prorroga':
+            if actual.limite_retiro is None or ahora < actual.limite_retiro.replace(tzinfo=actual.limite_retiro.tzinfo or ZoneInfo('America/Mexico_City')):
+                raise ValueError('Aun no vence el plazo de retiro')
             
-            actual.cancelado_en = datetime.now(ZoneInfo("America/Mexico_City")).replace(second=0, microsecond=0)
-
-        entidad = Entidad(
-            registro_usuario = actual.registro_usuario,
-            franja_id = actual.franja_id,
-            metodo_pago = actual.metodo_pago,
-            total = actual.total,
-            estado_pedido = datos["estado_pedido"],
-            estado_pago = datos["estado_pago"],
-            clave_idempotencia = datos["clave_idempotencia"],
-            listo_en = actual.listo_en,
-            limite_retiro = actual.limite_retiro,
-            limite_prorroga = actual.limite_prorroga,
-            entregado_en = actual.entregado_en,
-            motivo_cancelacion = datos["motivo_cancelacion"],
-            cancelado_en = actual.cancelado_en
-        )
-
+        if nuevo == 'finalizado':
+            if datos['estado_pago'] != 'finalizado':
+                raise ValueError('El pedido debe estar pagado para entregarlo')
+            if actual.entregado_en is None:
+                datos['entregado_en'] = ahora
+                
+        if nuevo == 'cancelado':
+            if not datos['motivo_cancelacion'] or not datos['motivo_cancelacion'].strip():
+                raise ValueError('Motivo de cancelacion requerido')
+            if datos['estado_pago'] == 'finalizado':
+                datos['estado_pago'] = 'reembolso pendiente'
+            if actual.cancelado_en is None:
+                datos['cancelado_en'] = ahora
+        entidad = Entidad(**datos)
         return self.repositorio.actualizar(entidad, id)
-
-def sumar_un_dia_habil(fecha: datetime) -> datetime:
-    fecha += timedelta(days=1)
-    while fecha.weekday() >= 5:  # 5 = Saturday, 6 = Sunday
-        fecha += timedelta(days=1)
-    return fecha
