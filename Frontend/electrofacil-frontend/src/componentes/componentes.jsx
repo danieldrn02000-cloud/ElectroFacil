@@ -1,0 +1,144 @@
+
+export function Imagen({ src, texto = "imagen del producto", grande = false }) {
+    return src ? (
+    <img
+        className={grande ? "imagen grande" : "imagen"}
+        src={src}
+        alt={texto}
+    />
+    ) : (
+    <div className={grande ? "imagen grande" : "imagen"}>{texto}</div>
+    );
+}
+export function Campo({ titulo, ...props }) {
+    return (
+    <label className="campo">
+        {titulo && <span>{titulo}</span>}
+        <input
+        aria-label={titulo || props.placeholder || props.name}
+        {...props}
+        />
+    </label>
+    );
+}
+
+//esta funcion recibe la propieda children, que representa el contenido escrito dentro las etiquetas <acceso>
+export function Acceso({ children }) {
+    return (
+    <main className="acceso">
+        <Imagen grande texto="imagen de componente electrónico moderno" />
+        <section>{children}</section>
+        </main>
+    );
+}
+
+export function Menu({ items, navegar }) {
+    return (
+    <div className="menu">
+        {items.map(([texto, pagina]) => (
+        <button key={pagina} onClick={() => navegar(pagina)}>
+            {texto}
+        </button>
+        ))}
+    </div>
+    );
+}
+
+export function Filtros({
+    titulo,
+    fecha,
+    estado,
+    setFecha,
+    setEstado,
+    estados = ["pendiente", "listo", "entregado", "cancelado"],
+}) {
+    return (
+    <div className="encabezado">
+        <h1>{titulo}</h1>
+        <Campo
+        titulo="Fecha"
+        type="date"
+        value={fecha}
+        onChange={(e) => setFecha(e.target.value)}
+        />
+        <label>
+        Estado
+        <select value={estado} onChange={(e) => setEstado(e.target.value)}>
+            <option value="">Todos</option>
+            {estados.map((x) => (
+            <option key={x} value={x}>
+                {x.toUpperCase()}
+            </option>
+            ))}
+        </select>
+        </label>
+    </div>
+    );
+}
+export function ListaOperaciones({
+    items,
+    reembolso = false,
+    personal = false,
+    navegar,
+    accion,
+}) {
+    return (
+    <div className="lista">
+        {items.map((p) => (
+            <article className="fila" key={p.id}>
+                {personal ? (
+                    <div className="identificador"># {p.id}</div>
+                ) : (
+                    <button
+                        className="identificador"
+                        onClick={() => accion("ver-qr", p)}
+                    >
+                        Ver QR
+                    </button>
+                )}
+                <div>
+                    <strong>{p.fecha}</strong>
+                    <p>Productos: {p.detalles.map((d) => d.nombre).join(", ")}</p>
+                <p>
+                    {reembolso ? "Total a reembolsar" : "Total"}: ${p.total}
+                </p>
+                </div>
+                <div>
+                    <strong>{p.estado}</strong>
+                    <button
+                        onClick={() =>
+                        navegar(reembolso ? "DetalleReembolso" : "DetallePedido", p)
+                        }
+                    >
+                        detalles del {reembolso ? "reembolso" : "pedido"}
+                    </button>
+                </div>
+            </article>
+        ))}
+        {!items.length && <p>No hay resultados.</p>}
+    </div>
+    );
+}
+
+//Recibe una lista de detalles y muestra cada uno como una fila son su imagen e info
+export function Lineas({ detalles, textoAccion, accion }) {
+    return (
+    <div className="lista">
+        {detalles.map((d, i) => (
+        <article className="fila" key={d.id}>
+            <Imagen src={d.imagen} />
+            <div>
+                <p>{d.nombre}</p>
+                <p>Cantidad: {d.cantidad}</p>
+            </div>
+            <div>
+                <p>Subtotal: ${d.subtotal}</p>
+                <button onClick={() => accion(d, i)}>
+                    {typeof textoAccion === "function" ? textoAccion(i) : textoAccion}
+                </button>
+            </div>
+        </article>
+        ))}
+    </div>
+    );
+}

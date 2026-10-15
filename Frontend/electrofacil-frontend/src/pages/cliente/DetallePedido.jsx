@@ -1,0 +1,53 @@
+
+import { Lineas } from "../../componentes/componentes.jsx";
+export default function DetallePedido({
+    seleccion: p,
+    accion,
+    navegar,
+    personal = false,
+}) {
+return (
+    <>
+        <div className="dos-columnas">
+            <div>
+                <h1>Pedido #{p.id}</h1>
+                <p>Fecha de creación del pedido: {p.fecha}</p>
+                <p>Pedido listo en: {p.listo}</p>
+                <p>Límite de prórroga: {p.limite}</p>
+                {personal && <p>Pedido entregado / cancelado en: {p.entregado}</p>}
+            </div>
+
+            <div>
+                {!personal && <p>Pedido entregado / cancelado en: {p.entregado}</p>}
+                <p>Estado del pedido: {p.estado}</p>
+                <p>Estado del pago: {p.pago}</p>
+                <p>Método de pago: {p.metodo}</p>
+                {personal && (
+                    <button
+                    onClick={() =>
+                        p.estado === "listo"
+                        ? navegar("FinalizarPedido", p)
+                        : accion("pedido-listo", p)
+                    }
+                    >
+                        Marcar como “{p.estado === "listo" ? "entregado" : "listo"}”
+                    </button>
+                )}
+            </div>
+
+        </div>
+        <Lineas
+            detalles={p.detalles}
+            textoAccion={(i) =>
+                personal && i === 0 ? "marcar como listo" : "Solicitar reembolso"
+            }
+            accion={(d, i) =>
+                accion(
+                    personal && i === 0 ? "detalle-listo" : "solicitar-reembolso",
+                    { pedido: p, detalle: d },
+                )
+            }
+        />
+    </>
+);
+}

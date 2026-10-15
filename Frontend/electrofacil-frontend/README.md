@@ -1,0 +1,98 @@
+# ElectroFacil — layouts React
+
+## Pantallas añadidas
+
+- `cliente/Carrito.jsx`: cantidades, quitar producto, total, pago virtual/manual y horario de recolección.
+- `cliente/PedidoRealizado.jsx`: confirmación visual y botones de detalle, QR y regreso a principal.
+- `trabajador/Carrito.jsx`: pedido en mostrador, con pago físico mostrado en el resumen.
+- La barra superior del trabajador muestra siempre los botones de panel y carrito. El producto del cliente se añade a su carrito; «Añadir al pedido físico» añade al carrito del trabajador.
+- «Continuar / pagar» crea un pedido en memoria y abre la confirmación; «Continuar» del trabajador crea uno de prueba y abre su detalle. No se procesa pago, no se valida disponibilidad de franjas y no se llama al backend. QR queda pendiente de conexión.
+- La pantalla inicial se define en `App.jsx` con `useState(rol==='cliente' ? 'Bienvenida' : 'Panel')`. Las pantallas se eligen por nombre en los objetos `vistasCliente`, `vistasTrabajador` y `vistasAdministrador`.
+
+Conversión de las 27 pantallas del PDF, sin diseño adicional. Las páginas 1, 6, 15 y 29 son separadores; la 32 está vacía. Se conserva blanco, negro y gris azulado `#c8d1d9` extraído del PDF, la distribución y el orden de controles. El CSS sólo resuelve acomodo, tamaños, bordes y adaptación a pantallas pequeñas.
+
+## Ejecutar
+
+Con Node.js 22.12 o posterior, abre una terminal dentro de esta carpeta:
+
+```bash
+npm install
+npm run dev
+```
+
+Abre la URL que muestre Vite (normalmente http://localhost:5173).
+
+- Cliente: `/`.
+- Trabajador: `/?rol=trabajador`.
+- Administrador: `/?rol=administrador`.
+
+Estos perfiles son accesos de prueba; no verifican permisos. En el inicio de sesión de prueba se admite cualquier registro y contraseña no vacíos. No hay autenticación real.
+
+Para compilar: `npm run build`.
+
+## Organización
+
+Las únicas cuatro carpetas de código son `cliente`, `trabajador`, `administrador` y `barras`. En la raíz están la entrada, navegación (`App.jsx`), estilos mínimos, componentes repetidos y datos ficticios. Cada pantalla tiene su propio `.jsx`; trabajador reutiliza las pantallas de catálogo y detalle del cliente. Administrador reutiliza las operaciones del trabajador y añade usuarios.
+
+## Funcionalidades de prueba
+
+- Navegación entre pantallas, buscador por nombre, selección de categoría y producto, sidebar plegable.
+- Formularios con inputs, contraseña, email, números, select, textarea y archivo de imagen.
+- Alta, edición y eliminación de productos/categorías en memoria; no se elimina una categoría con productos.
+- Filtros de pedidos, reembolsos, movimientos y usuarios.
+- Marcar pedido listo, aceptar/denegar reembolsos, cerrar sesión de prueba de un usuario y suspender/reactivar, sólo en memoria.
+- Visor PDF si se suministra `informes` a `App`, con objetos `{tipo,fecha,desde,hasta,url}`.
+
+Al recargar se restablecen los datos de `datos.js`. No se guarda nada en base de datos ni localStorage. No se realizan cobros, reembolsos, verificaciones de identidad ni entregas reales.
+
+## Conectar funcionalidades
+
+Los botones pasan por `accion(nombre, datos)` en `App.jsx`. Puedes sustituir cada rama por llamadas a tu backend, o pasar `<App onAccion={tuFuncion} />`: esa función recibe el nombre y los datos y reemplaza las acciones de demostración. Si usas ese callback, también debes conectar la actualización de estado y navegación según tu API; no se hace automáticamente. Las pantallas reciben datos y callbacks por props.
+
+QR, cámara, código de recolección, contraseña de cliente, cambiar contraseña y acciones individuales de detalles quedan como callbacks. Se muestra un aviso de pendiente de conexión: no se simula que un QR o una contraseña hayan sido validados. Las contraseñas no se registran ni persisten.
+
+## Decisiones del PDF
+
+- Los carritos y la confirmación se incorporaron a partir de los tres layouts posteriores. No hay pantalla propia de cambio de contraseña ni QR.
+- Las cajas de imagen quedan como marcadores, porque el PDF no incluye fotos de productos.
+- El formulario de crear cuenta conserva el botón “INICIAR SESIÓN” tal como aparece en la página 5.
+- Las páginas de edición reutilizan los formularios de alta, pues no tienen layout separado.
+- Se conserva la combinación de acciones por producto de las páginas 18 y 21, aunque sus rótulos sean distintos entre filas. La regla real debe definirse en el backend.
+- En los encabezados del trabajador se usa el botón visible “Panel del trabajador”; se omiten los textos de cliente superpuestos que aparecen en la extracción del PDF.
+- El catálogo inicial muestra doce categorías. La primera contiene ocho productos de prueba; las demás están vacías para permitir probar altas.
+
+## Correspondencia con el PDF
+
+| Página | Archivo |
+|---|---|
+| 2 | `cliente/Bienvenida.jsx` |
+| 3 | `cliente/Acceso.jsx` |
+| 4 | `cliente/IniciarSesion.jsx` |
+| 5 | `cliente/Registro.jsx` |
+| 7 | `cliente/Principal.jsx` |
+| 8 | `cliente/Categoria.jsx` |
+| 9 | `cliente/Producto.jsx` |
+| 10 | `cliente/MisPedidos.jsx` |
+| 11 | `cliente/DetallePedido.jsx` |
+| 12 | `cliente/MiSesion.jsx` |
+| 13 | `cliente/MisReembolsos.jsx` |
+| 14 | `cliente/DetalleReembolso.jsx` |
+| 16 | `trabajador/Panel.jsx` |
+| 17 | `trabajador/Pedidos.jsx` |
+| 18 | `trabajador/DetallePedido.jsx` |
+| 19 | `trabajador/FinalizarPedido.jsx` |
+| 20 | `trabajador/Reembolsos.jsx` |
+| 21 | `trabajador/DetalleReembolso.jsx` |
+| 22 | `trabajador/Categoria.jsx` |
+| 23 | `trabajador/Producto.jsx` |
+| 24 | `trabajador/Inventario.jsx` |
+| 25 | `trabajador/AnadirProducto.jsx` |
+| 26 | `trabajador/AnadirCategoria.jsx` |
+| 27 | `trabajador/Historial.jsx` |
+| 28 | `trabajador/Informes.jsx` |
+| 30 | `administrador/Panel.jsx` |
+| 31 | `administrador/Usuarios.jsx` |
+
+## Verificación realizada
+
+Compilación de producción completada sin errores; renderizado React de las 27 pantallas anteriores y de los dos carritos y la confirmación revisado. No se completó una prueba interactiva en navegador en este entorno.
