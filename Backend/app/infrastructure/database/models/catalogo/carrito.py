@@ -7,6 +7,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.database.database import Base 
+from ..usuario.usuario import UsuarioModel
+from .carritoItem import ItemCarritoModel
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:

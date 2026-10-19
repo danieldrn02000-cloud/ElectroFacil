@@ -1,3 +1,4 @@
+from __future__ import annotations
 from datetime import datetime
 from sqlalchemy import (
     Boolean, CheckConstraint, DateTime, Integer, String, func, text
@@ -5,10 +6,11 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.database.database import Base
 from typing import TYPE_CHECKING
-from ..catalogo.carrito import CarritoModel
 
 if TYPE_CHECKING:
     from ..catalogo.carrito import CarritoModel
+
+
 class UsuarioModel(Base):
     __tablename__ = "usuarios"
 

@@ -1,9 +1,11 @@
 from app.domain.entities.usuario.usuario import Usuario as Entidad
 from app.domain.ports.usuario.usuario_repository import UsuarioRepository as Repository
+from pwdlib import PasswordHash
 
 class Crear:
     def __init__(self, repositorio: Repository):
         self.repositorio = repositorio
+
 
     def ejecutar(
         self,
@@ -36,8 +38,12 @@ class Crear:
             raise ValueError('Completa los datos del usuario')
         if '@' not in datos['correo'] or '.' not in datos['correo']:
             raise ValueError('Ingresa un correo valido')
-        if datos['rol'] == 'cliente' and "ceti" not in datos['correo']:
+        if datos['rol'] == 'cliente' and "ceti.mx" not in datos['correo']:
             raise ValueError('El cliente debe ingresar un correo institucional')
+
+        #Generar hash con argon2
+        gestor_password = PasswordHash.recommended()
+        datos["password_hash"] = gestor_password.hash(password_hash)
         datos["creado_en"] = None
         entidad = Entidad(**datos)
         return self.repositorio.crear(entidad)

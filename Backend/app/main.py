@@ -1,6 +1,9 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware 
 from sqlalchemy import text
 from app.infrastructure.database.database import engine
+from dotenv import load_dotenv 
+import os
 
 from app.adapters.inbound.api.routes.usuario.usuario_router import (router as usuario_router)
 from app.adapters.inbound.api.routes.usuario.sesiones_usuarios_router import (router as sesion_router)
@@ -22,10 +25,28 @@ from app.adapters.inbound.api.routes.pago.reembolso_router import (router as ree
 
 from app.adapters.inbound.api.routes.miscelaneos.informes_router import (router as informes_router)  
 from app.adapters.inbound.api.routes.miscelaneos.notificaciones_router import (router as notificaciones_router)  
+
 app = FastAPI(
     title="ElectroFacil API",
     description="API REST del sistema electroFacil",
     version="0.1.0"
+)
+
+#Implementacion de CORS, es un mecanismo del navegador que controla si el JS de un sitio puede leer respuestas de backend ubicado en otro origen
+#Permite el registro desde esos origenes durante desarollo.
+#Amplia metodos y configura el dominio real cuando se conecten otras operaciones.
+load_dotenv()
+origenes= [
+    origen.strip()
+    for origen in os.environ["CORS_ORIGINS"].split(",")
+    if origen.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origenes,
+    allow_credentials=True,
+    allow_methods=["POST","GET", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type"]
 )
 
 @app.get("/db-test")

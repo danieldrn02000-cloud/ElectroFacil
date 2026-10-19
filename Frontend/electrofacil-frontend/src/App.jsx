@@ -2,39 +2,10 @@ import { useState } from "react";
 import SideBar from "./componentes/barras/SideBar.jsx";
 import TopBar from "./componentes/barras/TopBar.jsx";
 
-import iAcceso from "./pages/inicio/Acceso.jsx";
-import iBienvenida from "./pages/inicio/Bienvenida.jsx";
-import iIniciarSesion from "./pages/inicio/IniciarSesion.jsx";
-import iRegistro from "./pages/inicio/Registro.jsx";
-
-import cCategoria from "./pages/cliente/Categoria.jsx";
-import cDetallePedido from "./pages/cliente/DetallePedido.jsx";
-import cDetalleReembolso from "./pages/cliente/DetalleReembolso.jsx";
-import cMiSesion from "./pages/cliente/MiSesion.jsx";
-import cMisPedidos from "./pages/cliente/MisPedidos.jsx";
-import cMisReembolsos from "./pages/cliente/MisReembolsos.jsx";
-import cPrincipal from "./pages/cliente/Principal.jsx";
-import cProducto from "./pages/cliente/Producto.jsx";
-import cCarrito from "./pages/cliente/carrito.jsx";
-import cPedidoRealizado from "./pages/cliente/pedidoRealizado.jsx";
-
-import tAnadirCategoria from "./pages/trabajador/AnadirCategoria.jsx";
-import tAnadirProducto from "./pages/trabajador/AnadirProducto.jsx";
-import tCategoria from "./pages/trabajador/Categoria.jsx";
-import tDetallePedido from "./pages/trabajador/DetallePedido.jsx";
-import tDetalleReembolso from "./pages/trabajador/DetalleReembolso.jsx";
-import tFinalizarPedido from "./pages/trabajador/FinalizarPedido.jsx";
-import tHistorial from "./pages/trabajador/Historial.jsx";
-import tInformes from "./pages/trabajador/Informes.jsx";
-import tInventario from "./pages/trabajador/Inventario.jsx";
-import tPanel from "./pages/trabajador/Panel.jsx";
-import tPedidos from "./pages/trabajador/Pedidos.jsx";
-import tProducto from "./pages/trabajador/Producto.jsx";
-import tReembolsos from "./pages/trabajador/Reembolsos.jsx";
-import tCarrito from "./pages/trabajador/carrito.jsx";
-
-import aPanel from "./pages/administrador/Panel.jsx";
-import aUsuarios from "./pages/administrador/Usuarios.jsx";
+import { registrarCliente } from "./services/usuarios.js";"./services/usuarios.js"
+import{
+  vistasCliente, vistasTrabajador, vistasAdministrador
+} from "./app/vistas.js";
 
 //datos de prueba
 import {
@@ -44,51 +15,17 @@ import {
   reembolsosIniciales,
   usuariosIniciales,
 } from "./mocks/datos.js";
-import PedidoRealizado from "./pages/cliente/pedidoRealizado.jsx";
 
-const vistasCliente = {
-  Acceso: iAcceso,
-  Bienvenida: iBienvenida,
-  Categoria: cCategoria,
-  DetallePedido: cDetallePedido,
-  DetalleReembolso: cDetalleReembolso,
-  IniciarSesion: iIniciarSesion,
-  MiSesion: cMiSesion,
-  MisPedidos: cMisPedidos,
-  MisReembolsos: cMisReembolsos,
-  Principal: cPrincipal,
-  Producto: cProducto,
-  Registro: iRegistro,
-  Carrito: cCarrito,
-  PedidoRealizado: cPedidoRealizado,
-};
-const vistasTrabajador = {
-  AnadirCategoria: tAnadirCategoria,
-  AnadirProducto: tAnadirProducto,
-  Categoria: tCategoria,
-  DetallePedido: tDetallePedido,
-  DetalleReembolso: tDetalleReembolso,
-  FinalizarPedido: tFinalizarPedido,
-  Historial: tHistorial,
-  Informes: tInformes,
-  Inventario: tInventario,
-  Panel: tPanel,
-  Pedidos: tPedidos,
-  Producto: tProducto,
-  Reembolsos: tReembolsos,
-  carrito: tCarrito,
-};
-const vistasAdministrador = { Panel: aPanel, Usuarios: aUsuarios };
 
 export default function App({ onAccion, informes = [] }) {
   //const parametro = new URLSearchParams(window.location.search).get("rol");
   const parametro = new URLSearchParams(window.location.search).get("rol");
-  const rol = ["trabajador", "administrador"].includes(parametro)
-    ? parametro
-    : "cliente";
+  const rol = ["trabajador", "administrador"].includes(parametro) ? parametro : "cliente";
 
+  //gestor de paginas, si es cliente se manda a acceso
+  //cambiar mas adelante a que si el usuario tiene sesion se mande directamente a principal
   const [pagina, setPagina] = useState(
-    rol === "cliente" ? "Principal" : "Panel", //asi lo hice por practicidad, en un futuro mandare cada a quien a inicio de sesion
+    rol === "cliente" ? "Acceso" : "Panel", 
   );
 
   //estados de información
@@ -107,6 +44,8 @@ export default function App({ onAccion, informes = [] }) {
   const [carritoCliente, setCarritoCliente] = useState([]);
   const [carritoTrabajador, setCarritoTrabajador] = useState([]);
   const [mensaje, setMensaje] = useState("");
+
+  //movimientos de prueba
   const [movimientos] = useState(
     [1, 2].map((id) => ({
       id,
@@ -122,25 +61,33 @@ export default function App({ onAccion, informes = [] }) {
 
   const aviso = (texto) => setMensaje(texto);
 
+  //navegar tiene dos parametros: destino y dato(que es opcional)
   function navegar(destino, dato = null) {
-    if (destino === "carrito") {
-      destino = "Carrito";
-    }
+    //se vacian mensaje y busqueda
     setMensaje("");
     setBusqueda("");
+
+    //si hay dato se selecciona, por ejemplo un producto o categoria
     setSeleccion(dato);
+    //Pagina toma el valor de destino
     setPagina(destino);
     setAbierta(destino !== "Categoria");
   }
+
+  //actualizar pedido recibe p y cambios
   function actualizarPedido(p, cambios) {
+    //se revisa y si hay cambios se actualiza, si no se sigue
     setPedidos((lista) =>
       lista.map((x) => (x.id === p.id ? { ...x, ...cambios } : x)),
     );
     setSeleccion({ ...p, ...cambios });
   }
+
+  //configuracion de carrito
   const setCarrito =
     rol === "cliente" ? setCarritoCliente : setCarritoTrabajador;
   const items = rol === "cliente" ? carritoCliente : carritoTrabajador;
+
   function cambiarCantidad(id, delta) {
     setCarrito((lista) =>
       lista.map((item) =>
@@ -156,9 +103,11 @@ export default function App({ onAccion, informes = [] }) {
       ),
     );
   }
+
   function quitar(id) {
     setCarrito((lista) => lista.filter((item) => item.id !== id));
   }
+
   function confirmarPedido(datos) {
     if (!items.length) return;
     const pedido = {
@@ -201,6 +150,7 @@ export default function App({ onAccion, informes = [] }) {
       }
       return;
     }
+
     switch (nombre) {
       case "iniciar-sesion":
         setUsuario({ ...usuario, registro: datos.registro });
@@ -208,14 +158,13 @@ export default function App({ onAccion, informes = [] }) {
         break;
 
       case "registrar":
-        setUsuario({
-          nombre: datos.nombre,
-          apellidos: datos.apellidos,
-          registro: datos.registro,
-          correo: datos.correo,
-          fecha: "2026-10-12",
-        });
-        navegar("Principal");
+        try{
+          await registrarCliente(datos);
+          navegar("Principal");
+          aviso("Cuenta creada!")
+        }catch(error){
+          aviso(error.mensaje);
+        }
         break;
 
       case "cerrar-sesion":
@@ -347,18 +296,20 @@ export default function App({ onAccion, informes = [] }) {
     }
   }
 
+  //Configuracion de pantallas:
+  //Arreglo de acceso
   const acceso = ["Bienvenida", "Acceso", "IniciarSesion", "Registro"].includes(
     pagina,
   );
-  const vistas =
-    rol === "cliente"
-      ? vistasCliente
-      : {
+  //asignacion de vistas segun rol
+  const vistas = rol === "cliente" ? vistasCliente : {
           ...vistasCliente,
           ...vistasTrabajador,
           ...(rol === "administrador" ? vistasAdministrador : {}),
         };
 
+  //Vista es la etiqueta que se usa y se asgina segun la pagina
+  //React toma el nombre de la vista
   const Vista = vistas[pagina];
   const props = {
     rol,
@@ -408,6 +359,7 @@ export default function App({ onAccion, informes = [] }) {
             />
 
             <main className="contenido">
+              {/*Se carga la vista segun el nombre de Vista, si es registro, muestra registro*/}
               <Vista key={pagina + String(seleccion?.id || "")} {...props} />
             </main>
           </div>

@@ -1,0 +1,75 @@
+// importaciones de las paginas
+
+import iAcceso from "../pages/inicio/Acceso.jsx";
+import iBienvenida from "../pages/inicio/Bienvenida.jsx";
+import iIniciarSesion from "../pages/inicio/IniciarSesion.jsx";
+import iRegistro from "../pages/inicio/Registro.jsx";
+
+import cCategoria from "../pages/cliente/Categoria.jsx";
+import cDetallePedido from "../pages/cliente/DetallePedido.jsx";
+import cDetalleReembolso from "../pages/cliente/DetalleReembolso.jsx";
+import cMiSesion from "../pages/cliente/MiSesion.jsx";
+import cMisPedidos from "../pages/cliente/MisPedidos.jsx";
+import cMisReembolsos from "../pages/cliente/MisReembolsos.jsx";
+import cPrincipal from "../pages/cliente/Principal.jsx";
+import cProducto from "../pages/cliente/Producto.jsx";
+import cCarrito from "../pages/cliente/Carrito.jsx";
+import cPedidoRealizado from "../pages/cliente/pedidoRealizado.jsx";
+
+import tAnadirCategoria from "../pages/trabajador/AnadirCategoria.jsx";
+import tAnadirProducto from "../pages/trabajador/AnadirProducto.jsx";
+import tCategoria from "../pages/trabajador/Categoria.jsx";
+import tDetallePedido from "../pages/trabajador/DetallePedido.jsx";
+import tDetalleReembolso from "../pages/trabajador/DetalleReembolso.jsx";
+import tFinalizarPedido from "../pages/trabajador/FinalizarPedido.jsx";
+import tHistorial from "../pages/trabajador/Historial.jsx";
+import tInformes from "../pages/trabajador/Informes.jsx";
+import tInventario from "../pages/trabajador/Inventario.jsx";
+import tPanel from "../pages/trabajador/Panel.jsx";
+import tPedidos from "../pages/trabajador/Pedidos.jsx";
+import tProducto from "../pages/trabajador/Producto.jsx";
+import tReembolsos from "../pages/trabajador/Reembolsos.jsx";
+import tCarrito from "../pages/trabajador/Carrito.jsx";
+
+import aPanel from "../pages/administrador/Panel.jsx";
+import aUsuarios from "../pages/administrador/Usuarios.jsx";
+
+//Objetos de vistas:
+export const vistasCliente = {
+  Acceso: iAcceso,
+  Bienvenida: iBienvenida,
+  IniciarSesion: iIniciarSesion,
+  Registro: iRegistro,
+  Categoria: cCategoria,
+  DetallePedido: cDetallePedido,
+  DetalleReembolso: cDetalleReembolso,
+  MiSesion: cMiSesion,
+  MisPedidos: cMisPedidos,
+  MisReembolsos: cMisReembolsos,
+  Principal: cPrincipal,
+  Producto: cProducto,
+  Carrito: cCarrito,
+  PedidoRealizado: cPedidoRealizado,
+};
+
+export const vistasTrabajador = {
+  AnadirCategoria: tAnadirCategoria,
+  AnadirProducto: tAnadirProducto,
+  Categoria: tCategoria,
+  DetallePedido: tDetallePedido,
+  DetalleReembolso: tDetalleReembolso,
+  FinalizarPedido: tFinalizarPedido,
+  Historial: tHistorial,
+  Informes: tInformes,
+  Inventario: tInventario,
+  Panel: tPanel,
+  Pedidos: tPedidos,
+  Producto: tProducto,
+  Reembolsos: tReembolsos,
+  Carrito: tCarrito,
+};
+
+export const vistasAdministrador = {
+  Panel: aPanel,
+  Usuarios: aUsuarios,
+};
