@@ -1,56 +1,105 @@
-from app.domain.ports.usuario.sesiones_usuarios_repository import SesionUsuarioRepository as SesionRepository
-from app.domain.ports.usuario.usuario_repository import UsuarioRepository as UsuarioRepository
-from app.application.use_cases.usuario.usuario_useCases.ObtenerPorRegistro import ObtenerPorRegistro
-from app.domain.entities.usuario.sesiones_usuarios import SesionUsuario
-from app.domain.entities.usuario.usuario import Usuario 
-from datetime import datetime, date, timezone, timedelta
-from pwdlib import PasswordHash
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
-from pwdlib.exceptions import UnknownHashError
 from secrets import token_urlsafe
 
+from pwdlib import PasswordHash
+from pwdlib.exceptions import UnknownHashError
+
+from app.domain.ports.usuario.usuario_repository import UsuarioRepository
+from app.domain.ports.usuario.sesiones_usuarios_repository import (
+    SesionUsuarioRepository,
+)
+from app.application.use_cases.usuario.usuario_useCases.ObtenerPorRegistro import (
+    ObtenerPorRegistro,
+)
+from app.domain.entities.usuario.sesiones_usuarios import SesionUsuario
+
+
+class CredencialesInvalidas(Exception):
+    pass
+
+
 class IniciarSesion:
-    def __init__(self, sesiones: SesionRepository, db):
+    def __init__(
+        self,
+        usuarios: UsuarioRepository,
+        sesiones: SesionUsuarioRepository,
+    ):
+        self.obtener_usuario = ObtenerPorRegistro(usuarios)
         self.sesiones = sesiones
-        self.db= db
         self.password_hash = PasswordHash.recommended()
+
+        # Para verificar también cuando el usuario no exista.
+        self.hash_ficticio = self.password_hash.hash(token_urlsafe(32))
+
     def ejecutar(
         self,
         usuario_registro: int,
         password: str,
-        tipo_sesion: str
-    ) -> SesionUsuario:
-        if tipo_sesion not in ("personal","temporal","cliente"):
-            raise ValueError("Tipo de sesion invalido")
-        if tipo_sesion== "cliente":
-            duracion: timedelta = timedelta(days=30)
-        if tipo_sesion=="personal":
-            duracion: timedelta = timedelta(hours=8)
+        tipo_sesion: str,
+    ) -> dict:
+        duraciones = {
+            "cliente": timedelta(days=30),
+            "personal": timedelta(hours=8),
+            "temporal": timedelta(minutes=30),
+        }
 
-        #obtener usuario por registro
-        usuario = ObtenerPorRegistro(UsuarioRepository(self.db)).ejecutar(usuario_registro)
-        hash_guardado = usuario.password_hash
+        if tipo_sesion not in duraciones:
+            raise ValueError("Tipo de sesión inválido")
+
+        #obtiene registro de usuario
+        try:
+            usuario = self.obtener_usuario.ejecutar(usuario_registro)
+        except LookupError:
+            usuario = None
+
+        #si no hay hash, se utiliza ficticio
+        hash_guardado = (
+            usuario.password_hash
+            if usuario is not None
+            else self.hash_ficticio
+        )
 
         try:
-            coincide = self.password_hash.verify(password, hash_guardado) #se verifica que coincidan
+            coincide = self.password_hash.verify(password, hash_guardado)
         except UnknownHashError:
-            coincide= False
+            coincide = False
 
-        if usuario is None or not coincide or usuario.estado!="activo":
-            raise ValueError("Registro o contraseñas incorrectos")
+        if usuario is None or not coincide or usuario.estado != "activo":
+            raise CredencialesInvalidas(
+                "Registro o contraseña incorrectos"
+            )
 
-        ahora= datetime.now(timezone.utc)
-        expira_en = ahora + duracion
-        token = token_urlsafe(32) #se genera el hash
-        
+        # Impide que un cliente elija una sesión de personal.
+        if (
+            usuario.rol == "cliente" and tipo_sesion != "cliente"
+        ) or (
+            usuario.rol != "cliente" and tipo_sesion == "cliente"
+        ):
+            raise ValueError("Tipo de sesión no permitido para el usuario")
+
+        ahora = datetime.now(timezone.utc)
+        expira_en = ahora + duraciones[tipo_sesion]
+
+        token = token_urlsafe(32)
 
         entidad = SesionUsuario(
-            usuario_registro=usuario_registro,
+            usuario_registro=usuario.registro,
             token_hash=sha256(token.encode("utf-8")).hexdigest(),
             expira_en=expira_en,
             tipo_sesion=tipo_sesion,
             ultima_actividad_en=ahora,
             creado_en=ahora,
-            revocado_en=None
+            revocado_en=None,
         )
-        return self.sesiones.crear(entidad)
+
+        sesion = self.sesiones.crear(entidad)
+
+        # Resultado interno para el router, no respuesta JSON directa.
+        return {
+            "token": token,
+            "expira_en": expira_en,
+            "sesion_id": sesion.id,
+            "usuario_registro": usuario.registro,
+            "rol": usuario.rol,
+        }
