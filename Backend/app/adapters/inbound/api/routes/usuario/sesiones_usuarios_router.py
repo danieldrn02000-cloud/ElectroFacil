@@ -71,3 +71,14 @@ from app.application.use_cases.usuario.sesiones_usuario_UC.RevocarTodasDelUsuari
 @router.delete("/usuario/{usuario_registro}/sesiones")
 def revocar_todas(usuario_registro: int, db=Depends(get_db)):
     return {"revocadas": RevocarTodasDelUsuario(PostgresRepository(db)).ejecutar(usuario_registro)}
+
+#inicio de sesion:
+from app.application.dto.schemas.usuario.iniciar_sesion_request import IniciarSesionRequest
+from app.application.use_cases.usuario.sesiones_usuario_UC.iniciarSesion import IniciarSesion
+from app.adapters.outbound.repositories.usuario.postgres_usuario_repository import PostgresRepository as usuarioRepository
+@router.post("/{iniciar_sesion}")
+def iniciarSesion(request: IniciarSesionRequest, db=Depends(get_db)):
+    try:
+        return IniciarSesion(PostgresRepository(db), db).ejecutar(**request.model_dump())
+    except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error)) from error
