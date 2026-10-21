@@ -1,6 +1,6 @@
 //funcion universal de recoleccion de errores:
 //se recibe contenido de la respuesta del back y su estado HTTP. Además un mensaje predeterminado
-function obtenerMensajeError(contenido, estado, MensajePredeterminado = "No se pudo completar la operación") {
+export function obtenerMensajeError(contenido, estado, MensajePredeterminado = "No se pudo completar la operación") {
     if(estado >= 500){
         return "Ocurrio un error en el servidor. Intentalo nuevamente"
     }

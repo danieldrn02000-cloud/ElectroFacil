@@ -145,7 +145,8 @@ export default function App({ onAccion, informes = [] }) {
     if (onAccion) {
       try {
         await onAccion(nombre, datos);
-      } catch {
+      } catch(error) {
+        if(nombre === "registrar") throw error;
         aviso("No se pudo completar la operación");
       }
       return;
@@ -158,13 +159,9 @@ export default function App({ onAccion, informes = [] }) {
         break;
 
       case "registrar":
-        try{
           await registrarCliente(datos);
           navegar("Principal");
           aviso("Cuenta creada!")
-        }catch(error){
-          aviso(error.mensaje);
-        }
         break;
 
       case "cerrar-sesion":
