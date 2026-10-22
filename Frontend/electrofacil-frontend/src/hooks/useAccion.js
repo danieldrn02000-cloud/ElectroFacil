@@ -3,17 +3,29 @@ import { registrarCliente } from "../services/usuarios.js";
 
 // Dependencias de aplicación: el archivo no accede a variables globales de App.
 export function useAccion({
-  onAccion, datosPrueba, setSesion, setUsuario,
-  navegar, aviso, setSeleccion, actualizarPedido,
+  onAccion,
+  datosPrueba,
+  setSesion,
+  setUsuario,
+  navegar,
+  aviso,
+  setSeleccion,
+  actualizarPedido,
 }) {
   const {
-    categorias, setCategorias, productos, setProductos,
-    setReembolsos, setUsuarios, setCarritoCliente, setCarritoTrabajador,
+    categorias,
+    setCategorias,
+    productos,
+    setProductos,
+    setReembolsos,
+    setUsuarios,
+    setCarritoCliente,
+    setCarritoTrabajador,
   } = datosPrueba;
 
   // Finalización común para login explícito y login posterior al registro.
   async function autenticar(credenciales, perfil = {}) {
-    const resultado = await iniciarSesion(credenciales);
+    const resultado = await iniciarSesion(credenciales);  //esper comprobacion del backend   
     setSesion(resultado);
     setUsuario({
       registro: resultado.usuario_registro,
@@ -49,12 +61,14 @@ export function useAccion({
       case "registrar": {
         await registrarCliente(datos);
         try {
-          await autenticar({
-            usuario_registro: datos.registro,
-            // Nombre del campo exigido por el DTO de registro actual del backend.
-            password: datos.password_hash,
-            tipo_sesion: "cliente",
-          }, datos);
+          await autenticar(
+            {
+              usuario_registro: datos.registro,
+              password: datos.password_hash,
+              tipo_sesion: "cliente",
+            },
+            datos,
+          );
         } catch (error) {
           const fallo = new Error(
             `Tu cuenta se creó, pero no pudimos iniciar sesión. ${error.message || "Inténtalo desde el inicio de sesión."}`,
@@ -144,7 +158,9 @@ export function useAccion({
           lista.map((x) => (x.id === datos.id ? { ...x, estado } : x)),
         );
         setSeleccion({ ...datos, estado });
-        aviso(`Reembolso ${estado} en la demostración; no se ha movido dinero.`);
+        aviso(
+          `Reembolso ${estado} en la demostración; no se ha movido dinero.`,
+        );
         break;
       }
 
@@ -156,7 +172,9 @@ export function useAccion({
 
       case "suspender-usuario":
         setUsuarios((lista) =>
-          lista.map((x) => (x.id === datos.id ? { ...x, activo: !x.activo } : x)),
+          lista.map((x) =>
+            x.id === datos.id ? { ...x, activo: !x.activo } : x,
+          ),
         );
         break;
 
@@ -165,7 +183,9 @@ export function useAccion({
       case "anadir-pedido-fisico":
       case "añadir-pedido-fisico":
         const setDestino =
-          nombre === "anadir-carrito" ? setCarritoCliente : setCarritoTrabajador;
+          nombre === "anadir-carrito"
+            ? setCarritoCliente
+            : setCarritoTrabajador;
         setDestino((lista) => {
           const anterior = lista.find((item) => item.id === datos.id);
           if (anterior)
@@ -174,7 +194,9 @@ export function useAccion({
                 ? { ...item, cantidad: Math.min(item.stock, item.cantidad + 1) }
                 : item,
             );
-          return datos.stock > 0 ? [...lista, { ...datos, cantidad: 1 }] : lista;
+          return datos.stock > 0
+            ? [...lista, { ...datos, cantidad: 1 }]
+            : lista;
         });
         aviso(
           datos.stock > 0

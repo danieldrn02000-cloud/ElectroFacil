@@ -1,4 +1,3 @@
-//if (e.currentTarget.reportValidity()) accion("registrar", datos);
 import { useRef, useState } from "react";
 import { Acceso, Campo } from "../../componentes/componentes.jsx";
 

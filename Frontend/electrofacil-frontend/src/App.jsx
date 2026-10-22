@@ -9,10 +9,6 @@ import{
   vistasCliente, vistasTrabajador, vistasAdministrador
 } from "./app/vistas.js";
 
-//datos de prueba
-// La inicialización de estos módulos está encapsulada en useDatosPrueba.
-
-
 export default function App({ onAccion, informes = [] }) {
   //const parametro = new URLSearchParams(window.location.search).get("rol");
   const parametro = new URLSearchParams(window.location.search).get("rol");

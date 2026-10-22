@@ -1,5 +1,7 @@
 from app.domain.entities.usuario.usuario import Usuario as Entidad
 from app.domain.ports.usuario.usuario_repository import UsuarioRepository as Repository
+from pwdlib import PasswordHash
+
 class Actualizar:
     def __init__(self, repositorio: Repository):
         self.repositorio = repositorio
@@ -13,13 +15,15 @@ class Actualizar:
             raise ValueError("Campo no modificable")
         if any(valor is None and campo not in [] for campo, valor in cambios.items()):
             raise ValueError("El campo no admite null")
+
+        #busca usuario actual:
         actual = self.repositorio.obtener_por_registro(registro)
         if actual is None:
             raise LookupError("Registro no encontrado")
         
-
         datos = vars(actual).copy()
         datos.update(cambios)
+
         if datos['registro'] <= 0:
             raise ValueError('Registro invalido')
         if datos['rol'] not in ('cliente', 'trabajador', 'administrador'):
@@ -28,6 +32,12 @@ class Actualizar:
             raise ValueError('El registro del cliente debe tener ocho digitos')
         if datos['estado'] not in ('activo', 'suspendido', 'baja'):
             raise ValueError('Estado invalido')
+
+        
+        #Generar hash con argon2
+        gestor_password = PasswordHash.recommended()
+        datos['password_hash'] = gestor_password.hash(datos['password_hash'])
+        
         if any(not datos[c].strip() for c in ('nombre', 'apellidos', 'correo', 'password_hash')):
             raise ValueError('Completa los datos del usuario')
         entidad = Entidad(**datos)
