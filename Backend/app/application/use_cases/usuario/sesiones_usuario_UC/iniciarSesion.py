@@ -13,7 +13,7 @@ from app.application.use_cases.usuario.usuario_useCases.ObtenerPorRegistro impor
     ObtenerPorRegistro,
 )
 from app.domain.entities.usuario.sesiones_usuarios import SesionUsuario
-
+from app.application.dto.outputs.sesion.resultado_inicio_sesion import (ResultadoInicioSesion)
 
 class CredencialesInvalidas(Exception):
     pass
@@ -37,7 +37,7 @@ class IniciarSesion:
         usuario_registro: int,
         password: str,
         tipo_sesion: str,
-    ) -> dict:
+    ) -> ResultadoInicioSesion:
         duraciones = {
             "cliente": timedelta(days=30),
             "personal": timedelta(hours=8),
@@ -93,13 +93,17 @@ class IniciarSesion:
             revocado_en=None,
         )
 
-        sesion = self.sesiones.crear(entidad)
+        sesion_guardada = self.sesiones.crear(entidad)
 
+        if sesion_guardada.id is None:
+            raise RuntimeError("La seion guardada no tiene identificador")
+        
         # Resultado interno para el router, no respuesta JSON directa.
-        return {
-            "token": token,
-            "expira_en": expira_en,
-            "sesion_id": sesion.id,
-            "usuario_registro": usuario.registro,
-            "rol": usuario.rol,
-        }
+        return ResultadoInicioSesion(
+            token=token,
+            sesion_id=sesion_guardada.id,
+            usuario_registro=sesion_guardada.usuario_registro,
+            rol = usuario.rol,
+            tipo_sesion= sesion_guardada.tipo_sesion,
+            expira_en=sesion_guardada.expira_en
+        )

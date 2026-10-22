@@ -82,8 +82,8 @@ from app.application.use_cases.usuario.sesiones_usuario_UC.iniciarSesion import 
     IniciarSesion,
     CredencialesInvalidas,
 )
-
-@router.post("/iniciar_sesion")
+from app.application.dto.outputs.sesion.iniciar_sesion_response import IniciarSesionResponse
+@router.post("/iniciar_sesion", response_model=IniciarSesionResponse)
 def iniciar_sesion(
     request: IniciarSesionRequest,
     response: Response,
@@ -112,7 +112,7 @@ def iniciar_sesion(
 #preparamos la cookie:
     opciones_cookie = {
         "key": "sesion",
-        "value": resultado["token"],
+        "value": resultado.token,
         "httponly": True,  #Js no puede leer la cookie
         "secure": False,  # False únicamente en desarrollo local con HTTP.
         "samesite": "lax",
@@ -120,15 +120,16 @@ def iniciar_sesion(
     }
 
     # Cliente y personal: expiración fija.
-    if request.tipo_sesion != "temporal":
-        opciones_cookie["expires"] = resultado["expira_en"]
+    #if resultado.tipo_sesion != "temporal":
+     #opciones_cookie["expires"] = resultado.expira_en
 
     response.set_cookie(**opciones_cookie)
 
     #esto recibe react, no contiene la contraseña, su hash ni el token
-    return {
-        "mensaje": "Sesión iniciada",
-        "usuario_registro": resultado["usuario_registro"],
-        "rol": resultado["rol"],
-        "expira_en": resultado["expira_en"],
-    }
+    return IniciarSesionResponse(
+        mensaje="Sesion iniciada",
+        usuario_registro=resultado.usuario_registro,
+        rol= resultado.rol,
+        tipo_sesion = resultado.tipo_sesion,
+        expira_en = resultado.expira_en
+    )
