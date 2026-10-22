@@ -50,3 +50,15 @@ export const usuariosIniciales = [1, 2].map((id) => ({
   cierra: "—",
   activo: true,
 }));
+
+//movimientos de prueba
+export const movimientosIniciales = [1, 2].map((id) => ({
+  id,
+  evento: "pedido",
+  fecha: "2026-10-13 10:00",
+  fisico: 0,
+  reservado: 2,
+  pedido: id,
+  anterior: 20,
+  actual: 20,
+}));

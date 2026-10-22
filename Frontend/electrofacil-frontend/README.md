@@ -1,5 +1,8 @@
 # ElectroFacil — layouts React
 
+La reorganización de `useAccion`, los datos de prueba y el registro con inicio
+de sesión automático se explica en [README-cambios-inicio-sesion-v3.md](./README-cambios-inicio-sesion-v3.md).
+
 ## Inicio de sesión conectado
 
 El formulario llama a `POST /sesiones_usuarios/iniciar_sesion` y navega solo
@@ -31,7 +34,9 @@ esa infraestructura de producción.
 - `hooks/useNavegacion.js`: historial interno, selección y estado de navegación.
 - `componentes/acceso/`: botón de regreso y opción de sesión temporal compartidos.
 - `styles/acceso.css`: diseño adaptable de las pantallas de acceso.
-- `App.jsx`: conserva el switch; usa la respuesta del backend para el rol y destino.
+- `hooks/useAccion.js`: conserva el switch y coordina registro, login y acciones de demostración.
+- `hooks/useDatosPrueba.js`: inicializa los datos y estados de los módulos de demostración.
+- `App.jsx`: conecta los hooks; usa la respuesta del backend para el rol y destino.
 
 No se almacena el token en localStorage ni en estado de React. La cookie es
 HttpOnly. La sesión visual se conserva en memoria; restaurarla al recargar,

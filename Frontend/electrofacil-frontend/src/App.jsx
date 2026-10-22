@@ -3,19 +3,14 @@ import SideBar from "./componentes/barras/SideBar.jsx";
 import TopBar from "./componentes/barras/TopBar.jsx";
 
 import { useNavegacion } from "./hooks/useNavegacion.js";
-import {accion} from "./hooks/useAccion.js";
+import { useAccion } from "./hooks/useAccion.js";
+import { useDatosPrueba } from "./hooks/useDatosPrueba.js";
 import{
   vistasCliente, vistasTrabajador, vistasAdministrador
 } from "./app/vistas.js";
 
 //datos de prueba
-import {
-  categoriasIniciales,
-  productosIniciales,
-  pedidosIniciales,
-  reembolsosIniciales,
-  usuariosIniciales,
-} from "./mocks/datos.js";
+// La inicialización de estos módulos está encapsulada en useDatosPrueba.
 
 
 export default function App({ onAccion, informes = [] }) {
@@ -32,33 +27,23 @@ export default function App({ onAccion, informes = [] }) {
   } = useNavegacion("Bienvenida");
 
   // Datos de los módulos todavía pendientes de conexión.
-  const [categorias, setCategorias] = useState(categoriasIniciales);
-  const [productos, setProductos] = useState(productosIniciales);
-  const [pedidos, setPedidos] = useState(pedidosIniciales);
-  const [reembolsos, setReembolsos] = useState(reembolsosIniciales);
-  const [usuarios, setUsuarios] = useState(usuariosIniciales);
-  const [usuario, setUsuario] = useState({
-    ...usuariosIniciales[0],
-    apellidos: "",
-  });
-  const [carritoCliente, setCarritoCliente] = useState([]);
-  const [carritoTrabajador, setCarritoTrabajador] = useState([]);
+  const datosPrueba = useDatosPrueba();
+  const {
+    categorias, productos, pedidos, setPedidos, reembolsos, usuarios,
+    carritoCliente, setCarritoCliente, carritoTrabajador, setCarritoTrabajador,
+    movimientos,
+  } = datosPrueba;
 
-  //movimientos de prueba
-  const [movimientos] = useState(
-    [1, 2].map((id) => ({
-      id,
-      evento: "pedido",
-      fecha: "2026-10-13 10:00",
-      fisico: 0,
-      reservado: 2,
-      pedido: id,
-      anterior: 20,
-      actual: 20,
-    })),
-  );
+  // El usuario autenticado es independiente de los datos ficticios.
+  const [usuario, setUsuario] = useState(null);
 
   const aviso = (texto) => setMensaje(texto);
+
+  // Conecta explícitamente las dependencias del coordinador de acciones.
+  const accion = useAccion({
+    onAccion, datosPrueba, setSesion, setUsuario,
+    navegar, aviso, setSeleccion, actualizarPedido,
+  });
 
   //actualizar pedido recibe p y cambios
   function actualizarPedido(p, cambios) {

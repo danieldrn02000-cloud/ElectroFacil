@@ -1,13 +1,16 @@
 //if (e.currentTarget.reportValidity()) accion("registrar", datos);
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Acceso, Campo } from "../../componentes/componentes.jsx";
 
-export default function Registro({ accion, volver }) {
+export default function Registro({ accion, volver, navegar }) {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [cuentaCreada, setCuentaCreada] = useState(false);
+  const enCurso = useRef(false);
 
   async function enviar(e) {
     e.preventDefault();
+    if (enCurso.current || cuentaCreada) return;
 
     const formulario = e.currentTarget;
     const datos = Object.fromEntries(new FormData(formulario));
@@ -26,6 +29,7 @@ export default function Registro({ accion, volver }) {
       return;
     }
 
+    enCurso.current = true;
     setEnviando(true);
 
     //utilizar accion
@@ -38,8 +42,11 @@ export default function Registro({ accion, volver }) {
         password_hash: datos.password,
       });
     } catch (error) {
+      // La cuenta puede existir aunque falle la petición posterior de login.
+      setCuentaCreada(error.cuentaCreada === true);
       setError(error.message || "No se pudo crear la cuenta.");
     } finally {
+      enCurso.current = false;
       setEnviando(false);
     }
   }
@@ -82,9 +89,15 @@ export default function Registro({ accion, volver }) {
           </p>
         )}
 
-        <button type="submit" disabled={enviando}>
-          {enviando ? "Creando cuenta..." : "Crear cuenta"}
-        </button>
+        {cuentaCreada ? (
+          <button type="button" onClick={() => navegar("IniciarSesion", null, true)}>
+            Ir a iniciar sesión
+          </button>
+        ) : (
+          <button type="submit" disabled={enviando}>
+            {enviando ? "Creando cuenta e iniciando sesión..." : "Crear cuenta"}
+          </button>
+        )}
       </form>
     </Acceso>
   );
