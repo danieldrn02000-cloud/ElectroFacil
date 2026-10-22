@@ -23,13 +23,17 @@ export function Campo({ titulo, ...props }) {
 }
 
 //esta funcion recibe la propieda children, que representa el contenido escrito dentro las etiquetas <acceso>
-export function Acceso({ children, onVolver, bloqueoVolver = false }) {
+export function Acceso({ children, onVolver, bloqueoVolver = false, titulo }) {
     return (
     <main className="acceso">
         {/* Marco compartido de acceso, registro e inicio de sesión. */}
         {onVolver && <BotonVolver onVolver={onVolver} disabled={bloqueoVolver} />}
         <Imagen grande texto="imagen de componente electrónico moderno" />
-        <section>{children}</section>
+        <section className={titulo ? "acceso-panel-con-titulo" : undefined}>
+            {/* Título compartido, alineado con el centro del formulario. */}
+            {titulo && <h1 id="titulo-acceso" className="acceso-titulo">{titulo}</h1>}
+            {children}
+        </section>
         </main>
     );
 }

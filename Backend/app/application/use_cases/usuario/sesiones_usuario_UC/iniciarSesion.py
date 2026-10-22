@@ -36,7 +36,7 @@ class IniciarSesion:
         self,
         usuario_registro: int,
         password: str,
-        tipo_sesion: str,
+        tipo_sesion: str | None = None,
     ) -> ResultadoInicioSesion:
         duraciones = {
             "cliente": timedelta(days=30),
@@ -44,7 +44,7 @@ class IniciarSesion:
             "temporal": timedelta(minutes=15),
         }
 
-        if tipo_sesion not in duraciones:
+        if tipo_sesion is not None and tipo_sesion not in duraciones:
             raise ValueError("Tipo de sesión inválido")
 
         #obtiene registro de usuario
@@ -69,6 +69,10 @@ class IniciarSesion:
             raise CredencialesInvalidas(
                 "Registro o contraseña incorrectos"
             )
+
+        # La sesión normal se determina después de autenticar, nunca por la URL.
+        if tipo_sesion is None:
+            tipo_sesion = "cliente" if usuario.rol == "cliente" else "personal"
 
         # Impide que un cliente elija una sesión de personal.
         if (

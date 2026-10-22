@@ -5,4 +5,5 @@ class IniciarSesionRequest(BaseModel):
 
     usuario_registro:int
     password:SecretStr
-    tipo_sesion:str="cliente"
+    # Sin elección explícita, el caso de uso determina el tipo por el rol real.
+    tipo_sesion: str | None = None

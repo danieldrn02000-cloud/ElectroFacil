@@ -2,13 +2,13 @@ import { Acceso, Campo } from "../../componentes/componentes.jsx";
 import OpcionSesionTemporal from "../../componentes/acceso/OpcionSesionTemporal.jsx";
 import { useInicioSesion } from "../../hooks/useInicioSesion.js";
 
-export default function IniciarSesion({ navegar, volver, accion, rol = "cliente" }) {
-  const { error, enviando, enviar } = useInicioSesion(accion, rol);
+export default function IniciarSesion({ navegar, volver, accion }) {
+  const { error, enviando, enviar } = useInicioSesion(accion);
 
   // Presentación del formulario; validación y envío viven en el hook.
   return (
-    <Acceso onVolver={volver} bloqueoVolver={enviando}>
-      <form className="formulario inicio-sesion" onSubmit={enviar} aria-label="Iniciar sesión" aria-busy={enviando}>
+    <Acceso onVolver={volver} bloqueoVolver={enviando} titulo="INICIO DE SESIÓN">
+      <form className="formulario inicio-sesion" onSubmit={enviar} aria-labelledby="titulo-acceso" aria-busy={enviando}>
         <Campo
           name="registro"
           placeholder="Registro"

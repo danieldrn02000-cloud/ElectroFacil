@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 
 // Estado y envío del formulario; la página se ocupa únicamente de presentarlo.
-export function useInicioSesion(accion, rol) {
+export function useInicioSesion(accion) {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const enCurso = useRef(false);
@@ -29,11 +29,8 @@ export function useInicioSesion(accion, rol) {
       await accion("iniciar-sesion", {
         usuario_registro: Number(registro),
         password: String(datos.get("password") ?? ""),
-        tipo_sesion: datos.has("temporal")
-          ? "temporal"
-          : rol === "cliente"
-            ? "cliente"
-            : "personal",
+        // La sesión normal la determina el backend usando el rol autenticado.
+        tipo_sesion: datos.has("temporal") ? "temporal" : undefined,
       });
     } catch (error) {
       setError(error.message || "No se pudo iniciar sesión.");

@@ -20,6 +20,20 @@
   padding: 0;
 }
 
+/* Títulos de registro y login: mismo ancho, eje central y espaciado. */
+.acceso > .acceso-panel-con-titulo {
+  justify-content: flex-start;
+  padding-top: 8px;
+}
+.acceso-titulo {
+  width: 100%;
+  margin: 0 0 44px;
+  text-align: center;
+  font-size: clamp(25px, 2.6vw, 30px);
+  line-height: 1.2;
+  font-weight: normal;
+}
+
 /* Navegación superior independiente del ancho de los paneles. */
 .acceso-volver {
   position: absolute;
@@ -38,7 +52,11 @@
 .acceso .inicio-sesion {
   gap: clamp(24px, 5vh, 46px);
 }
-.acceso .inicio-sesion input:not([type="checkbox"]),
+.acceso .inicio-sesion input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: clamp(64px, 11.5vh, 76px);
+  border-radius: 30px;
+}
 .acceso .inicio-sesion > button {
   width: 100%;
   min-height: clamp(76px, 15vh, 106px);
@@ -97,11 +115,15 @@
 
 /* Registro y menú: conservan la geometría y el eje del panel derecho. */
 .acceso .registro {
-  gap: 16px;
+  gap: 20px;
 }
 .acceso .registro input {
-  min-height: 48px;
-  border-radius: 16px;
+  min-height: 42px;
+  border-radius: 0;
+}
+.acceso .registro > button {
+  min-height: 64px;
+  border-radius: 30px;
 }
 .acceso .menu {
   padding: 0;
@@ -121,6 +143,12 @@
   }
   .acceso .inicio-sesion {
     gap: 24px;
+  }
+  .acceso-titulo {
+    margin-bottom: 28px;
+  }
+  .acceso > .acceso-panel-con-titulo {
+    padding-top: 0;
   }
   .acceso .inicio-sesion > button {
     margin-top: 0;

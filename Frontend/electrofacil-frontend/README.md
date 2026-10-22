@@ -1,5 +1,9 @@
 # ElectroFacil — layouts React
 
+Los títulos, la selección de sesión según el rol, la expiración temporal por inactividad
+y la actualización de contraseñas se detallan en
+[README-ajustes-sesiones-password.md](./README-ajustes-sesiones-password.md).
+
 La reorganización de `useAccion`, los datos de prueba y el registro con inicio
 de sesión automático se explica en [README-cambios-inicio-sesion-v3.md](./README-cambios-inicio-sesion-v3.md).
 
@@ -42,7 +46,10 @@ No se almacena el token en localStorage ni en estado de React. La cookie es
 HttpOnly. La sesión visual se conserva en memoria; restaurarla al recargar,
 conectar la revocación al cierre de sesión y registrar actividad automáticamente
 en todas las operaciones protegidas son tareas posteriores. El caso de uso
-`ActualizarActividad` ya renueva la expiración temporal cuando se invoca.
+`ActualizarActividad` registra la actividad y renueva el vencimiento temporal
+a 15 minutos desde la última actividad válida. Las sesiones normales conservan
+su vencimiento fijo y se asignan desde el rol autenticado:
+cliente, 30 días; trabajador y administrador (personal), 8 horas.
 
 ### Limitación encontrada al preparar una base nueva
 

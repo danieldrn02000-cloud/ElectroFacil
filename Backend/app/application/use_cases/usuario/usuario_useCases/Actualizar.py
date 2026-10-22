@@ -27,18 +27,22 @@ class Actualizar:
         if datos['registro'] <= 0:
             raise ValueError('Registro invalido')
         if datos['rol'] not in ('cliente', 'trabajador', 'administrador'):
-            raise ValueError(datos['apellidos'])
+            raise ValueError('Rol invalido')
         if datos['rol'] == 'cliente' and len(str(datos['registro'])) != 8:
             raise ValueError('El registro del cliente debe tener ocho digitos')
         if datos['estado'] not in ('activo', 'suspendido', 'baja'):
             raise ValueError('Estado invalido')
 
         
-        #Generar hash con argon2
-        gestor_password = PasswordHash.recommended()
-        datos['password_hash'] = gestor_password.hash(datos['password_hash'])
-        
         if any(not datos[c].strip() for c in ('nombre', 'apellidos', 'correo', 'password_hash')):
             raise ValueError('Completa los datos del usuario')
+
+        #Generar hash con argon2
+        # El campo de entrada conserva su nombre actual, pero contiene texto
+        # original. Si no se envía, mantener exactamente el hash recuperado.
+        if 'password_hash' in cambios:
+            gestor_password = PasswordHash.recommended()
+            datos['password_hash'] = gestor_password.hash(cambios['password_hash'])
+
         entidad = Entidad(**datos)
         return self.repositorio.actualizar(entidad, registro)

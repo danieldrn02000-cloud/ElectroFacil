@@ -51,8 +51,8 @@ export default function Registro({ accion, volver, navegar }) {
   }
 
   return (
-    <Acceso onVolver={volver} bloqueoVolver={enviando}>
-      <form className="formulario registro" onSubmit={enviar}>
+    <Acceso onVolver={volver} bloqueoVolver={enviando} titulo="REGISTRO">
+      <form className="formulario registro" onSubmit={enviar} aria-labelledby="titulo-acceso">
         <Campo name="registro" placeholder="Registro" required />
         <Campo name="nombre" placeholder="Nombre" required />
         <Campo name="apellidos" placeholder="Apellido(s)" required />
