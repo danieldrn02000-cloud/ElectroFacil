@@ -6,7 +6,6 @@ export function obtenerMensajeError(contenido, estado, MensajePredeterminado = "
     }
     //se obtiene el detalle del error
     const detail = contenido?.detail;
-    console.log("detail");
   // HTTPException de FastAPI: {"detail": "Mensaje"}
   if (typeof detail === "string") {
     return detail;

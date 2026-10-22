@@ -74,6 +74,7 @@ def revocar_todas(usuario_registro: int, db=Depends(get_db)):
 
 #inicio de sesion:
 from fastapi import Response
+from datetime import timezone
 from app.application.dto.schemas.usuario.iniciar_sesion_request import IniciarSesionRequest
 from app.adapters.outbound.repositories.usuario.postgres_usuario_repository import (
     PostgresRepository as UsuarioPostgresRepository,
@@ -120,8 +121,9 @@ def iniciar_sesion(
     }
 
     # Cliente y personal: expiración fija.
-    #if resultado.tipo_sesion != "temporal":
-     #opciones_cookie["expires"] = resultado.expira_en
+    if resultado.tipo_sesion != "temporal":
+        # PostgreSQL puede devolver otra implementación de tzinfo para UTC.
+        opciones_cookie["expires"] = resultado.expira_en.astimezone(timezone.utc)
 
     response.set_cookie(**opciones_cookie)
 

@@ -13,7 +13,7 @@ import cMisPedidos from "../pages/cliente/MisPedidos.jsx";
 import cMisReembolsos from "../pages/cliente/MisReembolsos.jsx";
 import cPrincipal from "../pages/cliente/Principal.jsx";
 import cProducto from "../pages/cliente/Producto.jsx";
-import cCarrito from "../pages/cliente/Carrito.jsx";
+import cCarrito from "../pages/cliente/carrito.jsx";
 import cPedidoRealizado from "../pages/cliente/pedidoRealizado.jsx";
 
 import tAnadirCategoria from "../pages/trabajador/AnadirCategoria.jsx";
@@ -29,7 +29,7 @@ import tPanel from "../pages/trabajador/Panel.jsx";
 import tPedidos from "../pages/trabajador/Pedidos.jsx";
 import tProducto from "../pages/trabajador/Producto.jsx";
 import tReembolsos from "../pages/trabajador/Reembolsos.jsx";
-import tCarrito from "../pages/trabajador/Carrito.jsx";
+import tCarrito from "../pages/trabajador/carrito.jsx";
 
 import aPanel from "../pages/administrador/Panel.jsx";
 import aUsuarios from "../pages/administrador/Usuarios.jsx";

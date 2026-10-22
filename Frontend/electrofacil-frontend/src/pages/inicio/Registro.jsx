@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Acceso, Campo } from "../../componentes/componentes.jsx";
 
-export default function Registro({ accion }) {
+export default function Registro({ accion, volver }) {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
 
@@ -45,7 +45,7 @@ export default function Registro({ accion }) {
   }
 
   return (
-    <Acceso>
+    <Acceso onVolver={volver} bloqueoVolver={enviando}>
       <form className="formulario registro" onSubmit={enviar}>
         <Campo name="registro" placeholder="Registro" required />
         <Campo name="nombre" placeholder="Nombre" required />

@@ -1,5 +1,52 @@
 # ElectroFacil — layouts React
 
+## Inicio de sesión conectado
+
+El formulario llama a `POST /sesiones_usuarios/iniciar_sesion` y navega solo
+cuando FastAPI confirma la autenticación. El registro también usa el cliente
+HTTP compartido. Los demás módulos continúan utilizando sus datos de demostración.
+
+1. Inicia el backend en el puerto 8000 con `DATABASE_URL` configurada y una base
+   que tenga aplicadas sus migraciones. La cookie actual usa HTTP para desarrollo;
+   en producción debe configurarse `secure=True` y utilizar HTTPS.
+2. Desde esta carpeta ejecuta `npm ci` y `npm run dev`.
+3. Por defecto, las peticiones usan `/api`. El proxy de Vite elimina ese prefijo
+   y reenvía la petición a `http://127.0.0.1:8000`. Esto mantiene la cookie en el
+   mismo sitio que la interfaz, tanto al abrirla por localhost como por 127.0.0.1.
+4. Si necesitas una URL directa, define `VITE_API_URL` en `.env.local`, reinicia
+   Vite y permite el origen exacto del frontend en `CORS_ORIGINS` del backend.
+   Debe incluirse `allow_credentials=True`. Usa nombres de host compatibles para
+   que la política SameSite del navegador permita la cookie.
+
+El proxy de Vite es solo de desarrollo. En producción configura un proxy `/api`
+en el servidor web o la URL y CORS correspondientes. `vite preview` no prepara
+esa infraestructura de producción.
+
+### Responsabilidades
+
+- `services/clienteHttp.js`: conexión, JSON, cookies y errores HTTP comunes.
+- `services/sesiones.js`: contrato de la petición de inicio de sesión.
+- `services/usuarios.js`: contrato de registro, reutilizando el mismo transporte.
+- `hooks/useInicioSesion.js`: validación, error y estado de envío del formulario.
+- `hooks/useNavegacion.js`: historial interno, selección y estado de navegación.
+- `componentes/acceso/`: botón de regreso y opción de sesión temporal compartidos.
+- `styles/acceso.css`: diseño adaptable de las pantallas de acceso.
+- `App.jsx`: conserva el switch; usa la respuesta del backend para el rol y destino.
+
+No se almacena el token en localStorage ni en estado de React. La cookie es
+HttpOnly. La sesión visual se conserva en memoria; restaurarla al recargar,
+conectar la revocación al cierre de sesión y registrar actividad automáticamente
+en todas las operaciones protegidas son tareas posteriores. El caso de uso
+`ActualizarActividad` ya renueva la expiración temporal cuando se invoca.
+
+### Limitación encontrada al preparar una base nueva
+
+La migración histórica `656cbeaa8c05` intenta añadir una restricción de estados
+de texto cuando la columna todavía es booleana. Esto impide ejecutar toda la
+cadena desde una base vacía. No se modificaron las migraciones. La revisión del
+login se realizó con FastAPI y PostgreSQL en una base desechable con las tablas
+de usuario y sesión creadas desde los modelos; no valida la cadena de Alembic.
+
 ## Pantallas añadidas
 
 - `cliente/Carrito.jsx`: cantidades, quitar producto, total, pago virtual/manual y horario de recolección.

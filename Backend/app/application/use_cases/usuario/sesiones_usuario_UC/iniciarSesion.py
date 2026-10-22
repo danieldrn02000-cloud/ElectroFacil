@@ -41,7 +41,7 @@ class IniciarSesion:
         duraciones = {
             "cliente": timedelta(days=30),
             "personal": timedelta(hours=8),
-            "temporal": timedelta(minutes=30),
+            "temporal": timedelta(minutes=15),
         }
 
         if tipo_sesion not in duraciones:
@@ -72,7 +72,7 @@ class IniciarSesion:
 
         # Impide que un cliente elija una sesión de personal.
         if (
-            usuario.rol == "cliente" and tipo_sesion != "cliente"
+            usuario.rol == "cliente" and tipo_sesion == "personal"
         ) or (
             usuario.rol != "cliente" and tipo_sesion == "cliente"
         ):

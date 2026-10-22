@@ -1,35 +1,43 @@
 import { Acceso, Campo } from "../../componentes/componentes.jsx";
-export default function IniciarSesion({ navegar, accion }) {
-    return (
-        <Acceso>
-            <form
-                className="formulario"
-                onSubmit={(e) => {
-                e.preventDefault();
-                    accion(
-                        "iniciar-sesion",
-                        Object.fromEntries(new FormData(e.currentTarget)),
-                    );
-                }}
-            >
-                <Campo
-                    name="registro"
-                    placeholder="Registro"
-                    required
-                    autoComplete="username"
-                />
-                <Campo
-                    name="password"
-                    placeholder="Contraseña"
-                    type="password"
-                    required
-                    autoComplete="current-password"
-                />
-                <button>INICIAR SESIÓN</button>
-            </form>
-        <button className="enlace" onClick={() => navegar("Registro")}>
-            ¿Aún no crear tu cuenta? ¡Registrate!
+import OpcionSesionTemporal from "../../componentes/acceso/OpcionSesionTemporal.jsx";
+import { useInicioSesion } from "../../hooks/useInicioSesion.js";
+
+export default function IniciarSesion({ navegar, volver, accion, rol = "cliente" }) {
+  const { error, enviando, enviar } = useInicioSesion(accion, rol);
+
+  // Presentación del formulario; validación y envío viven en el hook.
+  return (
+    <Acceso onVolver={volver} bloqueoVolver={enviando}>
+      <form className="formulario inicio-sesion" onSubmit={enviar} aria-label="Iniciar sesión" aria-busy={enviando}>
+        <Campo
+          name="registro"
+          placeholder="Registro"
+          inputMode="numeric"
+          required
+          autoComplete="username"
+          disabled={enviando}
+        />
+        <Campo
+          name="password"
+          placeholder="Contraseña"
+          type="password"
+          required
+          autoComplete="current-password"
+          disabled={enviando}
+        />
+
+        <OpcionSesionTemporal disabled={enviando} />
+
+        {error && <p className="error-formulario" role="alert">{error}</p>}
+        <button type="submit" disabled={enviando}>
+          {enviando ? "INICIANDO SESIÓN..." : "INICIAR SESIÓN"}
         </button>
+      </form>
+
+      {/* Enlace secundario centrado con el mismo ancho del formulario. */}
+      <button type="button" className="enlace acceso-registro" onClick={() => navegar("Registro")} disabled={enviando}>
+        ¿No tienes cuenta aún? Crea una
+      </button>
     </Acceso>
-    );
+  );
 }

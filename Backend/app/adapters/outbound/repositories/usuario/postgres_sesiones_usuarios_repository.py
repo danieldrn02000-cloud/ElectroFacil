@@ -61,6 +61,7 @@ class PostgresRepository(Repositorio):
         if modelo is None:
             return None
         modelo.ultima_actividad_en = entidad.ultima_actividad_en
+        modelo.expira_en = entidad.expira_en
         modelo.revocado_en = entidad.revocado_en
         try:
             self.db.commit()

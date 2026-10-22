@@ -1,4 +1,4 @@
-
+import BotonVolver from "./acceso/BotonVolver.jsx";
 export function Imagen({ src, texto = "imagen del producto", grande = false }) {
     return src ? (
     <img
@@ -23,9 +23,11 @@ export function Campo({ titulo, ...props }) {
 }
 
 //esta funcion recibe la propieda children, que representa el contenido escrito dentro las etiquetas <acceso>
-export function Acceso({ children }) {
+export function Acceso({ children, onVolver, bloqueoVolver = false }) {
     return (
     <main className="acceso">
+        {/* Marco compartido de acceso, registro e inicio de sesión. */}
+        {onVolver && <BotonVolver onVolver={onVolver} disabled={bloqueoVolver} />}
         <Imagen grande texto="imagen de componente electrónico moderno" />
         <section>{children}</section>
         </main>

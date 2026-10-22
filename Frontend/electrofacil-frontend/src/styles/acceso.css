@@ -1,0 +1,131 @@
+/* Marco de acceso: márgenes equilibrados y dos paneles alineados. */
+.acceso {
+  position: relative;
+  width: min(100%, 1360px);
+  margin: 0 auto;
+  padding: 64px clamp(24px, 6vw, 80px) 56px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: stretch;
+}
+.acceso > .imagen.grande {
+  min-height: max(500px, calc(100svh - 120px));
+  border-radius: 30px;
+  padding: 36px;
+  font-size: clamp(26px, 3.5vw, 44px);
+  line-height: 1.35;
+}
+.acceso > section {
+  min-width: 0;
+  padding: 0;
+}
+
+/* Navegación superior independiente del ancho de los paneles. */
+.acceso-volver {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+
+/* Formulario de inicio: controles del mismo ancho y texto centrado. */
+.acceso .inicio-sesion {
+  gap: clamp(24px, 5vh, 46px);
+}
+.acceso .inicio-sesion input:not([type="checkbox"]),
+.acceso .inicio-sesion > button {
+  width: 100%;
+  min-height: clamp(76px, 15vh, 106px);
+  border-radius: 30px;
+}
+.acceso .inicio-sesion > button {
+  margin-top: -24px;
+}
+.sesion-temporal {
+  text-align: center;
+  line-height: 1.45;
+}
+.sesion-temporal p {
+  margin: 0 0 4px;
+}
+.sesion-temporal label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: clamp(16px, 1.8vw, 21px);
+}
+.acceso .sesion-temporal input[type="checkbox"] {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  accent-color: #000;
+  cursor: pointer;
+}
+.sesion-temporal small {
+  display: block;
+  margin-top: 6px;
+  color: #454d54;
+}
+.acceso-registro {
+  width: 100%;
+  margin-top: 8px;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  line-height: 1.4;
+  font-size: clamp(16px, 1.8vw, 21px);
+}
+.error-formulario {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #a32222;
+  border-radius: 8px;
+  color: #8b1616;
+  background: #fff5f5;
+  overflow-wrap: anywhere;
+}
+
+/* Registro y menú: conservan la geometría y el eje del panel derecho. */
+.acceso .registro {
+  gap: 16px;
+}
+.acceso .registro input {
+  min-height: 48px;
+  border-radius: 16px;
+}
+.acceso .menu {
+  padding: 0;
+}
+
+/* Pantallas pequeñas: una columna, sin desbordamiento horizontal. */
+@media (max-width: 700px) {
+  .acceso {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 64px 24px 32px;
+    gap: 28px;
+  }
+  .acceso > .imagen.grande {
+    min-height: 180px;
+    padding: 24px;
+    font-size: 26px;
+  }
+  .acceso .inicio-sesion {
+    gap: 24px;
+  }
+  .acceso .inicio-sesion > button {
+    margin-top: 0;
+  }
+  .sesion-temporal label {
+    font-size: 17px;
+  }
+}

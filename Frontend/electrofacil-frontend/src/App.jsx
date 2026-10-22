@@ -2,7 +2,9 @@ import { useState } from "react";
 import SideBar from "./componentes/barras/SideBar.jsx";
 import TopBar from "./componentes/barras/TopBar.jsx";
 
-import { registrarCliente } from "./services/usuarios.js";"./services/usuarios.js"
+import { registrarCliente } from "./services/usuarios.js";
+import { iniciarSesion } from "./services/sesiones.js";
+import { useNavegacion } from "./hooks/useNavegacion.js";
 import{
   vistasCliente, vistasTrabajador, vistasAdministrador
 } from "./app/vistas.js";
@@ -20,18 +22,17 @@ import {
 export default function App({ onAccion, informes = [] }) {
   //const parametro = new URLSearchParams(window.location.search).get("rol");
   const parametro = new URLSearchParams(window.location.search).get("rol");
-  const rol = ["trabajador", "administrador"].includes(parametro) ? parametro : "cliente";
+  const rolAcceso = ["trabajador", "administrador"].includes(parametro) ? parametro : "cliente";
+  const [sesion, setSesion] = useState(null);
+  const rol = sesion?.rol ?? rolAcceso;
 
-  //gestor de paginas, si es cliente se manda a acceso
-  //cambiar mas adelante a que si el usuario tiene sesion se mande directamente a principal
-  const [pagina, setPagina] = useState(
-    rol === "cliente" ? "Acceso" : "Panel", 
-  );
+  // Navegación y estado visual; la sesión real determina el rol tras autenticar.
+  const {
+    pagina, seleccion, setSeleccion, abierta, setAbierta,
+    busqueda, setBusqueda, mensaje, setMensaje, navegar, volver,
+  } = useNavegacion("Acceso");
 
-  //estados de información
-  const [seleccion, setSeleccion] = useState(null);
-  const [abierta, setAbierta] = useState(true);
-  const [busqueda, setBusqueda] = useState("");
+  // Datos de los módulos todavía pendientes de conexión.
   const [categorias, setCategorias] = useState(categoriasIniciales);
   const [productos, setProductos] = useState(productosIniciales);
   const [pedidos, setPedidos] = useState(pedidosIniciales);
@@ -43,7 +44,6 @@ export default function App({ onAccion, informes = [] }) {
   });
   const [carritoCliente, setCarritoCliente] = useState([]);
   const [carritoTrabajador, setCarritoTrabajador] = useState([]);
-  const [mensaje, setMensaje] = useState("");
 
   //movimientos de prueba
   const [movimientos] = useState(
@@ -60,19 +60,6 @@ export default function App({ onAccion, informes = [] }) {
   );
 
   const aviso = (texto) => setMensaje(texto);
-
-  //navegar tiene dos parametros: destino y dato(que es opcional)
-  function navegar(destino, dato = null) {
-    //se vacian mensaje y busqueda
-    setMensaje("");
-    setBusqueda("");
-
-    //si hay dato se selecciona, por ejemplo un producto o categoria
-    setSeleccion(dato);
-    //Pagina toma el valor de destino
-    setPagina(destino);
-    setAbierta(destino !== "Categoria");
-  }
 
   //actualizar pedido recibe p y cambios
   function actualizarPedido(p, cambios) {
@@ -146,22 +133,26 @@ export default function App({ onAccion, informes = [] }) {
       try {
         await onAccion(nombre, datos);
       } catch(error) {
-        if(nombre === "registrar") throw error;
+        if (nombre === "registrar" || nombre === "iniciar-sesion") throw error;
         aviso("No se pudo completar la operación");
       }
       return;
     }
 
     switch (nombre) {
-      case "iniciar-sesion":
-        setUsuario({ ...usuario, registro: datos.registro });
-        navegar("Principal");
+      // Autenticación: espera confirmación del backend antes de navegar.
+      case "iniciar-sesion": {
+        const resultado = await iniciarSesion(datos);
+        setSesion(resultado);
+        setUsuario({ registro: resultado.usuario_registro, rol: resultado.rol });
+        navegar(resultado.rol === "cliente" ? "Principal" : "Panel", null, true);
         break;
+      }
 
       case "registrar":
           await registrarCliente(datos);
-          navegar("Principal");
-          aviso("Cuenta creada!")
+          navegar("IniciarSesion", null, true);
+          aviso("Cuenta creada. Ya puedes iniciar sesión.");
         break;
 
       case "cerrar-sesion":
@@ -311,6 +302,7 @@ export default function App({ onAccion, informes = [] }) {
   const props = {
     rol,
     navegar,
+    volver,
     accion,
     seleccion,
     productos,
