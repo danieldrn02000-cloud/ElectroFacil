@@ -15,14 +15,18 @@ export async function peticion(ruta, opciones = {}, mensajeError) {
       },
     });
   } catch {
-    throw new Error("No se pudo conectar con el servidor. Inténtalo nuevamente.");
+    throw new Error(
+      "No se pudo conectar con el servidor. Inténtalo nuevamente.",
+    );
   }
 
   // El token permanece en la cookie HttpOnly; no se lee ni guarda en JavaScript.
   if (respuesta.status === 204) return null;
-  const contenido = await respuesta.json().catch(() => null);
+  const contenido = await respuesta.json().catch(() => null);//convertir de json a js
   if (!respuesta.ok) {
-    throw new Error(obtenerMensajeError(contenido, respuesta.status, mensajeError));
+    throw new Error(
+      obtenerMensajeError(contenido, respuesta.status, mensajeError),
+    );
   }
   return contenido;
 }

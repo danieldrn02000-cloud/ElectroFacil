@@ -28,7 +28,7 @@ export default function Registro({ accion, volver }) {
 
     setEnviando(true);
 
-    //
+    //utilizar accion
     try {
       await accion("registrar", {
         registro: Number(datos.registro),

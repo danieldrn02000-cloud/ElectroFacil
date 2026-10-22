@@ -7,7 +7,7 @@ export default function TopBar({ rol, navegar, buscar }) {
         <button
             onClick={() => navegar(rol === "cliente" ? "Principal" : "Panel")}
         >
-            ElectroFacil
+            Panel Principal
         </button>
         <form
             className="busqueda"

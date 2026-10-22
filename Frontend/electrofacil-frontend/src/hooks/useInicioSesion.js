@@ -14,7 +14,11 @@ export function useInicioSesion(accion, rol) {
     setError("");
 
     // El registro del personal no está sujeto a los ocho dígitos del cliente.
-    if (!/^[0-9]+$/.test(registro) || !Number.isSafeInteger(Number(registro)) || Number(registro) <= 0) {
+    if (
+      !/^[0-9]+$/.test(registro) ||
+      !Number.isSafeInteger(Number(registro)) ||
+      Number(registro) <= 0
+    ) {
       setError("Introduce un registro válido, formado únicamente por números.");
       return;
     }
@@ -27,7 +31,9 @@ export function useInicioSesion(accion, rol) {
         password: String(datos.get("password") ?? ""),
         tipo_sesion: datos.has("temporal")
           ? "temporal"
-          : rol === "cliente" ? "cliente" : "personal",
+          : rol === "cliente"
+            ? "cliente"
+            : "personal",
       });
     } catch (error) {
       setError(error.message || "No se pudo iniciar sesión.");

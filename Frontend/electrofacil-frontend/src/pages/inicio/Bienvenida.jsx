@@ -1,8 +1,8 @@
 
 import { Acceso } from "../../componentes/componentes.jsx";
-export default function Bienvenida({ navegar, volver }) {
+export default function Bienvenida({ navegar }) {
   return (
-    <Acceso onVolver={volver}>
+    <Acceso >
       <h1>Bienvenido!</h1>
       <h2>¿Qué es ElectroFacil?</h2>
       <p>
