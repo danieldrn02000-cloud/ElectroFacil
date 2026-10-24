@@ -1,4 +1,4 @@
-import { iniciarSesion } from "../services/sesiones.js";
+import { cerrarMiSesion, iniciarSesion } from "../services/sesiones.js";
 import { registrarCliente } from "../services/usuarios.js";
 
 // Dependencias de aplicación: el archivo no accede a variables globales de App.
@@ -81,7 +81,14 @@ export function useAccion({
       }
 
       case "cerrar-sesion":
-        navegar("Acceso");
+        try {
+          await cerrarMiSesion();
+          setSesion(null);
+          setUsuario(null);
+          navegar("Acceso", null, true);
+        } catch (error) {
+          aviso(error.message || "No se pudo cerrar la sesión.");
+        }
         break;
 
       case "guardar-categoria": {

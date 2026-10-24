@@ -1,26 +1,30 @@
-import { useState } from "react";
 import SideBar from "./componentes/barras/SideBar.jsx";
 import TopBar from "./componentes/barras/TopBar.jsx";
+import PaginaNoDisponible from "./componentes/PaginaNoDisponible.jsx";
 
 import { useNavegacion } from "./hooks/useNavegacion.js";
 import { useAccion } from "./hooks/useAccion.js";
 import { useDatosPrueba } from "./hooks/useDatosPrueba.js";
+import { useSesionAutenticada } from "./hooks/useSesionAutenticada.js";
+import { esPaginaPublica, requiereSeleccion, resolverSeleccion } from "./app/rutas.js";
 import{
   vistasCliente, vistasTrabajador, vistasAdministrador
 } from "./app/vistas.js";
 
 export default function App({ onAccion, informes = [] }) {
   //const parametro = new URLSearchParams(window.location.search).get("rol");
-  const parametro = new URLSearchParams(window.location.search).get("rol");
-  const rolAcceso = ["trabajador", "administrador"].includes(parametro) ? parametro : "cliente";
-  const [sesion, setSesion] = useState(null);
-  const rol = sesion?.rol ?? rolAcceso;
+  // La URL selecciona pantallas, pero únicamente el backend determina el rol.
 
   // Navegación y estado visual; la sesión real determina el rol tras autenticar.
   const {
-    pagina, seleccion, setSeleccion, abierta, setAbierta,
+    pagina, seleccion: seleccionHistorial, idSeleccion, setSeleccion, abierta, setAbierta,
     busqueda, setBusqueda, mensaje, setMensaje, navegar, volver,
   } = useNavegacion("Bienvenida");
+  const {
+    sesion, setSesion, usuario, setUsuario,
+    restaurando, errorRestauracion, redirigiendo, invalidarSesion,
+  } = useSesionAutenticada(pagina, navegar);
+  const rol = sesion?.rol ?? "cliente";
 
   // Datos de los módulos todavía pendientes de conexión.
   const datosPrueba = useDatosPrueba();
@@ -29,9 +33,10 @@ export default function App({ onAccion, informes = [] }) {
     carritoCliente, setCarritoCliente, carritoTrabajador, setCarritoTrabajador,
     movimientos,
   } = datosPrueba;
+  const seleccion = resolverSeleccion({ pagina, seleccion: seleccionHistorial, idSeleccion }, datosPrueba);
 
   // El usuario autenticado es independiente de los datos ficticios.
-  const [usuario, setUsuario] = useState(null);
+  // Su estado y restauración están encapsulados en useSesionAutenticada.
 
   const aviso = (texto) => setMensaje(texto);
 
@@ -109,9 +114,7 @@ export default function App({ onAccion, informes = [] }) {
 
   //Configuracion de pantallas:
   //Arreglo de acceso
-  const acceso = ["Bienvenida", "Acceso", "IniciarSesion", "Registro"].includes(
-    pagina,
-  );
+  const acceso = esPaginaPublica(pagina);
   //asignacion de vistas segun rol
   const vistas = rol === "cliente" ? vistasCliente : {
           ...vistasCliente,
@@ -121,11 +124,12 @@ export default function App({ onAccion, informes = [] }) {
 
   //Vista es la etiqueta que se usa y se asgina segun la pagina
   //React toma el nombre de la vista
-  const Vista = vistas[pagina];
+  const Vista = (requiereSeleccion(pagina) && !seleccion ? null : vistas[pagina]) ?? PaginaNoDisponible;
   const props = {
     rol,
     navegar,
     volver,
+    invalidarSesion,
     accion,
     seleccion,
     productos,
@@ -142,6 +146,10 @@ export default function App({ onAccion, informes = [] }) {
     quitar,
     confirmar: confirmarPedido,
   };
+
+  // Conservar la dirección mientras se valida la cookie; no mostrar datos privados antes.
+  if (restaurando || redirigiendo) return <p role="status">Comprobando tu sesión...</p>;
+  if (errorRestauracion) return <p role="alert">No se pudo comprobar tu sesión. Revisa la conexión y recarga esta página.</p>;
 
   return (
     <>

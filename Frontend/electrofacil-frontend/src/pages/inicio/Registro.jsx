@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Acceso, Campo } from "../../componentes/componentes.jsx";
+import { validarRegistroCliente } from "../../utils/validarRegistroCliente.js";
 
 export default function Registro({ accion, volver, navegar }) {
   const [error, setError] = useState("");
@@ -16,6 +17,12 @@ export default function Registro({ accion, volver, navegar }) {
     setError("");
 
     //validacion de datos
+    const errorDatos = validarRegistroCliente(datos);
+    if (errorDatos) {
+      setError(errorDatos);
+      return;
+    }
+
     if (datos.password.length < 8 || !/\p{L}/u.test(datos.password) || !/[0-9]/.test(datos.password)) {
       setError(
         "La contraseña debe tener al menos 8 caracteres, al menos un numero y una letra",
@@ -35,8 +42,8 @@ export default function Registro({ accion, volver, navegar }) {
     try {
       await accion("registrar", {
         registro: Number(datos.registro),
-        nombre: datos.nombre.trim(),
-        apellidos: datos.apellidos.trim(),
+        nombre: datos.nombre.trim().normalize("NFC"),
+        apellidos: datos.apellidos.trim().normalize("NFC"),
         correo: datos.correo.trim(),
         password_hash: datos.password,
       });
@@ -51,9 +58,9 @@ export default function Registro({ accion, volver, navegar }) {
   }
 
   return (
-    <Acceso onVolver={volver} bloqueoVolver={enviando} titulo="REGISTRO">
-      <form className="formulario registro" onSubmit={enviar} aria-labelledby="titulo-acceso">
-        <Campo name="registro" placeholder="Registro" required />
+    <Acceso titulo="REGISTRO" onVolver={volver} bloqueoVolver={enviando}>
+      <form className="formulario registro" onSubmit={enviar} aria-labelledby="titulo-acceso" noValidate>
+        <Campo name="registro" placeholder="Registro" inputMode="numeric" required />
         <Campo name="nombre" placeholder="Nombre" required />
         <Campo name="apellidos" placeholder="Apellido(s)" required />
 

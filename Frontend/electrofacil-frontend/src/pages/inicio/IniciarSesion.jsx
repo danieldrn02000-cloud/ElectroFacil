@@ -8,7 +8,7 @@ export default function IniciarSesion({ navegar, volver, accion }) {
 
   // Presentación del formulario; validación y envío viven en el hook.
   return (
-    <Acceso onVolver={volver} bloqueoVolver={enviando} titulo="INICIO DE SESIÓN">
+    <Acceso titulo="INICIO DE SESIÓN" onVolver={volver} bloqueoVolver={enviando}>
       <form className="formulario inicio-sesion" onSubmit={enviar} aria-labelledby="titulo-acceso" aria-busy={enviando}>
         <Campo
           name="registro"

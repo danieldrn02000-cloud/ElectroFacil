@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { obtenerMiSesion } from "../services/sesiones.js";
 
-export function useMiSesion() {
+export function useMiSesion(invalidarSesion) {
   // Estado de consulta independiente de la página y de los datos de demostración.
   const [perfil, setPerfil] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -19,14 +19,17 @@ export function useMiSesion() {
         if (!controlador.signal.aborted) setPerfil(datos);
       })
       .catch((fallo) => {
-        if (!controlador.signal.aborted) setError(fallo);
+        if (!controlador.signal.aborted) {
+          setError(fallo);
+          if (fallo.status === 401) invalidarSesion?.();
+        }
       })
       .finally(() => {
         if (!controlador.signal.aborted) setCargando(false);
       });
 
     return () => controlador.abort();
-  }, [revision]);
+  }, [revision, invalidarSesion]);
 
   function reintentar() {
     setCargando(true);

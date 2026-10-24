@@ -13,6 +13,7 @@ import cMisPedidos from "../pages/cliente/MisPedidos.jsx";
 import cMisReembolsos from "../pages/cliente/MisReembolsos.jsx";
 import cPrincipal from "../pages/cliente/Principal.jsx";
 import cProducto from "../pages/cliente/Producto.jsx";
+import cProductos from "../pages/cliente/Productos.jsx";
 import cCarrito from "../pages/cliente/carrito.jsx";
 import cPedidoRealizado from "../pages/cliente/pedidoRealizado.jsx";
 
@@ -48,6 +49,7 @@ export const vistasCliente = {
   MisReembolsos: cMisReembolsos,
   Principal: cPrincipal,
   Producto: cProducto,
+  Productos: cProductos,
   Carrito: cCarrito,
   PedidoRealizado: cPedidoRealizado,
 };

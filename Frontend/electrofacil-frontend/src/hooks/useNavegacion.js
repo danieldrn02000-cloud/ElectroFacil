@@ -1,36 +1,65 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { crearDireccion, leerRuta } from "../app/rutas.js";
 
 // Navegación interna con historial, conservando el sistema de vistas y switch.
 export function useNavegacion(inicial = "Acceso") {
-  const [pagina, setPagina] = useState(inicial);
-  const [seleccion, setSeleccion] = useState(null);
+  const [ruta, setRuta] = useState(() => leerRuta(inicial));
   const [abierta, setAbierta] = useState(true);
-  const [busqueda, setBusqueda] = useState("");
   const [mensaje, setMensaje] = useState("");
-  const historial = useRef([]);
 
-  function mostrar(destino, dato) {
+  // Historial nativo: Atrás y Adelante del navegador actualizan la vista de React.
+  useEffect(() => {
+    if (window.location.pathname === "/") {
+      window.history.replaceState(window.history.state, "", `/${inicial}${window.location.search}`);
+    }
+    function alCambiarHistorial() {
+      const actual = leerRuta(inicial);
+      setRuta(actual);
+      setMensaje("");
+      setAbierta(actual.pagina !== "Categoria");
+    }
+    window.addEventListener("popstate", alCambiarHistorial);
+    return () => window.removeEventListener("popstate", alCambiarHistorial);
+  }, [inicial]);
+
+  const navegar = useCallback((destino, dato = null, reemplazar = false) => {
+    const { pagina, url } = crearDireccion(destino, dato);
+    // Solo datos visuales en history.state: nunca cookies, contraseñas ni roles.
+    const estado = { ...window.history.state, electrofacil: { pagina, seleccion: dato } };
+    if (reemplazar || window.location.pathname + window.location.search === url) {
+      window.history.replaceState(estado, "", url);
+    } else {
+      window.history.pushState(estado, "", url);
+    }
+    setRuta(leerRuta(inicial));
     setMensaje("");
-    setBusqueda("");
-    setSeleccion(dato);
-    setPagina(destino);
-    setAbierta(destino !== "Categoria");
+    setAbierta(pagina !== "Categoria");
+  }, [inicial]);
+
+  // Las actualizaciones del detalle y la búsqueda conservan su entrada de historial.
+  function setSeleccion(dato) {
+    const actual = leerRuta(inicial);
+    const { url } = crearDireccion(actual.pagina, dato, actual.busqueda);
+    window.history.replaceState({ ...window.history.state, electrofacil: { pagina: actual.pagina, seleccion: dato } }, "", url);
+    setRuta(leerRuta(inicial));
   }
 
-  function navegar(destino, dato = null, reemplazar = false) {
-    const paginaDestino = destino === "carrito" ? "Carrito" : destino;
-    if (reemplazar) historial.current = [];
-    else if (paginaDestino !== pagina) historial.current.push({ pagina, seleccion });
-    mostrar(paginaDestino, dato);
+  function setBusqueda(texto) {
+    const url = new URL(window.location.href);
+    if (texto) url.searchParams.set("buscar", texto);
+    else url.searchParams.delete("buscar");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
+    setRuta(leerRuta(inicial));
   }
 
-  function volver() {
-    const anterior = historial.current.pop();
-    mostrar(anterior?.pagina ?? (pagina === "Acceso" ? "Bienvenida" : "Acceso"), anterior?.seleccion ?? null);
-  }
+  // El botón de la interfaz usa el mismo historial que Atrás del navegador.
+  const volver = useCallback(() => {
+    if (window.history.length > 1) window.history.back();
+    else navegar(leerRuta(inicial).pagina === "Acceso" ? "Bienvenida" : "Acceso", null, true);
+  }, [inicial, navegar]);
 
   return {
-    pagina, seleccion, setSeleccion, abierta, setAbierta,
-    busqueda, setBusqueda, mensaje, setMensaje, navegar, volver,
+    ...ruta, setSeleccion, abierta, setAbierta,
+    setBusqueda, mensaje, setMensaje, navegar, volver,
   };
 }
