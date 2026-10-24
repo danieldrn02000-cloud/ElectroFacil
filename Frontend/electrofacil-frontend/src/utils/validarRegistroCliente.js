@@ -25,10 +25,20 @@ export function validarRegistroCliente(datos, anioActual = new Date().getFullYea
 
   // Dominio exacto: no aceptar @ceti.mx.otro-dominio ni texto que solo contenga ceti.mx.
   const correo = String(datos.correo ?? "").trim();
+  /*  /.../ delimita una expresion regular de JavaScript
+  ^ inicio del texto
+  [^@\s]: un caracter que no sea @ ni un espacio en blanco 
+  +@ceti: que contenga ese texto y que tenga un punto mx
+  $ es el final del texto
+  i = ignorar diferencias entre mayusculas y minusculas
+  test devuelve true si el texto cumple el patro y false si no
+  */
   if (!/^[^@\s]+@ceti\.mx$/i.test(correo)) {
     return "Ingresa un correo institucional que termine en @ceti.mx.";
   }
+
   // Comprobar el registro completo en el identificador, no en el dominio.
+  //recorre arreglo y rompe hasta que sale @
   if (!correo.split("@")[0].includes(registro)) {
     return "El correo institucional debe incluir tu número de registro.";
   }

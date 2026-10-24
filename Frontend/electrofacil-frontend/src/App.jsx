@@ -26,13 +26,6 @@ export default function App({ onAccion, informes = [] }) {
   } = useSesionAutenticada(pagina, navegar);
   const rol = sesion?.rol ?? "cliente";
 
-  // Datos de los módulos todavía pendientes de conexión.
-  const datosPrueba = useDatosPrueba();
-  const {
-    categorias, productos, pedidos, setPedidos, reembolsos, usuarios,
-    carritoCliente, setCarritoCliente, carritoTrabajador, setCarritoTrabajador,
-    movimientos,
-  } = datosPrueba;
   const seleccion = resolverSeleccion({ pagina, seleccion: seleccionHistorial, idSeleccion }, datosPrueba);
 
   // El usuario autenticado es independiente de los datos ficticios.

@@ -6,15 +6,17 @@ const PAGINAS = [
   "Inventario", "AnadirCategoria", "AnadirProducto", "FinalizarPedido", "Historial",
   "Informes", "Usuarios",
 ];
+//recorre cada arreglo de paginas y transforma cada nombre en un par como: "principal":"Principal", "misesion":"MiSesion"
 const POR_NOMBRE = new Map(PAGINAS.map((pagina) => [pagina.toLowerCase(), pagina]));
+//clasificacion de paginas:
 const PUBLICAS = new Set(["Bienvenida", "Acceso", "IniciarSesion", "Registro"]);
 const CON_ID = new Set([
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso",
   "AnadirCategoria", "AnadirProducto", "FinalizarPedido",
-]);
+]); //permiten un identificador
 const CON_SELECCION = new Set([
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso", "FinalizarPedido",
-]);
+]); //necesitan un objeto seleccionado para funcionar
 
 export const esPaginaPublica = (pagina) => PUBLICAS.has(pagina);
 export const requiereSeleccion = (pagina) => CON_SELECCION.has(pagina);
@@ -22,14 +24,34 @@ export const requiereSeleccion = (pagina) => CON_SELECCION.has(pagina);
 // Interpretar la URL: admite mayúsculas/minúsculas y evita rutas desconocidas.
 export function leerRuta(inicial = "Bienvenida") {
   try {
-    const partes = window.location.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+    const partes = window.location.pathname //obtiene el caminio, sin dominio ni consulta
+      .split("/") //lo divide, por ejemplo "" "Producto" "1"
+      .filter(Boolean) //elimina elementos vacios
+      .map(decodeURIComponent);   //interpreta caracteres decodificados en la URL
+    
+    //obtiene el nombre de la pagina
     const pagina = partes.length === 0 ? inicial : POR_NOMBRE.get(partes[0].toLowerCase());
-    if (!pagina || partes.length > 2 || (partes.length === 2 && !CON_ID.has(pagina))) {
-      return { pagina: "NoEncontrada", seleccion: null, idSeleccion: null, busqueda: "" };
+    if (
+      !pagina ||
+      partes.length > 2 ||
+      (partes.length === 2 && !CON_ID.has(pagina))
+    ) {
+      return {
+        pagina: "NoEncontrada",
+        seleccion: null,
+        idSeleccion: null,
+        busqueda: "",
+      };
     }
+    //obtiene id de seleccion, si no hay no lo pone
     const idSeleccion = partes[1] ?? null;
+
+    //history.state permite asociar datos a una entrada del historial. Ahi guardamos la seleccion visual de esa pantalla
     const guardado = window.history.state?.electrofacil;
-    const coincide = guardado?.pagina === pagina && String(guardado.seleccion?.id ?? "") === (idSeleccion ?? "");
+    //exige que esa seleccion correposponda a la misma pagina y el mismo ID
+    const coincide =
+      guardado?.pagina === pagina &&
+      String(guardado.seleccion?.id ?? "") === (idSeleccion ?? "");
     return {
       pagina,
       idSeleccion,
@@ -37,15 +59,22 @@ export function leerRuta(inicial = "Bienvenida") {
       busqueda: new URLSearchParams(window.location.search).get("buscar") ?? "",
     };
   } catch {
-    return { pagina: "NoEncontrada", seleccion: null, idSeleccion: null, busqueda: "" };
+    return {
+      pagina: "NoEncontrada",
+      seleccion: null,
+      idSeleccion: null,
+      busqueda: "",
+    };
   }
 }
 
 // Construir direcciones con identificadores para poder recargar pantallas de detalle.
 export function crearDireccion(destino, dato = null, busqueda = "") {
+  //obtiene la pagina, si no manda a la pagina de no encontrada
   const pagina = POR_NOMBRE.get(destino.toLowerCase()) ?? "NoEncontrada";
-  const id = CON_ID.has(pagina) && dato?.id != null ? `/${encodeURIComponent(dato.id)}` : "";
-  const consulta = busqueda ? `?${new URLSearchParams({ buscar: busqueda })}` : "";
+  //obtiene id
+  const id = CON_ID.has(pagina) && dato?.id != null? `/${encodeURIComponent(dato.id)}` : "";
+  const consulta = busqueda ? `?${new URLSearchParams({ buscar: busqueda })}`: "";
   return { pagina, url: `/${pagina}${id}${consulta}` };
 }
 
@@ -54,10 +83,16 @@ export function resolverSeleccion({ pagina, seleccion, idSeleccion }, datos) {
   if (seleccion) return seleccion;
   if (idSeleccion === null) return null;
   const colecciones = {
-    Categoria: datos.categorias, AnadirCategoria: datos.categorias,
-    Producto: datos.productos, AnadirProducto: datos.productos,
-    DetallePedido: datos.pedidos, PedidoRealizado: datos.pedidos, FinalizarPedido: datos.pedidos,
+    Categoria: datos.categorias,
+    AnadirCategoria: datos.categorias,
+    Producto: datos.productos,
+    AnadirProducto: datos.productos,
+    DetallePedido: datos.pedidos,
+    PedidoRealizado: datos.pedidos,
+    FinalizarPedido: datos.pedidos,
     DetalleReembolso: datos.reembolsos,
   };
-  return colecciones[pagina]?.find((dato) => String(dato.id) === idSeleccion) ?? null;
+  return (
+    colecciones[pagina]?.find((dato) => String(dato.id) === idSeleccion) ?? null
+  );
 }

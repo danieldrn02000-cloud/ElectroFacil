@@ -1,7 +1,7 @@
 ## Reglas para desarrollar ElectroFacil:
 - Respetar la arquitectura Hexagonal.
 - Separar responsabilidades entre archivos.
-- Conservar los comentarios existentes.
+- Conservar los comentarios existentes a menos que ya no hagan sentido.
 - En cada cambio explica el "porque" de ello.
 - Pon comentarios que indiquen secciones en nuevos archivos.
 - No hacer commit ni push sin autorizacion explicita.

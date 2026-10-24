@@ -3,8 +3,8 @@ import { crearDireccion, leerRuta } from "../app/rutas.js";
 
 // Navegación interna con historial, conservando el sistema de vistas y switch.
 export function useNavegacion(inicial = "Acceso") {
-  const [ruta, setRuta] = useState(() => leerRuta(inicial));
-  const [abierta, setAbierta] = useState(true);
+  const [ruta, setRuta] = useState(() => leerRuta(inicial)); //lee la direccion actual
+  const [abierta, setAbierta] = useState(true);   //abierta controla la barra lateral
   const [mensaje, setMensaje] = useState("");
 
   // Historial nativo: Atrás y Adelante del navegador actualizan la vista de React.
@@ -18,7 +18,9 @@ export function useNavegacion(inicial = "Acceso") {
       setMensaje("");
       setAbierta(actual.pagina !== "Categoria");
     }
+    //escuchar atras y adelante, se activa cuando se activa otra entrada del historial
     window.addEventListener("popstate", alCambiarHistorial);
+    //la limpieza del efecto limpia el listener
     return () => window.removeEventListener("popstate", alCambiarHistorial);
   }, [inicial]);
 
