@@ -6,6 +6,7 @@
 - Pon comentarios que indiquen secciones en nuevos archivos.
 - No hacer commit ni push sin autorizacion explicita.
 - Explica cada herramienta nueva que no hayamos visto antes.
+- No modifiques partes no solicitadas, si es necesario realizar un cambio comentalo.
 
 ## Objeto de ElectroFacil
 Ser un sitio web desarrollado para la comunidad de mi escuela, sin animo de lucro, en donde los alumnos podran crear una cuenta con su registro institucional. Podrán ver categorías y productos, y crear pedidos para posteriormente pasar a recogerlos a la tienda fisica en un lapso de maximo 48 horas. Permitiendo pagar en linea con mercado pago, o pagar en mostrador, directamente en la tienda. 
