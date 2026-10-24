@@ -112,6 +112,15 @@
   background: #fff5f5;
   overflow-wrap: anywhere;
 }
+.aviso-intentos {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #8b6300;
+  border-radius: 8px;
+  background: #fff8df;
+  color: #674900;
+  line-height: 1.5;
+}
 
 /* Registro y menú: conservan la geometría y el eje del panel derecho. */
 .acceso .registro {

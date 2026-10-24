@@ -1,9 +1,10 @@
 import { Acceso, Campo } from "../../componentes/componentes.jsx";
 import OpcionSesionTemporal from "../../componentes/acceso/OpcionSesionTemporal.jsx";
+import AvisoIntentos from "../../componentes/acceso/AvisoIntentos.jsx";
 import { useInicioSesion } from "../../hooks/useInicioSesion.js";
 
 export default function IniciarSesion({ navegar, volver, accion }) {
-  const { error, enviando, enviar } = useInicioSesion(accion);
+  const { error, enviando, enviar, bloqueado, segundosRestantes, intentosRestantes } = useInicioSesion(accion);
 
   // Presentación del formulario; validación y envío viven en el hook.
   return (
@@ -29,8 +30,9 @@ export default function IniciarSesion({ navegar, volver, accion }) {
         <OpcionSesionTemporal disabled={enviando} />
 
         {error && <p className="error-formulario" role="alert">{error}</p>}
-        <button type="submit" disabled={enviando}>
-          {enviando ? "INICIANDO SESIÓN..." : "INICIAR SESIÓN"}
+        <AvisoIntentos bloqueado={bloqueado} segundosRestantes={segundosRestantes} intentosRestantes={intentosRestantes} />
+        <button type="submit" disabled={enviando || bloqueado}>
+          {bloqueado ? "INICIO DE SESIÓN BLOQUEADO" : enviando ? "INICIANDO SESIÓN..." : "INICIAR SESIÓN"}
         </button>
       </form>
 

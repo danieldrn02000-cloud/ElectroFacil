@@ -1,5 +1,8 @@
 # ElectroFacil — layouts React
 
+El bloqueo de diez intentos de login, los dos minutos de espera y la carga del
+perfil autenticado se explican en [README-intentos-y-mi-sesion.md](./README-intentos-y-mi-sesion.md).
+
 Los títulos, la selección de sesión según el rol, la expiración temporal por inactividad
 y la actualización de contraseñas se detallan en
 [README-ajustes-sesiones-password.md](./README-ajustes-sesiones-password.md).

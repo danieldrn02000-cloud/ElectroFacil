@@ -14,7 +14,8 @@ export async function peticion(ruta, opciones = {}, mensajeError) {
         ...opciones.headers,
       },
     });
-  } catch {
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
     throw new Error(
       "No se pudo conectar con el servidor. Inténtalo nuevamente.",
     );
@@ -24,9 +25,12 @@ export async function peticion(ruta, opciones = {}, mensajeError) {
   if (respuesta.status === 204) return null;
   const contenido = await respuesta.json().catch(() => null);//convertir de json a js
   if (!respuesta.ok) {
-    throw new Error(
+    const error = new Error(
       obtenerMensajeError(contenido, respuesta.status, mensajeError),
     );
+    // Permite distinguir credenciales rechazadas de errores de red o servidor.
+    error.status = respuesta.status;
+    throw error;
   }
   return contenido;
 }

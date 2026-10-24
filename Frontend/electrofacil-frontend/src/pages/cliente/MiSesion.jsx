@@ -1,5 +1,26 @@
-import React from "react"
-export default function MiSesion({ usuario, navegar, accion }) {
+import { useMiSesion } from "../../hooks/useMiSesion.js";
+import { formatearFecha } from "../../utils/formatearFecha.js";
+
+export default function MiSesion({ navegar, accion }) {
+const { perfil: usuario, cargando, error, reintentar } = useMiSesion();
+
+// Carga y recuperación: no sustituir el perfil real por datos ficticios.
+if (cargando) return <p role="status">Cargando datos de tu sesión...</p>;
+if (error) return (
+    <>
+        <h1>Mi sesión</h1>
+        <p className="error-formulario" role="alert">{error.message}</p>
+        <div className="acciones">
+            {error.status === 401 ? (
+                <button onClick={() => navegar("IniciarSesion", null, true)}>Ir a iniciar sesión</button>
+            ) : (
+                <button onClick={reintentar}>Reintentar</button>
+            )}
+        </div>
+    </>
+);
+
+// Perfil público y fechas de cuenta/sesión recibidas del backend autenticado.
 return (
     <>
         <h1>
@@ -8,7 +29,13 @@ return (
 
         <p>Registro: {usuario.registro}</p>
         <p>Correo: {usuario.correo}</p>
-        <p>Creada el {usuario.fecha}</p>
+        <p>Rol: {usuario.rol}</p>
+        <p>Estado: {usuario.estado}</p>
+        <p>Cuenta creada el {formatearFecha(usuario.cuenta_creada_en)}</p>
+        <p>Sesión iniciada el {formatearFecha(usuario.sesion_creada_en)}</p>
+        <p>Tipo de sesión: {usuario.tipo_sesion}</p>
+        <p>Última actividad: {formatearFecha(usuario.ultima_actividad_en)}</p>
+        <p>Expira el {formatearFecha(usuario.expira_en)}</p>
 
         <div className="dos-columnas botones-sesion">
             <button onClick={() => accion("cambiar-contrasena")}>

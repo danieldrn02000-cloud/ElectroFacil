@@ -11,3 +11,12 @@ export function iniciarSesion({ usuario_registro, password, tipo_sesion }) {
     "No se pudo iniciar sesión.",
   );
 }
+
+// Perfil de la sesión actual: el navegador envía automáticamente la cookie HttpOnly.
+export function obtenerMiSesion({ signal } = {}) {
+  return peticion(
+    "/sesiones_usuarios/mi_sesion",
+    { signal },
+    "No se pudieron cargar los datos de tu sesión.",
+  );
+}
