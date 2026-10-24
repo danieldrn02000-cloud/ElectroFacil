@@ -12,6 +12,7 @@ export function useMiSesion() {
     const controlador = new AbortController();
 
     // Cancelar al salir evita mostrar resultados de una consulta anterior.
+    // signal: permite que se cancele la peticion de una consulta, si el usuario sale de la pantalla.
     obtenerMiSesion({ signal: controlador.signal })
       .then((datos) => {
         if (!datos) throw new Error("El servidor no devolvió los datos de tu sesión.");

@@ -1,7 +1,7 @@
 import { obtenerMensajeError } from "../utils/obtenerMensajeError.js";
 
 // Transporte HTTP compartido: Vite redirige /api al backend en desarrollo.
-const API_URL = (import.meta.env.VITE_API_URL ?? "localhost:8000").replace(/\/$/, "");
+const API_URL = (import.meta.env.VITE_API_URL ?? "http:127.0.0.1:8000").replace(/\/$/, "");
 
 export async function peticion(ruta, opciones = {}, mensajeError) {
   let respuesta;
