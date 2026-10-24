@@ -16,7 +16,12 @@ export function iniciarSesion({ usuario_registro, password, tipo_sesion }) {
 export function obtenerMiSesion({ signal } = {}) {
   return peticion(
     "/sesiones_usuarios/mi_sesion",
-    { signal },
+    { signal, cache: "no-store" },
     "No se pudieron cargar los datos de tu sesión.",
   );
+}
+
+// Revocar la sesión antes de retirar el estado visual de autenticación.
+export function cerrarMiSesion() {
+  return peticion("/sesiones_usuarios/cerrar_sesion", { method: "POST" }, "No se pudo cerrar la sesión.");
 }

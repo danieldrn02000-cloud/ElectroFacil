@@ -7,6 +7,7 @@ from app.application.use_cases.usuario.sesiones_usuario_UC.ObtenerPorId import O
 from app.application.use_cases.usuario.sesiones_usuario_UC.ObtenerTodos import ObtenerTodos
 from app.application.dto.outputs.sesion.mi_sesion_response import MiSesionResponse
 from app.application.use_cases.usuario.sesiones_usuario_UC.ObtenerMiSesion import ObtenerMiSesion, SesionNoValida
+from app.application.use_cases.usuario.sesiones_usuario_UC.CerrarMiSesion import CerrarMiSesion
 from app.adapters.outbound.repositories.usuario.postgres_usuario_repository import (
     PostgresRepository as UsuarioPostgresRepository,
 )
@@ -95,6 +96,15 @@ def revocar_todas(usuario_registro: int, db=Depends(get_db)):
 #inicio de sesion:
 from fastapi import Response
 from datetime import timezone
+
+# Cerrar la sesión real evita que se restaure de nuevo al recargar el navegador.
+@router.post("/cerrar_sesion", status_code=204)
+def cerrar_mi_sesion(response: Response, sesion: str | None = Cookie(default=None), db=Depends(get_db)):
+    CerrarMiSesion(PostgresRepository(db)).ejecutar(sesion)
+    response.delete_cookie("sesion", path="/", httponly=True, secure=False, samesite="lax")
+    response.status_code = 204
+    return response
+
 from app.application.dto.schemas.usuario.iniciar_sesion_request import IniciarSesionRequest
 from app.application.use_cases.usuario.sesiones_usuario_UC.iniciarSesion import (
     IniciarSesion,

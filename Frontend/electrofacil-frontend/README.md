@@ -1,5 +1,9 @@
 # ElectroFacil — layouts React
 
+La navegación con URLs y el historial del navegador, la restauración de sesión
+al recargar y las validaciones nuevas de registro están documentadas en
+[README-rutas-y-registro.md](./README-rutas-y-registro.md).
+
 El bloqueo de diez intentos de login, los dos minutos de espera y la carga del
 perfil autenticado se explican en [README-intentos-y-mi-sesion.md](./README-intentos-y-mi-sesion.md).
 
@@ -46,9 +50,10 @@ esa infraestructura de producción.
 - `App.jsx`: conecta los hooks; usa la respuesta del backend para el rol y destino.
 
 No se almacena el token en localStorage ni en estado de React. La cookie es
-HttpOnly. La sesión visual se conserva en memoria; restaurarla al recargar,
-conectar la revocación al cierre de sesión y registrar actividad automáticamente
-en todas las operaciones protegidas son tareas posteriores. El caso de uso
+HttpOnly. La sesión visual se recupera al recargar mediante el perfil autenticado
+y el cierre de sesión ya revoca el registro y elimina la cookie. Registrar
+actividad automáticamente en las demás operaciones protegidas sigue pendiente.
+El caso de uso
 `ActualizarActividad` registra la actividad y renueva el vencimiento temporal
 a 15 minutos desde la última actividad válida. Las sesiones normales conservan
 su vencimiento fijo y se asignan desde el rol autenticado:
@@ -69,7 +74,7 @@ de usuario y sesión creadas desde los modelos; no valida la cadena de Alembic.
 - `trabajador/Carrito.jsx`: pedido en mostrador, con pago físico mostrado en el resumen.
 - La barra superior del trabajador muestra siempre los botones de panel y carrito. El producto del cliente se añade a su carrito; «Añadir al pedido físico» añade al carrito del trabajador.
 - «Continuar / pagar» crea un pedido en memoria y abre la confirmación; «Continuar» del trabajador crea uno de prueba y abre su detalle. No se procesa pago, no se valida disponibilidad de franjas y no se llama al backend. QR queda pendiente de conexión.
-- La pantalla inicial se define en `App.jsx` con `useState(rol==='cliente' ? 'Bienvenida' : 'Panel')`. Las pantallas se eligen por nombre en los objetos `vistasCliente`, `vistasTrabajador` y `vistasAdministrador`.
+- La pantalla se toma de la URL mediante `useNavegacion` y la sesión se restaura por cookie. Las pantallas se eligen por nombre en los objetos `vistasCliente`, `vistasTrabajador` y `vistasAdministrador`.
 
 Conversión de las 27 pantallas del PDF, sin diseño adicional. Las páginas 1, 6, 15 y 29 son separadores; la 32 está vacía. Se conserva blanco, negro y gris azulado `#c8d1d9` extraído del PDF, la distribución y el orden de controles. El CSS sólo resuelve acomodo, tamaños, bordes y adaptación a pantallas pequeñas.
 

@@ -7,13 +7,14 @@ export default function Categoria({
     accion,
     personal = false,
     busqueda = "",
+    todos = false,
 }) {
     //carga los productos de la cateogoría y los guarda en lista
     const lista = productos.filter((p) =>
         busqueda  //si busqueda tiene texto, conserva los productos cuyo nombre contiene ese texto, si no carga los productos de la
     //categoria
         ? p.nombre.toLowerCase().includes(busqueda.toLowerCase())
-        : p.categoria_id === seleccion.id,
+        : todos || p.categoria_id === seleccion.id,
     );
 
     return (

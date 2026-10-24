@@ -1,6 +1,7 @@
 from app.domain.entities.usuario.usuario import Usuario as Entidad
 from app.domain.ports.usuario.usuario_repository import UsuarioRepository as Repository
 from pwdlib import PasswordHash
+from app.domain.validators.registro_cliente import validar_registro_cliente
 
 class Crear:
     def __init__(self, repositorio: Repository):
@@ -30,16 +31,14 @@ class Crear:
             raise ValueError('Registro invalido')
         if datos['rol'] not in ('cliente', 'trabajador', 'administrador'):
             raise ValueError('Rol invalido')
-        if datos['rol'] == 'cliente' and len(str(datos['registro'])) != 8:
-            raise ValueError('El registro del cliente debe tener ocho digitos')
         if datos['estado'] not in ('activo', 'suspendido', 'baja'):
             raise ValueError('Estado invalido')
         if any(not datos[c].strip() for c in ('nombre', 'apellidos', 'correo', 'password_hash')):
             raise ValueError('Completa los datos del usuario')
         if '@' not in datos['correo'] or '.' not in datos['correo']:
             raise ValueError('Ingresa un correo valido')
-        if datos['rol'] == 'cliente' and "ceti.mx" not in datos['correo']:
-            raise ValueError('El cliente debe ingresar un correo institucional')
+        if datos['rol'] == 'cliente':
+            validar_registro_cliente(registro, nombre, apellidos, correo)
 
         #Generar hash con argon2
         gestor_password = PasswordHash.recommended()

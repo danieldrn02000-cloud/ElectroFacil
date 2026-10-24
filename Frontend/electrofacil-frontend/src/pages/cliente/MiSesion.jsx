@@ -1,8 +1,8 @@
 import { useMiSesion } from "../../hooks/useMiSesion.js";
 import { formatearFecha } from "../../utils/formatearFecha.js";
 
-export default function MiSesion({ navegar, accion }) {
-const { perfil: usuario, cargando, error, reintentar } = useMiSesion();
+export default function MiSesion({ navegar, accion, invalidarSesion }) {
+const { perfil: usuario, cargando, error, reintentar } = useMiSesion(invalidarSesion);
 
 // Carga y recuperación: no sustituir el perfil real por datos ficticios.
 if (cargando) return <p role="status">Cargando datos de tu sesión...</p>;
