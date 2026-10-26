@@ -1,5 +1,8 @@
 # Rutas del navegador, restauración de sesión y registro de clientes
 
+> Documento histórico: los módulos locales de demostración y sus dependencias
+> ya fueron retirados. Consulta [el estado actual](./README-categorias-reales.md).
+
 ## Reglas leídas y alcance
 
 Se aplicaron las instrucciones de `.agents/skills/Skill para desarrollar ElectroFacil.md`.

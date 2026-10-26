@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { obtenerMiSesion } from "../services/sesiones.js";
 
 export function useMiSesion(invalidarSesion) {
-  // Estado de consulta independiente de la página y de los datos de demostración.
+  // Estado de consulta independiente de la presentación de la página.
   const [perfil, setPerfil] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);

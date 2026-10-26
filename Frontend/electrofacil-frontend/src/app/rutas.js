@@ -46,16 +46,10 @@ export function leerRuta(inicial = "Bienvenida") {
     //obtiene id de seleccion, si no hay no lo pone
     const idSeleccion = partes[1] ?? null;
 
-    //history.state permite asociar datos a una entrada del historial. Ahi guardamos la seleccion visual de esa pantalla
-    const guardado = window.history.state?.electrofacil;
-    //exige que esa seleccion correposponda a la misma pagina y el mismo ID
-    const coincide =
-      guardado?.pagina === pagina &&
-      String(guardado.seleccion?.id ?? "") === (idSeleccion ?? "");
+    // Los datos se recuperan de sus fuentes actuales; no revivir objetos antiguos del historial.
     return {
       pagina,
       idSeleccion,
-      seleccion: coincide ? guardado.seleccion : null,
       busqueda: new URLSearchParams(window.location.search).get("buscar") ?? "",
     };
   } catch {
@@ -79,8 +73,7 @@ export function crearDireccion(destino, dato = null, busqueda = "") {
 }
 
 // En enlaces directos, recuperar la selección desde los módulos disponibles.
-export function resolverSeleccion({ pagina, seleccion, idSeleccion }, datos) {
-  if (seleccion) return seleccion;
+export function resolverSeleccion({ pagina, idSeleccion }, datos = {}) {
   if (idSeleccion === null) return null;
   const colecciones = {
     Categoria: datos.categorias,

@@ -1,5 +1,8 @@
 # Corrección de acciones y registro con inicio de sesión
 
+> Documento histórico: los módulos locales de demostración y sus dependencias
+> ya fueron retirados. Consulta [el estado actual](./README-categorias-reales.md).
+
 ## Problema del commit `bb78982`
 
 `accion` se había movido fuera de `App.jsx`, pero seguía accediendo a variables
