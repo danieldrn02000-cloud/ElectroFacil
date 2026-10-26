@@ -12,6 +12,7 @@ import { esPaginaPublica, requiereSeleccion, resolverSeleccion } from "./app/rut
 import{
   vistasCliente, vistasTrabajador, vistasAdministrador
 } from "./app/vistas.js";
+import Bienvenida from "./pages/inicio/Bienvenida.jsx";
 
 export default function App({ onAccion, informes = [] }) {
 
@@ -67,7 +68,7 @@ export default function App({ onAccion, informes = [] }) {
 
   // Conservar la dirección mientras se valida la cookie; no mostrar datos privados antes.
   if (restaurando || redirigiendo) return <p role="status">Comprobando tu sesión...</p>;
-  if (errorRestauracion) return <p role="alert">No se pudo comprobar tu sesión. Revisa la conexión y recarga esta página.</p>;
+  if (errorRestauracion) navegar("Bienvenida");
 
   return (
     <>
