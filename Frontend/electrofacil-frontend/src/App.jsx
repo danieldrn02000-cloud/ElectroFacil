@@ -14,8 +14,6 @@ import{
 } from "./app/vistas.js";
 
 export default function App({ onAccion, informes = [] }) {
-  //const parametro = new URLSearchParams(window.location.search).get("rol");
-  // La URL selecciona pantallas, pero únicamente el backend determina el rol.
 
   // Navegación y estado visual; la sesión real determina el rol tras autenticar.
   const {
@@ -36,7 +34,6 @@ export default function App({ onAccion, informes = [] }) {
 
   // El usuario autenticado procede del backend.
   // Su estado y restauración están encapsulados en useSesionAutenticada.
-
   const aviso = (texto) => setMensaje(texto);
 
   // Conecta explícitamente las dependencias del coordinador de acciones.
@@ -45,71 +42,10 @@ export default function App({ onAccion, informes = [] }) {
     navegar, aviso,
   });
 
-  //actualizar pedido recibe p y cambios
-  function actualizarPedido(p, cambios) {
-    //se revisa y si hay cambios se actualiza, si no se sigue
-    setPedidos((lista) =>
-      lista.map((x) => (x.id === p.id ? { ...x, ...cambios } : x)),
-    );
-    setSeleccion({ ...p, ...cambios });
-  }
-
-  //configuracion de carrito
-  const setCarrito =
-    rol === "cliente" ? setCarritoCliente : setCarritoTrabajador;
-  const items = rol === "cliente" ? carritoCliente : carritoTrabajador;
-
-  function cambiarCantidad(id, delta) {
-    setCarrito((lista) =>
-      lista.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              cantidad: Math.max(
-                1,
-                Math.min(item.stock, item.cantidad + delta),
-              ),
-            }
-          : item,
-      ),
-    );
-  }
-
-  function quitar(id) {
-    setCarrito((lista) => lista.filter((item) => item.id !== id));
-  }
-
-  function confirmarPedido(datos) {
-    if (!items.length) return;
-    const pedido = {
-      id: Math.max(0, ...pedidos.map((p) => p.id)) + 1,
-      fecha: new Date().toLocaleDateString("en-CA"),
-      estado: "pendiente",
-      pago: "pendiente",
-      metodo: datos.metodo,
-      horario: datos.fecha ? `${datos.fecha} ${datos.hora}` : null,
-      listo: "—",
-      limite: "—",
-      entregado: "—",
-      detalles: items.map((item) => ({
-        id: item.id,
-        nombre: item.nombre,
-        imagen: item.imagen,
-        cantidad: item.cantidad,
-        subtotal: item.precio * item.cantidad,
-      })),
-      total: items.reduce(
-        (suma, item) => suma + item.precio * item.cantidad,
-        0,
-      ),
-    };
-    setPedidos((lista) => [pedido, ...lista]);
-    setCarrito([]);
-    navegar(rol === "cliente" ? "PedidoRealizado" : "DetallePedido", pedido);
-    aviso(
-      "Pedido creado únicamente con datos de prueba; no se ha registrado ni cobrado en el backend.",
-    );
-  }
+  // Mantener callbacks de presentación sin simular escrituras ni pedidos locales.
+  const cambiarCantidad = (id, delta) => accion("cambiar-cantidad", { id, delta });
+  const quitar = (id) => accion("quitar-carrito", { id });
+  const confirmarPedido = (datos) => accion("confirmar-pedido", datos);
 
   //Configuracion de pantallas:
   //Arreglo de acceso
@@ -124,26 +60,9 @@ export default function App({ onAccion, informes = [] }) {
   //Vista es la etiqueta que se usa y se asgina segun la pagina
   //React toma el nombre de la vista
   const Vista = (requiereSeleccion(pagina) && !seleccion ? null : vistas[pagina]) ?? PaginaNoDisponible;
-  const props = {
-    rol,
-    navegar,
-    volver,
-    invalidarSesion,
-    accion,
-    seleccion,
-    productos,
-    ...estadoCategorias,
-    pedidos,
-    reembolsos,
-    usuario,
-    usuarios,
-    movimientos,
-    informes,
-    busqueda,
-    items,
-    cambiarCantidad,
-    quitar,
-    confirmar: confirmarPedido,
+  const props = { rol, navegar, volver, invalidarSesion, accion, seleccion, productos, ...estadoCategorias,
+    pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items,
+    cambiarCantidad, quitar, confirmar: confirmarPedido,
   };
 
   // Conservar la dirección mientras se valida la cookie; no mostrar datos privados antes.
@@ -178,8 +97,7 @@ export default function App({ onAccion, informes = [] }) {
 
             <main className="contenido">
               {/*Muestra el componente de la pagina seleccionado, le entrega sus propiedades y controla cuando react debe reiniciarlo
-              key controla la identidad del componente para react, por ejemplo producto 8
-              */}
+              key controla la identidad del componente para react, por ejemplo producto 8 */}
               {["Principal", "Categoria", "AnadirCategoria"].includes(pagina) && (cargandoCategorias || errorCategorias) ? (
                 <EstadoCategorias {...estadoCategorias} />
               ) : (
