@@ -12,6 +12,6 @@ class ValidarToken:
         if not sesiones:
             return None
         sesion = sesiones[0]
-        if sesion.revocado_en is not None or sesion.expira_en <= datetime.now(timezone.utc):
+        if not sesion.esta_vigente(datetime.now(timezone.utc)):
             return None
         return sesion

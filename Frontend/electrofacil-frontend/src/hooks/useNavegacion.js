@@ -64,7 +64,7 @@ export function useNavegacion(inicial = "Acceso") {
   }, [inicial, navegar]);
 
   return {
-    ...ruta, abierta, setAbierta,
+    ...ruta, ruta, abierta, setAbierta,
     setBusqueda, mensaje, setMensaje, navegar, volver,
   };
 }

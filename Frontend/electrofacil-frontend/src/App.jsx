@@ -12,19 +12,18 @@ import { esPaginaPublica, requiereSeleccion, resolverSeleccion } from "./app/rut
 import{
   vistasCliente, vistasTrabajador, vistasAdministrador
 } from "./app/vistas.js";
-import Bienvenida from "./pages/inicio/Bienvenida.jsx";
 
 export default function App({ onAccion, informes = [] }) {
 
   // Navegación y estado visual; la sesión real determina el rol tras autenticar.
   const {
-    pagina, idSeleccion, abierta, setAbierta,
+    pagina, idSeleccion, ruta, abierta, setAbierta,
     busqueda, setBusqueda, mensaje, setMensaje, navegar, volver,
   } = useNavegacion("Bienvenida");
   const {
     sesion, setSesion, usuario, setUsuario,
-    restaurando, errorRestauracion, redirigiendo, invalidarSesion,
-  } = useSesionAutenticada(pagina, navegar);
+    restaurando, redirigiendo, invalidarSesion,
+  } = useSesionAutenticada(ruta, navegar);
   const rol = sesion?.rol ?? "cliente";
 
   // Categorías del backend; los demás módulos conservan sus contratos de lectura vacíos.
@@ -68,7 +67,6 @@ export default function App({ onAccion, informes = [] }) {
 
   // Conservar la dirección mientras se valida la cookie; no mostrar datos privados antes.
   if (restaurando || redirigiendo) return <p role="status">Comprobando tu sesión...</p>;
-  if (errorRestauracion) navegar("Bienvenida");
 
   return (
     <>

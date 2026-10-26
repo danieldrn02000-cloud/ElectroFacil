@@ -11,7 +11,8 @@ class ActualizarActividad:
         if entidad is None:
             return None
         ahora = datetime.now(timezone.utc)
-        if entidad.revocado_en is not None or entidad.expira_en <= ahora:
+        # Comprobar antes de escribir: una sesión temporal inactiva no se puede revivir.
+        if not entidad.esta_vigente(ahora):
             raise ValueError("La sesion ya no es valida")
         entidad.ultima_actividad_en = ahora
         # Solo la sesión temporal renueva su vencimiento con actividad válida.
