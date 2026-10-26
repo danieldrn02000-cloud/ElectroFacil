@@ -49,8 +49,7 @@ export default function App({ onAccion, informes = [] }) {
   }
 
   //configuracion de carrito
-  const setCarrito =
-    rol === "cliente" ? setCarritoCliente : setCarritoTrabajador;
+  const setCarrito = rol === "cliente" ? setCarritoCliente : setCarritoTrabajador;
   const items = rol === "cliente" ? carritoCliente : carritoTrabajador;
 
   function cambiarCantidad(id, delta) {
