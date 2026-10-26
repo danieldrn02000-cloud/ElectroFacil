@@ -1,15 +1,22 @@
 
+import EstadoCategorias from "../EstadoCategorias.jsx";
+
 export default function SideBar({
   abierta,
   alternar,
   categorias,
   navegar,
-  sesion
+  sesion,
+  cargandoCategorias,
+  errorCategorias,
+  reintentarCategorias,
 }) {
   return (
     <aside className={`sidebar ${abierta ? "": "cerrada"} `}>
     <div id="contenido-sidebar" hidden = {!abierta}>
         <nav aria-label = "lista de categorías">
+          <EstadoCategorias cargandoCategorias={cargandoCategorias} errorCategorias={errorCategorias} reintentarCategorias={reintentarCategorias} />
+          {!cargandoCategorias && !errorCategorias && categorias.length === 0 && <p>No hay categorías disponibles.</p>}
           {
             categorias.map((c) => (
               <button key={c.id} onClick={() => navegar("Categoria", c)} >

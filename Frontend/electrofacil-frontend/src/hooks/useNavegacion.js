@@ -26,8 +26,8 @@ export function useNavegacion(inicial = "Acceso") {
 
   const navegar = useCallback((destino, dato = null, reemplazar = false) => {
     const { pagina, url } = crearDireccion(destino, dato);
-    // Solo datos visuales en history.state: nunca cookies, contraseñas ni roles.
-    const estado = { ...window.history.state, electrofacil: { pagina, seleccion: dato } };
+    // El historial identifica la página; sus registros se recuperan desde la API.
+    const estado = { ...window.history.state, electrofacil: { pagina } };
     if (reemplazar || window.location.pathname + window.location.search === url) {
       window.history.replaceState(estado, "", url);
     } else {
@@ -38,14 +38,7 @@ export function useNavegacion(inicial = "Acceso") {
     setAbierta(pagina !== "Categoria");
   }, [inicial]);
 
-  // Las actualizaciones del detalle y la búsqueda conservan su entrada de historial.
-  function setSeleccion(dato) {
-    const actual = leerRuta(inicial);
-    const { url } = crearDireccion(actual.pagina, dato, actual.busqueda);
-    window.history.replaceState({ ...window.history.state, electrofacil: { pagina: actual.pagina, seleccion: dato } }, "", url);
-    setRuta(leerRuta(inicial));
-  }
-
+  // Las actualizaciones de búsqueda conservan su entrada de historial.
   function setBusqueda(texto) {
     const url = new URL(window.location.href);
     if (texto) url.searchParams.set("buscar", texto);
@@ -61,7 +54,7 @@ export function useNavegacion(inicial = "Acceso") {
   }, [inicial, navegar]);
 
   return {
-    ...ruta, setSeleccion, abierta, setAbierta,
+    ...ruta, abierta, setAbierta,
     setBusqueda, mensaje, setMensaje, navegar, volver,
   };
 }

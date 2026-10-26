@@ -4,7 +4,7 @@ import { formatearFecha } from "../../utils/formatearFecha.js";
 export default function MiSesion({ navegar, accion, invalidarSesion }) {
 const { perfil: usuario, cargando, error, reintentar } = useMiSesion(invalidarSesion);
 
-// Carga y recuperación: no sustituir el perfil real por datos ficticios.
+// Carga y recuperación del perfil autenticado.
 if (cargando) return <p role="status">Cargando datos de tu sesión...</p>;
 if (error) return (
     <>
