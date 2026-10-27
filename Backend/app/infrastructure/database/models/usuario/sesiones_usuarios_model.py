@@ -8,7 +8,7 @@ from app.infrastructure.database.database import Base
 class SesionUsuarioModel(Base):
     __tablename__ = "sesiones_usuarios"
     __table_args__ = (
-        CheckConstraint("tipo_sesion IN ('personal','temporal','cliente')", name="ck_sesiones_usuarios_0"),
+        CheckConstraint("tipo_sesion IN ('personal','cliente')", name="ck_sesiones_usuarios_0"),
         CheckConstraint('expira_en > creado_en', name="ck_sesiones_usuarios_1"),
     )
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

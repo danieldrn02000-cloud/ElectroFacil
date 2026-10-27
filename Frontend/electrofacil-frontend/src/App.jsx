@@ -66,7 +66,6 @@ export default function App({ onAccion, informes = [] }) {
   };
 
   // Conservar la dirección mientras se valida la cookie; no mostrar datos privados antes.
-  if (restaurando || redirigiendo) return <p role="status">Comprobando tu sesión...</p>;
 
   return (
     <>
@@ -74,6 +73,7 @@ export default function App({ onAccion, informes = [] }) {
         <Vista {...props} />
       ) : (
         <>
+         if (restaurando || redirigiendo) return <p role="status">Comprobando tu sesión...</p>;
           <TopBar
             rol={rol}
             navegar={navegar}

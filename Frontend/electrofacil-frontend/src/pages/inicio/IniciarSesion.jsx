@@ -1,5 +1,4 @@
 import { Acceso, Campo } from "../../componentes/componentes.jsx";
-import OpcionSesionTemporal from "../../componentes/acceso/OpcionSesionTemporal.jsx";
 import AvisoIntentos from "../../componentes/acceso/AvisoIntentos.jsx";
 import { useInicioSesion } from "../../hooks/useInicioSesion.js";
 
@@ -26,8 +25,6 @@ export default function IniciarSesion({ navegar, volver, accion }) {
           autoComplete="current-password"
           disabled={enviando}
         />
-
-        <OpcionSesionTemporal disabled={enviando} />
 
         {error && <p className="error-formulario" role="alert">{error}</p>}
         <AvisoIntentos bloqueado={bloqueado} segundosRestantes={segundosRestantes} intentosRestantes={intentosRestantes} />

@@ -3,11 +3,7 @@ import { registrarCliente } from "../services/usuarios.js";
 
 // Dependencias de aplicación: el archivo no accede a variables globales de App.
 export function useAccion({
-  onAccion,
-  setSesion,
-  setUsuario,
-  navegar,
-  aviso,
+  onAccion, setSesion, setUsuario, navegar, aviso,
 }) {
   // Finalización común para login explícito y login posterior al registro.
   async function autenticar(credenciales, perfil = {}) {
@@ -50,8 +46,7 @@ export function useAccion({
           await autenticar(
             {
               usuario_registro: datos.registro,
-              password: datos.password_hash,
-              tipo_sesion: "cliente",
+              password: datos.password_hash
             },
             datos,
           );

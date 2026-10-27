@@ -31,8 +31,6 @@ export function useInicioSesion(accion) {
       await accion("iniciar-sesion", {
         usuario_registro: Number(registro),
         password: String(datos.get("password") ?? ""),
-        // La sesión normal la determina el backend usando el rol autenticado.
-        tipo_sesion: datos.has("temporal") ? "temporal" : undefined,
       });
       intentos.reiniciar();
     } catch (error) {
