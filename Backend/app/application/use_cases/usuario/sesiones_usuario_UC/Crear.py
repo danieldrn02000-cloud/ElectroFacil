@@ -17,7 +17,7 @@ class Crear:
     ) -> Entidad:
         if expira_en.tzinfo is None or expira_en <= datetime.now(timezone.utc):
             raise ValueError("La expiracion debe ser futura y tener zona horaria")
-        if tipo_sesion not in ("personal") or len(token_hash) != 64 or any(c not in "0123456789abcdef" for c in token_hash):
+        if tipo_sesion not in ("cliente", "personal") or len(token_hash) != 64 or any(c not in "0123456789abcdef" for c in token_hash):
             raise ValueError("Tipo de sesion o hash SHA-256 invalido")
         entidad = Entidad(
             usuario_registro=usuario_registro,

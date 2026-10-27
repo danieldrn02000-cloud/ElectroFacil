@@ -1,13 +1,17 @@
 import { obtenerMensajeError } from "../utils/obtenerMensajeError.js";
+import { notificarSesionPerdida, obtenerVersionSesion } from "./eventosSesion.js";
 
 // Transporte HTTP compartido: Vite redirige /api al backend en desarrollo.
 const API_URL = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
 
 export async function peticion(ruta, opciones = {}, mensajeError) {
+  // Esta opción pertenece al cliente HTTP; no se envía como opción de fetch.
+  const { requiereSesion = true, ...opcionesFetch } = opciones;
+  const version = obtenerVersionSesion();
   let respuesta;
   try {
     respuesta = await fetch(`${API_URL}${ruta}`, {
-      ...opciones,
+      ...opcionesFetch,
       credentials: "include",
       headers: {
         ...(opciones.body ? { "Content-Type": "application/json" } : {}),
@@ -25,6 +29,10 @@ export async function peticion(ruta, opciones = {}, mensajeError) {
   if (respuesta.status === 204) return null;
   const contenido = await respuesta.json().catch(() => null);//convertir de json a js
   if (!respuesta.ok) {
+    // Un 401 de login representa credenciales incorrectas, no una sesión perdida.
+    if (respuesta.status === 401 && requiereSesion && !opcionesFetch.signal?.aborted) {
+      notificarSesionPerdida(version);
+    }
     const error = new Error(
       obtenerMensajeError(contenido, respuesta.status, mensajeError),
     );

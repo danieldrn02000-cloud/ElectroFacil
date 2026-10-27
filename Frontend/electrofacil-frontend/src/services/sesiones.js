@@ -1,12 +1,13 @@
 import { peticion } from "./clienteHttp.js";
 
 // Adaptador de inicio de sesión: envía solo los campos del DTO del backend.
-export function iniciarSesion({ usuario_registro, password, tipo_sesion }) {
+export function iniciarSesion({ usuario_registro, password }) {
   return peticion(
     "/sesiones_usuarios/iniciar_sesion",
     {
       method: "POST",
-      body: JSON.stringify({ usuario_registro, password, tipo_sesion }),
+      requiereSesion: false,
+      body: JSON.stringify({ usuario_registro, password }),
     },
     "No se pudo iniciar sesión.",
   );
@@ -16,7 +17,7 @@ export function iniciarSesion({ usuario_registro, password, tipo_sesion }) {
 export function obtenerMiSesion({ signal } = {}) {
   return peticion(
     "/sesiones_usuarios/mi_sesion",
-    { signal, cache: "no-store" },
+    { signal, cache: "no-store", requiereSesion: false },
     "No se pudieron cargar los datos de tu sesión.",
   );
 }

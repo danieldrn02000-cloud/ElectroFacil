@@ -48,51 +48,40 @@
   font-size: 28px;
 }
 
-/* Formulario de inicio: controles del mismo ancho y texto centrado. */
+/* Inicio de sesión: campos rectos y alineación a la izquierda, como en la referencia. */
+.acceso-inicio .acceso-titulo {
+  font-size: clamp(28px, 3.5vw, 40px);
+  margin-bottom: clamp(48px, 13vh, 88px);
+}
 .acceso .inicio-sesion {
-  gap: clamp(24px, 5vh, 46px);
+  width: 100%;
+  flex: 1;
+  gap: 40px;
 }
 .acceso .inicio-sesion input:not([type="checkbox"]) {
   width: 100%;
-  min-height: clamp(64px, 11.5vh, 76px);
-  border-radius: 30px;
+  min-height: 74px;
+  border-radius: 0;
+  padding: 12px;
+  text-align: left;
+  direction: ltr;
+  font-size: clamp(18px, 2vw, 22px);
 }
-.acceso .inicio-sesion > button {
-  width: 100%;
-  min-height: clamp(76px, 15vh, 106px);
-  border-radius: 30px;
-}
-.acceso .inicio-sesion > button {
-  margin-top: -24px;
-}
-.sesion-temporal {
-  text-align: center;
-  line-height: 1.45;
-}
-.sesion-temporal p {
-  margin: 0 0 4px;
-}
-.sesion-temporal label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  cursor: pointer;
-  font-size: clamp(16px, 1.8vw, 21px);
-}
-.acceso .sesion-temporal input[type="checkbox"] {
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
+.acceso .inicio-sesion > .recuperar-contrasena {
   min-height: 0;
-  margin: 0;
-  accent-color: #000;
-  cursor: pointer;
+  margin-top: -28px;
+  padding: 0;
+  align-self: flex-start;
+  text-align: left;
+  font-size: 16px;
+  border-radius: 0;
 }
-.sesion-temporal small {
-  display: block;
-  margin-top: 6px;
-  color: #454d54;
+.acceso .inicio-sesion > button[type="submit"] {
+  width: 100%;
+  min-height: 82px;
+  margin-top: auto;
+  border-radius: 30px;
+  font-size: clamp(20px, 2vw, 24px);
 }
 .acceso-registro {
   width: 100%;
@@ -159,10 +148,23 @@
   .acceso > .acceso-panel-con-titulo {
     padding-top: 0;
   }
-  .acceso .inicio-sesion > button {
-    margin-top: 0;
+  .acceso-inicio .acceso-titulo {
+    margin-bottom: 32px;
   }
-  .sesion-temporal label {
-    font-size: 17px;
+  .acceso .inicio-sesion {
+    flex: initial;
   }
+  .acceso .inicio-sesion > .recuperar-contrasena {
+    margin-top: -12px;
+  }
+  .acceso .inicio-sesion > button[type="submit"] {
+    margin-top: 24px;
+  }
+}
+
+/* El enlace inferior comparte el ancho y eje central del botón de inicio. */
+.acceso-inicio .acceso-registro {
+  padding: 0;
+  text-decoration: none;
+  font-size: clamp(18px, 1.9vw, 22px);
 }

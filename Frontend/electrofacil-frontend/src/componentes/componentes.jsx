@@ -23,9 +23,9 @@ export function Campo({ titulo, ...props }) {
 }
 
 //esta funcion recibe la propieda children, que representa el contenido escrito dentro las etiquetas <acceso>
-export function Acceso({ children, onVolver, bloqueoVolver = false, titulo }) {
+export function Acceso({ children, onVolver, bloqueoVolver = false, titulo, className = "" }) {
     return (
-    <main className="acceso">
+    <main className={`acceso ${className}`}>
         {/* Marco compartido de acceso, registro e inicio de sesión. */}
         {onVolver && <BotonVolver onVolver={onVolver} disabled={bloqueoVolver} />}
         <Imagen grande texto="imagen de componente electrónico moderno" />

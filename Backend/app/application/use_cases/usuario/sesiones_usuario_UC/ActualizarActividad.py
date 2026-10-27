@@ -1,5 +1,5 @@
 from app.domain.ports.usuario.sesiones_usuarios_repository import SesionUsuarioRepository as Repository
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from decimal import Decimal
 
 class ActualizarActividad:
@@ -11,11 +11,9 @@ class ActualizarActividad:
         if entidad is None:
             return None
         ahora = datetime.now(timezone.utc)
-        # Comprobar antes de escribir: una sesión temporal inactiva no se puede revivir.
+        # Comprobar antes de escribir: una sesión vencida no se puede revivir.
         if not entidad.esta_vigente(ahora):
             raise ValueError("La sesion ya no es valida")
         entidad.ultima_actividad_en = ahora
-        # Solo la sesión temporal renueva su vencimiento con actividad válida.
-        if entidad.tipo_sesion == "temporal":
-            entidad.expira_en = ahora + timedelta(minutes=15)
+        # La actividad no modifica el vencimiento fijo de cliente o personal.
         return self.repositorio.actualizar(entidad, id)

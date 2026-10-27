@@ -1,5 +1,9 @@
 # Comprobación de sesión al navegar
 
+> Documento histórico: el flujo que sigue fue sustituido por autenticación en
+> cada petición protegida, sin comprobaciones adicionales al navegar y sin la
+> modalidad temporal. Consulta [el flujo actual](../../README-autenticacion-peticiones.md).
+
 ## Comportamiento
 
 Cada navegación consulta `GET /api/sesiones_usuarios/mi_sesion` usando la cookie

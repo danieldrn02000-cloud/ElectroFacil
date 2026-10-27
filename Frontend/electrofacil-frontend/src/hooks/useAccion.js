@@ -1,5 +1,6 @@
 import { cerrarMiSesion, iniciarSesion } from "../services/sesiones.js";
 import { registrarCliente } from "../services/usuarios.js";
+import { confirmarSesion } from "../services/eventosSesion.js";
 
 // Dependencias de aplicación: el archivo no accede a variables globales de App.
 export function useAccion({
@@ -8,6 +9,7 @@ export function useAccion({
   // Finalización común para login explícito y login posterior al registro.
   async function autenticar(credenciales, perfil = {}) {
     const resultado = await iniciarSesion(credenciales);  //esper comprobacion del backend   
+    confirmarSesion();
     setSesion(resultado);
     setUsuario({
       registro: resultado.usuario_registro,

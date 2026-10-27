@@ -2,15 +2,14 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Query
 from app.infrastructure.database.database import SessionLocal
 from app.application.dto.schemas.usuario.sesiones_usuarios_request import SesionUsuarioRequest as Request
 from app.adapters.outbound.repositories.usuario.postgres_sesiones_usuarios_repository import PostgresRepository
+from app.adapters.outbound.repositories.usuario.postgres_usuario_repository import PostgresRepository as UsuarioPostgresRepository
 from app.application.use_cases.usuario.sesiones_usuario_UC.Crear import Crear
 from app.application.use_cases.usuario.sesiones_usuario_UC.ObtenerPorId import ObtenerPorId
 from app.application.use_cases.usuario.sesiones_usuario_UC.ObtenerTodos import ObtenerTodos
 from app.application.dto.outputs.sesion.mi_sesion_response import MiSesionResponse
-from app.application.use_cases.usuario.sesiones_usuario_UC.ObtenerMiSesion import ObtenerMiSesion, SesionNoValida
+from app.application.dto.outputs.sesion.resultado_mi_sesion import ResultadoMiSesion
+from app.adapters.inbound.api.dependencias.sesion import requerir_sesion
 from app.application.use_cases.usuario.sesiones_usuario_UC.CerrarMiSesion import CerrarMiSesion
-from app.adapters.outbound.repositories.usuario.postgres_usuario_repository import (
-    PostgresRepository as UsuarioPostgresRepository,
-)
 
 router = APIRouter(prefix="/sesiones_usuarios", tags=["sesiones_usuarios"])
 
@@ -28,30 +27,21 @@ def respuesta(entidad):
     valores.pop("token_hash", None)
     return valores
 
-@router.get("/")
+@router.get("/", dependencies=[Depends(requerir_sesion)])
 def obtener_todo(limite: int = Query(100, ge=1, le=500), desplazamiento: int = Query(0, ge=0), db=Depends(get_db)):
     return [respuesta(e) for e in ObtenerTodos(PostgresRepository(db)).ejecutar(limite, desplazamiento)]
 
 # Perfil autenticado: la ruta fija debe preceder a la ruta dinámica /{id}.
 @router.get("/mi_sesion", response_model=MiSesionResponse)
-def obtener_mi_sesion(
-    sesion: str | None = Cookie(default=None),
-    db=Depends(get_db),
-):
-    try:
-        return ObtenerMiSesion(
-            usuarios=UsuarioPostgresRepository(db),
-            sesiones=PostgresRepository(db),
-        ).ejecutar(sesion)
-    except SesionNoValida as error:
-        raise HTTPException(status_code=401, detail=str(error)) from error
+def obtener_mi_sesion(perfil: ResultadoMiSesion = Depends(requerir_sesion)):
+    return perfil
 
 
-@router.get("/{id}")
+@router.get("/{id}", dependencies=[Depends(requerir_sesion)])
 def obtener(id: int, db=Depends(get_db)):
     return respuesta(ObtenerPorId(PostgresRepository(db)).ejecutar(id))
 
-@router.post("/", status_code=201)
+@router.post("/", status_code=201, dependencies=[Depends(requerir_sesion)])
 def crear(request: Request, db=Depends(get_db)):
     try:
         return respuesta(Crear(PostgresRepository(db)).ejecutar(
@@ -65,7 +55,7 @@ def crear(request: Request, db=Depends(get_db)):
 
 from app.application.use_cases.usuario.sesiones_usuario_UC.ActualizarActividad import ActualizarActividad
 
-@router.patch("/{id}/actualizaractividad")
+@router.patch("/{id}/actualizaractividad", dependencies=[Depends(requerir_sesion)])
 def actualizaractividad(id: int, db=Depends(get_db)):
     try:
         return respuesta(ActualizarActividad(PostgresRepository(db)).ejecutar(id))
@@ -74,7 +64,7 @@ def actualizaractividad(id: int, db=Depends(get_db)):
 
 from app.application.use_cases.usuario.sesiones_usuario_UC.Revocar import Revocar
 
-@router.delete("/{id}")
+@router.delete("/{id}", dependencies=[Depends(requerir_sesion)])
 def revocar(id: int, db=Depends(get_db)):
     try:
         return respuesta(Revocar(PostgresRepository(db)).ejecutar(id))
@@ -83,13 +73,13 @@ def revocar(id: int, db=Depends(get_db)):
 
 from app.application.use_cases.usuario.sesiones_usuario_UC.ObtenerPorUsuario import ObtenerPorUsuario
 
-@router.get("/buscar/usuario_registro/{usuario_registro}")
+@router.get("/buscar/usuario_registro/{usuario_registro}", dependencies=[Depends(requerir_sesion)])
 def obtenerporusuario(usuario_registro: int, limite: int = Query(100, ge=1, le=500), desplazamiento: int = Query(0, ge=0), db=Depends(get_db)):
     return [respuesta(e) for e in ObtenerPorUsuario(PostgresRepository(db)).ejecutar(usuario_registro, limite, desplazamiento)]
 
 from app.application.use_cases.usuario.sesiones_usuario_UC.RevocarTodasDelUsuario import RevocarTodasDelUsuario
 
-@router.delete("/usuario/{usuario_registro}/sesiones")
+@router.delete("/usuario/{usuario_registro}/sesiones", dependencies=[Depends(requerir_sesion)])
 def revocar_todas(usuario_registro: int, db=Depends(get_db)):
     return {"revocadas": RevocarTodasDelUsuario(PostgresRepository(db)).ejecutar(usuario_registro)}
 
@@ -147,10 +137,9 @@ def iniciar_sesion(
         "path": "/",
     }
 
-    # Cliente y personal: expiración fija.
-    if resultado.tipo_sesion != "temporal":
-        # PostgreSQL puede devolver otra implementación de tzinfo para UTC.
-        opciones_cookie["expires"] = resultado.expira_en.astimezone(timezone.utc)
+    # Cliente y personal: expiración fija para ambas cookies persistentes.
+    # PostgreSQL puede devolver otra implementación de tzinfo para UTC.
+    opciones_cookie["expires"] = resultado.expira_en.astimezone(timezone.utc)
 
     response.set_cookie(**opciones_cookie)
 

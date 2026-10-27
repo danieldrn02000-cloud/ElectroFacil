@@ -6,6 +6,7 @@ export function registrarCliente(datos) {
     "/usuarios/",
     {
       method: "POST",
+      requiereSesion: false,
       body: JSON.stringify(datos),
     },
     "No se pudo crear la cuenta.",

@@ -69,13 +69,14 @@ class IniciarSesion:
                 "Registro o contraseña incorrectos"
             )
 
-        # Impide que un cliente elija una sesión de personal.
-        if (
-            usuario.rol == "cliente" and tipo_sesion == "personal"
-        ) or (
-            usuario.rol != "cliente" and tipo_sesion == "cliente"
-        ):
+        # El rol consultado al repositorio determina la duración, nunca el navegador.
+        tipo_por_rol = {"cliente": "cliente", "trabajador": "personal", "administrador": "personal"}
+        tipo_real = tipo_por_rol.get(usuario.rol)
+        if tipo_real is None:
+            raise CredencialesInvalidas("Registro o contraseña incorrectos")
+        if tipo_sesion is not None and tipo_sesion != tipo_real:
             raise ValueError("Tipo de sesión no permitido para el usuario")
+        tipo_sesion = tipo_real
 
         ahora = datetime.now(timezone.utc)
         expira_en = ahora + duraciones[tipo_sesion]

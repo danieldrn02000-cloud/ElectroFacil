@@ -7,7 +7,7 @@ export default function IniciarSesion({ navegar, volver, accion }) {
 
   // Presentación del formulario; validación y envío viven en el hook.
   return (
-    <Acceso titulo="INICIO DE SESIÓN" onVolver={volver} bloqueoVolver={enviando}>
+    <Acceso titulo="INICIO DE SESIÓN" className="acceso-inicio" onVolver={volver} bloqueoVolver={enviando}>
       <form className="formulario inicio-sesion" onSubmit={enviar} aria-labelledby="titulo-acceso" aria-busy={enviando}>
         <Campo
           name="registro"
@@ -25,6 +25,11 @@ export default function IniciarSesion({ navegar, volver, accion }) {
           autoComplete="current-password"
           disabled={enviando}
         />
+
+        {/* La recuperación conserva su lugar visual; su flujo se conectará por separado. */}
+        <button type="button" className="enlace recuperar-contrasena" onClick={() => accion("recuperar-contrasena")} disabled={enviando}>
+          ¿Olvidaste tu contraseña?
+        </button>
 
         {error && <p className="error-formulario" role="alert">{error}</p>}
         <AvisoIntentos bloqueado={bloqueado} segundosRestantes={segundosRestantes} intentosRestantes={intentosRestantes} />

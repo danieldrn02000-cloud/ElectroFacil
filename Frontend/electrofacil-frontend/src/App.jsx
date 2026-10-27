@@ -17,14 +17,16 @@ export default function App({ onAccion, informes = [] }) {
 
   // Navegación y estado visual; la sesión real determina el rol tras autenticar.
   const {
-    pagina, idSeleccion, ruta, abierta, setAbierta,
+    pagina: paginaRuta, idSeleccion, ruta, abierta, setAbierta,
     busqueda, setBusqueda, mensaje, setMensaje, navegar, volver,
   } = useNavegacion("Bienvenida");
   const {
     sesion, setSesion, usuario, setUsuario,
-    restaurando, redirigiendo, invalidarSesion,
+    invalidarSesion,
   } = useSesionAutenticada(ruta, navegar);
   const rol = sesion?.rol ?? "cliente";
+  // Mostrar contenido público mientras se recupera la identidad, sin bloquear la aplicación.
+  const pagina = !sesion && !esPaginaPublica(paginaRuta) ? "Bienvenida" : paginaRuta;
 
   // Categorías del backend; los demás módulos conservan sus contratos de lectura vacíos.
   const estadoCategorias = useCategorias(sesion);
@@ -65,7 +67,7 @@ export default function App({ onAccion, informes = [] }) {
     cambiarCantidad, quitar, confirmar: confirmarPedido,
   };
 
-  // Conservar la dirección mientras se valida la cookie; no mostrar datos privados antes.
+  // La validación inicial y los 401 se coordinan en el hook sin una pantalla de espera.
 
   return (
     <>
@@ -73,7 +75,6 @@ export default function App({ onAccion, informes = [] }) {
         <Vista {...props} />
       ) : (
         <>
-         if (restaurando || redirigiendo) return <p role="status">Comprobando tu sesión...</p>;
           <TopBar
             rol={rol}
             navegar={navegar}

@@ -2,6 +2,11 @@
 
 ## Estado actual
 
+La autenticación por petición y el diseño actual del login se explican en
+[README-autenticacion-peticiones.md](../../README-autenticacion-peticiones.md).
+Solo se admiten sesiones de cliente y personal. La restauración inicial ocurre
+en segundo plano; navegar no muestra una pantalla de comprobación.
+
 La autenticación, registro, restauración de sesión, perfil y cierre de sesión
 usan el backend. El catálogo y la barra lateral cargan categorías reales mediante
 `GET /categorias/`. No hay datos de ejemplo ni operaciones que creen registros

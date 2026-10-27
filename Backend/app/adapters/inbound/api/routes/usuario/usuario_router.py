@@ -10,6 +10,8 @@ from app.application.use_cases.usuario.usuario_useCases.ObtenerTodos import Obte
 from app.application.use_cases.usuario.usuario_useCases.Actualizar import Actualizar
 from app.application.use_cases.usuario.usuario_useCases.Eliminar import Eliminar
 
+from app.adapters.inbound.api.dependencias.sesion import requerir_sesion
+
 router = APIRouter(prefix="/usuarios", tags=["usuario"])
 
 def get_db():
@@ -19,7 +21,7 @@ def get_db():
     finally:
         db.close()
 
-@router.get("/")
+@router.get("/", dependencies=[Depends(requerir_sesion)])
 def obtener_todos(registro: int | None = None, 
                 nombre: str | None = None, 
                 apellidos: str | None = None, 
@@ -47,7 +49,7 @@ def obtener_todos(registro: int | None = None,
         db.rollback()
         raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
-@router.get("/{registro}")
+@router.get("/{registro}", dependencies=[Depends(requerir_sesion)])
 def obtener_por_registro(registro: int, db=Depends(get_db)):
     try:
         return ObtenerPorRegistro(PostgresRepository(db)).ejecutar(registro)
@@ -71,7 +73,7 @@ def crear(request: UsuarioRequest, db=Depends(get_db)):
         db.rollback()
         raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
-@router.patch("/{registro}")
+@router.patch("/{registro}", dependencies=[Depends(requerir_sesion)])
 def actualizar(registro: int, request: UsuarioRequestUpdate, db=Depends(get_db)):
     try:
         return Actualizar(PostgresRepository(db)).ejecutar(registro, request.model_dump(exclude_unset=True))
@@ -83,7 +85,7 @@ def actualizar(registro: int, request: UsuarioRequestUpdate, db=Depends(get_db))
         db.rollback()
         raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
-@router.delete("/{registro}")
+@router.delete("/{registro}", dependencies=[Depends(requerir_sesion)])
 def eliminar(registro: int, db=Depends(get_db)):
     try:
         return Eliminar(PostgresRepository(db)).ejecutar(registro)

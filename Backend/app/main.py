@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware 
 from sqlalchemy import text
 from app.infrastructure.database.database import engine
@@ -26,6 +26,8 @@ from app.adapters.inbound.api.routes.pago.reembolso_router import (router as ree
 from app.adapters.inbound.api.routes.miscelaneos.informes_router import (router as informes_router)  
 from app.adapters.inbound.api.routes.miscelaneos.notificaciones_router import (router as notificaciones_router)  
 
+from app.adapters.inbound.api.dependencias.sesion import requerir_sesion
+
 app = FastAPI(
     title="ElectroFacil API",
     description="API REST del sistema electroFacil",
@@ -49,7 +51,7 @@ app.add_middleware(
     allow_headers=["Content-Type"]
 )
 
-@app.get("/db-test")
+@app.get("/db-test", dependencies=[Depends(requerir_sesion)])
 def database_test():
     with engine.connect() as connection:
         result = connection.execute(text("SELECT 1"))
@@ -58,23 +60,24 @@ def database_test():
 app.include_router(usuario_router)
 app.include_router(sesion_router)
 
-app.include_router(categoria_router)
-app.include_router(producto_router)
-app.include_router(carrito_router)
-app.include_router(item_carrito_router)
-app.include_router(movimiento_inventario_router)
+# Todos los módulos de negocio requieren una sesión vigente antes de ejecutar su acción.
+app.include_router(categoria_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(producto_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(carrito_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(item_carrito_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(movimiento_inventario_router, dependencies=[Depends(requerir_sesion)])
 
 #modulo de pedidos:
-app.include_router(franja_router)
-app.include_router(orden_pedido_router)
-app.include_router(detalle_pedido_router)
-app.include_router(historial_pedido_router)
+app.include_router(franja_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(orden_pedido_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(detalle_pedido_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(historial_pedido_router, dependencies=[Depends(requerir_sesion)])
 
 #modulo de pagos:
-app.include_router(pago_virtual_router)
-app.include_router(evento_pago_router)
-app.include_router(reembolso_router)
+app.include_router(pago_virtual_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(evento_pago_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(reembolso_router, dependencies=[Depends(requerir_sesion)])
 
 #miscelaneos
-app.include_router(notificaciones_router)
-app.include_router(informes_router)
+app.include_router(notificaciones_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(informes_router, dependencies=[Depends(requerir_sesion)])
