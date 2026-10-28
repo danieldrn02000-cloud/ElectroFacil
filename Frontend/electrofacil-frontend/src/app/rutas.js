@@ -4,7 +4,7 @@ const PAGINAS = [
   "Categoria", "Producto", "Carrito", "MisPedidos", "DetallePedido", "PedidoRealizado",
   "MisReembolsos", "DetalleReembolso", "MiSesion", "Panel", "Pedidos", "Reembolsos",
   "Inventario", "AnadirCategoria", "AnadirProducto", "FinalizarPedido", "Historial",
-  "Informes", "Usuarios",
+  "Informes", "Usuarios", "MisPagos", "EventosPago", "Notificaciones", "AnadirUsuario", "DetalleUsuario",
 ];
 //recorre cada arreglo de paginas y transforma cada nombre en un par como: "principal":"Principal", "misesion":"MiSesion"
 const POR_NOMBRE = new Map(PAGINAS.map((pagina) => [pagina.toLowerCase(), pagina]));
@@ -12,10 +12,10 @@ const POR_NOMBRE = new Map(PAGINAS.map((pagina) => [pagina.toLowerCase(), pagina
 const PUBLICAS = new Set(["Bienvenida", "Acceso", "IniciarSesion", "Registro"]);
 const CON_ID = new Set([
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso",
-  "AnadirCategoria", "AnadirProducto", "FinalizarPedido",
+  "AnadirCategoria", "AnadirProducto", "FinalizarPedido", "DetalleUsuario",
 ]); //permiten un identificador
 const CON_SELECCION = new Set([
-  "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso", "FinalizarPedido",
+  "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso", "FinalizarPedido", "DetalleUsuario",
 ]); //necesitan un objeto seleccionado para funcionar
 
 export const esPaginaPublica = (pagina) => PUBLICAS.has(pagina);
@@ -84,8 +84,9 @@ export function resolverSeleccion({ pagina, idSeleccion }, datos = {}) {
     PedidoRealizado: datos.pedidos,
     FinalizarPedido: datos.pedidos,
     DetalleReembolso: datos.reembolsos,
+    DetalleUsuario: datos.usuarios,
   };
   return (
-    colecciones[pagina]?.find((dato) => String(dato.id) === idSeleccion) ?? null
+    colecciones[pagina]?.find((dato) => String(dato.id ?? dato.registro) === idSeleccion) ?? null
   );
 }

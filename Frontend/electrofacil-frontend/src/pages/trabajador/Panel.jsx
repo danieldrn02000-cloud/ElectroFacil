@@ -1,15 +1,6 @@
+import PanelOperaciones from "../../componentes/PanelOperaciones.jsx";
 
-import { Menu } from "../../componentes/componentes.jsx";
-export default function Panel({ navegar }) {
-    return (
-        <Menu
-            navegar={navegar}
-            items={[
-                ["PEDIDOS", "Pedidos"],
-                ["REEMBOLSOS", "Reembolsos"],
-                ["INVENTARIO", "Inventario"],
-                
-            ]}
-        />
-    );
+// Panel de accesos del rol; no ejecuta operaciones de negocio.
+export default function Panel(props) {
+    return <PanelOperaciones {...props} />;
 }

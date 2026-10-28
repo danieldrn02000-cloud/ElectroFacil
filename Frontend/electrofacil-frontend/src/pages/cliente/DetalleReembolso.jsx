@@ -1,63 +1,38 @@
+import { useState } from "react";
+import { Imagen, Lineas } from "../../componentes/componentes.jsx";
+import MotivoRechazo from "../../componentes/MotivoRechazo.jsx";
 
-import { Lineas } from "../../componentes/componentes.jsx";
-export default function DetalleReembolso({
-    seleccion: p,
-    accion,
-    personal = false,
-}) {
-return (
-    <>
-        <div className="dos-columnas">
+export default function DetalleReembolso({ seleccion: p, accion, personal = false }) {
+    // Estado exclusivo del diálogo; no cambia el reembolso ni sus productos.
+    const [rechazo, setRechazo] = useState(null);
+    return <section className="interfaz">
+        <h1>Reembolso #{p.id}</h1>
+        <div className="resumen-operacion">
             <div>
-                <h1>Reembolso #{p.id}</h1>
-                <p>Fecha de solicitud: {p.fecha}</p>
-                <p>Motivo: {p.motivo}</p>
-                    {personal && <p>Aprobado por: {p.aprobado}</p>}
-            <p>Reembolsado en: {p.reembolsado}</p>
+                <p>Fecha de solicitud: {p.fecha}</p><p>Motivo: {p.motivo}</p>
+                {personal && <p>Aprobado por: {p.aprobado ?? "—"}</p>}
+                <p>Reembolsado en: {p.reembolsado ?? "—"}</p>
             </div>
-            <div>
-                {personal ? (
-                    <>
-                        <p>Estado del pedido: {p.estadoPedido || "—"}</p>
-                        <p>Estado del pago: {p.pago}</p>
-                        <p>Método de pago: {p.metodo}</p>
-                        <div className="acciones">
-                            <button onClick={() => accion("aceptar-reembolso", p)}>
-                                aceptar reembolso
-                            </button>
-                            <button onClick={() => accion("denegar-reembolso", p)}>
-                                denegar reembolso
-                            </button>
-                        </div>
-                    </>
-                ) : (
-                    <>
-                    <p>Estado del reembolso: {p.estado}</p>
-                    <p>Total a reembolsar: ${p.total}</p>
-                    </>
-                )}
-            </div>
+            <div>{personal ? <>
+                <p>Estado del pedido: {p.estadoPedido ?? "—"}</p>
+                <p>Estado del pago: {p.pago ?? "—"}</p><p>Método de pago: {p.metodo ?? "—"}</p>
+                <div className="acciones">
+                    <button onClick={() => accion("aceptar-reembolso", p)}>Aceptar todo</button>
+                    <button onClick={() => setRechazo({ reembolso: p })}>Denegar todo</button>
+                </div>
+            </> : <><p>Estado del reembolso: {p.estado}</p><p>Total a reembolsar: ${p.total}</p></>}</div>
         </div>
-        <Lineas
-            detalles={p.detalles}
-            textoAccion={(i) =>
-            personal
-                ? i === 0
-                ? "denegar reembolso"
-                : "Solicitar reembolso"
-                : "Cancelar reembolso"
-            }
-            accion={(d, i) =>
-            accion(
-                personal
-                ? i === 0
-                    ? "denegar-detalle-reembolso"
-                    : "solicitar-reembolso"
-                : "cancelar-detalle-reembolso",
-                { reembolso: p, detalle: d },
-            )
-            }
-        />
-    </>
-);
+        {personal ? <div className="lista operaciones-lista">
+            {(p.detalles ?? []).map((d) => <article className="fila reembolso-producto" key={d.id}>
+                <Imagen src={d.imagen} />
+                <div><strong>{d.nombre}</strong><p>Cantidad: {d.cantidad}</p></div>
+                <div><p>Subtotal: ${d.subtotal}</p><div className="acciones">
+                    <button onClick={() => accion("aceptar-detalle-reembolso", { reembolso: p, detalle: d })}>Aceptar</button>
+                    <button onClick={() => setRechazo({ reembolso: p, detalle: d })}>Denegar reembolso</button>
+                </div></div>
+            </article>)}
+            {!p.detalles?.length && <p className="estado-lista">No hay productos para mostrar.</p>}
+        </div> : <Lineas detalles={p.detalles ?? []} textoAccion="Cancelar reembolso" accion={(d) => accion("cancelar-detalle-reembolso", { reembolso: p, detalle: d })} />}
+        {rechazo && <MotivoRechazo contexto={rechazo} cerrar={() => setRechazo(null)} continuar={(datos) => accion("denegar-reembolso", datos)} />}
+    </section>;
 }

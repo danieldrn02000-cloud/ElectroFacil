@@ -56,10 +56,11 @@ export function Filtros({
     estado,
     setFecha,
     setEstado,
+    franja, setFranja, franjas = [],
     estados = ["pendiente", "listo", "entregado", "cancelado"],
 }) {
     return (
-    <div className="encabezado">
+    <div className="encabezado filtros-operaciones">
         <h1>{titulo}</h1>
         <Campo
         titulo="Fecha"
@@ -67,6 +68,12 @@ export function Filtros({
         value={fecha}
         onChange={(e) => setFecha(e.target.value)}
         />
+        {setFranja && <label className="campo"><span>Franja de recolección</span>
+            <select value={franja} onChange={(e) => setFranja(e.target.value)}>
+                <option value="">Todas</option>
+                {franjas.map((valor) => <option key={valor} value={valor}>{valor}</option>)}
+            </select>
+        </label>}
         <label>
         Estado
         <select value={estado} onChange={(e) => setEstado(e.target.value)}>
@@ -89,7 +96,7 @@ export function ListaOperaciones({
     accion,
 }) {
     return (
-    <div className="lista">
+    <div className={`lista ${personal ? "operaciones-lista" : ""}`}>
         {items.map((p) => (
             <article className="fila" key={p.id}>
                 {personal ? (
@@ -104,7 +111,7 @@ export function ListaOperaciones({
                 )}
                 <div>
                     <strong>{p.fecha}</strong>
-                    <p>Productos: {p.detalles.map((d) => d.nombre).join(", ")}</p>
+                    <p>Productos: {(p.detalles ?? []).map((d) => d.nombre).join(", ")}</p>
                 <p>
                     {reembolso ? "Total a reembolsar" : "Total"}: ${p.total}
                 </p>
@@ -121,7 +128,7 @@ export function ListaOperaciones({
                 </div>
             </article>
         ))}
-        {!items.length && <p>No hay resultados.</p>}
+        {!items.length && <p className={personal ? "estado-lista" : undefined}>No hay resultados.</p>}
     </div>
     );
 }
