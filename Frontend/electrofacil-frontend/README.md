@@ -45,28 +45,6 @@ de desarrollo. El bloqueo histórico de Alembic se documenta en
 [README-ajustes-sesiones-password.md](./README-ajustes-sesiones-password.md);
 no se modificaron migraciones en esta etapa.
 
-## Interfaces actualizadas
-
-La distribución sigue `modificaciones de interfaces.pdf`: ficha de sesión con
-accesos laterales y Mis pagos; paneles del personal en dos columnas; filtro de
-franja en pedidos; aceptación o rechazo por producto y por reembolso completo;
-historiales de eventos de pago y notificaciones; alta y detalle de usuarios para
-administración. Los bloques se adaptan a pantallas pequeñas sin modificar las
-barras existentes.
-
-Denegar abre un diálogo con motivo obligatorio, Cancelar y Continuar. Los
-formularios y botones nuevos solo presentan la interfaz y el aviso de operación
-pendiente: no guardan usuarios, no rechazan reembolsos ni reenvían notificaciones.
-Los historiales usan contratos vacíos hasta conectar sus servicios; no se añaden
-datos ficticios a la aplicación. El detalle de un usuario se resuelve por ID o
-registro desde la fuente actual, también al recargar su dirección.
-
-Además de lint y compilación, `node --test tests/rutas.test.js` comprueba la
-recuperación de detalles y el rechazo de enlaces inválidos. Se verificaron con
-Chromium la navegación por rol, validación del formulario, apertura/cancelación
-del rechazo y las acciones de presentación, usando datos aislados de prueba;
-se revisó el contenido a 1280, 768 y 390 píxeles.
-
 ## Organización
 
 - `services/`: transporte HTTP y contratos de cada módulo conectado.

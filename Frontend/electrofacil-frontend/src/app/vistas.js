@@ -35,12 +35,6 @@ import tCarrito from "../pages/trabajador/carrito.jsx";
 import aPanel from "../pages/administrador/Panel.jsx";
 import aUsuarios from "../pages/administrador/Usuarios.jsx";
 
-import cMisPagos from "../pages/cliente/MisPagos.jsx";
-import tEventosPago from "../pages/trabajador/EventosPago.jsx";
-import tNotificaciones from "../pages/trabajador/Notificaciones.jsx";
-import aAnadirUsuario from "../pages/administrador/AnadirUsuario.jsx";
-import aDetalleUsuario from "../pages/administrador/DetalleUsuario.jsx";
-
 //Objetos de vistas:
 export const vistasCliente = {
   Acceso: iAcceso,
@@ -51,7 +45,6 @@ export const vistasCliente = {
   DetallePedido: cDetallePedido,
   DetalleReembolso: cDetalleReembolso,
   MiSesion: cMiSesion,
-  MisPagos: cMisPagos,
   MisPedidos: cMisPedidos,
   MisReembolsos: cMisReembolsos,
   Principal: cPrincipal,
@@ -72,8 +65,6 @@ export const vistasTrabajador = {
   Informes: tInformes,
   Inventario: tInventario,
   Panel: tPanel,
-  EventosPago: tEventosPago,
-  Notificaciones: tNotificaciones,
   Pedidos: tPedidos,
   Producto: tProducto,
   Reembolsos: tReembolsos,
@@ -83,6 +74,4 @@ export const vistasTrabajador = {
 export const vistasAdministrador = {
   Panel: aPanel,
   Usuarios: aUsuarios,
-  AnadirUsuario: aAnadirUsuario,
-  DetalleUsuario: aDetalleUsuario,
 };

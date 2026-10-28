@@ -8,7 +8,7 @@ export default function Reembolsos(props) {
         (p) => (!fecha || p.fecha === fecha) && (!estado || p.estado === estado),
     );
     return (
-        <section className="interfaz">
+        <>
         <Filtros
             titulo="Reembolsos"
             fecha={fecha}
@@ -18,6 +18,6 @@ export default function Reembolsos(props) {
             estados={["pendiente", "aprobado", "denegado", "cancelado"]}
         />
         <ListaOperaciones {...props} items={items} personal reembolso={true} />
-        </section>
+        </>
     );
 }

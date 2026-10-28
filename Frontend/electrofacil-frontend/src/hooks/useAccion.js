@@ -76,12 +76,6 @@ export function useAccion({
 
       // Las interfaces conservan sus acciones; no se simulan escrituras locales.
       // Cada módulo se habilitará cuando tenga su servicio real correspondiente.
-      case "guardar-usuario":
-      case "baja-usuario":
-      case "ver-pedidos-usuario":
-      case "ver-reembolsos-usuario":
-      case "reintentar-notificacion":
-      case "aceptar-detalle-reembolso":
       case "guardar-categoria":
       case "guardar-producto":
       case "eliminar-categoria":

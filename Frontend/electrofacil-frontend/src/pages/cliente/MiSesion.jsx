@@ -1,5 +1,5 @@
 import { useMiSesion } from "../../hooks/useMiSesion.js";
-import DatosSesion from "../../componentes/DatosSesion.jsx";
+import { formatearFecha } from "../../utils/formatearFecha.js";
 
 export default function MiSesion({ navegar, accion, invalidarSesion }) {
 const { perfil: usuario, cargando, error, reintentar } = useMiSesion(invalidarSesion);
@@ -20,22 +20,31 @@ if (error) return (
     </>
 );
 
-// Perfil a la izquierda y accesos alineados a la derecha, según el diseño.
+// Perfil público y fechas de cuenta/sesión recibidas del backend autenticado.
 return (
-    <section className="interfaz perfil-pagina">
-        <h1>Sesión de {usuario.nombre} {usuario.apellidos}</h1>
-        <div className="perfil-layout">
-            <div className="perfil-principal">
-                <DatosSesion usuario={usuario} />
-                <button className="perfil-cerrar" onClick={() => accion("cerrar-sesion")}>Cerrar sesión</button>
-            </div>
-            <nav className="perfil-accesos" aria-label="Opciones de mi sesión">
-                <button onClick={() => accion("cambiar-contrasena")}>Cambiar contraseña</button>
-                <button onClick={() => navegar("MisPedidos")}>Mis pedidos</button>
-                <button onClick={() => navegar("MisPagos")}>Mis pagos</button>
-                <button onClick={() => navegar("MisReembolsos")}>Mis reembolsos</button>
-            </nav>
+    <>
+        <h1>
+            Sesión de {usuario.nombre} {usuario.apellidos}
+        </h1>
+
+        <p>Registro: {usuario.registro}</p>
+        <p>Correo: {usuario.correo}</p>
+        <p>Rol: {usuario.rol}</p>
+        <p>Estado: {usuario.estado}</p>
+        <p>Cuenta creada el {formatearFecha(usuario.cuenta_creada_en)}</p>
+        <p>Sesión iniciada el {formatearFecha(usuario.sesion_creada_en)}</p>
+        <p>Tipo de sesión: {usuario.tipo_sesion}</p>
+        <p>Última actividad: {formatearFecha(usuario.ultima_actividad_en)}</p>
+        <p>Expira el {formatearFecha(usuario.expira_en)}</p>
+
+        <div className="dos-columnas botones-sesion">
+            <button onClick={() => accion("cambiar-contrasena")}>
+                Cambiar contraseña
+            </button>
+            <button onClick={() => navegar("MisPedidos")}>Mis pedidos</button>
+            <button onClick={() => navegar("MisReembolsos")}>Mis reembolsos</button>
+            <button onClick={() => accion("cerrar-sesion")}>Cerrar sesión</button>
         </div>
-    </section>
+    </>
 );
 }

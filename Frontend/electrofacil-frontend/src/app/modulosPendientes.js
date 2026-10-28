@@ -9,7 +9,4 @@ export const MODULOS_PENDIENTES = Object.freeze({
   usuarios: VACIO,
   movimientos: VACIO,
   items: VACIO,
-  pagos: VACIO,
-  eventosPago: VACIO,
-  notificaciones: VACIO,
 });
