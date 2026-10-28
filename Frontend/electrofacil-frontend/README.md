@@ -34,10 +34,13 @@ npm run dev
 3. Inicia sesión. Las categorías se consultan al recuperar o crear una sesión.
    Recargar vuelve a consultar el backend; no hay una lista local de respaldo.
 
-Por defecto, el cliente usa `/api` y el proxy de Vite reenvía las peticiones al
-backend. Una `VITE_API_URL` configurada en `.env.local` tiene prioridad y requiere
-una URL válida y CORS compatible si utiliza otro origen. No pongas contraseñas
-ni tokens en variables VITE, porque se incorporan al frontend.
+En desarrollo, el cliente usa siempre `/api` y el proxy de Vite reenvía las
+peticiones al backend. `API_PROXY_TARGET` configura su destino; por compatibilidad,
+una `VITE_API_URL` absoluta también sirve como destino si no existe la anterior.
+Esto evita mezclar localhost con 127.0.0.1 al usar cookies.
+Consulta [README-cookies-localhost.md](./README-cookies-localhost.md).
+En producción, `VITE_API_URL` configura la dirección del navegador si está definida.
+No pongas contraseñas ni tokens en variables VITE, porque se incorporan al frontend.
 
 En producción se necesita el proxy `/api`, un fallback a index.html para las
 rutas de interfaz y cookies seguras por HTTPS. La configuración de Vite es solo

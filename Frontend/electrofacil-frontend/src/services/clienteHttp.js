@@ -1,8 +1,10 @@
 import { obtenerMensajeError } from "../utils/obtenerMensajeError.js";
 import { notificarSesionPerdida, obtenerVersionSesion } from "./eventosSesion.js";
 
-// Transporte HTTP compartido: Vite redirige /api al backend en desarrollo.
-const API_URL = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
+// En desarrollo, el navegador usa su propio origen y Vite conecta con el backend.
+// Así localhost, 127.0.0.1 y la IP LAN no mezclan hosts al enviar la cookie.
+const API_URL = (import.meta.env.DEV ? "/api" : (import.meta.env.VITE_API_URL ?? "/api"))
+  .replace(/\/$/, "");
 
 export async function peticion(ruta, opciones = {}, mensajeError) {
   // Esta opción pertenece al cliente HTTP; no se envía como opción de fetch.
