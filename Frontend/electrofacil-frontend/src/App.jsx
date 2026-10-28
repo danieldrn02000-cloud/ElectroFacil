@@ -31,8 +31,8 @@ export default function App({ onAccion, informes = [] }) {
   // Categorías del backend; los demás módulos conservan sus contratos de lectura vacíos.
   const estadoCategorias = useCategorias(sesion);
   const { categorias, cargandoCategorias, errorCategorias } = estadoCategorias;
-  const { productos, pedidos, reembolsos, usuarios, movimientos, items } = MODULOS_PENDIENTES;
-  const seleccion = resolverSeleccion({ pagina, idSeleccion }, { categorias });
+  const { productos, pedidos, reembolsos, usuarios, movimientos, items, pagos, eventosPago, notificaciones } = MODULOS_PENDIENTES;
+  const seleccion = resolverSeleccion({ pagina, idSeleccion }, { categorias, productos, pedidos, reembolsos, usuarios });
 
   // El usuario autenticado procede del backend.
   // Su estado y restauración están encapsulados en useSesionAutenticada.
@@ -63,7 +63,7 @@ export default function App({ onAccion, informes = [] }) {
   //React toma el nombre de la vista
   const Vista = (requiereSeleccion(pagina) && !seleccion ? null : vistas[pagina]) ?? PaginaNoDisponible;
   const props = { rol, navegar, volver, invalidarSesion, accion, seleccion, productos, ...estadoCategorias,
-    pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items,
+    pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items, pagos, eventosPago, notificaciones,
     cambiarCantidad, quitar, confirmar: confirmarPedido,
   };
 
