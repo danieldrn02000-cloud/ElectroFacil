@@ -21,12 +21,12 @@ class AutenticarSesion:
         # La identidad procede del token validado, nunca de un registro del navegador.
         if not token:
             raise SesionNoValida("Tu sesión no es válida o ha expirado. Inicia sesión nuevamente.")
-        sesion = self.validar_token.ejecutar(token)
+        sesion = self.validar_token.ejecutar(token) #obtiene sesion
         if sesion is None:
             raise SesionNoValida("Tu sesión no es válida o ha expirado. Inicia sesión nuevamente.")
 
         try:
-            usuario = self.obtener_usuario.ejecutar(sesion.usuario_registro)
+            usuario = self.obtener_usuario.ejecutar(sesion.usuario_registro)  #obtiene registro
         except LookupError as error:
             raise SesionNoValida("Tu sesión no es válida o ha expirado. Inicia sesión nuevamente.") from error
         if usuario.estado != "activo":
@@ -34,7 +34,7 @@ class AutenticarSesion:
 
         # Cada petición autenticada registra actividad sin prolongar el vencimiento.
         try:
-            sesion = self.actualizar_actividad.ejecutar(sesion.id)
+            sesion = self.actualizar_actividad.ejecutar(sesion.id)  #consulta id
         except ValueError as error:
             raise SesionNoValida("Tu sesión no es válida o ha expirado. Inicia sesión nuevamente.") from error
         if sesion is None:

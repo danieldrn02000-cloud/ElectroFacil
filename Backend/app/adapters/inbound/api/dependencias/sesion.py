@@ -25,12 +25,14 @@ def requerir_sesion(
     sesion: str | None = Cookie(default=None),
     db=Depends(get_db_sesion),
 ) -> ResultadoMiSesion:
+    
     response.headers["Cache-Control"] = "no-store"
     try:
         return AutenticarSesion(
             usuarios=UsuariosPostgres(db),
             sesiones=SesionesPostgres(db),
         ).ejecutar(sesion)
+    
     except SesionNoValida as error:
         raise HTTPException(
             status_code=401,
