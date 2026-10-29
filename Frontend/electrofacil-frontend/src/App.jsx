@@ -25,6 +25,7 @@ export default function App({ onAccion }) {
     sesion, setSesion, usuario, setUsuario,
     invalidarSesion,
   } = useSesionAutenticada(ruta, navegar);
+
   const rol = sesion?.rol ?? "cliente";
   // Mostrar contenido público mientras se recupera la identidad, sin bloquear la aplicación.
   const pagina = !sesion && !esPaginaPublica(paginaRuta) ? "Bienvenida" : paginaRuta;
@@ -111,6 +112,7 @@ export default function App({ onAccion }) {
           </div>
         </>
       )}
+  
       {mensaje && (
         <div className="aviso" role="status">
           {mensaje}

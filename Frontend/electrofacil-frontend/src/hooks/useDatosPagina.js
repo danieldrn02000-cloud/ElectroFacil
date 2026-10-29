@@ -12,23 +12,47 @@ export function useDatosPagina(sesion, pagina) {
     if (!sesion || !clave) return;
     const controlador = new AbortController();
     const recursos = clave.split(",");
+
     // Peticiones independientes en paralelo; todas son GET y conservan sus errores.
-    Promise.all(recursos.map(async (recurso) => [recurso, await CARGADORES[recurso]({ signal: controlador.signal })]))
+    Promise.all(
+      recursos.map(async (recurso) => [
+        recurso,
+        await CARGADORES[recurso]({ signal: controlador.signal }),
+      ]),
+    )
       .then((entradas) => {
-        if (!controlador.signal.aborted) setResultado({ sesion, clave, revision, colecciones: Object.fromEntries(entradas), error: null });
+        if (!controlador.signal.aborted)
+          setResultado({
+            sesion,
+            clave,
+            revision,
+            colecciones: Object.fromEntries(entradas),
+            error: null,
+          });
       })
       .catch((error) => {
-        if (!controlador.signal.aborted) setResultado({ sesion, clave, revision, colecciones: {}, error });
+        if (!controlador.signal.aborted)
+          setResultado({ sesion, clave, revision, colecciones: {}, error });
       });
     return () => controlador.abort();
   }, [sesion, clave, revision]);
 
   // Normalizar DTO fuera de las páginas; distinguir carga/error de una lista realmente vacía.
-  const actual = resultado?.sesion === sesion && resultado.clave === clave && resultado.revision === revision ? resultado : null;
+  const actual =
+    resultado?.sesion === sesion &&
+    resultado.clave === clave &&
+    resultado.revision === revision
+      ? resultado
+      : null;
+
   const proyeccion = useMemo(() => {
-    try { return { datos: adaptarDatos(actual?.colecciones ?? {}), error: null }; }
-    catch (error) { return { datos: adaptarDatos({}), error }; }
+    try {
+      return { datos: adaptarDatos(actual?.colecciones ?? {}), error: null };
+    } catch (error) {
+      return { datos: adaptarDatos({}), error };
+    }
   }, [actual]);
+  
   return {
     ...proyeccion.datos,
     cargandoDatos: Boolean(sesion && clave && !actual),

@@ -8,13 +8,12 @@ from app.application.use_cases.consultas.ListarDatos import ListarDatos
 # Adaptador GET: la identidad viene de la cookie, nunca de un registro enviado en la URL.
 router = APIRouter(prefix="/lecturas", tags=["lecturas autenticadas"])
 
-
 @router.get("/{recurso}")
 def listar(
     recurso: str,
     limite: int = Query(100, ge=1, le=500),
     desplazamiento: int = Query(0, ge=0),
-    identidad: ResultadoMiSesion = Depends(requerir_sesion),
+    identidad: ResultadoMiSesion = Depends(requerir_sesion), #verifica sesion
     db=Depends(get_db_sesion),
 ):
     try:

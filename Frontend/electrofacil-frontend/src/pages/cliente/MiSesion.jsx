@@ -1,8 +1,8 @@
-import ListaSesiones from "../../componentes/ListaSesiones.jsx";
+
 import { useMiSesion } from "../../hooks/useMiSesion.js";
 import DatosSesion from "../../componentes/DatosSesion.jsx";
 
-export default function MiSesion({ navegar, accion, invalidarSesion, sesiones }) {
+export default function MiSesion({ navegar, accion, invalidarSesion }) {
 const { perfil: usuario, cargando, error, reintentar } = useMiSesion(invalidarSesion);
 
 // Carga y recuperación del perfil autenticado.
@@ -37,7 +37,7 @@ return (
                 <button onClick={() => navegar("MisReembolsos")}>Mis reembolsos</button>
             </nav>
         </div>
-        <ListaSesiones sesiones={sesiones} registro={usuario.registro} />
+
     </section>
 );
 }
