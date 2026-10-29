@@ -1,7 +1,8 @@
+import ListaSesiones from "../../componentes/ListaSesiones.jsx";
 import DatosSesion from "../../componentes/DatosSesion.jsx";
 
 // Acciones administrativas visibles, todavía sin integración de negocio.
-export default function DetalleUsuario({ seleccion: usuario, accion, navegar }) {
+export default function DetalleUsuario({ seleccion: usuario, accion, navegar, sesiones }) {
     return <section className="interfaz perfil-pagina">
         <div className="encabezado"><h1>Sesión de {usuario.nombre} {usuario.apellidos}</h1><button onClick={() => navegar("Usuarios")}>Volver a usuarios</button></div>
         <div className="perfil-layout">
@@ -16,5 +17,6 @@ export default function DetalleUsuario({ seleccion: usuario, accion, navegar }) 
                 <button onClick={() => accion("ver-reembolsos-usuario", usuario)}>Ver reembolsos</button>
             </div>
         </div>
+        <ListaSesiones sesiones={sesiones} registro={usuario.registro} />
     </section>;
 }

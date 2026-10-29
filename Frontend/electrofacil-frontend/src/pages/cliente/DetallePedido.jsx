@@ -1,3 +1,4 @@
+import HistorialPedido from "../../componentes/HistorialPedido.jsx";
 
 import { Lineas } from "../../componentes/componentes.jsx";
 export default function DetallePedido({
@@ -48,6 +49,7 @@ return (
                 )
             }
         />
+        <HistorialPedido eventos={p.historial} />
     </>
 );
 }

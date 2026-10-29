@@ -3,16 +3,17 @@ import { Campo } from "../../componentes/componentes.jsx";
 export default function Historial({ movimientos }) {
 const [evento, setEvento] = useState("");
 const [fecha, setFecha] = useState("");
+const eventos = [...new Set(movimientos.map((m) => m.evento))].sort();
+const visibles = movimientos.filter((m) => (!evento || m.evento === evento) && (!fecha || m.fecha === fecha));
     return (
         <>
         <h1>Historial de movimientos de inventario</h1>
         <div className="encabezado">
             <label>
             Evento
-            <select value={evento} onChange={(e) => setEvento(e.target.value)}>
+            <select aria-label="Evento" value={evento} onChange={(e) => setEvento(e.target.value)}>
                 <option value="">Todos</option>
-                <option value="pedido">pedido</option>
-                <option value="ajuste">ajuste</option>
+                {eventos.map((tipo) => <option key={tipo} value={tipo}>{tipo}</option>)}
             </select>
             </label>
             <Campo
@@ -22,13 +23,8 @@ const [fecha, setFecha] = useState("");
             onChange={(e) => setFecha(e.target.value)}
             />
         </div>
-        <div className="lista">
-            {movimientos
-            .filter(
-                (m) =>
-                (!evento || m.evento === evento) &&
-                (!fecha || m.fecha.startsWith(fecha)),
-            )
+        <div className="lista" tabIndex={0} role="region" aria-label="Movimientos de inventario">
+            {visibles
             .map((m) => (
                 <article key={m.id} className="fila">
                 <div className="identificador">#{m.id}</div>
@@ -44,6 +40,7 @@ const [fecha, setFecha] = useState("");
                 </div>
                 </article>
             ))}
+            {!visibles.length && <p>No hay movimientos para estos filtros.</p>}
         </div>
         </>
     );

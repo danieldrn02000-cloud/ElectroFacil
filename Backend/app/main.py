@@ -81,3 +81,7 @@ app.include_router(reembolso_router, dependencies=[Depends(requerir_sesion)])
 #miscelaneos
 app.include_router(notificaciones_router, dependencies=[Depends(requerir_sesion)])
 app.include_router(informes_router, dependencies=[Depends(requerir_sesion)])
+
+# Proyecciones GET para las interfaces, con autorización por usuario y rol.
+from app.adapters.inbound.api.routes.lecturas_router import router as lecturas_router
+app.include_router(lecturas_router)

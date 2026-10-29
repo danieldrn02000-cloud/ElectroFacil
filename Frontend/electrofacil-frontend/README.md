@@ -12,13 +12,14 @@ usan el backend. El catálogo y la barra lateral cargan categorías reales media
 `GET /categorias/`. No hay datos de ejemplo ni operaciones que creen registros
 locales como sustituto de la base de datos.
 
-Productos, pedidos, reembolsos, usuarios de administración, movimientos y carrito
-conservan sus interfaces y formatos de presentación, pero reciben listas vacías
-hasta conectar sus servicios. Los botones de operaciones pendientes muestran
-que todavía no están disponibles. En esta etapa solo se conecta la lectura de
-categorías; no se conectan altas, edición ni eliminación de catálogo.
+Productos, carrito activo e items, pedidos y detalles, historial, pagos, eventos,
+sesiones, notificaciones y módulos del personal cargan registros reales mediante
+lecturas autenticadas. Los botones de escritura pendientes muestran que todavía
+no están disponibles. La separación de servicios, adaptadores, permisos y filtros
+se explica en [README-lecturas-modulos.md](../../README-lecturas-modulos.md).
 
-La explicación de los cambios está en [README-categorias-reales.md](./README-categorias-reales.md).
+La etapa anterior, que conectaba únicamente categorías, está documentada en
+[README-categorias-reales.md](./README-categorias-reales.md).
 
 ## Ejecutar
 

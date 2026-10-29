@@ -6,14 +6,15 @@ import EstadoCategorias from "./componentes/EstadoCategorias.jsx";
 import { useNavegacion } from "./hooks/useNavegacion.js";
 import { useAccion } from "./hooks/useAccion.js";
 import { useCategorias } from "./hooks/useCategorias.js";
-import { MODULOS_PENDIENTES } from "./app/modulosPendientes.js";
+import { useDatosPagina } from "./hooks/useDatosPagina.js";
+import EstadoDatos from "./componentes/EstadoDatos.jsx";
 import { useSesionAutenticada } from "./hooks/useSesionAutenticada.js";
 import { esPaginaPublica, requiereSeleccion, resolverSeleccion } from "./app/rutas.js";
 import{
   vistasCliente, vistasTrabajador, vistasAdministrador
 } from "./app/vistas.js";
 
-export default function App({ onAccion, informes = [] }) {
+export default function App({ onAccion }) {
 
   // Navegación y estado visual; la sesión real determina el rol tras autenticar.
   const {
@@ -28,10 +29,11 @@ export default function App({ onAccion, informes = [] }) {
   // Mostrar contenido público mientras se recupera la identidad, sin bloquear la aplicación.
   const pagina = !sesion && !esPaginaPublica(paginaRuta) ? "Bienvenida" : paginaRuta;
 
-  // Categorías del backend; los demás módulos conservan sus contratos de lectura vacíos.
+  // Categorías y lecturas de la pantalla, con responsabilidades de transporte y presentación separadas.
   const estadoCategorias = useCategorias(sesion);
   const { categorias, cargandoCategorias, errorCategorias } = estadoCategorias;
-  const { productos, pedidos, reembolsos, usuarios, movimientos, items, pagos, eventosPago, notificaciones } = MODULOS_PENDIENTES;
+  const datosPagina = useDatosPagina(sesion, pagina);
+  const { productos, pedidos, reembolsos, usuarios, movimientos, items, pagos, eventosPago, notificaciones, informes, sesiones } = datosPagina;
   const seleccion = resolverSeleccion({ pagina, idSeleccion }, { categorias, productos, pedidos, reembolsos, usuarios });
 
   // El usuario autenticado procede del backend.
@@ -63,7 +65,7 @@ export default function App({ onAccion, informes = [] }) {
   //React toma el nombre de la vista
   const Vista = (requiereSeleccion(pagina) && !seleccion ? null : vistas[pagina]) ?? PaginaNoDisponible;
   const props = { rol, navegar, volver, invalidarSesion, accion, seleccion, productos, ...estadoCategorias,
-    pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items, pagos, eventosPago, notificaciones,
+    pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items, pagos, eventosPago, notificaciones, sesiones,
     cambiarCantidad, quitar, confirmar: confirmarPedido,
   };
 
@@ -98,7 +100,9 @@ export default function App({ onAccion, informes = [] }) {
             <main className="contenido">
               {/*Muestra el componente de la pagina seleccionado, le entrega sus propiedades y controla cuando react debe reiniciarlo
               key controla la identidad del componente para react, por ejemplo producto 8 */}
-              {["Principal", "Categoria", "AnadirCategoria"].includes(pagina) && (cargandoCategorias || errorCategorias) ? (
+              {datosPagina.cargandoDatos || datosPagina.errorDatos ? (
+                <EstadoDatos {...datosPagina} />
+              ) : ["Principal", "Categoria", "AnadirCategoria"].includes(pagina) && (cargandoCategorias || errorCategorias) ? (
                 <EstadoCategorias {...estadoCategorias} />
               ) : (
                 <Vista key={pagina + String(seleccion?.id || "")} {...props} />

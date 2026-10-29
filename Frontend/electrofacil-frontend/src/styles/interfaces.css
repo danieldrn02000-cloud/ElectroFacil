@@ -67,3 +67,31 @@
 @media (max-width: 400px) {
   .panel-cuadricula, .perfil-accesos { grid-template-columns: 1fr; }
 }
+
+/* Lecturas extensas: los filtros y el resumen permanecen fuera del área desplazable. */
+.contenido :is(.lista, .productos, .catalogos, .historial-tarjetas) {
+  max-block-size: 65dvh;
+  min-inline-size: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  align-content: start;
+  padding-inline-end: 8px;
+  scrollbar-color: #697782 #edf0f2;
+}
+.contenido [role="region"]:focus-visible, .sesiones-lista:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
+/* Mantener el desbordamiento dentro de las listas, también con el resumen en móvil. */
+.contenido, .carrito-layout > *, .carrito-datos { min-width: 0; }
+.sidebar #contenido-sidebar nav {
+  max-block-size: 65dvh;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+@media (max-width: 1050px) {
+  .carrito-layout { grid-template-columns: minmax(0, 1fr); }
+  .metodos { flex-wrap: wrap; }
+}

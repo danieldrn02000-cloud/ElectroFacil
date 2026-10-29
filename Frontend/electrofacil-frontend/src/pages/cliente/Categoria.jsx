@@ -36,7 +36,7 @@ export default function Categoria({
         </div>
 
         {/*Se recorre la lista y se carga imagen e info basica de cada producto*/ }
-        <div className="productos">
+        <div className="productos" tabIndex={0} role="region" aria-label="Productos">
         {lista.map((p) => (
             <button
                 className="tarjeta"

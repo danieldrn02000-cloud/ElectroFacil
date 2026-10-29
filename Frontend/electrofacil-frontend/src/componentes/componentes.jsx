@@ -69,14 +69,14 @@ export function Filtros({
         onChange={(e) => setFecha(e.target.value)}
         />
         {setFranja && <label className="campo"><span>Franja de recolección</span>
-            <select value={franja} onChange={(e) => setFranja(e.target.value)}>
+            <select aria-label="Franja de recolección" value={franja} onChange={(e) => setFranja(e.target.value)}>
                 <option value="">Todas</option>
                 {franjas.map((valor) => <option key={valor} value={valor}>{valor}</option>)}
             </select>
         </label>}
         <label>
         Estado
-        <select value={estado} onChange={(e) => setEstado(e.target.value)}>
+        <select aria-label="Estado" value={estado} onChange={(e) => setEstado(e.target.value)}>
             <option value="">Todos</option>
             {estados.map((x) => (
             <option key={x} value={x}>
@@ -96,7 +96,7 @@ export function ListaOperaciones({
     accion,
 }) {
     return (
-    <div className={`lista ${personal ? "operaciones-lista" : ""}`}>
+    <div className={`lista ${personal ? "operaciones-lista" : ""}`} tabIndex={0} role="region" aria-label="Lista de operaciones">
         {items.map((p) => (
             <article className="fila" key={p.id}>
                 {personal ? (
@@ -136,7 +136,7 @@ export function ListaOperaciones({
 //Recibe una lista de detalles y muestra cada uno como una fila son su imagen e info
 export function Lineas({ detalles, textoAccion, accion }) {
     return (
-    <div className="lista">
+    <div className="lista" tabIndex={0} role="region" aria-label="Detalles de productos">
         {detalles.map((d, i) => (
         <article className="fila" key={d.id}>
             <Imagen src={d.imagen} />

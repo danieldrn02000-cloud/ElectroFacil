@@ -15,7 +15,7 @@ export default function Reembolsos(props) {
             estado={estado}
             setFecha={setFecha}
             setEstado={setEstado}
-            estados={["pendiente", "aprobado", "denegado", "cancelado"]}
+            estados={["solicitado", "aceptado", "rechazado", "procesando", "completado", "requiere_revision"]}
         />
         <ListaOperaciones {...props} items={items} personal reembolso={true} />
         </section>

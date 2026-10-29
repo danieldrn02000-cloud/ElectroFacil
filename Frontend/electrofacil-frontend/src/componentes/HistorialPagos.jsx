@@ -1,10 +1,10 @@
 import { formatearFecha } from "../utils/formatearFecha.js";
 
-// Contrato de lectura preparado para conectar los pagos y sus eventos después.
+// Presentación de pagos y eventos normalizados por el adaptador de lectura.
 export default function HistorialPagos({ pagos = [], navegar, eventos = false }) {
     return <section className="interfaz">
         <h1>{eventos ? "Eventos de pago" : "Mis pagos"}</h1>
-        <div className="historial-tarjetas">
+        <div className="historial-tarjetas" tabIndex={0} role="region" aria-label="Registros consultados">
             {pagos.map((p) => <article className="tarjeta-registro" key={p.id}>
                 <dl className="datos-ficha datos-dos-columnas">
                     <div><dt>Fecha del pago</dt><dd>{formatearFecha(p.fecha)}</dd></div>

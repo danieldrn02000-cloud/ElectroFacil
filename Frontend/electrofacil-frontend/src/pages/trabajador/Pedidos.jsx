@@ -15,6 +15,7 @@ export default function Pedidos(props) {
         <section className="interfaz">
             <Filtros
                 titulo="Pedidos"
+                estados={["pendiente", "listo", "prorroga", "finalizado", "cancelado"]}
                 fecha={fecha}
                 estado={estado}
                 setFecha={setFecha}
