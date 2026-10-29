@@ -2,6 +2,11 @@
 
 ## Estado actual
 
+La gestión de categorías/productos y el listado de informes se describen en
+[README-gestion-catalogo-e-informes.md](../../README-gestion-catalogo-e-informes.md).
+Trabajador y administrador pueden gestionar el catálogo; subir imágenes y abrir
+PDFs siguen pendientes.
+
 La autenticación por petición y el diseño actual del login se explican en
 [README-autenticacion-peticiones.md](../../README-autenticacion-peticiones.md).
 Solo se admiten sesiones de cliente y personal. La restauración inicial ocurre

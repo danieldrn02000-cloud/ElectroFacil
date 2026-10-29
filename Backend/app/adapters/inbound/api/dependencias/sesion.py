@@ -8,6 +8,7 @@ from app.application.use_cases.usuario.sesiones_usuario_UC.AutenticarSesion impo
 from app.adapters.outbound.repositories.usuario.postgres_sesiones_usuarios_repository import PostgresRepository as SesionesPostgres
 from app.adapters.outbound.repositories.usuario.postgres_usuario_repository import PostgresRepository as UsuariosPostgres
 from app.infrastructure.database.database import SessionLocal
+from app.domain.policies.permisos_catalogo import autorizar_gestion_catalogo
 
 
 # Recursos HTTP: abrir y cerrar la conexión usada para autenticar esta petición.
@@ -39,3 +40,12 @@ def requerir_sesion(
             detail=str(error),
             headers={"Cache-Control": "no-store"},
         ) from error
+
+
+# Autorización del catálogo: usar el rol recuperado por el backend, nunca uno del body.
+def requerir_personal(identidad: ResultadoMiSesion = Depends(requerir_sesion)) -> ResultadoMiSesion:
+    try:
+        autorizar_gestion_catalogo(identidad.rol)
+    except PermissionError as error:
+        raise HTTPException(403, str(error)) from error
+    return identidad

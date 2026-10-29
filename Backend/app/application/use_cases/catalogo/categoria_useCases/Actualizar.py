@@ -1,12 +1,14 @@
 from app.domain.entities.catalogo.categoria import Categoria as Entidad
 from app.domain.ports.catalogo.categoria_repository import CategoriaRepository as Repository
+from app.domain.policies.permisos_catalogo import autorizar_gestion_catalogo
 
 
 class Actualizar:
     def __init__(self, repositorio: Repository):
         self.repositorio = repositorio
 
-    def ejecutar(self, id: int, cambios: dict) -> Entidad:
+    def ejecutar(self, id: int, cambios: dict, *, rol_responsable: str) -> Entidad:
+        autorizar_gestion_catalogo(rol_responsable)
         if not cambios:
             raise ValueError("Envia al menos un cambio")
         permitidos = ('nombre', 'activa')
@@ -19,7 +21,8 @@ class Actualizar:
             raise LookupError("Registro no encontrado")
         datos = vars(actual).copy()
         datos.update(cambios)
-        if not datos['nombre'].strip():
-            raise ValueError('Nombre requerido')
+        datos['nombre'] = datos['nombre'].strip()
+        if not datos['nombre'] or len(datos['nombre']) > 100:
+            raise ValueError('El nombre es obligatorio y admite hasta 100 caracteres')
         entidad = Entidad(**datos)
         return self.repositorio.actualizar(entidad, id)

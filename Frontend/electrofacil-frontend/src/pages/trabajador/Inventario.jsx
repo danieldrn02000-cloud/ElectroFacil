@@ -1,6 +1,7 @@
 import React from "react";
 import { Menu } from "../../componentes/componentes.jsx";
-export default function Inventario({ navegar }) {
+import GestionCatalogo from "../../componentes/GestionCatalogo.jsx";
+export default function Inventario({ navegar, categorias, productos, accion }) {
   return (
     <>
       <h1>Inventario</h1>
@@ -13,6 +14,7 @@ export default function Inventario({ navegar }) {
           ["Ver informes", "Informes"],
         ]}
       />
+      <GestionCatalogo categorias={categorias} productos={productos} navegar={navegar} accion={accion} />
     </>
   );
 }

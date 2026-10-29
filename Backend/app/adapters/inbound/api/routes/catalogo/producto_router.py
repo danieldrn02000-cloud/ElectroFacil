@@ -10,6 +10,7 @@ from app.application.use_cases.catalogo.producto_useCases.ObtenerPorId import Ob
 from app.application.use_cases.catalogo.producto_useCases.ObtenerTodos import ObtenerTodos
 from app.application.use_cases.catalogo.producto_useCases.Actualizar import Actualizar
 from app.application.use_cases.catalogo.producto_useCases.Eliminar import Eliminar
+from app.adapters.inbound.api.dependencias.sesion import requerir_personal
 
 router = APIRouter(prefix="/productos", tags=["producto"])
 
@@ -74,9 +75,9 @@ def obtener_por_id(id: int, db=Depends(get_db)):
         raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
 @router.post("/", status_code=201)
-def crear(request: ProductoRequest, db=Depends(get_db)):
+def crear(request: ProductoRequest, db=Depends(get_db), identidad=Depends(requerir_personal)):
     try:
-        return Crear(PostgresRepository(db)).ejecutar(**request.model_dump())
+        return Crear(PostgresRepository(db)).ejecutar(**request.model_dump(), rol_responsable=identidad.rol)
     except LookupError as error:
         raise HTTPException(404, str(error)) from error
     except ValueError as error:
@@ -86,9 +87,9 @@ def crear(request: ProductoRequest, db=Depends(get_db)):
         raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
 @router.patch("/{id}")
-def actualizar(id: int, request: ProductoRequestUpdate, db=Depends(get_db)):
+def actualizar(id: int, request: ProductoRequestUpdate, db=Depends(get_db), identidad=Depends(requerir_personal)):
     try:
-        return Actualizar(PostgresRepository(db)).ejecutar(id, request.model_dump(exclude_unset=True))
+        return Actualizar(PostgresRepository(db)).ejecutar(id, request.model_dump(exclude_unset=True), rol_responsable=identidad.rol)
     except LookupError as error:
         raise HTTPException(404, str(error)) from error
     except ValueError as error:
@@ -98,9 +99,9 @@ def actualizar(id: int, request: ProductoRequestUpdate, db=Depends(get_db)):
         raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
 @router.delete("/{id}")
-def eliminar(id: int, db=Depends(get_db)):
+def eliminar(id: int, db=Depends(get_db), identidad=Depends(requerir_personal)):
     try:
-        return Eliminar(PostgresRepository(db)).ejecutar(id)
+        return Eliminar(PostgresRepository(db)).ejecutar(id, rol_responsable=identidad.rol)
     except LookupError as error:
         raise HTTPException(404, str(error)) from error
     except ValueError as error:

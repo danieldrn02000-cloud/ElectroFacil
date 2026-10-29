@@ -1,5 +1,9 @@
 # Sidebar y ubicación de permisos
 
+> La explicación de permisos de este documento corresponde al estado anterior.
+> Las escrituras de catálogo ya se protegen por rol; consulta
+> [README-gestion-catalogo-e-informes.md](./README-gestion-catalogo-e-informes.md).
+
 ## Cambios de interfaz
 
 La sidebar limita su alto al espacio de la ventana y conserva el acceso a Mi

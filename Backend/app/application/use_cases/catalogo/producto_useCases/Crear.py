@@ -1,6 +1,7 @@
 from app.domain.entities.catalogo.producto import Producto as Entidad
 from app.domain.ports.catalogo.producto_repository import ProductoRepository as Repository
 from decimal import Decimal
+from app.domain.policies.permisos_catalogo import autorizar_gestion_catalogo
 
 class Crear:
     def __init__(self, repositorio: Repository):
@@ -17,7 +18,9 @@ class Crear:
         doc_tecnico_url: str | None = None,
         porcentaje_escasez: Decimal = Decimal("15"),
         activo: bool = True,
+        *, rol_responsable: str,
     ) -> Entidad:
+        autorizar_gestion_catalogo(rol_responsable)
         datos = {
             "nombre": nombre,
             "precio": precio,
@@ -30,12 +33,13 @@ class Crear:
             "activo": activo,
         }
         datos["stock_reservado"] = 0
-        if not datos['nombre'].strip() or datos['categoria_id'] <= 0:
+        datos['nombre'] = datos['nombre'].strip()
+        if not datos['nombre'] or len(datos['nombre']) > 100 or datos['categoria_id'] <= 0:
             raise ValueError('Nombre y categoria requeridos')
         
-        if datos['precio'] <= 0 or not datos['precio'].is_finite():
+        if not datos['precio'].is_finite() or datos['precio'] <= 0:
             raise ValueError('Precio invalido')
-        if not 0 <= datos['porcentaje_escasez'] <= 100:
+        if not datos['porcentaje_escasez'].is_finite() or not 0 <= datos['porcentaje_escasez'] <= 100:
             raise ValueError('Porcentaje invalido')
         if datos['stock_fisico'] < 0 :
             raise ValueError('Existencias invalidas')

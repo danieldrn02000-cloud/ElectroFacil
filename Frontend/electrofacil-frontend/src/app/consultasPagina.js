@@ -37,6 +37,7 @@ export const CONSULTAS_PAGINA = {
   Categoria: ["productos"],
   Producto: ["productos"],
   AnadirProducto: ["productos"],
+  Inventario: ["productos"],
   Carrito: ["carritos", "items"],
   Historial: ["movimientos"],
   MisPedidos: PEDIDOS,

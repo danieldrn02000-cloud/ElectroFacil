@@ -1,37 +1,31 @@
-import React, { useState } from "react";
 import { Campo } from "../../componentes/componentes.jsx";
+import FilaInforme from "../../componentes/FilaInforme.jsx";
+import { useFiltrosInformes } from "../../hooks/useFiltrosInformes.js";
 export default function Informes({ informes = [] }) {
-    const [tipo, setTipo] = useState("semanal");
-    const [fecha, setFecha] = useState("");
-    const [desde, setDesde] = useState("");
-    const [hasta, setHasta] = useState("");
-    const informe = informes.find(
-        (i) =>
-        i.tipo === tipo &&
-        (!fecha || i.fecha === fecha) &&
-        (!desde || i.desde >= desde) &&
-        (!hasta || i.hasta <= hasta),
-    );
+    const { tipo, setTipo, fecha, setFecha, desde, setDesde, hasta, setHasta, visibles } = useFiltrosInformes(informes);
     return (
-        <>
-        <div className="encabezado">
+        <section className="interfaz informes-pagina">
+        {/* Título y selector alineados con las filas de resultados. */}
+        <div className="encabezado informes-encabezado">
             <h1>Informe</h1>
             <select
             aria-label="Tipo de informe"
             value={tipo}
             onChange={(e) => setTipo(e.target.value)}
             >
+            <option value="">SEMANAL / MENSUAL</option>
             <option value="semanal">SEMANAL</option>
             <option value="mensual">MENSUAL</option>
             </select>
         </div>
-        <div className="encabezado">
+        <div className="informes-filtros">
             <Campo
             titulo="Fecha de creación"
             type="date"
             value={fecha}
             onChange={(e) => setFecha(e.target.value)}
             />
+            <span className="periodo-titulo">Periodo</span>
             <Campo
             titulo="Periodo desde"
             type="date"
@@ -48,11 +42,10 @@ export default function Informes({ informes = [] }) {
             onChange={(e) => setHasta(e.target.value)}
             />
         </div>
-        {informe ? (
-            <iframe className="pdf" title="PDF del informe" src={informe.url} />
-        ) : (
-            <div className="pdf vacio">PDF — Sin informe cargado</div>
-        )}
-        </>
+        <div className="lista informes-lista" role="region" aria-label="Informes disponibles" tabIndex={0}>
+          {visibles.map((informe) => <FilaInforme key={informe.id} informe={informe} />)}
+          {!visibles.length && <p className="estado-lista">No hay informes para estos filtros.</p>}
+        </div>
+        </section>
     );
 }

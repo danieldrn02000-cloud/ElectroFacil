@@ -1,11 +1,13 @@
 import { cerrarMiSesion, iniciarSesion } from "../services/sesiones.js";
 import { registrarCliente } from "../services/usuarios.js";
 import { confirmarSesion } from "../services/eventosSesion.js";
+import { esAccionCatalogo, useAccionesCatalogo } from "./useAccionesCatalogo.js";
 
 // Dependencias de aplicación: el archivo no accede a variables globales de App.
 export function useAccion({
-  onAccion, setSesion, setUsuario, navegar, aviso,
+  onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo,
 }) {
+  const gestionarCatalogo = useAccionesCatalogo({ rol, actualizarCatalogo, navegar, aviso });
   // Finalización común para login explícito y login posterior al registro.
   async function autenticar(credenciales, perfil = {}) {
     const resultado = await iniciarSesion(credenciales);  //esper comprobacion del backend   
@@ -28,10 +30,20 @@ export function useAccion({
       try {
         await onAccion(nombre, datos);
       } catch (error) {
-        if (nombre === "registrar" || nombre === "iniciar-sesion") throw error;
+        if (nombre === "registrar" || nombre === "iniciar-sesion" || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
         aviso("No se pudo completar la operación");
       }
       return;
+    }
+
+    // Los formularios reciben errores inline; las eliminaciones los muestran en el aviso común.
+    if (esAccionCatalogo(nombre)) {
+      try { return await gestionarCatalogo(nombre, datos); }
+      catch (error) {
+        if (nombre.startsWith("guardar-")) throw error;
+        aviso(error.message || "No se pudo completar la operación.");
+        return;
+      }
     }
 
     switch (nombre) {
@@ -82,10 +94,6 @@ export function useAccion({
       case "ver-reembolsos-usuario":
       case "reintentar-notificacion":
       case "aceptar-detalle-reembolso":
-      case "guardar-categoria":
-      case "guardar-producto":
-      case "eliminar-categoria":
-      case "eliminar-producto":
       case "pedido-listo":
       case "aceptar-reembolso":
       case "denegar-reembolso":

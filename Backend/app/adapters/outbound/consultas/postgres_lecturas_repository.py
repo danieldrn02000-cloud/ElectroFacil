@@ -30,7 +30,9 @@ class PostgresLecturasRepository(LecturasRepository):
 
         #ve productos y cliente hace la consulta y devuelve los componentes enviando los respectivos parametros
         if recurso == "productos" and cliente:
-            consulta = consulta.filter(modelo.activo.is_(True))
+            consulta = consulta.join(m.CategoriaModel, modelo.categoria_id == m.CategoriaModel.id).filter(
+                modelo.activo.is_(True), m.CategoriaModel.activa.is_(True),
+            )
 
         elif recurso == "carritos":
             consulta = consulta.filter(modelo.registro_usuario == registro, modelo.estado.is_(True))

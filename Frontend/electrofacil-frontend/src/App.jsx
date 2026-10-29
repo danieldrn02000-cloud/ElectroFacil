@@ -44,7 +44,11 @@ export default function App({ onAccion }) {
   // Conecta explícitamente las dependencias del coordinador de acciones.
   const accion = useAccion({
     onAccion, setSesion, setUsuario,
-    navegar, aviso,
+    navegar, aviso, rol,
+    actualizarCatalogo: () => {
+      estadoCategorias.reintentarCategorias();
+      datosPagina.reintentarDatos();
+    },
   });
 
   // Mantener callbacks de presentación sin simular escrituras ni pedidos locales.
@@ -64,7 +68,8 @@ export default function App({ onAccion }) {
 
   //Vista es la etiqueta que se usa y se asgina segun la pagina
   //React toma el nombre de la vista
-  const Vista = (requiereSeleccion(pagina) && !seleccion ? null : vistas[pagina]) ?? PaginaNoDisponible;
+  const requiereObjeto = requiereSeleccion(pagina) || (["AnadirCategoria", "AnadirProducto"].includes(pagina) && idSeleccion !== null);
+  const Vista = (requiereObjeto && !seleccion ? null : vistas[pagina]) ?? PaginaNoDisponible;
   const props = { rol, navegar, volver, invalidarSesion, accion, seleccion, productos, ...estadoCategorias,
     pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items, pagos, eventosPago, notificaciones, sesiones,
     cambiarCantidad, quitar, confirmar: confirmarPedido,
@@ -103,7 +108,7 @@ export default function App({ onAccion }) {
               key controla la identidad del componente para react, por ejemplo producto 8 */}
               {datosPagina.cargandoDatos || datosPagina.errorDatos ? (
                 <EstadoDatos {...datosPagina} />
-              ) : ["Principal", "Categoria", "AnadirCategoria"].includes(pagina) && (cargandoCategorias || errorCategorias) ? (
+              ) : ["Principal", "Categoria", "AnadirCategoria", "AnadirProducto", "Inventario"].includes(pagina) && (cargandoCategorias || errorCategorias) ? (
                 <EstadoCategorias {...estadoCategorias} />
               ) : (
                 <Vista key={pagina + String(seleccion?.id || "")} {...props} />

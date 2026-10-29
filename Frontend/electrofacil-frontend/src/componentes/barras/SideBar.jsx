@@ -11,15 +11,16 @@ export default function SideBar({
   errorCategorias,
   reintentarCategorias,
 }) {
+  const categoriasVisibles = categorias.filter((c) => c.activa !== false);
   return (
     <aside className={`sidebar ${abierta ? "": "cerrada"} `} aria-label="Catálogo lateral">
     <div id="contenido-sidebar" hidden = {!abierta}>
         {/* Solo la lista se desplaza; Mi sesión permanece accesible al pie. */}
         <nav aria-label = "lista de categorías" tabIndex={0}>
           <EstadoCategorias cargandoCategorias={cargandoCategorias} errorCategorias={errorCategorias} reintentarCategorias={reintentarCategorias} />
-          {!cargandoCategorias && !errorCategorias && categorias.length === 0 && <p>No hay categorías disponibles.</p>}
+          {!cargandoCategorias && !errorCategorias && categoriasVisibles.length === 0 && <p>No hay categorías disponibles.</p>}
           {
-            categorias.map((c) => (
+            categoriasVisibles.map((c) => (
               <button type="button" className="categoria-sidebar" key={c.id} onClick={() => navegar("Categoria", c)} >
                 {c.nombre}
               </button>
