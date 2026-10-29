@@ -9,7 +9,7 @@ export default function MotivoRechazo({ contexto, cerrar, continuar }) {
     elemento.showModal();
     return () => elemento.close();
   }, []);
-  
+
   return (
     <dialog
       ref={dialogo}
@@ -34,6 +34,7 @@ export default function MotivoRechazo({ contexto, cerrar, continuar }) {
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
           />
+          
         </label>
         <div className="acciones">
           <button type="button" onClick={cerrar}>
