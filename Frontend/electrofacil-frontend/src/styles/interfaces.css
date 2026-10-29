@@ -86,11 +86,6 @@
 
 /* Mantener el desbordamiento dentro de las listas, también con el resumen en móvil. */
 .contenido, .carrito-layout > *, .carrito-datos { min-width: 0; }
-.sidebar #contenido-sidebar nav {
-  max-block-size: 65dvh;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-}
 @media (max-width: 1050px) {
   .carrito-layout { grid-template-columns: minmax(0, 1fr); }
   .metodos { flex-wrap: wrap; }
