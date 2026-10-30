@@ -6,6 +6,7 @@ export function useDatosPagina(sesion, pagina) {
   // La identidad y los recursos identifican la respuesta; no reutilizar datos de otro usuario.
   const [resultado, setResultado] = useState(null);
   const [revision, setRevision] = useState(0);
+  //clave consulta la configuracion, por ejemplo si la pagina es carrito, se consulta carrito e items carrito
   const clave = (CONSULTAS_PAGINA[pagina] ?? []).join(",");
 
   useEffect(() => {

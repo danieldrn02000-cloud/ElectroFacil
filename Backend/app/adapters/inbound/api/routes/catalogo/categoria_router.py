@@ -9,6 +9,8 @@ from app.application.use_cases.catalogo.categoria_useCases.ObtenerPorId import O
 from app.application.use_cases.catalogo.categoria_useCases.ObtenerTodos import ObtenerTodos
 from app.application.use_cases.catalogo.categoria_useCases.Actualizar import Actualizar
 from app.application.use_cases.catalogo.categoria_useCases.Eliminar import Eliminar
+
+#requerir sesion y personal sirven para definir permisos
 from app.adapters.inbound.api.dependencias.sesion import requerir_personal, requerir_sesion
 
 router = APIRouter(prefix="/categorias", tags=["categoria"])
@@ -58,6 +60,7 @@ def obtener_por_id(id: int, db=Depends(get_db)):
         raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
 @router.post("/", status_code=201)
+#se pide el request, la conexion a base de datos y la identidad que solicita que autoriza solo al personal
 def crear(request: CategoriaRequest, db=Depends(get_db), identidad=Depends(requerir_personal)):
     try:
         return Crear(PostgresRepository(db)).ejecutar(**request.model_dump(), rol_responsable=identidad.rol)

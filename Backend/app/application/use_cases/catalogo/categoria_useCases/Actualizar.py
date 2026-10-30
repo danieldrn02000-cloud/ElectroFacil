@@ -12,17 +12,22 @@ class Actualizar:
         if not cambios:
             raise ValueError("Envia al menos un cambio")
         permitidos = ('nombre', 'activa')
+        
         if any(campo not in permitidos for campo in cambios):
             raise ValueError("Campo no modificable")
         if any(valor is None and campo not in [] for campo, valor in cambios.items()):
             raise ValueError("El campo no admite null")
         actual = self.repositorio.obtener_por_id(id)
+
         if actual is None:
             raise LookupError("Registro no encontrado")
+        
         datos = vars(actual).copy()
         datos.update(cambios)
         datos['nombre'] = datos['nombre'].strip()
+
         if not datos['nombre'] or len(datos['nombre']) > 100:
             raise ValueError('El nombre es obligatorio y admite hasta 100 caracteres')
+        
         entidad = Entidad(**datos)
         return self.repositorio.actualizar(entidad, id)

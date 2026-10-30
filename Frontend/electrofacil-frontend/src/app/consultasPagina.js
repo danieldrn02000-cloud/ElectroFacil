@@ -1,10 +1,12 @@
+//reune las exportaciones de ese archivo bajo un alias
 import * as catalogo from "../services/catalogo.js";
 import * as pedidos from "../services/pedidos.js";
 import * as pagos from "../services/pagos.js";
 import * as usuarios from "../services/usuarios.js";
 import * as miscelaneos from "../services/miscelaneos.js";
 
-// Servicios por recurso: el hook coordina consultas sin conocer URLs ni DTO de base de datos.
+//La funcion de este archivo es indicar que datos necesita cada página y que función permite obtenerlos
+// Relaciona cada recurso con su función
 export const CARGADORES = {
   productos: catalogo.obtenerProductos,
   carritos: catalogo.obtenerCarritos,
@@ -22,6 +24,8 @@ export const CARGADORES = {
   notificaciones: miscelaneos.obtenerNotificaciones,
   informes: miscelaneos.obtenerInformes,
 };
+
+//se agrupan los recursos que utilizan varias paginas
 const PEDIDOS = [
   "pedidos",
   "detalles",
@@ -31,7 +35,7 @@ const PEDIDOS = [
 ];
 const REEMBOLSOS = [...PEDIDOS, "reembolsos", "pagos"];
 
-// Consultar solo los datos de la pantalla actual; los enlaces directos usan la misma carga.
+// Indica que necesita cada pantalla
 export const CONSULTAS_PAGINA = {
   Productos: ["productos"],
   Categoria: ["productos"],

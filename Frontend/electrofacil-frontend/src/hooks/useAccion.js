@@ -7,6 +7,7 @@ import { esAccionCatalogo, useAccionesCatalogo } from "./useAccionesCatalogo.js"
 export function useAccion({
   onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo,
 }) {
+  //crea un objeto segun la funcion de use 
   const gestionarCatalogo = useAccionesCatalogo({ rol, actualizarCatalogo, navegar, aviso });
   // Finalización común para login explícito y login posterior al registro.
   async function autenticar(credenciales, perfil = {}) {
@@ -36,8 +37,9 @@ export function useAccion({
       return;
     }
 
-    // Los formularios reciben errores inline; las eliminaciones los muestran en el aviso común.
+    // si es accion de catalogo llama a gestionar catalogo y cacha errores
     if (esAccionCatalogo(nombre)) {
+      //envia nombre y datos
       try { return await gestionarCatalogo(nombre, datos); }
       catch (error) {
         if (nombre.startsWith("guardar-")) throw error;
