@@ -1,5 +1,6 @@
 import { Campo } from "../../componentes/componentes.jsx";
 import { useFormularioCatalogo } from "../../hooks/useFormularioCatalogo.js";
+import ImagenProducto from "../../componentes/catalogo/ImagenProducto.jsx";
 
 export default function AnadirProducto({ categorias, seleccion, accion, navegar }) {
   const p = seleccion || {};
@@ -21,9 +22,8 @@ export default function AnadirProducto({ categorias, seleccion, accion, navegar 
       <div className="formulario">
         <Campo titulo="Precio" name="precio" type="number" min="0.01" max="99999999.99" step="0.01" defaultValue={p.precio} required disabled={enviando} />
         <Campo titulo="Documento técnico (URL, opcional)" name="doc_tecnico_url" inputMode="url" defaultValue={p.doc_tecnico_url ?? ""} disabled={enviando} />
-        {/* La subida no se conecta aún; editar no elimina la imagen existente. */}
-        <Campo titulo="Añade imagen (pendiente)" name="imagen" type="file" accept="image/*" disabled />
-        <small>La subida de imágenes estará disponible en una próxima etapa.</small>
+        {/* Una imagen opcional; seleccionar otra sustituye la actual al guardar. */}
+        <ImagenProducto actual={p.imagen_url ?? p.imagen} disabled={enviando} />
         <label>Descripción del producto<textarea name="descripcion" defaultValue={p.descripcion ?? ""} disabled={enviando} /></label>
         {p.id && <label className="catalogo-check"><input type="checkbox" name="activo" defaultChecked={p.activo} disabled={enviando} />Producto activo</label>}
       </div>

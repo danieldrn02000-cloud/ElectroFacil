@@ -1,5 +1,7 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware 
+from fastapi.staticfiles import StaticFiles
+from app.infrastructure.archivos import CARPETA_IMAGENES, RUTA_IMAGENES
 from sqlalchemy import text
 from app.infrastructure.database.database import engine
 from dotenv import load_dotenv 
@@ -33,6 +35,10 @@ app = FastAPI(
     description="API REST del sistema electroFacil",
     version="0.1.0"
 )
+
+# Archivos públicos del catálogo; las operaciones de subida sí requieren personal.
+CARPETA_IMAGENES.mkdir(parents=True, exist_ok=True)
+app.mount(RUTA_IMAGENES, StaticFiles(directory=str(CARPETA_IMAGENES)), name="imagenes-productos")
 
 #Implementacion de CORS, es un mecanismo del navegador que controla si el JS de un sitio puede leer respuestas de backend ubicado en otro origen
 #Permite el registro desde esos origenes durante desarollo.

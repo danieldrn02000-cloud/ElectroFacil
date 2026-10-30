@@ -42,3 +42,8 @@
   .informe-fila button { border-left: 0; border-top: 2px solid #000; }
   .catalogo-form > button[type="submit"] { width: 100%; min-width: 0; }
 }
+/* Vista previa contenida: respeta las columnas del formulario en móvil y escritorio. */
+.selector-imagen-producto .imagen {
+  height: 200px;
+  margin-top: 12px;
+}

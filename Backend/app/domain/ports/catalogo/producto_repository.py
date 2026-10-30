@@ -21,3 +21,7 @@ class ProductoRepository(ABC):
     @abstractmethod
     def eliminar(self, id: int) -> None:
        pass
+
+    @abstractmethod
+    def actualizar_imagen(self, id: int, referencia: str) -> tuple[Producto, str | None]:
+        """Sustituye solo la referencia y devuelve el producto y la referencia anterior."""

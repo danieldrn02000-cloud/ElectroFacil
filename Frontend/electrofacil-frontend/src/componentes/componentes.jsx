@@ -1,9 +1,10 @@
 import BotonVolver from "./acceso/BotonVolver.jsx";
+import { urlArchivo } from "../services/clienteHttp.js";
 export function Imagen({ src, texto = "imagen del producto", grande = false }) {
     return src ? (
     <img
         className={grande ? "imagen grande" : "imagen"}
-        src={src}
+        src={urlArchivo(src)}
         alt={texto}
     />
     ) : (

@@ -6,6 +6,11 @@ import { notificarSesionPerdida, obtenerVersionSesion } from "./eventosSesion.js
 const API_URL = (import.meta.env.DEV ? "/api" : (import.meta.env.VITE_API_URL ?? "/api"))
   .replace(/\/$/, "");
 
+// Las referencias de archivos usan el mismo backend y proxy que las peticiones.
+export function urlArchivo(referencia) {
+  return referencia?.startsWith("/media/") ? `${API_URL}${referencia}` : referencia;
+}
+
 export async function peticion(ruta, opciones = {}, mensajeError) {
   // Esta opción pertenece al cliente HTTP; no se envía como opción de fetch.
   const { requiereSesion = true, ...opcionesFetch } = opciones;
@@ -16,7 +21,8 @@ export async function peticion(ruta, opciones = {}, mensajeError) {
       ...opcionesFetch,
       credentials: "include",
       headers: {
-        ...(opciones.body ? { "Content-Type": "application/json" } : {}),
+        // Para FormData, el navegador añade multipart/form-data con su boundary.
+        ...(opciones.body && !(opciones.body instanceof FormData) ? { "Content-Type": "application/json" } : {}),
         ...opciones.headers,
       },
     });

@@ -52,6 +52,23 @@ class PostgresRepository(Repositorio):
             raise
         return conversionModeloEntidad(modelo)
 
+    # Bloquear la fila permite reemplazos simultáneos sin dejar imágenes intermedias.
+    def actualizar_imagen(self, id: int, referencia: str) -> tuple[Entidad, str | None]:
+        try:
+            modelo = (self.db.query(Modelo).filter(Modelo.id == id)
+                      .populate_existing().with_for_update().one_or_none())
+            if modelo is None:
+                raise LookupError("Producto no encontrado")
+            anterior = modelo.imagen_url
+            modelo.imagen_url = referencia
+            self.db.flush()
+            entidad = conversionModeloEntidad(modelo)
+            self.db.commit()
+            return entidad, anterior
+        except Exception:
+            self.db.rollback()
+            raise
+
     def obtener_por_id(self, id: int) -> Entidad | None:
         modelo = self.db.get(Modelo, id)
         return conversionModeloEntidad(modelo) if modelo is not None else None
@@ -78,7 +95,7 @@ class PostgresRepository(Repositorio):
             modelo.stock_referencia = entidad.stock_referencia
             modelo.stock_reservado = entidad.stock_reservado
             modelo.stock_disponible = entidad.stock_disponible
-            modelo.imagen_url = entidad.imagen_url
+            # La imagen solo cambia en actualizar_imagen; evita sobrescribir una subida concurrente.
             modelo.doc_tecnico_url = entidad.doc_tecnico_url
             modelo.activo = entidad.activo
             modelo.categoria_id = entidad.categoria_id

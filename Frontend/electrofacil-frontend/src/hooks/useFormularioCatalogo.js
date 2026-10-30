@@ -6,6 +6,7 @@ export function useFormularioCatalogo(tipo, seleccion, accion) {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const enCurso = useRef(false);
+  const idGuardado = useRef(seleccion?.id);
 
   async function enviar(evento) {
     evento.preventDefault();
@@ -15,8 +16,12 @@ export function useFormularioCatalogo(tipo, seleccion, accion) {
     setEnviando(true);
     try {
       const datos = Object.fromEntries(new FormData(evento.currentTarget));
-      await accion(`guardar-${tipo}`, prepararCatalogo(tipo, datos, seleccion?.id));
+      const preparados = prepararCatalogo(tipo, datos, idGuardado.current);
+      // Un reintento después de crear conserva el estado activo predeterminado.
+      if (!seleccion?.id && idGuardado.current) preparados.activo = true;
+      await accion(`guardar-${tipo}`, preparados);
     } catch (fallo) {
+      if (fallo.productoGuardado) idGuardado.current = fallo.productoGuardado.id;
       setError(fallo.message || "No se pudieron guardar los cambios.");
     } finally {
       enCurso.current = false;

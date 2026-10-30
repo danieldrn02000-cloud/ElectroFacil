@@ -8,6 +8,6 @@ class ProductoRequest(BaseModel):
     categoria_id: int
     stock_fisico: int
     descripcion: str | None = None
-    imagen_url: str | None = None
+    # La referencia de imagen la genera el endpoint protegido de archivos.
     doc_tecnico_url: str | None = None
     porcentaje_escasez: Decimal = Decimal("15")

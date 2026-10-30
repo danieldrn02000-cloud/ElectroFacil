@@ -4,8 +4,9 @@
 
 La gestión de categorías/productos y el listado de informes se describen en
 [README-gestion-catalogo-e-informes.md](../../README-gestion-catalogo-e-informes.md).
-Trabajador y administrador pueden gestionar el catálogo; subir imágenes y abrir
-PDFs siguen pendientes.
+Trabajador y administrador pueden gestionar el catálogo y subir o sustituir una
+imagen por producto. Ver [instalación y almacenamiento de imágenes](../../README-imagenes-productos.md).
+Abrir PDFs sigue pendiente.
 
 La autenticación por petición y el diseño actual del login se explican en
 [README-autenticacion-peticiones.md](../../README-autenticacion-peticiones.md).

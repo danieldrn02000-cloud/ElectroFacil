@@ -1,5 +1,5 @@
 from decimal import Decimal
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from sqlalchemy.exc import IntegrityError
 from app.infrastructure.database.database import SessionLocal
 from app.adapters.outbound.repositories.catalogo.postgres_producto_repository import PostgresRepository
@@ -11,6 +11,9 @@ from app.application.use_cases.catalogo.producto_useCases.ObtenerTodos import Ob
 from app.application.use_cases.catalogo.producto_useCases.Actualizar import Actualizar
 from app.application.use_cases.catalogo.producto_useCases.Eliminar import Eliminar
 from app.adapters.inbound.api.dependencias.sesion import requerir_personal
+from app.adapters.outbound.archivos.imagenes_locales import ImagenesLocales
+from app.application.use_cases.catalogo.producto_useCases.GuardarImagen import GuardarImagen
+from app.infrastructure.archivos import CARPETA_IMAGENES, MAX_BYTES_IMAGEN
 
 router = APIRouter(prefix="/productos", tags=["producto"])
 
@@ -20,6 +23,26 @@ def get_db():
         yield db
     finally:
         db.close()
+
+# Multipart mantiene el archivo fuera del JSON y limita la lectura a 5 MB + 1 byte.
+@router.post("/{id}/imagen")
+def guardar_imagen(id: int, imagen: UploadFile = File(...),
+                   db=Depends(get_db), identidad=Depends(requerir_personal)):
+    try:
+        contenido = imagen.file.read(MAX_BYTES_IMAGEN + 1)
+        if len(contenido) > MAX_BYTES_IMAGEN:
+            raise HTTPException(413, "La imagen no puede superar 5 MB.")
+        return GuardarImagen(PostgresRepository(db), ImagenesLocales(CARPETA_IMAGENES)).ejecutar(
+            id, contenido, rol_responsable=identidad.rol)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, "No se pudo actualizar la imagen del producto.") from error
+    finally:
+        imagen.file.close()
 
 @router.get("/")
 def obtener_todos(nombre: str | None = None, 

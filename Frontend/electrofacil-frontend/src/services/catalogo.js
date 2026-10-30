@@ -21,7 +21,7 @@ export function guardarCategoria({ id, nombre, activa }) {
   );
 }
 
-export function guardarProducto({
+export async function guardarProducto({
   id,
   nombre,
   precio,
@@ -31,8 +31,9 @@ export function guardarProducto({
   descripcion,
   doc_tecnico_url,
   activo,
+  imagen,
 }) {
-  // No enviar archivos ni imagen_url: la imagen existente permanece intacta al editar.
+  // Los campos viajan como JSON y la única imagen se envía después como multipart.
   const datos = {
     nombre,
     precio,
@@ -43,7 +44,7 @@ export function guardarProducto({
     doc_tecnico_url,
   };
   if (id != null) datos.activo = activo;
-  return peticion(
+  const producto = await peticion(
     id == null ? "/productos/" : `/productos/${id}`,
     {
       method: id == null ? "POST" : "PATCH",
@@ -51,6 +52,24 @@ export function guardarProducto({
     },
     "No se pudo guardar el producto.",
   );
+  if (!imagen) return producto;
+  try {
+    return await guardarImagenProducto(producto.id, imagen);
+  } catch (error) {
+    // Permite reintentar la imagen mediante PATCH sin crear otro producto.
+    error.productoGuardado = producto;
+    error.message = `El producto se guardó, pero su imagen no se actualizó. ${error.message} Puedes volver a guardar para reintentar.`;
+    throw error;
+  }
+}
+
+// Un solo campo, sin listas ni multiple: sustituye la referencia actual del producto.
+export function guardarImagenProducto(id, imagen) {
+  const cuerpo = new FormData();
+  cuerpo.append("imagen", imagen);
+  return peticion(`/productos/${id}/imagen`, {
+    method: "POST", body: cuerpo,
+  }, "No se pudo guardar la imagen.");
 }
 
 export const eliminarCategoria = (id) => peticion(`/categorias/${id}`, { method: "DELETE" }, "No se pudo eliminar la categoría.");

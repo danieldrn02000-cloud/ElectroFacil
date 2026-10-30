@@ -12,9 +12,12 @@ export function prepararCatalogo(tipo, datos, id) {
   if (!Number.isSafeInteger(categoria) || categoria <= 0) throw new Error("Selecciona una categoría válida.");
   if (!Number.isSafeInteger(stock) || stock < 0) throw new Error("Las existencias deben ser un entero mayor o igual a cero.");
   if (!Number.isFinite(porcentaje) || porcentaje < 0 || porcentaje > 100) throw new Error("El porcentaje debe estar entre 0 y 100.");
+  const imagen = datos.imagen?.size ? datos.imagen : null;
+  if (imagen && imagen.size > 5 * 1024 * 1024) throw new Error("La imagen no puede superar 5 MB.");
+  if (imagen && !["image/jpeg", "image/png", "image/webp"].includes(imagen.type)) throw new Error("Selecciona una imagen JPEG, PNG o WebP.");
   return {
     id, nombre, precio: String(datos.precio), categoria_id: categoria, stock_fisico: stock,
     porcentaje_escasez: String(datos.porcentaje_escasez), descripcion: String(datos.descripcion ?? "").trim() || null,
-    doc_tecnico_url: String(datos.doc_tecnico_url ?? "").trim() || null, activo: datos.activo === "on",
+    doc_tecnico_url: String(datos.doc_tecnico_url ?? "").trim() || null, activo: datos.activo === "on", imagen,
   };
 }

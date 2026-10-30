@@ -1,5 +1,10 @@
 # Gestión de catálogo e interfaz de informes
 
+**Actualización:** la subida de imágenes descrita aquí como pendiente ya está
+implementada. Ver [Imágenes de productos](README-imagenes-productos.md) para la
+configuración y el flujo actual. La propuesta de imágenes de este documento
+conserva el contexto del diseño anterior.
+
 ## Alcance
 
 Según la aclaración de la captura, se actualiza **Informes**: encabezado, selector

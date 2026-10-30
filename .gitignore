@@ -10,3 +10,6 @@ backend/.venv/
 __pycache__/
 *.pyc
 
+# Imágenes persistentes de productos: no se versionan archivos subidos.
+Backend/media/
+
