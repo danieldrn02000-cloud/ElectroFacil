@@ -55,16 +55,18 @@ class PostgresRepository(Repositorio):
     # Bloquear la fila permite reemplazos simultáneos sin dejar imágenes intermedias.
     def actualizar_imagen(self, id: int, referencia: str) -> tuple[Entidad, str | None]:
         try:
-            modelo = (self.db.query(Modelo).filter(Modelo.id == id)
-                      .populate_existing().with_for_update().one_or_none())
+            modelo = (self.db.query(Modelo).filter(Modelo.id == id).populate_existing().with_for_update().one_or_none())
             if modelo is None:
                 raise LookupError("Producto no encontrado")
+
             anterior = modelo.imagen_url
             modelo.imagen_url = referencia
+
             self.db.flush()
             entidad = conversionModeloEntidad(modelo)
             self.db.commit()
             return entidad, anterior
+
         except Exception:
             self.db.rollback()
             raise

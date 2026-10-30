@@ -26,14 +26,15 @@ def get_db():
 
 # Multipart mantiene el archivo fuera del JSON y limita la lectura a 5 MB + 1 byte.
 @router.post("/{id}/imagen")
-def guardar_imagen(id: int, imagen: UploadFile = File(...),
-                   db=Depends(get_db), identidad=Depends(requerir_personal)):
+def guardar_imagen(id: int, imagen: UploadFile = File(...), db=Depends(get_db), identidad=Depends(requerir_personal)):
+
     try:
         contenido = imagen.file.read(MAX_BYTES_IMAGEN + 1)
         if len(contenido) > MAX_BYTES_IMAGEN:
             raise HTTPException(413, "La imagen no puede superar 5 MB.")
         return GuardarImagen(PostgresRepository(db), ImagenesLocales(CARPETA_IMAGENES)).ejecutar(
             id, contenido, rol_responsable=identidad.rol)
+    
     except LookupError as error:
         raise HTTPException(404, str(error)) from error
     except ValueError as error:

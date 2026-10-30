@@ -5,7 +5,7 @@ export default function PanelOperaciones({ navegar, administrador = false }) {
         ["Reembolsos", "Reembolsos"],
         administrador ? ["Administrar usuarios", "Usuarios"] : ["Historial de notificaciones", "Notificaciones"],
         ["Pagos", "EventosPago"],
-        administrador ? ["Historial de notificaciones", "Notificaciones"] : ["Carrito", "Carrito"],
+        administrador ? ["Historial de notificaciones", "Notificaciones"] : ["Ver categorias", "Principal"],
     ];
     return <section className="interfaz panel-operaciones">
         <h1>Panel del {administrador ? "administrador" : "trabajador"}</h1>
