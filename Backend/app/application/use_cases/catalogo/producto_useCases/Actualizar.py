@@ -10,16 +10,19 @@ class Actualizar:
         autorizar_gestion_catalogo(rol_responsable)
         if not cambios:
             raise ValueError("Envia al menos un cambio")
-        permitidos = ('nombre', 'precio', 'categoria_id', 'stock_fisico', 'stock_referencia', 'descripcion', 'doc_tecnico_url', 'porcentaje_escasez', 'activo', 'stock_reservado')
+        permitidos = ('nombre', 'precio', 'categoria_id', 'stock_fisico', 'stock_referencia', 'descripcion', 'valor', 'porcentaje_escasez', 'activo', 'stock_reservado')
         if any(campo not in permitidos for campo in cambios):
             raise ValueError("Campo no modificable")
-        if any(valor is None and campo not in ['descripcion', 'imagen_url', 'doc_tecnico_url'] for campo, valor in cambios.items()):
+        if any(valor is None and campo not in ['descripcion', 'valor'] for campo, valor in cambios.items()):
             raise ValueError("El campo no admite null")
         actual = self.repositorio.obtener_por_id(id)
         if actual is None:
             raise LookupError("Registro no encontrado")
         datos = vars(actual).copy()
         datos.update(cambios)
+        datos['valor'] = datos['valor'].strip() or None if datos['valor'] is not None else None
+        if datos['valor'] is not None and len(datos['valor']) > 100:
+            raise ValueError('El valor técnico admite hasta 100 caracteres')
         datos['nombre'] = datos['nombre'].strip()
         if not datos['nombre'] or len(datos['nombre']) > 100 or datos['categoria_id'] <= 0:
             raise ValueError('Nombre y categoria requeridos')

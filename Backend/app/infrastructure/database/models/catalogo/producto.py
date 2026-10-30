@@ -48,6 +48,8 @@ class ProductoModel(Base):
     )
 
     nombre: Mapped[str] = mapped_column(String(100), nullable=False)
+    # Característica técnica opcional: por ejemplo 330 Ω, 10 µF o 5 V.
+    valor: Mapped[str | None] = mapped_column(String(100))
 
     descripcion: Mapped[str|None] = mapped_column(Text)
 

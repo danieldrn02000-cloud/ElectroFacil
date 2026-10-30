@@ -1,6 +1,9 @@
 import { Campo } from "../../componentes/componentes.jsx";
 import { useFormularioCatalogo } from "../../hooks/useFormularioCatalogo.js";
 import ImagenProducto from "../../componentes/catalogo/ImagenProducto.jsx";
+import DocumentoProducto from "../../componentes/catalogo/DocumentoProducto.jsx";
+import PrecioProducto from "../../componentes/catalogo/PrecioProducto.jsx";
+import ExistenciasProducto from "../../componentes/catalogo/ExistenciasProducto.jsx";
 
 export default function AnadirProducto({
   categorias,
@@ -17,7 +20,7 @@ export default function AnadirProducto({
 
   // Campos del DTO real; estado y errores se coordinan fuera de la página.
   return (
-    <form className="catalogo-form" onSubmit={enviar} aria-busy={enviando}>
+    <form className="catalogo-form catalogo-producto" onSubmit={enviar} aria-busy={enviando}>
       <div className="encabezado">
         <h1>{p.id ? "Editar" : "Añadir"} producto</h1>
         <button
@@ -59,53 +62,13 @@ export default function AnadirProducto({
               ))}
             </select>
           </label>
-          <Campo
-            titulo="Existencias físicas totales"
-            name="stock_fisico"
-            type="number"
-            min="0"
-            max="2147483647"
-            step="1"
-            defaultValue={p.stock_fisico ?? 0}
-            required
-            disabled={enviando}
-          />
-          <Campo
-            titulo="Indica porcentaje mínimo de venta en línea"
-            name="porcentaje_escasez"
-            type="number"
-            min="0"
-            max="100"
-            step="0.01"
-            defaultValue={p.porcentaje_escasez ?? 15}
-            required
-            disabled={enviando}
-          />
-          {p.id && (
-            <p>
-              Unidades reservadas: {p.stock_reservado}. 
-            </p>
-          )}
+          <Campo titulo="Valor del producto (opcional)" name="valor" defaultValue={p.valor === "—" ? "" : p.valor}
+            maxLength={100} placeholder="Ej. 330 Ω, 10 µF o 5 V" disabled={enviando} />
+          <ExistenciasProducto producto={p} disabled={enviando} />
         </div>
         <div className="formulario">
-          <Campo
-            titulo="Precio"
-            name="precio"
-            type="number"
-            min="0.01"
-            max="99999999.99"
-            step="0.01"
-            defaultValue={p.precio}
-            required
-            disabled={enviando}
-          />
-          <Campo
-            titulo="Documento técnico (URL, opcional)"
-            name="doc_tecnico_url"
-            inputMode="url"
-            defaultValue={p.doc_tecnico_url ?? ""}
-            disabled={enviando}
-          />
+          <PrecioProducto precio={p.precio} disabled={enviando} />
+          <DocumentoProducto actual={p.doc_tecnico_url} disabled={enviando} />
           {/* Una imagen opcional; seleccionar otra sustituye la actual al guardar. */}
           <ImagenProducto
             actual={p.imagen_url ?? p.imagen}

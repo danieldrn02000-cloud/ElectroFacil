@@ -1,5 +1,8 @@
 # Imágenes de productos
 
+La ampliación con documentos técnicos PDF, valor técnico y dimensiones fijas de
+interfaz se explica en [Catálogo: valor y documentos](README-catalogo-valor-y-documentos.md).
+
 Cada producto tiene una sola imagen, representada por `productos.imagen_url`.
 La imagen es opcional. Seleccionar otro archivo y guardar sustituye la imagen;
 guardar sin seleccionar un archivo conserva la actual. No hay galería ni selección múltiple.

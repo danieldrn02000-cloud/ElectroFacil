@@ -19,9 +19,11 @@ class Crear:
         porcentaje_escasez: Decimal = Decimal("15"),
         activo: bool = True,
         *, rol_responsable: str,
+        valor: str | None = None,
     ) -> Entidad:
         autorizar_gestion_catalogo(rol_responsable)
         datos = {
+            "valor": valor.strip() or None if valor is not None else None,
             "nombre": nombre,
             "precio": precio,
             "categoria_id": categoria_id,
@@ -33,6 +35,8 @@ class Crear:
             "activo": activo,
         }
         datos["stock_reservado"] = 0
+        if datos['valor'] is not None and len(datos['valor']) > 100:
+            raise ValueError('El valor técnico admite hasta 100 caracteres')
         datos['nombre'] = datos['nombre'].strip()
         if not datos['nombre'] or len(datos['nombre']) > 100 or datos['categoria_id'] <= 0:
             raise ValueError('Nombre y categoria requeridos')

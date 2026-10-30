@@ -29,9 +29,10 @@ export async function guardarProducto({
   stock_fisico,
   porcentaje_escasez,
   descripcion,
-  doc_tecnico_url,
+  valor,
   activo,
   imagen,
+  documento,
 }) {
   // Los campos viajan como JSON y la única imagen se envía después como multipart.
   const datos = {
@@ -41,10 +42,10 @@ export async function guardarProducto({
     stock_fisico,
     porcentaje_escasez,
     descripcion,
-    doc_tecnico_url,
+    valor,
   };
   if (id != null) datos.activo = activo;
-  const producto = await peticion(
+  let producto = await peticion(
     id == null ? "/productos/" : `/productos/${id}`,
     {
       method: id == null ? "POST" : "PATCH",
@@ -52,13 +53,15 @@ export async function guardarProducto({
     },
     "No se pudo guardar el producto.",
   );
-  if (!imagen) return producto;
+  if (!imagen && !documento) return producto;
   try {
-    return await guardarImagenProducto(producto.id, imagen);
+    if (imagen) producto = await guardarImagenProducto(producto.id, imagen);
+    if (documento) producto = await guardarDocumentoProducto(producto.id, documento);
+    return producto;
   } catch (error) {
-    // Permite reintentar la imagen mediante PATCH sin crear otro producto.
+    // Permite reintentar los archivos mediante PATCH sin crear otro producto.
     error.productoGuardado = producto;
-    error.message = `El producto se guardó, pero su imagen no se actualizó. ${error.message} Puedes volver a guardar para reintentar.`;
+    error.message = `El producto se guardó, pero no se completó la carga de sus archivos. ${error.message} Puedes volver a guardar para reintentar.`;
     throw error;
   }
 }
@@ -70,6 +73,15 @@ export function guardarImagenProducto(id, imagen) {
   return peticion(`/productos/${id}/imagen`, {
     method: "POST", body: cuerpo,
   }, "No se pudo guardar la imagen.");
+}
+
+// El backend valida el PDF y genera la referencia; no enviar una URL manual en JSON.
+export function guardarDocumentoProducto(id, documento) {
+  const cuerpo = new FormData();
+  cuerpo.append("documento", documento);
+  return peticion(`/productos/${id}/documento`, {
+    method: "POST", body: cuerpo,
+  }, "No se pudo guardar el documento técnico.");
 }
 
 export const eliminarCategoria = (id) => peticion(`/categorias/${id}`, { method: "DELETE" }, "No se pudo eliminar la categoría.");

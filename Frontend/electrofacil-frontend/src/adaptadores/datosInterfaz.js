@@ -20,7 +20,7 @@ function producto(p) {
     imagen: p.imagen_url,
     stock: p.stock_disponible,
     estado: p.activo ? "activo" : "inactivo",
-    valor: "—",
+    valor: p.valor ?? "—",
   };
 }
 

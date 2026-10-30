@@ -33,6 +33,14 @@ export function prepararCatalogo(tipo, datos, id) {
     !["image/jpeg", "image/png", "image/webp"].includes(imagen.type)
   )
     throw new Error("Selecciona una imagen JPEG, PNG o WebP.");
+  const documento = datos.documento?.size ? datos.documento : null;
+  if (documento && documento.size > 10 * 1024 * 1024)
+    throw new Error("El PDF no puede superar 10 MB.");
+  if (documento && documento.type && documento.type !== "application/pdf")
+    throw new Error("Selecciona un documento en formato PDF.");
+  const valor = String(datos.valor ?? "").trim() || null;
+  if (valor && valor.length > 100)
+    throw new Error("El valor técnico admite hasta 100 caracteres.");
   return {
     id,
     nombre,
@@ -41,8 +49,9 @@ export function prepararCatalogo(tipo, datos, id) {
     stock_fisico: stock,
     porcentaje_escasez: String(datos.porcentaje_escasez),
     descripcion: String(datos.descripcion ?? "").trim() || null,
-    doc_tecnico_url: String(datos.doc_tecnico_url ?? "").trim() || null,
+    valor,
     activo: datos.activo === "on",
     imagen,
+    documento,
   };
 }

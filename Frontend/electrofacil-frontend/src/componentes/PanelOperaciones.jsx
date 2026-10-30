@@ -5,8 +5,9 @@ export default function PanelOperaciones({ navegar, administrador = false }) {
         ["Reembolsos", "Reembolsos"],
         administrador ? ["Administrar usuarios", "Usuarios"] : ["Historial de notificaciones", "Notificaciones"],
         ["Pagos", "EventosPago"],
-        administrador ? ["Historial de notificaciones", "Notificaciones"] : ["Ver categorias", "Principal"],
+        administrador ? ["Historial de notificaciones", "Notificaciones"] : ["Ver categorías", "Principal"],
     ];
+    if (administrador) items.push(["Ver categorías", "Principal"]);
     return <section className="interfaz panel-operaciones">
         <h1>Panel del {administrador ? "administrador" : "trabajador"}</h1>
         <nav className="panel-cuadricula" aria-label="Operaciones">

@@ -15,3 +15,9 @@ CARPETA_IMAGENES = Path(os.getenv("PRODUCT_IMAGE_DIR") or
 RUTA_IMAGENES = "/media/productos"
 #limite:
 MAX_BYTES_IMAGEN = 5 * 1024 * 1024
+
+# Documentos técnicos: almacenamiento persistente separado de las imágenes.
+CARPETA_DOCUMENTOS = Path(os.getenv("PRODUCT_DOCUMENT_DIR") or
+                         Path(__file__).resolve().parents[2] / "media" / "documentos").resolve()
+RUTA_DOCUMENTOS = "/media/documentos"
+MAX_BYTES_DOCUMENTO = 10 * 1024 * 1024

@@ -13,6 +13,9 @@ from app.application.use_cases.catalogo.producto_useCases.Eliminar import Elimin
 from app.adapters.inbound.api.dependencias.sesion import requerir_personal
 from app.adapters.outbound.archivos.imagenes_locales import ImagenesLocales
 from app.application.use_cases.catalogo.producto_useCases.GuardarImagen import GuardarImagen
+from app.application.use_cases.catalogo.producto_useCases.GuardarDocumento import GuardarDocumento
+from app.adapters.outbound.archivos.documentos_locales import DocumentosLocales
+from app.infrastructure.archivos import CARPETA_DOCUMENTOS, MAX_BYTES_DOCUMENTO
 from app.infrastructure.archivos import CARPETA_IMAGENES, MAX_BYTES_IMAGEN
 
 router = APIRouter(prefix="/productos", tags=["producto"])
@@ -23,6 +26,26 @@ def get_db():
         yield db
     finally:
         db.close()
+
+# Un documento técnico por producto; sesión y permiso de personal reutilizados.
+@router.post("/{id}/documento")
+def guardar_documento(id: int, documento: UploadFile = File(...),
+                      db=Depends(get_db), identidad=Depends(requerir_personal)):
+    try:
+        contenido = documento.file.read(MAX_BYTES_DOCUMENTO + 1)
+        if len(contenido) > MAX_BYTES_DOCUMENTO:
+            raise HTTPException(413, "El PDF no puede superar 10 MB.")
+        return GuardarDocumento(PostgresRepository(db), DocumentosLocales(CARPETA_DOCUMENTOS)).ejecutar(
+            id, contenido, rol_responsable=identidad.rol)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(409, "No se pudo actualizar el documento del producto.") from error
+    finally:
+        documento.file.close()
 
 # Multipart mantiene el archivo fuera del JSON y limita la lectura a 5 MB + 1 byte.
 @router.post("/{id}/imagen")

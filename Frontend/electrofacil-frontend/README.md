@@ -2,6 +2,10 @@
 
 ## Estado actual
 
+Los tamaños de imagen, valor técnico, precio con `$` fijo y subida de PDF están
+descritos en [Catálogo: valor y documentos](../../README-catalogo-valor-y-documentos.md),
+incluidos instalación y migración requeridas.
+
 La gestión de categorías/productos y el listado de informes se describen en
 [README-gestion-catalogo-e-informes.md](../../README-gestion-catalogo-e-informes.md).
 Trabajador y administrador pueden gestionar el catálogo y subir o sustituir una

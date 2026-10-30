@@ -1,5 +1,6 @@
 
 import { Imagen } from "../../componentes/componentes.jsx";
+import { urlArchivo } from "../../services/clienteHttp.js";
 export default function Producto({
     seleccion: p,
     navegar,
@@ -20,6 +21,7 @@ export default function Producto({
                         <p>Descripción: {p.descripcion}</p>
                         <p>Stock disponible: {p.stock}</p>
                         <p>Estado del producto: {p.estado}</p>
+                        {p.doc_tecnico_url && <p><a href={urlArchivo(p.doc_tecnico_url)} target="_blank" rel="noopener noreferrer">Ver documento técnico (PDF)</a></p>}
                     </div>
                     
                     {/*apartado para personal de la tienda */}

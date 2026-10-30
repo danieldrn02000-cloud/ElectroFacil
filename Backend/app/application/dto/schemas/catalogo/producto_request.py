@@ -9,5 +9,5 @@ class ProductoRequest(BaseModel):
     stock_fisico: int
     descripcion: str | None = None
     # La referencia de imagen la genera el endpoint protegido de archivos.
-    doc_tecnico_url: str | None = None
+    valor: str | None = None
     porcentaje_escasez: Decimal = Decimal("15")

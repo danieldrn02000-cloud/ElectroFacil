@@ -15,10 +15,12 @@ class Producto:
             doc_tecnico_url: str,
             activo: bool,
             categoria_id : int,
-            porcentaje_escasez: Decimal 
+            porcentaje_escasez: Decimal,
+            valor: str | None = None,
             ):
         self.id = id
         self.nombre = nombre
+        self.valor = valor
         self.descripcion = descripcion
         self.precio = precio
         self.stock_fisico = stock_fisico   

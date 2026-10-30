@@ -25,3 +25,7 @@ class ProductoRepository(ABC):
     @abstractmethod
     def actualizar_imagen(self, id: int, referencia: str) -> tuple[Producto, str | None]:
         """Sustituye solo la referencia y devuelve el producto y la referencia anterior."""
+
+    @abstractmethod
+    def actualizar_documento(self, id: int, referencia: str) -> tuple[Producto, str | None]:
+        """Sustituye solo el PDF y devuelve el producto y la referencia anterior."""

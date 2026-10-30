@@ -47,3 +47,50 @@
   height: 200px;
   margin-top: 12px;
 }
+
+/* Espacios fijos para imágenes: contener sin recortar ni deformar por su tamaño original. */
+.productos .tarjeta > .imagen {
+  height: 160px;
+  min-height: 160px;
+  max-height: 160px;
+  flex: 0 0 160px;
+  object-fit: contain;
+}
+.producto > .imagen.grande {
+  width: 100%;
+  height: 360px;
+  min-height: 0;
+  max-height: 360px;
+  padding: 0;
+  object-fit: contain;
+  border: 12px solid var(--gris);
+  background: #fff;
+}
+.producto > *, .catalogo-producto .dos-columnas > * { min-width: 0; }
+.catalogo-herramientas { display: flex; justify-content: flex-end; margin-bottom: 24px; }
+.catalogo-herramientas button { min-width: 200px; }
+.productos .tarjeta { min-width: 0; }
+.productos .tarjeta span { overflow-wrap: anywhere; }
+.encabezado { flex-wrap: wrap; }
+.encabezado h1 { margin-right: auto; overflow-wrap: anywhere; }
+
+/* Formulario en columnas simétricas y prefijo monetario fuera del texto editable. */
+.catalogo-producto .encabezado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 38px; }
+.catalogo-producto .encabezado button { width: 100%; }
+.catalogo-producto .dos-columnas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.catalogo-producto .campo-moneda { display: flex; align-items: center; border: 2px solid #000; padding-left: 12px; margin: 0; }
+.catalogo-producto .campo-moneda > span { margin: 0; font-size: inherit; }
+.catalogo-producto .campo-moneda input { border: 0; min-width: 0; flex: 1; }
+.catalogo-producto .campo-moneda input:focus { outline: none; }
+.catalogo-producto .campo-moneda:focus-within { outline: 2px solid #697782; outline-offset: 2px; }
+.catalogo-producto textarea { min-height: 150px; }
+.catalogo-producto input[type="file"] { max-width: 100%; font-size: 14px; }
+.catalogo-producto small, .catalogo-producto .ayuda-stock { display: block; line-height: 1.5; }
+.catalogo-producto output { display: block; font-weight: 600; }
+@media (max-width: 800px) {
+  .catalogo-producto .encabezado, .catalogo-producto .dos-columnas { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 520px) {
+  .producto > .imagen.grande { height: 260px; max-height: 260px; border-width: 8px; }
+  .catalogo-herramientas button { width: 100%; min-width: 0; }
+}

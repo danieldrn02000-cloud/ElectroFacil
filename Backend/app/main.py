@@ -1,7 +1,7 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware 
 from fastapi.staticfiles import StaticFiles
-from app.infrastructure.archivos import CARPETA_IMAGENES, RUTA_IMAGENES
+from app.infrastructure.archivos import CARPETA_IMAGENES, RUTA_IMAGENES, CARPETA_DOCUMENTOS, RUTA_DOCUMENTOS
 from sqlalchemy import text
 from app.infrastructure.database.database import engine
 from dotenv import load_dotenv 
@@ -39,6 +39,8 @@ app = FastAPI(
 # Archivos públicos del catálogo; las operaciones de subida sí requieren personal.
 CARPETA_IMAGENES.mkdir(parents=True, exist_ok=True)
 app.mount(RUTA_IMAGENES, StaticFiles(directory=str(CARPETA_IMAGENES)), name="imagenes-productos")
+CARPETA_DOCUMENTOS.mkdir(parents=True, exist_ok=True)
+app.mount(RUTA_DOCUMENTOS, StaticFiles(directory=str(CARPETA_DOCUMENTOS)), name="documentos-productos")
 
 #Implementacion de CORS, es un mecanismo del navegador que controla si el JS de un sitio puede leer respuestas de backend ubicado en otro origen
 #Permite el registro desde esos origenes durante desarollo.

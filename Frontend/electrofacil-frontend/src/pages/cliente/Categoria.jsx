@@ -25,12 +25,14 @@ export default function Categoria({
             {/*Si es trabajador, le sale su panel correspondiente*/ }
             {personal && (
             <>
-                <button onClick={() => navegar("AnadirCategoria", seleccion)}>
+                <button onClick={() => navegar("AnadirProducto")}>Nuevo producto</button>
+                {!todos && <><button onClick={() => navegar("AnadirCategoria", seleccion)}>
                 Editar categoría
                 </button>
                 <button onClick={() => accion("eliminar-categoria", seleccion)}>
                 Eliminar categoría
                 </button>
+                </>}
             </>
             )}
         </div>

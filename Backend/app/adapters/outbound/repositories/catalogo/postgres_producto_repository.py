@@ -17,6 +17,7 @@ def conversionModeloEntidad(modelo: Modelo) -> Entidad:
         activo=modelo.activo,
         categoria_id=modelo.categoria_id,
         porcentaje_escasez=modelo.porcentaje_escasez,
+        valor=modelo.valor,
     )
     return entidad
 
@@ -34,6 +35,7 @@ def conversionClaseModelo(clase: Entidad) -> Modelo:
         "activo": clase.activo,
         "categoria_id": clase.categoria_id,
         "porcentaje_escasez": clase.porcentaje_escasez,
+        "valor": clase.valor,
     }
     return Modelo(**{campo: valor for campo, valor in valores.items() if valor is not None})
 
@@ -75,6 +77,23 @@ class PostgresRepository(Repositorio):
         modelo = self.db.get(Modelo, id)
         return conversionModeloEntidad(modelo) if modelo is not None else None
 
+    # Bloqueo y actualización de un solo campo: no sobrescribir otros cambios del producto.
+    def actualizar_documento(self, id: int, referencia: str) -> tuple[Entidad, str | None]:
+        try:
+            modelo = (self.db.query(Modelo).filter(Modelo.id == id)
+                      .populate_existing().with_for_update().one_or_none())
+            if modelo is None:
+                raise LookupError("Producto no encontrado")
+            anterior = modelo.doc_tecnico_url
+            modelo.doc_tecnico_url = referencia
+            self.db.flush()
+            entidad = conversionModeloEntidad(modelo)
+            self.db.commit()
+            return entidad, anterior
+        except Exception:
+            self.db.rollback()
+            raise
+
     def obtener_todos(self, limite=100, desplazamiento=0, filtros=None):
         if not 1 <= limite <= 500 or desplazamiento < 0:
             raise ValueError("Paginacion invalida")
@@ -91,6 +110,7 @@ class PostgresRepository(Repositorio):
             raise LookupError("Registro no encontrado")
         try:
             modelo.nombre = entidad.nombre
+            modelo.valor = entidad.valor
             modelo.descripcion = entidad.descripcion
             modelo.precio = entidad.precio
             modelo.stock_fisico = entidad.stock_fisico
@@ -98,7 +118,7 @@ class PostgresRepository(Repositorio):
             modelo.stock_reservado = entidad.stock_reservado
             modelo.stock_disponible = entidad.stock_disponible
             # La imagen solo cambia en actualizar_imagen; evita sobrescribir una subida concurrente.
-            modelo.doc_tecnico_url = entidad.doc_tecnico_url
+            # El PDF solo cambia en actualizar_documento; omitirlo conserva el archivo actual.
             modelo.activo = entidad.activo
             modelo.categoria_id = entidad.categoria_id
             modelo.porcentaje_escasez = entidad.porcentaje_escasez
