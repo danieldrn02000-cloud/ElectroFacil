@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { Imagen } from "../componentes.jsx";
 
 // Un único archivo y su vista previa; las URLs temporales se liberan al reemplazarlo.
+//actual referencia  la imagen actual, disabled administra si se muestra o no
 export default function ImagenProducto({ actual, disabled }) {
   const [vistaPrevia, setVistaPrevia] = useState("");
   useEffect(
     () => () => {
-      if (vistaPrevia) URL.revokeObjectURL(vistaPrevia);
+      if (vistaPrevia) URL.revokeObjectURL(vistaPrevia); //liberacion de direcciones temporal
     },
     [vistaPrevia],
   );
 
   function seleccionar(evento) {
+    //cuando eliges un archivo evento.target es el input, files contiene los archivos seleccionados y ?.[0] obtiene el primero de la lista
     const archivo = evento.target.files?.[0];
     setVistaPrevia(archivo ? URL.createObjectURL(archivo) : "");
   }

@@ -10,18 +10,23 @@ export function useFormularioCatalogo(tipo, seleccion, accion) {
 
   async function enviar(evento) {
     evento.preventDefault();
+
     if (enCurso.current) return;
     setError("");
+    
     enCurso.current = true;
     setEnviando(true);
+    
     try {
-      const datos = Object.fromEntries(new FormData(evento.currentTarget));
+      const datos = Object.fromEntries(new FormData(evento.currentTarget)); //obtiene entradas del fomularoi
       const preparados = prepararCatalogo(tipo, datos, idGuardado.current);
       // Un reintento después de crear conserva el estado activo predeterminado.
       if (!seleccion?.id && idGuardado.current) preparados.activo = true;
       await accion(`guardar-${tipo}`, preparados);
+      
     } catch (fallo) {
-      if (fallo.productoGuardado) idGuardado.current = fallo.productoGuardado.id;
+      if (fallo.productoGuardado)
+        idGuardado.current = fallo.productoGuardado.id;
       setError(fallo.message || "No se pudieron guardar los cambios.");
     } finally {
       enCurso.current = false;

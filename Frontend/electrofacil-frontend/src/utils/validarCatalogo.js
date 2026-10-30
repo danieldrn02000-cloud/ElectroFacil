@@ -1,23 +1,48 @@
 // Validación de presentación; el backend vuelve a aplicar las reglas de negocio.
 export function prepararCatalogo(tipo, datos, id) {
   const nombre = String(datos.nombre ?? "").trim();
-  if (!nombre || nombre.length > 100) throw new Error("El nombre es obligatorio y admite hasta 100 caracteres.");
-  if (tipo === "categoria") return { id, nombre, activa: datos.activa === "on" };
+
+  if (!nombre || nombre.length > 100)
+    throw new Error("El nombre es obligatorio y admite hasta 100 caracteres.");
+  
+  if (tipo === "categoria")
+    return { id, nombre, activa: datos.activa === "on" };
 
   const precio = Number(datos.precio);
   const categoria = Number(datos.categoria_id);
   const stock = Number(datos.stock_fisico);
   const porcentaje = Number(datos.porcentaje_escasez);
-  if (!Number.isFinite(precio) || precio <= 0) throw new Error("El precio debe ser mayor que cero.");
-  if (!Number.isSafeInteger(categoria) || categoria <= 0) throw new Error("Selecciona una categoría válida.");
-  if (!Number.isSafeInteger(stock) || stock < 0) throw new Error("Las existencias deben ser un entero mayor o igual a cero.");
-  if (!Number.isFinite(porcentaje) || porcentaje < 0 || porcentaje > 100) throw new Error("El porcentaje debe estar entre 0 y 100.");
+  
+  if (!Number.isFinite(precio) || precio <= 0)
+    throw new Error("El precio debe ser mayor que cero.");
+  if (!Number.isSafeInteger(categoria) || categoria <= 0)
+    throw new Error("Selecciona una categoría válida.");
+ 
+  if (!Number.isSafeInteger(stock) || stock < 0)
+    throw new Error(
+      "Las existencias deben ser un entero mayor o igual a cero.",
+    );
+ 
+    if (!Number.isFinite(porcentaje) || porcentaje < 0 || porcentaje > 100)
+    throw new Error("El porcentaje debe estar entre 0 y 100.");
   const imagen = datos.imagen?.size ? datos.imagen : null;
-  if (imagen && imagen.size > 5 * 1024 * 1024) throw new Error("La imagen no puede superar 5 MB.");
-  if (imagen && !["image/jpeg", "image/png", "image/webp"].includes(imagen.type)) throw new Error("Selecciona una imagen JPEG, PNG o WebP.");
+  if (imagen && imagen.size > 5 * 1024 * 1024)
+    throw new Error("La imagen no puede superar 5 MB.");
+  if (
+    imagen &&
+    !["image/jpeg", "image/png", "image/webp"].includes(imagen.type)
+  )
+    throw new Error("Selecciona una imagen JPEG, PNG o WebP.");
   return {
-    id, nombre, precio: String(datos.precio), categoria_id: categoria, stock_fisico: stock,
-    porcentaje_escasez: String(datos.porcentaje_escasez), descripcion: String(datos.descripcion ?? "").trim() || null,
-    doc_tecnico_url: String(datos.doc_tecnico_url ?? "").trim() || null, activo: datos.activo === "on", imagen,
+    id,
+    nombre,
+    precio: String(datos.precio),
+    categoria_id: categoria,
+    stock_fisico: stock,
+    porcentaje_escasez: String(datos.porcentaje_escasez),
+    descripcion: String(datos.descripcion ?? "").trim() || null,
+    doc_tecnico_url: String(datos.doc_tecnico_url ?? "").trim() || null,
+    activo: datos.activo === "on",
+    imagen,
   };
 }
