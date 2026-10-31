@@ -1,3 +1,4 @@
+import Boton from "./Boton.jsx";
 import { formatearFecha } from "../utils/formatearFecha.js";
 
 // Presentación de pagos y eventos normalizados por el adaptador de lectura.
@@ -45,12 +46,12 @@ export default function HistorialPagos({
                 <dd>{p.pago_id ?? p.id}</dd>
               </div>
             </dl>
-            <button
+            <Boton
               disabled={p.pedido_id == null}
               onClick={() => navegar("DetallePedido", { id: p.pedido_id })}
             >
               Ver detalles del pedido
-            </button>
+            </Boton>
           </article>
         ))}
 

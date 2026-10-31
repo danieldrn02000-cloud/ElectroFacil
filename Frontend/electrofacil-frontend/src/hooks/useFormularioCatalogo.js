@@ -21,7 +21,7 @@ export function useFormularioCatalogo(tipo, seleccion, accion) {
       const datos = Object.fromEntries(new FormData(evento.currentTarget)); //obtiene entradas del fomularoi
       const preparados = prepararCatalogo(tipo, datos, idGuardado.current);
       // Un reintento después de crear conserva el estado activo predeterminado.
-      if (!seleccion?.id && idGuardado.current) preparados.activo = true;
+      if (!seleccion?.id && idGuardado.current) preparados[tipo === "categoria" ? "activa" : "activo"] = true;
       await accion(`guardar-${tipo}`, preparados);
       
     } catch (fallo) {

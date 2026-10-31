@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 import { useRef, useState } from "react";
 import { Acceso, Campo } from "../../componentes/componentes.jsx";
 import { validarRegistroCliente } from "../../utils/validarRegistroCliente.js";
@@ -58,21 +59,21 @@ export default function Registro({ accion, volver, navegar }) {
   }
 
   return (
-    <Acceso titulo="REGISTRO" onVolver={volver} bloqueoVolver={enviando}>
-      <form className="formulario registro" onSubmit={enviar} aria-labelledby="titulo-acceso" noValidate>
-        <Campo name="registro" placeholder="Registro" inputMode="numeric" required />
-        <Campo name="nombre" placeholder="Nombre" required />
-        <Campo name="apellidos" placeholder="Apellido(s)" required />
+    <Acceso imagen={4} titulo="REGISTRO" onVolver={volver} bloqueoVolver={enviando}>
+      <form className="formulario registro" onSubmit={enviar} aria-labelledby="titulo-acceso" noValidate aria-busy={enviando}>
+        <Campo titulo="Registro" name="registro" placeholder="Registro" inputMode="numeric" required />
+        <Campo titulo="Nombre" name="nombre" placeholder="Nombre" required />
+        <Campo titulo="Apellido(s)" name="apellidos" placeholder="Apellido(s)" required />
 
         <Campo
-          name="correo"
+          titulo="Correo institucional" name="correo"
           placeholder="Correo institucional"
           type="email"
           required
         />
 
         <Campo
-          name="password"
+          titulo="Contraseña" name="password"
           placeholder="Contraseña"
           type="password"
           autoComplete="new-password"
@@ -82,7 +83,7 @@ export default function Registro({ accion, volver, navegar }) {
         />
 
         <Campo
-          name="confirmacion"
+          titulo="Verificar contraseña" name="confirmacion"
           placeholder="Confirmar contraseña"
           type="password"
           autoComplete="new-password"
@@ -96,13 +97,13 @@ export default function Registro({ accion, volver, navegar }) {
         )}
 
         {cuentaCreada ? (
-          <button type="button" onClick={() => navegar("IniciarSesion", null, true)}>
+          <Boton type="button" onClick={() => navegar("IniciarSesion", null, true)}>
             Ir a iniciar sesión
-          </button>
+          </Boton>
         ) : (
-          <button type="submit" disabled={enviando}>
+          <Boton type="submit" disabled={enviando}>
             {enviando ? "Creando cuenta e iniciando sesión..." : "Crear cuenta"}
-          </button>
+          </Boton>
         )}
       </form>
     </Acceso>

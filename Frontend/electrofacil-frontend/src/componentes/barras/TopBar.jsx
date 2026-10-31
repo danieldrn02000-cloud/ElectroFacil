@@ -1,16 +1,18 @@
+import Boton from "../Boton.jsx";
 import { useState } from "react";
 
-export default function TopBar({ rol, navegar, buscar }) {
+export default function TopBar({ rol, navegar, buscar, buscando = false }) {
     const [texto, setTexto] = useState("");
     return (
         <header className="topbar">
-        <button
+        <Boton
             onClick={() => navegar(rol === "cliente" ? "Principal" : "Panel")}
         >
-            Panel Principal
-        </button>
+            ElectroFacil
+        </Boton>
         <form
             className="busqueda"
+            aria-busy={buscando}
             onSubmit={(e) => {
             e.preventDefault();
             buscar(texto);
@@ -22,20 +24,20 @@ export default function TopBar({ rol, navegar, buscar }) {
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             />
-            <button className="buscar" aria-label="buscar" type="submit">
-            Buscar
-            </button>
+            <Boton className="buscar" aria-label={buscando ? "Buscando productos" : "buscar"} type="submit" disabled={buscando}>
+            {buscando ? "Buscando..." : "Buscar"}
+            </Boton>
         </form>
 
         {rol === "cliente" ? (
             <>
-            <button onClick={() => navegar("MisPedidos")}>mis pedidos</button>
-            <button onClick={() => navegar("Carrito")}>carrito</button>
+            <Boton onClick={() => navegar("MisPedidos")}>mis pedidos</Boton>
+            <Boton onClick={() => navegar("Carrito")}>carrito</Boton>
             </>
         ) : (
             <>
-                <button onClick={() => navegar("Panel")}>Panel del {rol}</button>
-                <button onClick={() => navegar("Carrito")}>carrito</button>
+                <Boton onClick={() => navegar("Panel")}>Panel del {rol}</Boton>
+                <Boton onClick={() => navegar("Carrito")}>carrito</Boton>
             </>
         )}
         </header>

@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 
 import { Imagen } from "../../componentes/componentes.jsx";
 import { urlArchivo } from "../../services/clienteHttp.js";
@@ -24,28 +25,28 @@ export default function Producto({
                         <p>Stock disponible: {p.stock}</p>
                         <p>Estado del producto: {p.estado}</p>
                         {/* El documento se abre en otra pestaña solo cuando existe. */}
-                        {documento && <button type="button" className="producto-documento"
+                        {documento && <Boton type="button" className="producto-documento"
                             onClick={() => window.open(urlArchivo(documento), "_blank", "noopener,noreferrer")}>
                             Ver documento técnico
-                        </button>}
+                        </Boton>}
                     </div>
                     
                     {/*apartado para personal de la tienda */}
                     {personal && (
                         <div className="acciones">
-                            <button onClick={() => navegar("AnadirProducto", p)}>
+                            <Boton onClick={() => navegar("AnadirProducto", p)}>
                                 Editar producto
-                            </button>
-                            <button onClick={() => accion("eliminar-producto", p)}>
+                            </Boton>
+                            <Boton onClick={() => accion("eliminar-producto", p)}>
                                 Eliminar producto
-                            </button>
+                            </Boton>
                         </div>
                     )}
                 </div>
             </div>
                 
                 {/*boton de añadir al carrito: ocupa el ancho de ambas columnas */}
-                <button
+                <Boton
                     type="button"
                     className="ancho producto-anadir"
                     onClick={() =>
@@ -53,7 +54,7 @@ export default function Producto({
                     }
                 >
                     {personal ? "Añadir al pedido físico" : "Añadir al carrito"}
-                </button>
+                </Boton>
         </section>
     );
 }

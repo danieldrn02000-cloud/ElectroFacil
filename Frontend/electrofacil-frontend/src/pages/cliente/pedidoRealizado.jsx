@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 import React from "react";
 
 export default function PedidoRealizado({
@@ -19,13 +20,13 @@ export default function PedidoRealizado({
         </li>
       </ul>
       <div className="pedido-realizado-acciones">
-        <button onClick={() => navegar("DetallePedido", pedido)}>
+        <Boton onClick={() => navegar("DetallePedido", pedido)}>
           Detalles de tu pedido
-        </button>
-        <button onClick={() => accion("ver-qr", pedido)}>Ver QR</button>
-        <button onClick={() => navegar("Principal")}>
+        </Boton>
+        <Boton onClick={() => accion("ver-qr", pedido)}>Ver QR</Boton>
+        <Boton onClick={() => navegar("Principal")}>
           Volver a la página principal
-        </button>
+        </Boton>
       </div>
     </section>
   );

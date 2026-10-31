@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from sqlalchemy.exc import IntegrityError
 from app.infrastructure.database.database import SessionLocal
 from app.adapters.outbound.repositories.catalogo.postgres_categoria_repository import PostgresRepository
@@ -34,9 +34,8 @@ def obtener_todos(nombre: str | None = None,
         "activa": activa,
         "id": id,
     }.items() if valor is not None}
-    # Una categoría desactivada deja de anunciarse al cliente, incluso si pide activa=false.
-    if identidad.rol == "cliente":
-        filtros["activa"] = True
+    # Ningún rol carga categorías inactivas desde el catálogo.
+    filtros["activa"] = True
     try:
         return ObtenerTodos(PostgresRepository(db)).ejecutar(limite, desplazamiento, filtros)
     except LookupError as error:
@@ -95,3 +94,22 @@ def eliminar(id: int, db=Depends(get_db), identidad=Depends(requerir_personal)):
     except IntegrityError as error:
         db.rollback()
         raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
+
+# Carga protegida de un único SVG: el nombre y la referencia los genera el servidor.
+@router.post("/{id}/icono")
+def guardar_icono(id: int, icono: UploadFile = File(...), db=Depends(get_db), identidad=Depends(requerir_personal)):
+    from app.application.use_cases.catalogo.categoria_useCases.GuardarIcono import GuardarIcono
+    from app.adapters.outbound.archivos.iconos_locales import IconosLocales
+    from app.infrastructure.archivos import CARPETA_ICONOS, MAX_BYTES_ICONO
+    try:
+        contenido = icono.file.read(MAX_BYTES_ICONO + 1)
+        if len(contenido) > MAX_BYTES_ICONO:
+            raise HTTPException(413, "El icono no puede superar 128 KB.")
+        return GuardarIcono(PostgresRepository(db), IconosLocales(CARPETA_ICONOS)).ejecutar(
+            id, contenido, rol_responsable=identidad.rol)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    finally:
+        icono.file.close()

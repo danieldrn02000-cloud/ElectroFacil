@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 import { Campo } from "../../componentes/componentes.jsx";
 import FilaSugerencia from "../../componentes/miscelaneos/FilaSugerencia.jsx";
 import { useSugerencias } from "../../hooks/useSugerencias.js";
@@ -9,19 +10,19 @@ export default function Sugerencias() {
     <div className="encabezado">
       <h1>Historial de opiniones de usuarios</h1>
       <Campo titulo="Filtrar por fecha" type="date" value={fecha} onChange={(evento) => setFecha(evento.target.value)} />
-      {fecha && <button type="button" onClick={() => setFecha("")}>Limpiar filtro</button>}
+      {fecha && <Boton type="button" onClick={() => setFecha("")}>Limpiar filtro</Boton>}
     </div>
     {cargando ? <p role="status">Cargando sugerencias...</p> : error ? <div>
-      <p role="alert" className="error-formulario">{error.message}</p><button onClick={reintentar}>Reintentar</button>
+      <p role="alert" className="error-formulario">{error.message}</p><Boton onClick={reintentar}>Reintentar</Boton>
     </div> : <>
       <div className="sugerencias-lista" role="region" aria-label="Opiniones recibidas" tabIndex={0}>
         {filas.map((sugerencia) => <FilaSugerencia key={sugerencia.id} sugerencia={sugerencia} />)}
         {!filas.length && <p>No hay sugerencias para esta fecha.</p>}
       </div>
       <nav className="sugerencias-paginacion" aria-label="Páginas de sugerencias">
-        <button type="button" onClick={anterior} disabled={pagina === 0}>Anterior</button>
+        <Boton type="button" onClick={anterior} disabled={pagina === 0}>Anterior</Boton>
         <span>Página {pagina + 1}</span>
-        <button type="button" onClick={siguiente} disabled={!hayMas}>Siguiente</button>
+        <Boton type="button" onClick={siguiente} disabled={!hayMas}>Siguiente</Boton>
       </nav>
     </>}
   </section>;

@@ -1,3 +1,4 @@
+import Boton from "./componentes/Boton.jsx";
 import SideBar from "./componentes/barras/SideBar.jsx";
 import TopBar from "./componentes/barras/TopBar.jsx";
 import PaginaNoDisponible from "./componentes/PaginaNoDisponible.jsx";
@@ -85,6 +86,7 @@ export default function App({ onAccion }) {
         <>
           <TopBar
             rol={rol}
+            buscando={pagina === "Productos" && datosPagina.cargandoDatos}
             navegar={navegar}
             buscar={(texto) => {
               navegar(
@@ -121,9 +123,9 @@ export default function App({ onAccion }) {
       {mensaje && (
         <div className="aviso" role="status">
           {mensaje}
-          <button aria-label="Cerrar aviso" onClick={() => setMensaje("")}>
+          <Boton aria-label="Cerrar aviso" onClick={() => setMensaje("")}>
             ×
-          </button>
+          </Boton>
         </div>
       )}
     </>

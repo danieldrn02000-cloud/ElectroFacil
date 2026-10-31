@@ -2,11 +2,13 @@ class Categoria:
     def __init__(self, 
     id: None, 
     nombre: str,
-    activa:bool
+    activa:bool,
+    icono_url: str | None = None
     ):
         self.id = id
         self.nombre = nombre
         self.activa = activa
+        self.icono_url = icono_url
 
 #notas:
 #usamos none porque el id lo va a a proporcionar la base de datos, no el usuario.

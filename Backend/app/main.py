@@ -31,6 +31,8 @@ from app.adapters.inbound.api.routes.miscelaneos.sugerencias_router import route
 
 from app.adapters.inbound.api.dependencias.sesion import requerir_sesion
 
+from app.infrastructure.archivos import CARPETA_ICONOS, RUTA_ICONOS
+
 app = FastAPI(
     title="ElectroFacil API",
     description="API REST del sistema electroFacil",
@@ -42,6 +44,9 @@ CARPETA_IMAGENES.mkdir(parents=True, exist_ok=True)
 app.mount(RUTA_IMAGENES, StaticFiles(directory=str(CARPETA_IMAGENES)), name="imagenes-productos")
 CARPETA_DOCUMENTOS.mkdir(parents=True, exist_ok=True)
 app.mount(RUTA_DOCUMENTOS, StaticFiles(directory=str(CARPETA_DOCUMENTOS)), name="documentos-productos")
+
+CARPETA_ICONOS.mkdir(parents=True, exist_ok=True)
+app.mount(RUTA_ICONOS, StaticFiles(directory=str(CARPETA_ICONOS)), name="iconos-categorias")
 
 #Implementacion de CORS, es un mecanismo del navegador que controla si el JS de un sitio puede leer respuestas de backend ubicado en otro origen
 #Permite el registro desde esos origenes durante desarollo.

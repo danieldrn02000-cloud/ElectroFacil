@@ -1,3 +1,4 @@
+import Boton from "./Boton.jsx";
 import { useState } from "react";
 
 // Listas de administración: filtrar activos/inactivos sin mezclar reglas con el transporte.
@@ -60,15 +61,15 @@ export default function GestionCatalogo({
                     <strong>{r.nombre}</strong>
                     <p>{r[grupo.activo] ? "Activo" : "Inactivo"}</p>
                     <div className="acciones">
-                      <button onClick={() => navegar(grupo.pagina, r)}>
+                      <Boton onClick={() => navegar(grupo.pagina, r)}>
                         Editar
-                      </button>
-                      <button
+                      </Boton>
+                      <Boton
                         disabled={!r[grupo.activo]}
                         onClick={() => accion(`eliminar-${grupo.tipo}`, r)}
                       >
                         Eliminar
-                      </button>
+                      </Boton>
                     </div>
                   </article>
                 ))}

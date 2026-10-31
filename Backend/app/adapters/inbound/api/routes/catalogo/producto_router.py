@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from sqlalchemy.exc import IntegrityError
 from app.infrastructure.database.database import SessionLocal
 from app.adapters.outbound.repositories.catalogo.postgres_producto_repository import PostgresRepository
+from app.adapters.outbound.repositories.catalogo.postgres_categoria_repository import PostgresRepository as CategoriasPostgres
 from app.application.dto.schemas.catalogo.producto_request import ProductoRequest
 from app.application.dto.schemas.catalogo.producto_request_update import ProductoRequestUpdate
 from app.application.use_cases.catalogo.producto_useCases.Crear import Crear
@@ -112,7 +113,7 @@ def obtener_todos(nombre: str | None = None,
 @router.get("/{id}")
 def obtener_por_id(id: int, db=Depends(get_db)):
     try:
-        return ObtenerPorId(PostgresRepository(db)).ejecutar(id)
+        return ObtenerPorId(PostgresRepository(db), CategoriasPostgres(db)).ejecutar(id)
     except LookupError as error:
         raise HTTPException(404, str(error)) from error
     except ValueError as error:

@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 import { useState } from "react";
 import { Campo } from "../../componentes/componentes.jsx";
 
@@ -7,7 +8,7 @@ export default function AnadirUsuario({ accion, navegar }) {
     const [confirmacion, setConfirmacion] = useState("");
     const [error, setError] = useState("");
     return <section className="interfaz">
-        <div className="encabezado"><h1>Añadir nuevo usuario</h1><button onClick={() => navegar("Usuarios")}>Cancelar</button></div>
+        <div className="encabezado"><h1>Añadir nuevo usuario</h1><Boton onClick={() => navegar("Usuarios")}>Cancelar</Boton></div>
         <form className="alta-usuario" onSubmit={(e) => {
             e.preventDefault();
             if (password !== confirmacion) { setError("Las contraseñas no coinciden."); return; }
@@ -27,7 +28,7 @@ export default function AnadirUsuario({ accion, navegar }) {
                 <label className="campo"><span>Rol</span><select name="rol" defaultValue="cliente">
                     <option value="cliente">Cliente</option><option value="trabajador">Trabajador</option><option value="administrador">Administrador</option>
                 </select></label>
-                <button type="submit">Añadir usuario</button>
+                <Boton type="submit">Añadir usuario</Boton>
             </div>
         </form>
     </section>;

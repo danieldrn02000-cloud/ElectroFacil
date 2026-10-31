@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 import PaginaNoDisponible from "../../componentes/PaginaNoDisponible.jsx";
 import { useEnviarSugerencia } from "../../hooks/useEnviarSugerencia.js";
 
@@ -8,7 +9,7 @@ export default function AnadirSugerencia({ navegar, rol }) {
   return <section className="sugerencia-formulario">
     <div className="encabezado">
       <h1>¿Cómo ha sido tu experiencia con ElectroFacil?</h1>
-      <button type="button" disabled={enviando} onClick={() => navegar("MiSesion")}>Cancelar</button>
+      <Boton type="button" disabled={enviando} onClick={() => navegar("MiSesion")}>Cancelar</Boton>
     </div>
     <form onSubmit={enviar} aria-busy={enviando}>
       <label className="sugerencia-pregunta" htmlFor="opinion-sugerencia">Queremos escucharte, ¡da tu opinión sobre nuestro servicio!</label>
@@ -16,7 +17,7 @@ export default function AnadirSugerencia({ navegar, rol }) {
         disabled={enviando} aria-describedby="ayuda-sugerencia" onChange={(evento) => setOpinion(evento.target.value)} />
       <p id="ayuda-sugerencia">Tu sugerencia es anónima. No incluyas datos personales ni utilices palabras altisonantes.</p>
       {error && <p className="error-formulario" role="alert">{error}</p>}
-      <button type="submit" className="sugerencia-enviar" disabled={enviando}>{enviando ? "Enviando..." : "Enviar"}</button>
+      <Boton type="submit" className="sugerencia-enviar" disabled={enviando}>{enviando ? "Enviando..." : "Enviar"}</Boton>
     </form>
   </section>;
 }

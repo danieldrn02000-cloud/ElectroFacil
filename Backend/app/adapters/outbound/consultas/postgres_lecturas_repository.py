@@ -28,8 +28,8 @@ class PostgresLecturasRepository(LecturasRepository):
         consulta = self.db.query(modelo)
         cliente = rol == "cliente"
 
-        #ve productos y cliente hace la consulta y devuelve los componentes enviando los respectivos parametros
-        if recurso == "productos" and cliente:
+        # El catálogo solo carga productos activos de categorías activas, para cualquier rol.
+        if recurso == "productos":
             consulta = consulta.join(m.CategoriaModel, modelo.categoria_id == m.CategoriaModel.id).filter(
                 modelo.activo.is_(True), m.CategoriaModel.activa.is_(True),
             )

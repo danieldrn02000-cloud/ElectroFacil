@@ -6,6 +6,6 @@ class ObtenerPorId:
 
     def ejecutar(self, id: int):
         entidad = self.repositorio.obtener_por_id(id)
-        if entidad is None:
+        if entidad is None or not entidad.activa:
             raise LookupError("Registro no encontrado")
         return entidad

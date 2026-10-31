@@ -22,6 +22,7 @@ class CategoriaModel(Base):
     )
 
     nombre: Mapped[str] = mapped_column(String(100), nullable=False)
+    icono_url: Mapped[str | None] = mapped_column(Text)
 
 
     activa: Mapped[bool] = mapped_column(
