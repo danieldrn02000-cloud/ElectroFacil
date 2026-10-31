@@ -10,9 +10,10 @@ export default function DetallePedido({
 }) {
 return (
     <>
-        <div className="dos-columnas">
+        {personal && <h1>Pedido #{p.id}</h1>}
+        <div className={`dos-columnas ${personal ? "pedido-resumen-personal" : ""}`}>
             <div>
-                <h1>Pedido #{p.id}</h1>
+                {!personal && <h1>Pedido #{p.id}</h1>}
                 <p>Fecha de creación del pedido: {p.fecha}</p>
                 <p>Pedido listo en: {p.listo}</p>
                 <p>Límite de prórroga: {p.limite}</p>
@@ -40,12 +41,10 @@ return (
         </div>
         <Lineas
             detalles={p.detalles}
-            textoAccion={(i) =>
-                personal && i === 0 ? "marcar como listo" : "Solicitar reembolso"
-            }
-            accion={(d, i) =>
+            textoAccion={personal ? "Marcar como listo" : "Solicitar reembolso"}
+            accion={(d) =>
                 accion(
-                    personal && i === 0 ? "detalle-listo" : "solicitar-reembolso",
+                    personal ? "detalle-listo" : "solicitar-reembolso",
                     { pedido: p, detalle: d },
                 )
             }

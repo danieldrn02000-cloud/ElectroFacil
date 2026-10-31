@@ -17,7 +17,7 @@ export default function AnadirSugerencia({ navegar, rol }) {
         disabled={enviando} aria-describedby="ayuda-sugerencia" onChange={(evento) => setOpinion(evento.target.value)} />
       <p id="ayuda-sugerencia">Tu sugerencia es anónima. No incluyas datos personales ni utilices palabras altisonantes.</p>
       {error && <p className="error-formulario" role="alert">{error}</p>}
-      <Boton type="submit" className="sugerencia-enviar" disabled={enviando}>{enviando ? "Enviando..." : "Enviar"}</Boton>
+      <Boton type="submit" cargando={enviando} className="sugerencia-enviar" disabled={enviando}>{enviando ? "Enviando..." : "Enviar"}</Boton>
     </form>
   </section>;
 }

@@ -1,4 +1,5 @@
 import Boton from "../../componentes/Boton.jsx";
+import SkeletonPagina from "../../componentes/carga/SkeletonPagina.jsx";
 import { Campo } from "../../componentes/componentes.jsx";
 import FilaSugerencia from "../../componentes/miscelaneos/FilaSugerencia.jsx";
 import { useSugerencias } from "../../hooks/useSugerencias.js";
@@ -12,7 +13,7 @@ export default function Sugerencias() {
       <Campo titulo="Filtrar por fecha" type="date" value={fecha} onChange={(evento) => setFecha(evento.target.value)} />
       {fecha && <Boton type="button" onClick={() => setFecha("")}>Limpiar filtro</Boton>}
     </div>
-    {cargando ? <p role="status">Cargando sugerencias...</p> : error ? <div>
+    {cargando ? <SkeletonPagina soloFilas mensaje="Cargando sugerencias..." /> : error ? <div>
       <p role="alert" className="error-formulario">{error.message}</p><Boton onClick={reintentar}>Reintentar</Boton>
     </div> : <>
       <div className="sugerencias-lista" role="region" aria-label="Opiniones recibidas" tabIndex={0}>

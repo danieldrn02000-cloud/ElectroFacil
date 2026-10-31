@@ -6,6 +6,8 @@ import './styles/interfaces.css'
 import './styles/catalogo-informes.css'
 import './styles/sugerencias.css'
 import './styles/tema-petroleo.css'
+import './styles/carga.css'
+import './styles/secciones-petroleo.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(

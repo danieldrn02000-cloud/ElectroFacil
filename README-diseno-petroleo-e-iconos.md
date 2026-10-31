@@ -1,5 +1,11 @@
 # Diseño petróleo y menta e iconos de categorías
 
+La [actualización de contraste](README-contraste-secciones.md) añade tarjetas
+petróleo con texto blanco e iconos sobre blanco siguiendo las capturas posteriores.
+
+Actualización posterior: los [indicadores de carga](README-indicadores-carga.md)
+añaden skeletons y spinners a petición del usuario, manteniendo la paleta y los bordes.
+
 Se utilizó el último PDF adjunto, «ElectroFacil · Interfaces actualizadas.pdf»,
 de 46 páginas. Se conservan las operaciones implementadas y las páginas existentes;
 las pantallas del PDF que describen funciones todavía pendientes no habilitan esas

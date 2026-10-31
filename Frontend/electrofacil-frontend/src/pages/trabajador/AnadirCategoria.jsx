@@ -30,7 +30,7 @@ return (
         <Boton type="button" disabled={enviando} onClick={() => navegar("Inventario")}>
             cancelar
         </Boton>
-        <Boton type="submit" disabled={enviando}>{enviando ? "Guardando..." : seleccion ? "Guardar cambios" : "Añadir categoría"}</Boton>
+        <Boton type="submit" cargando={enviando} disabled={enviando}>{enviando ? "Guardando..." : seleccion ? "Guardar cambios" : "Añadir categoría"}</Boton>
     </form>
 );
 }
