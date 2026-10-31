@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 import { useState } from "react";
 import { Imagen, Lineas } from "../../componentes/componentes.jsx";
 import MotivoRechazo from "../../componentes/MotivoRechazo.jsx";
@@ -17,8 +18,8 @@ export default function DetalleReembolso({ seleccion: p, accion, personal = fals
                 <p>Estado del pedido: {p.estadoPedido ?? "—"}</p>
                 <p>Estado del pago: {p.pago ?? "—"}</p><p>Método de pago: {p.metodo ?? "—"}</p>
                 <div className="acciones">
-                    <button onClick={() => accion("aceptar-reembolso", p)}>Aceptar todo</button>
-                    <button onClick={() => setRechazo({ reembolso: p })}>Denegar todo</button>
+                    <Boton onClick={() => accion("aceptar-reembolso", p)}>Aceptar todo</Boton>
+                    <Boton onClick={() => setRechazo({ reembolso: p })}>Denegar todo</Boton>
                 </div>
             </> : <><p>Estado del reembolso: {p.estado}</p><p>Total a reembolsar: ${p.total}</p></>}</div>
         </div>
@@ -27,8 +28,8 @@ export default function DetalleReembolso({ seleccion: p, accion, personal = fals
                 <Imagen src={d.imagen} />
                 <div><strong>{d.nombre}</strong><p>Cantidad: {d.cantidad}</p></div>
                 <div><p>Subtotal: ${d.subtotal}</p><div className="acciones">
-                    <button onClick={() => accion("aceptar-detalle-reembolso", { reembolso: p, detalle: d })}>Aceptar</button>
-                    <button onClick={() => setRechazo({ reembolso: p, detalle: d })}>Denegar reembolso</button>
+                    <Boton onClick={() => accion("aceptar-detalle-reembolso", { reembolso: p, detalle: d })}>Aceptar</Boton>
+                    <Boton onClick={() => setRechazo({ reembolso: p, detalle: d })}>Denegar reembolso</Boton>
                 </div></div>
             </article>)}
             {!p.detalles?.length && <p className="estado-lista">No hay productos para mostrar.</p>}

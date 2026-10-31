@@ -2,6 +2,12 @@
 
 ## Estado actual
 
+El [catálogo activo](../../README-catalogo-activo.md) excluye categorías y productos
+inactivos para todos los roles y bloquea la baja de categorías con productos asociados.
+
+El [rediseño petróleo y menta](../../README-diseno-petroleo-e-iconos.md) documenta
+la paleta, los recursos visuales pendientes y la nueva carga de iconos SVG de categoría.
+
 El módulo de [sugerencias anónimas](../../README-sugerencias-anonimas.md) permite
 enviar opiniones como cliente y consultar el historial como administrador.
 

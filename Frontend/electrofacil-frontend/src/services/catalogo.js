@@ -9,9 +9,9 @@ export const obtenerMovimientos = (opciones) => listarLectura("movimientos", opc
 export const obtenerFranjas = (opciones) => listarLectura("franjas", opciones);
 
 // Escrituras de catálogo: la identidad y los permisos se comprueban en el backend.
-export function guardarCategoria({ id, nombre, activa }) {
+export async function guardarCategoria({ id, nombre, activa, icono }) {
   const datos = id == null ? { nombre } : { nombre, activa };
-  return peticion(
+  const categoria = await peticion(
     id == null ? "/categorias/" : `/categorias/${id}`,
     {
       method: id == null ? "POST" : "PATCH",
@@ -19,6 +19,15 @@ export function guardarCategoria({ id, nombre, activa }) {
     },
     "No se pudo guardar la categoría.",
   );
+  if (!icono) return categoria;
+  try {
+    const cuerpo = new FormData(); cuerpo.append("icono", icono);
+    return await peticion(`/categorias/${categoria.id}/icono`, { method: "POST", body: cuerpo }, "No se pudo guardar el icono.");
+  } catch (error) {
+    error.productoGuardado = categoria;
+    error.message = `La categoría se guardó, pero su icono no se actualizó. ${error.message} Vuelve a guardar para reintentar.`;
+    throw error;
+  }
 }
 
 export async function guardarProducto({

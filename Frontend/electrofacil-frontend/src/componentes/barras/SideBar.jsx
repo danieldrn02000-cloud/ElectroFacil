@@ -1,3 +1,5 @@
+import Boton from "../Boton.jsx";
+import IconoCategoria from "../catalogo/IconoCategoria.jsx";
 
 import EstadoCategorias from "../EstadoCategorias.jsx";
 
@@ -21,29 +23,29 @@ export default function SideBar({
           {!cargandoCategorias && !errorCategorias && categoriasVisibles.length === 0 && <p>No hay categorías disponibles.</p>}
           {
             categoriasVisibles.map((c) => (
-              <button type="button" className="categoria-sidebar" key={c.id} onClick={() => navegar("Categoria", c)} >
-                {c.nombre}
-              </button>
+              <Boton type="button" className="categoria-sidebar" key={c.id} onClick={() => navegar("Categoria", c)} >
+                <IconoCategoria referencia={c.icono_url} />{c.nombre}
+              </Boton>
           ))}
         </nav>
         
-        <button
+        <Boton
           type="button"
           className="sesion"
           onClick={() => navegar(sesion ? "Principal" : "MiSesion")}
         >
           {sesion ? "Volver a la pagina principal": "Mi Sesión"}
-        </button>
+        </Boton>
       </div>
 
-      <button type="button" className="alternar"
+      <Boton type="button" className="alternar"
         aria-label={abierta? "ocultar catálogo" : "mostrar catálogo"}
         aria-expanded = {abierta}
         aria-controls = "contenido-sidebar"
         onClick={alternar}
       >
         {abierta ? "<" : ">"}
-      </button>
+      </Boton>
     </aside>
   );
 }

@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 import { Campo } from "../../componentes/componentes.jsx";
 import { useFormularioCatalogo } from "../../hooks/useFormularioCatalogo.js";
 import ImagenProducto from "../../componentes/catalogo/ImagenProducto.jsx";
@@ -23,13 +24,7 @@ export default function AnadirProducto({
     <form className="catalogo-form catalogo-producto" onSubmit={enviar} aria-busy={enviando}>
       <div className="encabezado">
         <h1>{p.id ? "Editar" : "Añadir"} producto</h1>
-        <button
-          type="button"
-          disabled={enviando}
-          onClick={() => navegar("Inventario")}
-        >
-          Cancelar
-        </button>
+
   
       </div>
       <div className="dos-columnas">
@@ -82,6 +77,14 @@ export default function AnadirProducto({
               disabled={enviando}
             />
           </label>
+          <div className="producto-form-acciones">
+            <Boton type="submit" disabled={enviando}>
+              {enviando ? "Guardando..." : p.id ? "Guardar cambios" : "Añadir producto"}
+            </Boton>
+            <Boton type="button" disabled={enviando} onClick={() => navegar("Inventario")}>
+              Cancelar
+            </Boton>
+          </div>
           {p.id && (
             <label className="catalogo-check">
               <input
@@ -100,13 +103,7 @@ export default function AnadirProducto({
           {error}
         </p>
       )}
-      <button type="submit" disabled={enviando}>
-        {enviando
-          ? "Guardando..."
-          : p.id
-            ? "Guardar cambios"
-            : "Añadir producto"}
-      </button>
+
     </form>
   );
 }

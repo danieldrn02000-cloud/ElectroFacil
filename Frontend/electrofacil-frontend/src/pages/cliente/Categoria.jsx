@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 
 import { Imagen } from "../../componentes/componentes.jsx";
 export default function Categoria({
@@ -25,13 +26,13 @@ export default function Categoria({
             {/*Si es trabajador, le sale su panel correspondiente*/ }
             {personal && (
             <>
-                <button onClick={() => navegar("AnadirProducto")}>Nuevo producto</button>
-                {!todos && <><button onClick={() => navegar("AnadirCategoria", seleccion)}>
+                <Boton onClick={() => navegar("AnadirProducto")}>Nuevo producto</Boton>
+                {!todos && <><Boton onClick={() => navegar("AnadirCategoria", seleccion)}>
                 Editar categoría
-                </button>
-                <button onClick={() => accion("eliminar-categoria", seleccion)}>
+                </Boton>
+                <Boton onClick={() => accion("eliminar-categoria", seleccion)}>
                 Eliminar categoría
-                </button>
+                </Boton>
                 </>}
             </>
             )}
@@ -40,7 +41,7 @@ export default function Categoria({
         {/*Se recorre la lista y se carga imagen e info basica de cada producto*/ }
         <div className="productos" tabIndex={0} role="region" aria-label="Productos">
         {lista.map((p) => (
-            <button
+            <Boton
                 className="tarjeta"
                 key={p.id}
                 onClick={() => navegar("Producto", p)}
@@ -49,7 +50,7 @@ export default function Categoria({
                 <span>{p.nombre}</span>
                 <span>Disponibles: {p.stock}</span>
                 <span>${p.precio}</span>
-            </button>
+            </Boton>
         ))}
         </div>
         {/*Si lista no tiene nada, lo indica en la pantalla*/ }

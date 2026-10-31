@@ -1,3 +1,4 @@
+import Boton from "../Boton.jsx";
 import { useEffect, useRef, useState } from "react";
 import { formatearFecha } from "../../utils/formatearFecha.js";
 
@@ -20,8 +21,8 @@ export default function FilaSugerencia({ sugerencia }) {
     <header><h2>Fecha: <time dateTime={sugerencia.fecha}>{formatearFecha(sugerencia.fecha)}</time></h2><span>Opinión:</span></header>
     <div className="sugerencia-opinion">
       <p ref={texto} id={id} className={expandida ? "" : "sugerencia-resumen"}>{sugerencia.opinion}</p>
-      {desborda && <button type="button" className="sugerencia-ver-mas" aria-expanded={expandida}
-        aria-controls={id} onClick={() => setExpandida((valor) => !valor)}>{expandida ? "Ver menos" : "Ver más"}</button>}
+      {desborda && <Boton type="button" className="sugerencia-ver-mas" aria-expanded={expandida}
+        aria-controls={id} onClick={() => setExpandida((valor) => !valor)}>{expandida ? "Ver menos" : "Ver más"}</Boton>}
     </div>
   </article>;
 }

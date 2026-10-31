@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 import { useState } from "react";
 import { formatearFecha } from "../../utils/formatearFecha.js";
 
@@ -25,9 +26,9 @@ export default function Usuarios({ usuarios = [], navegar }) {
             <option value="">TODOS</option>
           </select>
         </label>
-        <button onClick={() => navegar("AnadirUsuario")}>
+        <Boton onClick={() => navegar("AnadirUsuario")}>
           Añadir nuevo usuario
-        </button>
+        </Boton>
       </div>
 
       <div
@@ -56,13 +57,13 @@ export default function Usuarios({ usuarios = [], navegar }) {
             <div>
               <p>Sesión cierra en: {formatearFecha(u.expira_en ?? u.cierra)}</p>
               <p>{u.correo}</p>
-              <button
+              <Boton
                 onClick={() =>
                   navegar("DetalleUsuario", { id: u.id ?? u.registro })
                 }
               >
                 Administrar
-              </button>
+              </Boton>
             </div>
           </article>
         ))}

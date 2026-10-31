@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 import HistorialPedido from "../../componentes/HistorialPedido.jsx";
 
 import { Lineas } from "../../componentes/componentes.jsx";
@@ -24,7 +25,7 @@ return (
                 <p>Estado del pago: {p.pago}</p>
                 <p>Método de pago: {p.metodo}</p>
                 {personal && (
-                    <button
+                    <Boton
                     onClick={() =>
                         p.estado === "listo"
                         ? navegar("FinalizarPedido", p)
@@ -32,7 +33,7 @@ return (
                     }
                     >
                         Marcar como “{p.estado === "listo" ? "entregado" : "listo"}”
-                    </button>
+                    </Boton>
                 )}
             </div>
 

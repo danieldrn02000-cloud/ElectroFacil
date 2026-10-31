@@ -6,7 +6,12 @@ export function prepararCatalogo(tipo, datos, id) {
     throw new Error("El nombre es obligatorio y admite hasta 100 caracteres.");
   
   if (tipo === "categoria")
-    return { id, nombre, activa: datos.activa === "on" };
+    {
+    const icono = datos.icono?.size ? datos.icono : null;
+    if (icono && icono.size > 128 * 1024) throw new Error("El icono no puede superar 128 KB.");
+    if (icono && !icono.name.toLowerCase().endsWith(".svg")) throw new Error("Selecciona un icono SVG.");
+    return { id, nombre, activa: datos.activa === "on", icono };
+  }
 
   const precio = Number(datos.precio);
   const categoria = Number(datos.categoria_id);

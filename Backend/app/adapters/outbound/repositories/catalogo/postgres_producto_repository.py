@@ -1,6 +1,7 @@
 from app.domain.entities.catalogo.producto import Producto as Entidad
 from app.domain.ports.catalogo.producto_repository import ProductoRepository as Repositorio
 from app.infrastructure.database.models.catalogo.producto import ProductoModel as Modelo
+from app.infrastructure.database.models.catalogo.categoria import CategoriaModel
 
 def conversionModeloEntidad(modelo: Modelo) -> Entidad:
     entidad = Entidad(
@@ -97,7 +98,9 @@ class PostgresRepository(Repositorio):
     def obtener_todos(self, limite=100, desplazamiento=0, filtros=None):
         if not 1 <= limite <= 500 or desplazamiento < 0:
             raise ValueError("Paginacion invalida")
-        consulta = self.db.query(Modelo)
+        # Catálogo visible para todos los roles: producto y categoría deben estar activos.
+        consulta = self.db.query(Modelo).join(CategoriaModel, Modelo.categoria_id == CategoriaModel.id).filter(
+            Modelo.activo.is_(True), CategoriaModel.activa.is_(True))
         for campo, valor in (filtros or {}).items():
             if campo not in Modelo.__table__.columns.keys():
                 raise ValueError("Filtro desconocido: " + campo)

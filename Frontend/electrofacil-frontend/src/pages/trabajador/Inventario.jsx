@@ -8,8 +8,8 @@ export default function Inventario({ navegar }) {
         navegar={navegar}
         items={[
           ["Añadir producto", "AnadirProducto"],
-          ["Añadir categoría", "AnadirCategoria"],
           ["Ver historial", "Historial"],
+          ["Añadir categoría", "AnadirCategoria"],
           ["Ver informes", "Informes"],
         ]}
       />

@@ -1,7 +1,8 @@
+import Boton from "../Boton.jsx";
 // Control compartido: usa la navegación de la aplicación, no sale del sitio.
 export default function BotonVolver({ onVolver, disabled = false }) {
   return (
-    <button
+    <Boton
       type="button"
       className="acceso-volver"
       onClick={onVolver}
@@ -10,6 +11,6 @@ export default function BotonVolver({ onVolver, disabled = false }) {
       title="Regresar"
     >
       <span aria-hidden="true">‹</span>
-    </button>
+    </Boton>
   );
 }

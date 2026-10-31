@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 
 import { useMiSesion } from "../../hooks/useMiSesion.js";
 import DatosSesion from "../../componentes/DatosSesion.jsx";
@@ -13,9 +14,9 @@ if (error) return (
         <p className="error-formulario" role="alert">{error.message}</p>
         <div className="acciones">
             {error.status === 401 ? (
-                <button onClick={() => navegar("IniciarSesion", null, true)}>Ir a iniciar sesión</button>
+                <Boton onClick={() => navegar("IniciarSesion", null, true)}>Ir a iniciar sesión</Boton>
             ) : (
-                <button onClick={reintentar}>Reintentar</button>
+                <Boton onClick={reintentar}>Reintentar</Boton>
             )}
         </div>
     </>
@@ -28,14 +29,14 @@ return (
         <div className="perfil-layout">
             <div className="perfil-principal">
                 <DatosSesion usuario={usuario} />
-                <button className="perfil-cerrar" onClick={() => accion("cerrar-sesion")}>Cerrar sesión</button>
+                <Boton className="perfil-cerrar" onClick={() => accion("cerrar-sesion")}>Cerrar sesión</Boton>
             </div>
             <nav className="perfil-accesos" aria-label="Opciones de mi sesión">
-                <button onClick={() => accion("cambiar-contrasena")}>Cambiar contraseña</button>
-                <button onClick={() => navegar("MisPedidos")}>Mis pedidos</button>
-                <button onClick={() => navegar("MisPagos")}>Mis pagos</button>
-                <button onClick={() => navegar("MisReembolsos")}>Mis reembolsos</button>
-                {usuario.rol === "cliente" && <button onClick={() => navegar("AnadirSugerencia")}>Sugerencias</button>}
+                <Boton onClick={() => accion("cambiar-contrasena")}>Cambiar contraseña</Boton>
+                <Boton onClick={() => navegar("MisPedidos")}>Mis pedidos</Boton>
+                <Boton onClick={() => navegar("MisPagos")}>Mis pagos</Boton>
+                <Boton onClick={() => navegar("MisReembolsos")}>Mis reembolsos</Boton>
+                {usuario.rol === "cliente" && <Boton onClick={() => navegar("AnadirSugerencia")}>Sugerencias</Boton>}
             </nav>
         </div>
 

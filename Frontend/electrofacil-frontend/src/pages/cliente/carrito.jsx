@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 import React, { useState } from "react";
 import { Imagen } from "../../componentes/componentes.jsx";
 
@@ -41,27 +42,27 @@ export default function Carrito({
                     <p>{item.nombre}</p>
                     <div className="carrito-cantidad">
                     <span>Cantidad: {item.cantidad}</span>
-                    <button
+                    <Boton
                         type="button"
                         aria-label={`Aumentar ${item.nombre}`}
                         onClick={() => cambiarCantidad(item.id, 1)}
                     >
                         +
-                    </button>
-                    <button
+                    </Boton>
+                    <Boton
                         type="button"
                         aria-label={`Disminuir ${item.nombre}`}
                         disabled={item.cantidad <= 1}
                         onClick={() => cambiarCantidad(item.id, -1)}
                     >
                         -
-                    </button>
+                    </Boton>
                     </div>
                     <p>Subtotal: ${(item.precio * item.cantidad).toFixed(2)}</p>
                 </div>
-                <button type="button" onClick={() => quitar(item.id)}>
+                <Boton type="button" onClick={() => quitar(item.id)}>
                     quitar
-                </button>
+                </Boton>
                 </article>
             ))}
             </div>
@@ -138,9 +139,9 @@ export default function Carrito({
                 </>
             )}
             </div>
-            <button className="continuar-carrito" disabled={!items.length}>
+            <Boton className="continuar-carrito" disabled={!items.length}>
             {mostrador ? "Continuar" : "Continuar / pagar"}
-            </button>
+            </Boton>
         </form>
         </div>
     );

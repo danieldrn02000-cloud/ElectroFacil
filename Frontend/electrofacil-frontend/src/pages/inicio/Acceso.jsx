@@ -1,11 +1,13 @@
+import Boton from "../../componentes/Boton.jsx";
 
 import { Acceso as Marco } from "../../componentes/componentes.jsx";
 export default function Acceso({ navegar, volver }) {
     return (
-    <Marco onVolver={volver}>
+    <Marco onVolver={volver} imagen={2}>
+        <h1>¿TODO LISTO PARA COMENZAR?</h1>
         <div className="menu">
-            <button onClick={() => navegar("IniciarSesion")}>INICIAR SESIÓN</button>
-            <button onClick={() => navegar("Registro")}>CREAR UNA CUENTA</button>
+            <Boton onClick={() => navegar("IniciarSesion")}>INICIAR SESIÓN</Boton>
+            <Boton onClick={() => navegar("Registro")}>CREAR UNA CUENTA</Boton>
         </div>
     </Marco>
     );

@@ -1,3 +1,5 @@
+import Boton from "./Boton.jsx";
+import { imagenesAcceso } from "../app/recursosVisuales.js";
 import BotonVolver from "./acceso/BotonVolver.jsx";
 import { urlArchivo } from "../services/clienteHttp.js";
 export function Imagen({ src, texto = "imagen del producto", grande = false }) {
@@ -24,12 +26,12 @@ export function Campo({ titulo, ...props }) {
 }
 
 //esta funcion recibe la propieda children, que representa el contenido escrito dentro las etiquetas <acceso>
-export function Acceso({ children, onVolver, bloqueoVolver = false, titulo, className = "" }) {
+export function Acceso({ children, onVolver, bloqueoVolver = false, titulo, className = "", imagen = 1 }) {
     return (
     <main className={`acceso ${className}`}>
         {/* Marco compartido de acceso, registro e inicio de sesión. */}
         {onVolver && <BotonVolver onVolver={onVolver} disabled={bloqueoVolver} />}
-        <Imagen grande texto="imagen de componente electrónico moderno" />
+        <div className="acceso-ilustracion">{imagenesAcceso[imagen] ? <img src={imagenesAcceso[imagen]} alt="Componente electrónico" /> : <span>ElectroFacil</span>}</div>
         <section className={titulo ? "acceso-panel-con-titulo" : undefined}>
             {/* Título compartido, alineado con el centro del formulario. */}
             {titulo && <h1 id="titulo-acceso" className="acceso-titulo">{titulo}</h1>}
@@ -43,9 +45,9 @@ export function Menu({ items, navegar }) {
     return (
     <div className="menu">
         {items.map(([texto, pagina]) => (
-        <button key={pagina} onClick={() => navegar(pagina)}>
+        <Boton key={pagina} onClick={() => navegar(pagina)}>
             {texto}
-        </button>
+        </Boton>
         ))}
     </div>
     );
@@ -103,12 +105,12 @@ export function ListaOperaciones({
                 {personal ? (
                     <div className="identificador"># {p.id}</div>
                 ) : (
-                    <button
+                    <Boton
                         className="identificador"
                         onClick={() => accion("ver-qr", p)}
                     >
                         Ver QR
-                    </button>
+                    </Boton>
                 )}
                 <div>
                     <strong>{p.fecha}</strong>
@@ -119,13 +121,13 @@ export function ListaOperaciones({
                 </div>
                 <div>
                     <strong>{p.estado}</strong>
-                    <button
+                    <Boton
                         onClick={() =>
                         navegar(reembolso ? "DetalleReembolso" : "DetallePedido", p)
                         }
                     >
                         detalles del {reembolso ? "reembolso" : "pedido"}
-                    </button>
+                    </Boton>
                 </div>
             </article>
         ))}
@@ -147,9 +149,9 @@ export function Lineas({ detalles, textoAccion, accion }) {
             </div>
             <div>
                 <p>Subtotal: ${d.subtotal}</p>
-                <button onClick={() => accion(d, i)}>
+                <Boton onClick={() => accion(d, i)}>
                     {typeof textoAccion === "function" ? textoAccion(i) : textoAccion}
-                </button>
+                </Boton>
             </div>
         </article>
         ))}

@@ -1,3 +1,4 @@
+import Boton from "./Boton.jsx";
 // Mensajes de carga de datos: no son una comprobación adicional de autenticación.
 export default function EstadoDatos({
   cargandoDatos,
@@ -9,7 +10,7 @@ export default function EstadoDatos({
     return (
       <div>
         <p role="alert">{errorDatos.message}</p>
-        <button onClick={reintentarDatos}>Reintentar consulta</button>
+        <Boton onClick={reintentarDatos}>Reintentar consulta</Boton>
       </div>
     );
   return null;

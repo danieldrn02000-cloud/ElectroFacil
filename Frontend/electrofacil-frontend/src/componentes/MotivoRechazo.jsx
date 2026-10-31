@@ -1,3 +1,4 @@
+import Boton from "./Boton.jsx";
 import { useEffect, useRef, useState } from "react";
 
 // Diálogo nativo: conserva el foco, admite Escape y no envía solicitudes.
@@ -37,12 +38,12 @@ export default function MotivoRechazo({ contexto, cerrar, continuar }) {
           
         </label>
         <div className="acciones">
-          <button type="button" onClick={cerrar}>
+          <Boton type="button" onClick={cerrar}>
             Cancelar
-          </button>
-          <button type="submit" disabled={!motivo.trim()}>
+          </Boton>
+          <Boton type="submit" disabled={!motivo.trim()}>
             Continuar
-          </button>
+          </Boton>
         </div>
       </form>
     </dialog>

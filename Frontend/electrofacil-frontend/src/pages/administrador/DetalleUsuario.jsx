@@ -1,3 +1,4 @@
+import Boton from "../../componentes/Boton.jsx";
 import ListaSesiones from "../../componentes/ListaSesiones.jsx";
 import DatosSesion from "../../componentes/DatosSesion.jsx";
 
@@ -14,33 +15,33 @@ export default function DetalleUsuario({
         <h1>
           Sesión de {usuario.nombre} {usuario.apellidos}
         </h1>
-        <button onClick={() => navegar("Usuarios")}>Volver a usuarios</button>
+        <Boton onClick={() => navegar("Usuarios")}>Volver a usuarios</Boton>
       </div>
 
       <div className="perfil-layout">
         <div className="perfil-principal">
           <DatosSesion usuario={usuario} />
-          <button
+          <Boton
             className="perfil-cerrar"
             onClick={() => accion("revocar-sesion", usuario)}
           >
             Cerrar sesión del usuario
-          </button>
+          </Boton>
         </div>
 
         <div className="perfil-accesos">
-          <button onClick={() => accion("suspender-usuario", usuario)}>
+          <Boton onClick={() => accion("suspender-usuario", usuario)}>
             Suspender usuario
-          </button>
-          <button onClick={() => accion("baja-usuario", usuario)}>
+          </Boton>
+          <Boton onClick={() => accion("baja-usuario", usuario)}>
             Dar de baja
-          </button>
-          <button onClick={() => accion("ver-pedidos-usuario", usuario)}>
+          </Boton>
+          <Boton onClick={() => accion("ver-pedidos-usuario", usuario)}>
             Ver pedidos
-          </button>
-          <button onClick={() => accion("ver-reembolsos-usuario", usuario)}>
+          </Boton>
+          <Boton onClick={() => accion("ver-reembolsos-usuario", usuario)}>
             Ver reembolsos
-          </button>
+          </Boton>
         </div>
         
       </div>
