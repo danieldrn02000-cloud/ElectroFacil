@@ -34,7 +34,7 @@ export default function IniciarSesion({ navegar, volver, accion }) {
 
         {error && <p className="error-formulario" role="alert">{error}</p>}
         <AvisoIntentos bloqueado={bloqueado} segundosRestantes={segundosRestantes} intentosRestantes={intentosRestantes} />
-        <Boton type="submit" disabled={enviando || bloqueado}>
+        <Boton type="submit" cargando={enviando} disabled={enviando || bloqueado}>
           {bloqueado ? "INICIO DE SESIÓN BLOQUEADO" : enviando ? "INICIANDO SESIÓN..." : "INICIAR SESIÓN"}
         </Boton>
       </form>

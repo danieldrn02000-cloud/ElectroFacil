@@ -1,4 +1,5 @@
 import Boton from "../../componentes/Boton.jsx";
+import SkeletonPagina from "../../componentes/carga/SkeletonPagina.jsx";
 
 import { useMiSesion } from "../../hooks/useMiSesion.js";
 import DatosSesion from "../../componentes/DatosSesion.jsx";
@@ -7,7 +8,7 @@ export default function MiSesion({ navegar, accion, invalidarSesion }) {
 const { perfil: usuario, cargando, error, reintentar } = useMiSesion(invalidarSesion);
 
 // Carga y recuperación del perfil autenticado.
-if (cargando) return <p role="status">Cargando datos de tu sesión...</p>;
+if (cargando) return <SkeletonPagina pagina="MiSesion" mensaje="Cargando datos de tu sesión..." />;
 if (error) return (
     <>
         <h1>Mi sesión</h1>

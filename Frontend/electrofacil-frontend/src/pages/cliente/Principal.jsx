@@ -12,7 +12,7 @@ export default function Principal({ categorias, navegar, rol }) {
             {categorias.length === 0 && <p>No hay categorías disponibles.</p>}
             {categorias.map((c) => (
                 <Boton key={c.id} onClick={() => navegar("Categoria", c)}>
-            <IconoCategoria referencia={c.icono_url} />{c.nombre}
+            <span className="categoria-icono-marco"><IconoCategoria referencia={c.icono_url} /></span><span className="categoria-etiqueta">{c.nombre}</span>
                 </Boton>
             ))}
     </div>

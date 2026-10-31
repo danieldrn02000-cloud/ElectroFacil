@@ -19,12 +19,12 @@ export default function SideBar({
     <div id="contenido-sidebar" hidden = {!abierta}>
         {/* Solo la lista se desplaza; Mi sesión permanece accesible al pie. */}
         <nav aria-label = "lista de categorías" tabIndex={0}>
-          <EstadoCategorias cargandoCategorias={cargandoCategorias} errorCategorias={errorCategorias} reintentarCategorias={reintentarCategorias} />
+          <EstadoCategorias compacto cargandoCategorias={cargandoCategorias} errorCategorias={errorCategorias} reintentarCategorias={reintentarCategorias} />
           {!cargandoCategorias && !errorCategorias && categoriasVisibles.length === 0 && <p>No hay categorías disponibles.</p>}
           {
             categoriasVisibles.map((c) => (
               <Boton type="button" className="categoria-sidebar" key={c.id} onClick={() => navegar("Categoria", c)} >
-                <IconoCategoria referencia={c.icono_url} />{c.nombre}
+                <span className="categoria-icono-marco"><IconoCategoria referencia={c.icono_url} /></span><span>{c.nombre}</span>
               </Boton>
           ))}
         </nav>

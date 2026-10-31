@@ -109,9 +109,9 @@ export default function App({ onAccion }) {
               {/*Muestra el componente de la pagina seleccionado, le entrega sus propiedades y controla cuando react debe reiniciarlo
               key controla la identidad del componente para react, por ejemplo producto 8 */}
               {datosPagina.cargandoDatos || datosPagina.errorDatos ? (
-                <EstadoDatos {...datosPagina} />
+                <EstadoDatos {...datosPagina} pagina={pagina} />
               ) : ["Principal", "Categoria", "AnadirCategoria", "AnadirProducto", "Inventario"].includes(pagina) && (cargandoCategorias || errorCategorias) ? (
-                <EstadoCategorias {...estadoCategorias} />
+                <EstadoCategorias {...estadoCategorias} pagina={pagina} />
               ) : (
                 <Vista key={pagina + String(seleccion?.id || "")} {...props} />
               )}

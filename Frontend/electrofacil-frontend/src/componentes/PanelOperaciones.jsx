@@ -14,7 +14,10 @@ export default function PanelOperaciones({ navegar, administrador = false }) {
     return <section className="interfaz panel-operaciones">
         <h1>Panel del {administrador ? "administrador" : "trabajador"}</h1>
         <nav className="panel-cuadricula" aria-label="Operaciones">
-            {items.map(([titulo, pagina]) => <Boton key={pagina} onClick={() => navegar(pagina)}>{iconoPanel(pagina) ? <img className="icono-panel" src={iconoPanel(pagina)} alt="" /> : <span className="icono-panel icono-vacio" aria-hidden="true" />}<span>{titulo}</span></Boton>)}
+            {items.map(([titulo, pagina]) => <Boton key={pagina} onClick={() => navegar(pagina)}>
+                <span className="panel-icono-marco">{iconoPanel(pagina) ? <img className="icono-panel" src={iconoPanel(pagina)} alt="" /> : <span className="icono-panel icono-vacio" aria-hidden="true" />}</span>
+                <span className="panel-etiqueta">{titulo}</span>
+            </Boton>)}
         </nav>
     </section>;
 }

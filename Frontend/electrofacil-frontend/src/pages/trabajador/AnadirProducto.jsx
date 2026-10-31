@@ -78,7 +78,7 @@ export default function AnadirProducto({
             />
           </label>
           <div className="producto-form-acciones">
-            <Boton type="submit" disabled={enviando}>
+            <Boton type="submit" cargando={enviando} disabled={enviando}>
               {enviando ? "Guardando..." : p.id ? "Guardar cambios" : "Añadir producto"}
             </Boton>
             <Boton type="button" disabled={enviando} onClick={() => navegar("Inventario")}>

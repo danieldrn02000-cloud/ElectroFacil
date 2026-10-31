@@ -24,7 +24,7 @@ export default function TopBar({ rol, navegar, buscar, buscando = false }) {
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             />
-            <Boton className="buscar" aria-label={buscando ? "Buscando productos" : "buscar"} type="submit" disabled={buscando}>
+            <Boton cargando={buscando} className="buscar" aria-label={buscando ? "Buscando productos" : "buscar"} type="submit" disabled={buscando}>
             {buscando ? "Buscando..." : "Buscar"}
             </Boton>
         </form>

@@ -101,7 +101,7 @@ export default function Registro({ accion, volver, navegar }) {
             Ir a iniciar sesión
           </Boton>
         ) : (
-          <Boton type="submit" disabled={enviando}>
+          <Boton type="submit" cargando={enviando} disabled={enviando}>
             {enviando ? "Creando cuenta e iniciando sesión..." : "Crear cuenta"}
           </Boton>
         )}
