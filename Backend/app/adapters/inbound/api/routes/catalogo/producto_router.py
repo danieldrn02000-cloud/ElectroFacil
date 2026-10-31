@@ -30,7 +30,7 @@ def get_db():
 # Un documento técnico por producto; sesión y permiso de personal reutilizados.
 @router.post("/{id}/documento")
 def guardar_documento(id: int, documento: UploadFile = File(...),
-                      db=Depends(get_db), identidad=Depends(requerir_personal)):
+                    db=Depends(get_db), identidad=Depends(requerir_personal)):
     try:
         contenido = documento.file.read(MAX_BYTES_DOCUMENTO + 1)
         if len(contenido) > MAX_BYTES_DOCUMENTO:
@@ -78,7 +78,7 @@ def obtener_todos(nombre: str | None = None,
                 imagen_url: str | None = None, 
                 doc_tecnico_url: str | None = None, 
                 porcentaje_escasez: Decimal | None = None,
-                activo: bool | None = None, id: int | None = None, 
+                activo: bool = True, id: int | None = None, 
                 stock_reservado: int | None = None, 
                 stock_disponible: int | None = None, 
                 limite: int = Query(100, ge=1, le=500), 

@@ -96,7 +96,7 @@ class IniciarSesion:
         sesion_guardada = self.sesiones.crear(entidad)
 
         if sesion_guardada.id is None:
-            raise RuntimeError("La seion guardada no tiene identificador")
+            raise RuntimeError("La sesion guardada no tiene identificador")
         
         # Resultado interno para el router, no respuesta JSON directa.
         return ResultadoInicioSesion(
