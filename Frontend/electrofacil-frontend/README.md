@@ -2,6 +2,9 @@
 
 ## Estado actual
 
+El módulo de [sugerencias anónimas](../../README-sugerencias-anonimas.md) permite
+enviar opiniones como cliente y consultar el historial como administrador.
+
 Los tamaños de imagen, valor técnico, precio con `$` fijo y subida de PDF están
 descritos en [Catálogo: valor y documentos](../../README-catalogo-valor-y-documentos.md),
 incluidos instalación y migración requeridas.

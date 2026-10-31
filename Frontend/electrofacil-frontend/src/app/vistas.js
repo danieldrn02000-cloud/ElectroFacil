@@ -33,6 +33,9 @@ import tReembolsos from "../pages/trabajador/Reembolsos.jsx";
 import tCarrito from "../pages/trabajador/carrito.jsx";
 
 import aPanel from "../pages/administrador/Panel.jsx";
+import cAnadirSugerencia from "../pages/cliente/AnadirSugerencia.jsx";
+import cAgradecimientoSugerencia from "../pages/cliente/AgradecimientoSugerencia.jsx";
+import aSugerencias from "../pages/administrador/Sugerencias.jsx";
 import aUsuarios from "../pages/administrador/Usuarios.jsx";
 
 import cMisPagos from "../pages/cliente/MisPagos.jsx";
@@ -43,6 +46,8 @@ import aDetalleUsuario from "../pages/administrador/DetalleUsuario.jsx";
 
 //Objetos de vistas:
 export const vistasCliente = {
+  AnadirSugerencia: cAnadirSugerencia,
+  AgradecimientoSugerencia: cAgradecimientoSugerencia,
   Acceso: iAcceso,
   Bienvenida: iBienvenida,
   IniciarSesion: iIniciarSesion,
@@ -81,6 +86,7 @@ export const vistasTrabajador = {
 };
 
 export const vistasAdministrador = {
+  Sugerencias: aSugerencias,
   Panel: aPanel,
   Usuarios: aUsuarios,
   AnadirUsuario: aAnadirUsuario,

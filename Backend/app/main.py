@@ -27,6 +27,7 @@ from app.adapters.inbound.api.routes.pago.reembolso_router import (router as ree
 
 from app.adapters.inbound.api.routes.miscelaneos.informes_router import (router as informes_router)  
 from app.adapters.inbound.api.routes.miscelaneos.notificaciones_router import (router as notificaciones_router)  
+from app.adapters.inbound.api.routes.miscelaneos.sugerencias_router import router as sugerencias_router
 
 from app.adapters.inbound.api.dependencias.sesion import requerir_sesion
 
@@ -89,6 +90,7 @@ app.include_router(reembolso_router, dependencies=[Depends(requerir_sesion)])
 #miscelaneos
 app.include_router(notificaciones_router, dependencies=[Depends(requerir_sesion)])
 app.include_router(informes_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(sugerencias_router)
 
 # Proyecciones GET para las interfaces, con autorización por usuario y rol.
 from app.adapters.inbound.api.routes.lecturas_router import router as lecturas_router

@@ -1,0 +1,22 @@
+import PaginaNoDisponible from "../../componentes/PaginaNoDisponible.jsx";
+import { useEnviarSugerencia } from "../../hooks/useEnviarSugerencia.js";
+
+// El hook coordina el envío; la página presenta el formulario y sus errores.
+export default function AnadirSugerencia({ navegar, rol }) {
+  const { opinion, setOpinion, error, enviando, enviar } = useEnviarSugerencia(navegar);
+  if (rol !== "cliente") return <PaginaNoDisponible />;
+  return <section className="sugerencia-formulario">
+    <div className="encabezado">
+      <h1>¿Cómo ha sido tu experiencia con ElectroFacil?</h1>
+      <button type="button" disabled={enviando} onClick={() => navegar("MiSesion")}>Cancelar</button>
+    </div>
+    <form onSubmit={enviar} aria-busy={enviando}>
+      <label className="sugerencia-pregunta" htmlFor="opinion-sugerencia">Queremos escucharte, ¡da tu opinión sobre nuestro servicio!</label>
+      <textarea id="opinion-sugerencia" name="opinion" value={opinion} required maxLength={5000}
+        disabled={enviando} aria-describedby="ayuda-sugerencia" onChange={(evento) => setOpinion(evento.target.value)} />
+      <p id="ayuda-sugerencia">Tu sugerencia es anónima. No incluyas datos personales ni utilices palabras altisonantes.</p>
+      {error && <p className="error-formulario" role="alert">{error}</p>}
+      <button type="submit" className="sugerencia-enviar" disabled={enviando}>{enviando ? "Enviando..." : "Enviar"}</button>
+    </form>
+  </section>;
+}

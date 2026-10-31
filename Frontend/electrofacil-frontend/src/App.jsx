@@ -100,7 +100,7 @@ export default function App({ onAccion }) {
               alternar={() => setAbierta(!abierta)}
               {...estadoCategorias}
               navegar={navegar}
-              sesion={pagina === "MiSesion"}
+              sesion={["MiSesion", "AnadirSugerencia"].includes(pagina)}
             />
 
             <main className="contenido">

@@ -35,6 +35,7 @@ return (
                 <button onClick={() => navegar("MisPedidos")}>Mis pedidos</button>
                 <button onClick={() => navegar("MisPagos")}>Mis pagos</button>
                 <button onClick={() => navegar("MisReembolsos")}>Mis reembolsos</button>
+                {usuario.rol === "cliente" && <button onClick={() => navegar("AnadirSugerencia")}>Sugerencias</button>}
             </nav>
         </div>
 

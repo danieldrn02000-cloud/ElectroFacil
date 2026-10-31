@@ -18,6 +18,7 @@ from .pago.reembolso import ReembolsoModel
 
 from .miscelaneos.notificaciones_model import NotificacionModel
 from .miscelaneos.informes_model import InformeModel
+from .miscelaneos.sugerencia_model import SugerenciaModel
 #se utiliza para importar las clases de los modelos de la base de datos, lo que permite acceder a ellas desde otros módulos del proyecto.
 #se importa de esta manera para evitar errores de importación circular, ya que las clases de los modelos pueden depender unas de otras.
 #la importacion circular ocurre cuando dos o más módulos se importan entre sí, lo que puede causar errores de importación y problemas de rendimiento.

@@ -1,0 +1,38 @@
+/* Formulario de cliente: título y cancelar alineados, opinión y envío de ancho completo. */
+.sugerencia-formulario, .sugerencia-agradecimiento, .sugerencias-pagina { max-width: 1100px; margin-inline: auto; }
+.sugerencia-formulario .encabezado { align-items: start; flex-wrap: nowrap; }
+.sugerencia-formulario h1, .sugerencia-agradecimiento h1 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.35; margin: 0; }
+.sugerencia-formulario .encabezado > button { flex: 0 0 160px; min-height: 64px; }
+.sugerencia-pregunta { display: block; font-size: clamp(19px, 2.2vw, 28px); margin: 20px 0 10px; }
+.sugerencia-formulario textarea { width: 100%; min-height: 220px; max-height: 65dvh; resize: vertical; border: 3px solid #000; border-radius: 0; padding: 14px; }
+.sugerencia-formulario form > p { line-height: 1.5; }
+.sugerencia-enviar { display: block; width: 100%; min-height: 72px; margin-top: 24px; }
+
+/* Confirmación: contenido centrado y retorno al catálogo. */
+.sugerencia-agradecimiento { text-align: center; padding: 10px 18px 30px; }
+.sugerencia-agradecimiento p { font-size: clamp(21px, 2.4vw, 30px); line-height: 1.5; margin: 48px 0 64px; }
+.sugerencia-agradecimiento button { width: 100%; min-height: 88px; }
+
+/* Historial administrativo: fecha, opinión y expansión accesible dentro de una lista con scroll. */
+.sugerencias-pagina > .encabezado { align-items: end; }
+.sugerencias-pagina > .encabezado h1 { flex: 1 1 400px; font-size: clamp(26px, 3vw, 34px); }
+.sugerencias-pagina > .encabezado .campo { flex: 0 1 230px; }
+.sugerencias-lista { display: flex; flex-direction: column; gap: 28px; max-height: 65dvh; overflow: auto; scrollbar-gutter: stable; padding-right: 10px; }
+.sugerencia-fila { flex: 0 0 auto; min-width: 0; }
+.sugerencia-fila header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.sugerencia-fila h2 { margin: 0; font-size: clamp(19px, 2.2vw, 28px); }
+.sugerencia-fila header > span { font-size: 20px; }
+.sugerencia-opinion { border: 3px solid #000; padding: 10px; }
+.sugerencia-opinion p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.sugerencia-resumen { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.sugerencia-ver-mas { padding: 4px 0 0; border-radius: 0; background: transparent; font-weight: bold; text-align: left; min-height: 36px; }
+.sugerencias-paginacion { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 24px; }
+@media (max-width: 650px) {
+  .sugerencia-formulario .encabezado { flex-wrap: wrap; }
+  .sugerencia-formulario .encabezado > button { flex-basis: 100%; }
+  .sugerencia-agradecimiento { padding-inline: 0; }
+  .sugerencia-agradecimiento p { margin: 32px 0 40px; }
+  .sugerencias-pagina > .encabezado .campo { flex-basis: 100%; max-width: none; }
+  .sugerencias-paginacion { gap: 8px; }
+  .sugerencias-paginacion button { padding-inline: 12px; }
+}
