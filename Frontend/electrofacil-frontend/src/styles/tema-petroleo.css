@@ -18,6 +18,7 @@ button, input, select, textarea, .topbar, .sidebar, .busqueda, .recuadro, .datos
 .acceso-ilustracion, .producto > .imagen.grande {
   border: var(--borde) solid var(--petroleo) !important;
 }
+
 input, select, textarea { background: #fff; border-radius: 4px; min-height: 44px; text-align: left; direction: ltr; }
 input::placeholder, textarea::placeholder { color: #000; opacity: 1; }
 button:disabled { opacity: 1; background: #d4dfdf; color: #000; cursor: not-allowed; }
@@ -41,14 +42,16 @@ button[data-pendiente="true"], button[aria-busy="true"], form[aria-busy="true"] 
 .busqueda input { border: var(--borde) solid var(--petroleo) !important; }
 .buscar { background: var(--menta); font-size: 16px; padding: 10px 16px; }
 .estructura { min-height: calc(100dvh - 88px); }
-.sidebar { background: var(--petroleo); height: calc(100dvh - 88px); flex-basis: 196px; }
+.sidebar { background: var(--petroleo); height: calc(100dvh - 88px); flex-basis: 250px; }
 .sidebar nav { gap: 8px; padding: 10px; scrollbar-color: #50ae94 #223f50; }
 .sidebar .categoria-sidebar { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 4px; background: #ddf0e9; text-align: left; }
 .sidebar .sesion { background: #d4dfdf; border-radius: 0; min-height: 52px; }
 .sidebar nav > p { color: #000; background: #ddf0e9; padding: 8px; }
 .alternar { background: #ddf0e9; padding: 10px 5px; border-radius: 0; }
+
 .contenido { padding: 24px clamp(16px, 3vw, 40px); background: var(--fondo); }
 h1 { font-size: clamp(25px, 2.8vw, 36px); font-weight: 700; }
+
 .encabezado { gap: 16px; margin-bottom: 20px; }
 .icono-categoria, .icono-panel { width: 28px; height: 28px; flex: 0 0 28px; object-fit: contain; }
 .icono-panel { width: 36px; height: 36px; flex-basis: 36px; }
@@ -117,13 +120,15 @@ h1 { font-size: clamp(25px, 2.8vw, 36px); font-weight: 700; }
 .acceso-ilustracion > span { font-size: clamp(30px, 5vw, 64px); font-weight: bold; }
 .acceso > section { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 8px 0; }
 .acceso > .acceso-panel-con-titulo { justify-content: center; padding-top: 0; }
+
 .acceso .acceso-titulo { text-align: left; font-weight: bold; margin-bottom: 12px; font-size: clamp(28px, 3vw, 38px); }
 .acceso .inicio-sesion { gap: 20px; flex: initial; }
 .acceso .inicio-sesion input:not([type="checkbox"]) { min-height: 50px; font-size: 17px; }
 .acceso .inicio-sesion > button[type="submit"] { min-height: 56px; margin-top: 8px; background: var(--menta); border-radius: 6px; font-size: 18px; }
 .acceso .inicio-sesion > .recuperar-contrasena { margin-top: 0; padding: 8px 12px; min-height: 44px; background: #fff; }
-.acceso .registro { gap: 12px; }
-.acceso .registro input { min-height: 44px; }
+
+.acceso .registro { gap: 12px }
+.acceso .registro input { min-height: 44px;text-align: left;}
 .acceso .registro > button { min-height: 52px; border-radius: 6px; background: var(--menta); }
 .acceso .menu { display: grid; gap: 20px; padding: 0; }
 .acceso .menu button { min-height: 72px; background: var(--menta); }

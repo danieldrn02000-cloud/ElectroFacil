@@ -12,7 +12,7 @@ export default function IniciarSesion({ navegar, volver, accion }) {
       <form className="formulario inicio-sesion" onSubmit={enviar} aria-labelledby="titulo-acceso" aria-busy={enviando}>
         <Campo
           titulo="Registro" name="registro"
-          placeholder="Registro"
+          placeholder="Registro institucional"
           inputMode="numeric"
           required
           autoComplete="username"

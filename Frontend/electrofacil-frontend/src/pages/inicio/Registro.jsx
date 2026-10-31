@@ -61,20 +61,20 @@ export default function Registro({ accion, volver, navegar }) {
   return (
     <Acceso imagen={4} titulo="REGISTRO" onVolver={volver} bloqueoVolver={enviando}>
       <form className="formulario registro" onSubmit={enviar} aria-labelledby="titulo-acceso" noValidate aria-busy={enviando}>
-        <Campo titulo="Registro" name="registro" placeholder="Registro" inputMode="numeric" required />
+        <Campo titulo="Registro" name="registro" placeholder="Ingresa tu registro institucional" inputMode="numeric" required />
         <Campo titulo="Nombre" name="nombre" placeholder="Nombre" required />
         <Campo titulo="Apellido(s)" name="apellidos" placeholder="Apellido(s)" required />
 
         <Campo
           titulo="Correo institucional" name="correo"
-          placeholder="Correo institucional"
+          placeholder="Ingresa tu correo institucional"
           type="email"
           required
         />
 
         <Campo
           titulo="Contraseña" name="password"
-          placeholder="Contraseña"
+          placeholder="Ingresa al menos 8 caracteres, entre ellos al menos una letra y un numero"
           type="password"
           autoComplete="new-password"
           minLength={8}
@@ -84,7 +84,7 @@ export default function Registro({ accion, volver, navegar }) {
 
         <Campo
           titulo="Verificar contraseña" name="confirmacion"
-          placeholder="Confirmar contraseña"
+          placeholder="Vuelve a escribir tu contraseña"
           type="password"
           autoComplete="new-password"
           required

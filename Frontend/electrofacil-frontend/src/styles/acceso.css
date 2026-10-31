@@ -86,12 +86,13 @@
 .acceso-registro {
   width: 100%;
   margin-top: 8px;
-  text-align: center;
+  text-align: left;
   text-decoration: underline;
   text-underline-offset: 3px;
   line-height: 1.4;
   font-size: clamp(16px, 1.8vw, 21px);
 }
+
 .error-formulario {
   margin: 0;
   padding: 12px;
