@@ -71,7 +71,7 @@
 /* Detalle: documento dentro de la ficha y acción principal bajo ambas columnas. */
 .detalle-producto > h1 { overflow-wrap: anywhere; }
 .producto-info { display: flex; flex-direction: column; justify-content: center; min-height: 360px; overflow-wrap: anywhere; }
-.producto-documento { align-self: center; width: min(100%, 320px); margin-top: 16px; }
+.producto-documento { align-self: left; width: min(100%, 320px); margin-top: 16px; }
 .detalle-producto > .producto-anadir { display: block; width: 100%; min-height: 64px; margin-top: 38px; border-radius: 8px; }
 @media (max-width: 520px) {
   .producto-info { min-height: 0; }
