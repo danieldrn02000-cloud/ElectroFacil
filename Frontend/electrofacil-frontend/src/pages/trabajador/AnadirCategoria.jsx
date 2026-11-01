@@ -23,7 +23,7 @@ return (
         <label className="campo categoria-icono"><span>Seleccionar icono SVG</span>
           <input name="icono" type="file" accept="image/svg+xml,.svg" disabled={enviando} />
           <small>Un SVG de hasta 128 KB. Seleccionar otro sustituye el actual.</small>
-          <a href="https://tablericons.com/" target="_blank" rel="noopener noreferrer">Buscar iconos en tablericons.com</a>
+          <a href="https://tabler.io/icons" target="_blank" rel="noopener noreferrer">Buscar iconos en tabler Icons</a>
           <IconoCategoria referencia={seleccion?.icono_url} />
         </label>
         {seleccion && <label className="catalogo-check"><input type="checkbox" name="activa" defaultChecked={seleccion.activa} disabled={enviando} />Categoría activa</label>}

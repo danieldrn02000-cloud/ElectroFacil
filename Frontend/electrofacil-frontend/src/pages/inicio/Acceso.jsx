@@ -6,8 +6,8 @@ export default function Acceso({ navegar, volver }) {
     <Marco onVolver={volver} imagen={2}>
         <h1>¿TODO LISTO PARA COMENZAR?</h1>
         <div className="menu">
-            <Boton onClick={() => navegar("IniciarSesion")}>INICIAR SESIÓN</Boton>
-            <Boton className="crear-cuenta" onClick={() => navegar("Registro")}>CREAR CUENTA</Boton>
+            <Boton className="iniciar-sesion" onClick={() => navegar("IniciarSesion")}> INICIAR SESIÓN</Boton>
+            <Boton className="crear-cuenta" onClick={() => navegar("Registro")}>¿No tienes cuenta? ¡Registrate!</Boton>
         </div>
     </Marco>
     );

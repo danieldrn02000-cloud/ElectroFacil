@@ -1,8 +1,10 @@
 /* Marca de texto y color alternado. Verde oscuro para mantener legible el texto blanco. */
 :root { --verde-contraste: #287e69; --rojo-accion: #c92a32; }
 /* Acción secundaria de acceso, más estrecha y centrada bajo el inicio de sesión. */
-.acceso .menu button.crear-cuenta { width: min(100%, 260px); justify-self: center; background: var(--petroleo); color: #fff; }
+.acceso .menu button.crear-cuenta {  background: var(--menta); color: #000;}
 .acceso .menu button.crear-cuenta:active:not(:disabled) { color: #000; }
+.acceso .menu button.iniciar-sesion { background: var(--petroleo); color: #fff; font-size:20px}
+
 /* Categoría activa: contraste claro que no depende de hover ni del último clic. */
 .sidebar .categoria-sidebar.categoria-seleccionada { background: #d7ede5; color: var(--petroleo); }
 .sidebar .categoria-sidebar.categoria-seleccionada > span:last-child { color: var(--petroleo); }
