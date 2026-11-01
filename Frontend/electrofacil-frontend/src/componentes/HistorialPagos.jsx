@@ -1,5 +1,6 @@
 import Boton from "./Boton.jsx";
 import { formatearFecha } from "../utils/formatearFecha.js";
+import TarjetaConFecha from "./TarjetaConFecha.jsx";
 
 // Presentación de pagos y eventos normalizados por el adaptador de lectura.
 export default function HistorialPagos({
@@ -17,18 +18,14 @@ export default function HistorialPagos({
         aria-label="Registros consultados"
       >
         {pagos.map((p) => (
-          <article className="tarjeta-registro" key={p.id}>
+          <TarjetaConFecha key={p.id} fecha={formatearFecha(p.fecha)} fechaIso={p.fecha}>
             <dl className="datos-ficha datos-dos-columnas">
-              <div>
-                <dt>Fecha del pago</dt>
-                <dd>{formatearFecha(p.fecha)}</dd>
-              </div>
               <div>
                 <dt>Total</dt>
                 <dd>${p.total ?? "—"}</dd>
               </div>
               <div>
-                <dt>Estado</dt>
+                <dt>Estado del pago</dt>
                 <dd>{p.estado ?? "—"}</dd>
               </div>
               <div>
@@ -52,7 +49,7 @@ export default function HistorialPagos({
             >
               Ver detalles del pedido
             </Boton>
-          </article>
+          </TarjetaConFecha>
         ))}
 
         {!pagos.length && (

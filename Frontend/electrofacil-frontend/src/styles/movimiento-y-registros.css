@@ -1,0 +1,34 @@
+/* Flotación vertical lenta, limitada a las imágenes reales de las pantallas de acceso. */
+.acceso-ilustracion > img { animation: imagen-flotante 8s ease-in-out infinite; padding: 16px; }
+@keyframes imagen-flotante {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* Listados: encabezado de fecha claro y contenido/acciones dentro de la tarjeta petróleo. */
+.registro-fechado { min-width: 0; flex: 0 0 auto; }
+.registro-fecha { margin: 0 0 10px; font-size: clamp(19px, 2.2vw, 28px); font-weight: 700; line-height: 1.4; color: var(--petroleo); }
+.registro-fecha time { color: inherit; }
+.registro-fechado .registro-contenido { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, auto); gap: 20px; padding: 18px; min-height: 120px; align-items: start; }
+.registro-contenido > .datos-ficha { background: transparent; border: 0 !important; padding: 0; }
+.registro-contenido > button, .registro-contenido > .registro-acciones { align-self: end; justify-self: end; }
+.registro-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.registro-contenido > button { width: auto; }
+.registro-contenido > div { min-width: 0; }
+.skeleton-fecha { width: 55%; height: 26px; margin-bottom: 10px; }
+
+/* Personal: subtotal alineado a la derecha y acción al extremo inferior del renglón. */
+.lineas-pedido-personal .fila { min-height: 150px; align-items: stretch; }
+.lineas-pedido-personal .imagen { align-self: center; }
+.lineas-pedido-personal .linea-acciones { display: flex; flex-direction: column; align-self: stretch; align-items: flex-end; justify-content: space-between; gap: 12px; text-align: right; }
+.lineas-pedido-personal .linea-acciones p { margin: 0; font-weight: 700; }
+.lineas-pedido-personal .linea-acciones button { margin-top: auto; background: var(--menta); color: #000; }
+.pedido-marcar { background: var(--menta); color: #000; }
+@media (max-width: 650px) {
+  .registro-fechado .registro-contenido { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .registro-contenido > button, .registro-contenido > .registro-acciones { width: 100%; }
+  .registro-acciones button { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acceso-ilustracion > img { animation: none; }
+}

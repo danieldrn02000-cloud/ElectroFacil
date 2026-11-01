@@ -146,6 +146,7 @@ export function adaptarDatos(datos) {
     return {
       ...r,
       fecha: fechaFiltro(r.creado_en),
+      fechaCompleta: formatearFecha(r.creado_en),
       estado: r.estado_solicitud,
       total: Number(r.importe),
       pedido_id: pedido?.id,

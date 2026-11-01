@@ -2,6 +2,9 @@
 
 ## Estado actual
 
+La [flotación de imágenes y formato de registros](../../README-movimiento-y-registros.md)
+actualiza el acceso, el detalle de pedido y los listados de pagos, pedidos y reembolsos.
+
 Los [ajustes de distribución y colores](../../README-ajustes-interfaz.md) actualizan
 la marca, perfiles, catálogo, paneles, carrito, categoría e inventario.
 
