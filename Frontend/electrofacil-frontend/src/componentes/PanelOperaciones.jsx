@@ -1,16 +1,16 @@
 import Boton from "./Boton.jsx";
 import { iconoPanel } from "../app/recursosVisuales.js";
 
-// Accesos distribuidos en filas de dos, sin alturas ligadas a la ventana.
+// Pedidos e inventario a todo el ancho; el resto conserva dos columnas simétricas.
 export default function PanelOperaciones({ navegar, administrador = false }) {
     const items = [
         ["Pedidos", "Pedidos"], ["Inventario", "Inventario"],
         ["Reembolsos", "Reembolsos"],
-        administrador ? ["Administrar usuarios", "Usuarios"] : ["Historial de notificaciones", "Notificaciones"],
-        ["Pagos", "EventosPago"],
-        administrador ? ["Historial de notificaciones", "Notificaciones"] : ["Ver categorías", "Principal"],
+        ...(administrador ? [["Administrar usuarios", "Usuarios"]] : []),
+        ["Pagos", "EventosPago"], ["Historial de notificaciones", "Notificaciones"],
+        ["Ver categorías", "Principal"],
+        ...(administrador ? [["Ver historial de sugerencias", "Sugerencias"]] : []),
     ];
-    if (administrador) items.push(["Ver categorías", "Principal"], ["Ver historial de sugerencias", "Sugerencias"]);
     return <section className="interfaz panel-operaciones">
         <h1>Panel del {administrador ? "administrador" : "trabajador"}</h1>
         <nav className="panel-cuadricula" aria-label="Operaciones">

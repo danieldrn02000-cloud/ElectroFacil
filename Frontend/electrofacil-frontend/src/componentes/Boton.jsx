@@ -29,6 +29,7 @@ export default function Boton({ onClick, children, disabled, textoCargando, carg
   }
   return <><button {...props} onClick={onClick ? pulsar : undefined} disabled={disabled || procesando}
     aria-busy={procesando} data-pendiente={procesando || undefined}
+    data-destructivo={/^(cancelar|eliminar|quitar)/.test(etiqueta) || undefined}
     data-tono={peligro ? "peligro" : principal ? "principal" : undefined}>
     {procesando && <span className="spinner-boton" aria-hidden="true" />}
     {pendiente ? textoCargando || espera : children}

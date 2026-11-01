@@ -1,0 +1,69 @@
+/* Marca de texto y color alternado. Verde oscuro para mantener legible el texto blanco. */
+:root { --verde-contraste: #287e69; --rojo-accion: #c92a32; }
+.topbar .marca-electrofacil { flex: 0 0 150px; font-size: 20px; font-weight: 700; color: var(--petroleo); white-space: nowrap; }
+.marca-electrofacil > span { color: #16846f; }
+.topbar > button { background: var(--petroleo); color: #fff; }
+.topbar > button:first-of-type { background: #fff; color: #000; }
+.topbar > button:last-child { background: var(--petroleo); color: #fff; }
+.topbar > button.topbar-panel { background: var(--petroleo); color: #fff; }
+.topbar > button:active:not(:disabled) { color: #000; }
+
+/* Perfil del cliente y administración: acciones de consulta alternadas y bajas diferenciadas. */
+.perfil-accesos button:nth-child(even) { background: var(--verde-contraste); color: #fff; }
+.perfil-accesos button:nth-child(odd) { background: var(--petroleo); color: #fff; }
+.perfil-administracion .perfil-accesos button[data-tono="peligro"] { background: #f5e4de; color: #92242c; }
+.perfil-pagina button.perfil-cerrar { background: var(--rojo-accion); color: #fff; }
+.perfil-administracion button.perfil-cerrar { background: #f5e4de; color: #92242c; }
+button[data-destructivo="true"] { background: var(--rojo-accion) !important; color: #fff !important; }
+.perfil-accesos button:disabled { background: #d4dfdf; color: #000; }
+
+/* Catálogo y productos: petróleo/verde en secuencia, manteniendo blancos los iconos y fotos. */
+.catalogos button:nth-child(even) { background: var(--verde-contraste); }
+.productos .tarjeta:nth-child(even) { background: var(--verde-contraste); }
+.catalogos button:nth-child(n) .categoria-etiqueta { color: #fff; }
+
+/* Panel: dos accesos principales en filas completas, resto por parejas. */
+.panel-cuadricula > button:nth-child(-n+2) { grid-column: 1 / -1; }
+.panel-cuadricula > button:nth-child(2) .panel-etiqueta,
+.panel-cuadricula > button:nth-child(4n) .panel-etiqueta,
+.panel-cuadricula > button:nth-child(4n+1):not(:first-child) .panel-etiqueta { background: var(--verde-contraste); }
+
+/* Carrito: controles cuadrados, filas oscuras y resumen blanco con textos oscuros. */
+.carrito-cantidad button { border-radius: 0; width: 36px; height: 36px; min-height: 36px; }
+.carrito-resumen, .carrito-resumen .recuadro { background: #fff; color: #000; }
+.carrito-resumen :is(h1, p, label, span, strong) { color: #000; }
+.carrito-resumen { border: 0 !important; }
+.carrito-resumen .recuadro { border-radius: 6px; }
+.carrito-resumen .metodos label { border-radius: 0; border: var(--borde) solid var(--petroleo); }
+.carrito-resumen .fecha-carrito input, .carrito-resumen .hora-carrito input { border-radius: 0; background: #fff; }
+.carrito-fila > button[data-destructivo="true"] { background: var(--rojo-accion); color: #fff; }
+
+/* Alta/edición de categoría centrada, con referencia externa separada del selector. */
+.categoria-form { display: flex; flex-direction: column; align-items: stretch; width: min(100%, 620px); max-width: 620px; margin: 12px auto; gap: 20px; }
+.categoria-form h1 { text-align: center; }
+.categoria-form .categoria-icono { display: grid; gap: 8px; }
+.categoria-form .categoria-icono > span { margin: 0; }
+.categoria-form .categoria-icono a { color: #00634f; text-underline-offset: 3px; }
+.categoria-form .categoria-icono .icono-categoria { justify-self: center; }
+.categoria-form button { min-height: 58px; width: 100%; }
+.categoria-form > button[type="button"] { align-self: center; width: min(100%, 320px); }
+
+/* Inventario: altas a todo el ancho; historial e informes en la fila inferior. */
+.inventario-pagina > .menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 0; }
+.inventario-pagina > .menu button { min-height: 88px; border-radius: 4px; }
+.inventario-pagina > .menu button:nth-child(-n+2) { grid-column: 1 / -1; }
+.inventario-pagina > .menu button:nth-child(odd) { background: var(--petroleo); color: #fff; }
+.inventario-pagina > .menu button:nth-child(even) { background: var(--menta); color: #000; }
+
+/* Los estados transitorios mantienen contraste sobre el color de espera/pulsación. */
+button[aria-busy="true"], button[data-destructivo="true"]:active:not(:disabled), .perfil-cerrar:active:not(:disabled), .inventario-pagina button:active:not(:disabled) { color: #000; }
+button[data-destructivo="true"][aria-busy="true"], button[data-destructivo="true"]:active:not(:disabled) { background: #f8ebcf !important; color: #000 !important; }
+button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #d4dfdf !important; color: #000 !important; }
+
+/* Skeletons del catálogo respetan la alternancia del contenido final. */
+.skeleton-categoria:nth-child(even), .skeleton-tarjeta:nth-child(even) { background: var(--verde-contraste); }
+@media (max-width: 700px) {
+  .topbar .marca-electrofacil { flex-basis: auto; margin-right: auto; }
+  .inventario-pagina > .menu { grid-template-columns: minmax(0, 1fr); }
+  .inventario-pagina > .menu button { grid-column: 1; }
+}

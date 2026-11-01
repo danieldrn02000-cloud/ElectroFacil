@@ -10,7 +10,7 @@ export default function DetalleUsuario({
   sesiones,
 }) {
   return (
-    <section className="interfaz perfil-pagina">
+    <section className="interfaz perfil-pagina perfil-administracion">
       <div className="encabezado">
         <h1>
           Sesión de {usuario.nombre} {usuario.apellidos}
