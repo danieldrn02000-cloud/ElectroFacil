@@ -5,11 +5,8 @@ export default function TopBar({ rol, navegar, buscar, buscando = false }) {
     const [texto, setTexto] = useState("");
     return (
         <header className="topbar">
-        <Boton
-            onClick={() => navegar(rol === "cliente" ? "Principal" : "Panel")}
-        >
-            ElectroFacil
-        </Boton>
+        {/* Marca tipográfica informativa: no es un botón ni un enlace. */}
+        <span className="marca-electrofacil" aria-label="ElectroFacil">Electro<span>Facil</span></span>
         <form
             className="busqueda"
             aria-busy={buscando}
@@ -36,7 +33,7 @@ export default function TopBar({ rol, navegar, buscar, buscando = false }) {
             </>
         ) : (
             <>
-                <Boton onClick={() => navegar("Panel")}>Panel del {rol}</Boton>
+                <Boton className="topbar-panel" onClick={() => navegar("Panel")}>Panel del {rol}</Boton>
                 <Boton onClick={() => navegar("Carrito")}>carrito</Boton>
             </>
         )}

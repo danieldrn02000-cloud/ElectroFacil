@@ -2,6 +2,9 @@
 
 ## Estado actual
 
+Los [ajustes de distribución y colores](../../README-ajustes-interfaz.md) actualizan
+la marca, perfiles, catálogo, paneles, carrito, categoría e inventario.
+
 El [catálogo activo](../../README-catalogo-activo.md) excluye categorías y productos
 inactivos para todos los roles y bloquea la baja de categorías con productos asociados.
 
