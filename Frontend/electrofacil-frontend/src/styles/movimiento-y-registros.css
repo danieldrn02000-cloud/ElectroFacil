@@ -1,8 +1,9 @@
-/* Flotación vertical lenta, limitada a las imágenes reales de las pantallas de acceso. */
-.acceso-ilustracion > img { animation: imagen-flotante 8s ease-in-out infinite; padding: 16px; }
-@keyframes imagen-flotante {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+/* Entrada única de dos segundos al montar cada pantalla; después los componentes quedan fijos. */
+.acceso-ilustracion > img { padding: 16px; }
+.acceso > .acceso-ilustracion, .acceso > section { animation: acceso-entrada 2s cubic-bezier(.2, .65, .3, 1) both; }
+@keyframes acceso-entrada {
+  from { transform: translateY(36px); }
+  to { transform: translateY(0); }
 }
 
 /* Listados: encabezado de fecha claro y contenido/acciones dentro de la tarjeta petróleo. */
@@ -30,5 +31,5 @@
   .registro-acciones button { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .acceso-ilustracion > img { animation: none; }
+  .acceso > .acceso-ilustracion, .acceso > section { animation: none; }
 }
