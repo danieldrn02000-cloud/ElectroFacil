@@ -1,4 +1,5 @@
 import Boton from "./Boton.jsx";
+import TarjetaConFecha from "./TarjetaConFecha.jsx";
 import { imagenesAcceso } from "../app/recursosVisuales.js";
 import BotonVolver from "./acceso/BotonVolver.jsx";
 import { urlArchivo } from "../services/clienteHttp.js";
@@ -101,35 +102,26 @@ export function ListaOperaciones({
     return (
     <div className={`lista ${personal ? "operaciones-lista" : ""}`} tabIndex={0} role="region" aria-label="Lista de operaciones">
         {items.map((p) => (
-            <article className="fila" key={p.id}>
-                {personal ? (
-                    <div className="identificador"># {p.id}</div>
-                ) : (
-                    <Boton
-                        className="identificador"
-                        onClick={() => accion("ver-qr", p)}
-                    >
-                        Ver QR
-                    </Boton>
-                )}
+            <TarjetaConFecha key={p.id} fecha={p.fechaCompleta || p.fecha || "No disponible"} fechaIso={p.creado_en}>
                 <div>
-                    <strong>{p.fecha}</strong>
+                    {personal && <p>ID: #{p.id}</p>}
                     <p>Productos: {(p.detalles ?? []).map((d) => d.nombre).join(", ")}</p>
                 <p>
                     {reembolso ? "Total a reembolsar" : "Total"}: ${p.total}
                 </p>
+                    <p>Estado {reembolso ? "del reembolso" : "del pedido"}: <strong>{p.estado}</strong></p>
                 </div>
-                <div>
-                    <strong>{p.estado}</strong>
+                <div className="registro-acciones">
+                    {!personal && <Boton onClick={() => accion("ver-qr", p)}>Ver QR</Boton>}
                     <Boton
                         onClick={() =>
                         navegar(reembolso ? "DetalleReembolso" : "DetallePedido", p)
                         }
                     >
-                        detalles del {reembolso ? "reembolso" : "pedido"}
+                        Ver detalles del {reembolso ? "reembolso" : "pedido"}
                     </Boton>
                 </div>
-            </article>
+            </TarjetaConFecha>
         ))}
         {!items.length && <p className={personal ? "estado-lista" : undefined}>No hay resultados.</p>}
     </div>
@@ -137,17 +129,17 @@ export function ListaOperaciones({
 }
 
 //Recibe una lista de detalles y muestra cada uno como una fila son su imagen e info
-export function Lineas({ detalles, textoAccion, accion }) {
+export function Lineas({ detalles, textoAccion, accion, className = "" }) {
     return (
-    <div className="lista" tabIndex={0} role="region" aria-label="Detalles de productos">
+    <div className={`lista ${className}`} tabIndex={0} role="region" aria-label="Detalles de productos">
         {detalles.map((d, i) => (
         <article className="fila" key={d.id}>
             <Imagen src={d.imagen} />
-            <div>
+            <div className="linea-informacion">
                 <p>{d.nombre}</p>
                 <p>Cantidad: {d.cantidad}</p>
             </div>
-            <div>
+            <div className="linea-acciones">
                 <p>Subtotal: ${d.subtotal}</p>
                 <Boton onClick={() => accion(d, i)}>
                     {typeof textoAccion === "function" ? textoAccion(i) : textoAccion}

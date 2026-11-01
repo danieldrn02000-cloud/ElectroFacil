@@ -9,6 +9,7 @@ import './styles/tema-petroleo.css'
 import './styles/carga.css'
 import './styles/secciones-petroleo.css'
 import './styles/ajustes-interfaz.css'
+import './styles/movimiento-y-registros.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(

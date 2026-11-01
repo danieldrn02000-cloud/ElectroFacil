@@ -20,7 +20,7 @@ export default function SkeletonPagina({ pagina = "lista", compacto = false, sol
           <div className="skeleton-panel">{detalle && !perfil ? <Barra clase="skeleton-imagen" /> : Array.from({ length: 5 }, (_, i) => <Barra key={i} />)}</div>
           <div className="skeleton-panel">{Array.from({ length: perfil ? 4 : 5 }, (_, i) => <Barra key={i} />)}</div>
         </div><Barra clase="skeleton-accion" /></>
-        : <div className="skeleton-filas">{Array.from({ length: 4 }, (_, i) => <div className="skeleton-fila" key={i}><Barra /><Barra clase="skeleton-corta" /><Barra /></div>)}</div>}
+        : <div className="skeleton-filas">{Array.from({ length: 4 }, (_, i) => <div key={i}><Barra clase="skeleton-fecha" /><div className="skeleton-fila"><Barra /><Barra clase="skeleton-corta" /><Barra /></div></div>)}</div>}
     </div>
   </div>;
 }

@@ -27,21 +27,23 @@ return (
                 <p>Método de pago: {p.metodo}</p>
                 {personal && (
                     <Boton
+                    className="pedido-marcar"
                     onClick={() =>
                         p.estado === "listo"
                         ? navegar("FinalizarPedido", p)
                         : accion("pedido-listo", p)
                     }
                     >
-                        Marcar como “{p.estado === "listo" ? "entregado" : "listo"}”
+                        Marcar Como {p.estado === "listo" ? "Entregado" : "Listo"}
                     </Boton>
                 )}
             </div>
 
         </div>
         <Lineas
+            className={personal ? "lineas-pedido-personal" : ""}
             detalles={p.detalles}
-            textoAccion={personal ? "Marcar como listo" : "Solicitar reembolso"}
+            textoAccion={personal ? "Marcar Como Listo" : "Solicitar reembolso"}
             accion={(d) =>
                 accion(
                     personal ? "detalle-listo" : "solicitar-reembolso",
