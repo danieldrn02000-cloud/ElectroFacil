@@ -1,4 +1,5 @@
 import Boton from "../Boton.jsx";
+import IconoCarrito from "./IconoCarrito.jsx";
 import { useState } from "react";
 
 export default function TopBar({ rol, navegar, buscar, buscando = false }) {
@@ -29,12 +30,16 @@ export default function TopBar({ rol, navegar, buscar, buscando = false }) {
         {rol === "cliente" ? (
             <>
             <Boton onClick={() => navegar("MisPedidos")}>mis pedidos</Boton>
-            <Boton onClick={() => navegar("Carrito")}>carrito</Boton>
+            <Boton className="boton-carrito-topbar" aria-label="Carrito" title="Carrito" onClick={() => navegar("Carrito")}>
+                <span className="carrito-medida" aria-hidden="true">carrito</span><IconoCarrito />
+            </Boton>
             </>
         ) : (
             <>
                 <Boton className="topbar-panel" onClick={() => navegar("Panel")}>Panel del {rol}</Boton>
-                <Boton onClick={() => navegar("Carrito")}>carrito</Boton>
+                <Boton className="boton-carrito-topbar" aria-label="Carrito" title="Carrito" onClick={() => navegar("Carrito")}>
+                    <span className="carrito-medida" aria-hidden="true">carrito</span><IconoCarrito />
+                </Boton>
             </>
         )}
         </header>

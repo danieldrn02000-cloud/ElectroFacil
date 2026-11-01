@@ -1,5 +1,9 @@
 /* Marca de texto y color alternado. Verde oscuro para mantener legible el texto blanco. */
 :root { --verde-contraste: #287e69; --rojo-accion: #c92a32; }
+/* Conservar las medidas del texto anterior y centrar el icono sin alterar la topbar. */
+.topbar .boton-carrito-topbar { position: relative; }
+.boton-carrito-topbar .carrito-medida { visibility: hidden; }
+.icono-carrito-topbar { position: absolute; width: 32px; height: 32px; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
 /* Acción secundaria de acceso, más estrecha y centrada bajo el inicio de sesión. */
 .acceso .menu button.crear-cuenta {  background: var(--menta); color: #000;}
 .acceso .menu button.crear-cuenta:active:not(:disabled) { color: #000; }
