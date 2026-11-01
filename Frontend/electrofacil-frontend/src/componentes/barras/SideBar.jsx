@@ -12,6 +12,7 @@ export default function SideBar({
   cargandoCategorias,
   errorCategorias,
   reintentarCategorias,
+  categoriaSeleccionada,
 }) {
   const categoriasVisibles = categorias.filter((c) => c.activa !== false);
   return (
@@ -23,7 +24,9 @@ export default function SideBar({
           {!cargandoCategorias && !errorCategorias && categoriasVisibles.length === 0 && <p>No hay categorías disponibles.</p>}
           {
             categoriasVisibles.map((c) => (
-              <Boton type="button" className="categoria-sidebar" key={c.id} onClick={() => navegar("Categoria", c)} >
+              <Boton type="button" className={`categoria-sidebar${String(c.id) === String(categoriaSeleccionada) ? " categoria-seleccionada" : ""}`}
+                aria-current={String(c.id) === String(categoriaSeleccionada) ? "true" : undefined}
+                key={c.id} onClick={() => navegar("Categoria", c)} >
                 <span className="categoria-icono-marco"><IconoCategoria referencia={c.icono_url} /></span><span>{c.nombre}</span>
               </Boton>
           ))}

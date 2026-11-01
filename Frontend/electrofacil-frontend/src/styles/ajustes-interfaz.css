@@ -1,5 +1,8 @@
 /* Marca de texto y color alternado. Verde oscuro para mantener legible el texto blanco. */
 :root { --verde-contraste: #287e69; --rojo-accion: #c92a32; }
+/* Categoría activa: contraste claro que no depende de hover ni del último clic. */
+.sidebar .categoria-sidebar.categoria-seleccionada { background: #d7ede5; color: var(--petroleo); }
+.sidebar .categoria-sidebar.categoria-seleccionada > span:last-child { color: var(--petroleo); }
 .topbar .marca-electrofacil { flex: 0 0 150px; font-size: 20px; font-weight: 700; color: var(--petroleo); white-space: nowrap; }
 .marca-electrofacil > span { color: #16846f; }
 .topbar > button { background: var(--petroleo); color: #fff; }

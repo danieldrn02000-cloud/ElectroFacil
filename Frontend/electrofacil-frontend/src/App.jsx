@@ -37,6 +37,10 @@ export default function App({ onAccion }) {
   const datosPagina = useDatosPagina(sesion, pagina);
   const { productos, pedidos, reembolsos, usuarios, movimientos, items, pagos, eventosPago, notificaciones, informes, sesiones } = datosPagina;
   const seleccion = resolverSeleccion({ pagina, idSeleccion }, { categorias, productos, pedidos, reembolsos, usuarios });
+  // La ruta y los datos actuales determinan el resaltado, también al recargar o volver atrás.
+  const categoriaSeleccionada = ["Categoria", "AnadirCategoria"].includes(pagina)
+    ? idSeleccion
+    : ["Producto", "AnadirProducto"].includes(pagina) ? seleccion?.categoria_id : null;
 
   // El usuario autenticado procede del backend.
   // Su estado y restauración están encapsulados en useSesionAutenticada.
@@ -98,6 +102,7 @@ export default function App({ onAccion }) {
 
           <div className="estructura">
             <SideBar
+              categoriaSeleccionada={categoriaSeleccionada}
               abierta={abierta}
               alternar={() => setAbierta(!abierta)}
               {...estadoCategorias}
