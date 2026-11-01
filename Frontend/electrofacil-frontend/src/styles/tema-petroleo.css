@@ -132,8 +132,8 @@ h1 { font-size: clamp(25px, 2.8vw, 36px); font-weight: 700; }
 .acceso .registro > button { min-height: 52px; border-radius: 6px; background: var(--menta); }
 .acceso .menu { display: grid; gap: 20px; padding: 0; }
 .acceso .menu button { min-height: 72px; background: var(--menta); }
-.acceso .enlace { border-radius: 4px; padding: 8px 12px; background: #fff; }
-.acceso .acceso-registro { margin-top: 0; font-size: 16px; min-height: 44px; }
+.acceso .enlace { border-radius: 4px; padding: 8px 12px; background:#223f50; }
+.acceso .acceso-registro { margin-top: 0; font-size: 16px; min-height: 44px; text-align:center;color:#fff;}
 .acceso .siguiente { align-self: flex-end; margin: 0; background: var(--menta); }
 .acceso h2 { margin: 0; font-size: 22px; }
 .acceso p { line-height: 1.5; margin: 0; }
