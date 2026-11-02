@@ -32,7 +32,7 @@ export default function Carrito({
     return (
         <div className="carrito-layout">
         <section>
-            <h1>{mostrador ? "carrito para pedido en mostrador" : "carrito"}</h1>
+            <h1>{mostrador ? "Carrito para pedido en mostrador" : "Carrito"}</h1>
             <div className="lista" tabIndex={0} role="region" aria-label="Items del carrito">
             {items.length === 0 && <p>El carrito está vacío.</p>}
             {items.map((item) => (
