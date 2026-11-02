@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 class Notificacion:
     def __init__(
         self,
-        usuario_registro: int,
+        usuario_registro: int | None, # La verificación de correo precede al alta del usuario.
         tipo: str,
         destinatario: str,
         clave_evento: str,

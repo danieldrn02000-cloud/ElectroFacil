@@ -61,8 +61,13 @@ def obtener_por_registro(registro: int, db=Depends(get_db)):
         db.rollback()
         raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
+# El alta directa queda reservada al administrador; los clientes usan /registro.
+def requerir_administrador(identidad=Depends(requerir_sesion)):
+    if identidad.rol != 'administrador':raise HTTPException(403,'Solo el administrador puede crear usuarios directamente.')
+    return identidad
+
 @router.post("/", status_code=201)
-def crear(request: UsuarioRequest, db=Depends(get_db)):
+def crear(request: UsuarioRequest, db=Depends(get_db), identidad=Depends(requerir_administrador)):
     try:
         return Crear(PostgresRepository(db)).ejecutar(**request.model_dump())
     except LookupError as error:

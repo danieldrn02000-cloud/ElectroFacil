@@ -1,5 +1,5 @@
 import { cerrarMiSesion, iniciarSesion } from "../services/sesiones.js";
-import { registrarCliente } from "../services/usuarios.js";
+import { registrarCliente, confirmarRegistro } from "../services/usuarios.js";
 import { confirmarSesion } from "../services/eventosSesion.js";
 import { esAccionCatalogo, useAccionesCatalogo } from "./useAccionesCatalogo.js";
 
@@ -10,8 +10,7 @@ export function useAccion({
   //crea un objeto segun la funcion de use 
   const gestionarCatalogo = useAccionesCatalogo({ rol, actualizarCatalogo, navegar, aviso });
   // Finalización común para login explícito y login posterior al registro.
-  async function autenticar(credenciales, perfil = {}) {
-    const resultado = await iniciarSesion(credenciales);  //esper comprobacion del backend   
+  function finalizarAutenticacion(resultado, perfil = {}) {
     confirmarSesion();
     setSesion(resultado);
     setUsuario({
@@ -25,13 +24,18 @@ export function useAccion({
     return resultado;
   }
 
+  async function autenticar(credenciales, perfil = {}) {
+    const resultado = await iniciarSesion(credenciales); //esper comprobacion del backend
+    return finalizarAutenticacion(resultado, perfil);
+  }
+
   //aqui van los casos de uso
   async function accion(nombre, datos) {
     if (onAccion) {
       try {
         await onAccion(nombre, datos);
       } catch (error) {
-        if (nombre === "registrar" || nombre === "iniciar-sesion" || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
+        if (nombre === "registrar" || nombre === "confirmar-registro" || nombre === "iniciar-sesion" || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
         aviso("No se pudo completar la operación");
       }
       return;
@@ -55,26 +59,17 @@ export function useAccion({
         break;
       }
 
-      // Registro seguido de autenticación real; nunca navegar antes de confirmar.
+      // Solo se guarda una solicitud pendiente; la cuenta se crea tras verificar el correo.
       case "registrar": {
         await registrarCliente(datos);
-        try {
-          await autenticar(
-            {
-              usuario_registro: datos.registro,
-              password: datos.password_hash
-            },
-            datos,
-          );
-        } catch (error) {
-          const fallo = new Error(
-            `Tu cuenta se creó, pero no pudimos iniciar sesión. ${error.message || "Inténtalo desde el inicio de sesión."}`,
-          );
-          fallo.cuentaCreada = true;
-          throw fallo;
-        }
-        aviso("Cuenta creada. Sesión iniciada.");
+        navegar("CodigoRegistro");
         break;
+      }
+      case "confirmar-registro": {
+        const resultado = await confirmarRegistro(datos.codigo);
+        finalizarAutenticacion(resultado, resultado);
+        aviso("Cuenta verificada. Sesión iniciada.");
+        return resultado;
       }
 
       case "cerrar-sesion":

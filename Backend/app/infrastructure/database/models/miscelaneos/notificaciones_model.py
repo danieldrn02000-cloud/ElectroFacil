@@ -12,7 +12,7 @@ class NotificacionModel(Base):
         CheckConstraint('intentos BETWEEN 0 AND 5', name="ck_notificaciones_1"),
     )
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    usuario_registro: Mapped[int] = mapped_column(Integer, ForeignKey("usuarios.registro"))
+    usuario_registro: Mapped[int | None] = mapped_column(Integer, ForeignKey("usuarios.registro"), nullable=True)
     tipo: Mapped[str] = mapped_column(String(50), nullable=False)
     destinatario: Mapped[str] = mapped_column(String(254), nullable=False)
     clave_evento: Mapped[str] = mapped_column(String(150), unique=True, nullable=False)

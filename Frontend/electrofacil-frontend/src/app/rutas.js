@@ -1,5 +1,6 @@
 // Nombres de páginas y rutas públicas, independientes del estado de autenticación.
 const PAGINAS = [
+  "CodigoRegistro",
   "AnadirSugerencia", "AgradecimientoSugerencia", "Sugerencias",
   "Bienvenida", "Acceso", "IniciarSesion", "Registro", "Principal", "Productos",
   "Categoria", "Producto", "Carrito", "MisPedidos", "DetallePedido", "PedidoRealizado",
@@ -10,7 +11,7 @@ const PAGINAS = [
 //recorre cada arreglo de paginas y transforma cada nombre en un par como: "principal":"Principal", "misesion":"MiSesion"
 const POR_NOMBRE = new Map(PAGINAS.map((pagina) => [pagina.toLowerCase(), pagina]));
 //clasificacion de paginas:
-const PUBLICAS = new Set(["Bienvenida", "Acceso", "IniciarSesion", "Registro"]);
+const PUBLICAS = new Set(["CodigoRegistro","Bienvenida", "Acceso", "IniciarSesion", "Registro"]);
 const CON_ID = new Set([
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso",
   "AnadirCategoria", "AnadirProducto", "FinalizarPedido", "DetalleUsuario",

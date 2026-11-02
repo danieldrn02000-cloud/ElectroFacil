@@ -44,8 +44,11 @@ import tNotificaciones from "../pages/trabajador/Notificaciones.jsx";
 import aAnadirUsuario from "../pages/administrador/AnadirUsuario.jsx";
 import aDetalleUsuario from "../pages/administrador/DetalleUsuario.jsx";
 
+import CodigoRegistro from "../pages/inicio/CodigoRegistro.jsx";
+
 //Objetos de vistas:
 export const vistasCliente = {
+  CodigoRegistro,
   AnadirSugerencia: cAnadirSugerencia,
   AgradecimientoSugerencia: cAgradecimientoSugerencia,
   Acceso: iAcceso,

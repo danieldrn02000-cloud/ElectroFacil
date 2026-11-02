@@ -100,3 +100,7 @@ app.include_router(sugerencias_router)
 # Proyecciones GET para las interfaces, con autorización por usuario y rol.
 from app.adapters.inbound.api.routes.lecturas_router import router as lecturas_router
 app.include_router(lecturas_router)
+
+# El alta pública de clientes requiere verificar el correo antes de crear la cuenta.
+from app.adapters.inbound.api.routes.usuario.registro_router import router as registro_router
+app.include_router(registro_router)

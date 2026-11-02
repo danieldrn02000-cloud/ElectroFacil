@@ -26,3 +26,5 @@ pwdlib[argon2]==0.3.1
 python-multipart==0.0.32
 Pillow==12.3.0
 pypdf==6.21.4
+
+resend==2.50.1
