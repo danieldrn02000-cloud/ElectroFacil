@@ -8,7 +8,7 @@
 :is(.tarjeta, .producto-info, .fila, .carrito-fila, .tarjeta-registro, .sugerencia-opinion, .datos-ficha, .resumen-operacion, .carrito-resumen)
 :is(p, span, strong, small, dt, dd, h1, h2, h3, time, output) { color: inherit; }
 .productos .tarjeta > span { color: #fff; }
-.fila > .identificador:not(button) { color: #fff; background: #345464; }
+.fila > .identificador:not(button) { color: #000000; background: #f8f8f8; }
 
 /* Controles e imágenes conservan su propia superficie; no heredan texto blanco sobre blanco. */
 :is(.producto-info, .fila, .carrito-fila, .tarjeta-registro, .sugerencia-opinion, .datos-ficha, .resumen-operacion, .carrito-resumen) button,

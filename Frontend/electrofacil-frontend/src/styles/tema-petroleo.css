@@ -18,6 +18,9 @@ button, input, select, textarea, .topbar, .sidebar, .busqueda, .recuadro, .datos
 .acceso-ilustracion, .producto > .imagen.grande {
   border: var(--borde) solid var(--petroleo) !important;
 }
+strong{
+  color: #287e69;
+}
 
 input, select, textarea { background: #fff; border-radius: 4px; min-height: 44px; text-align: left; direction: ltr; }
 input::placeholder, textarea::placeholder { color: #000; opacity: 1; }
@@ -29,7 +32,7 @@ button[data-pendiente="true"], button[aria-busy="true"], form[aria-busy="true"] 
   background: #f8ebcf !important; color: #000 !important; cursor: wait;
 }
 :is(button, input, select, textarea, a):focus-visible { outline: 3px solid var(--petroleo); outline-offset: 3px; }
-.error-formulario { color: #000; background: #f5e4de; }
+.error-formulario { color: #f9f9f9; background: #c94240; }
 .aviso-intentos { color: #000; background: #f8ebcf; }
 .aviso { color: #000; background: #ddf0e9; border: var(--borde) solid var(--petroleo); }
 
@@ -38,6 +41,7 @@ button[data-pendiente="true"], button[aria-busy="true"], form[aria-busy="true"] 
 .topbar > button { min-height: 56px; border-radius: 6px; }
 .topbar > button:first-child { background: #ddf0e9; }
 .topbar > button:last-child { background: #dce6ed; }
+
 .busqueda { gap: 12px; border-radius: 6px; padding: 8px; background: var(--suave); }
 .busqueda input { border: var(--borde) solid var(--petroleo) !important; }
 .buscar { background: var(--menta); font-size: 16px; padding: 10px 16px; }
@@ -50,12 +54,13 @@ button[data-pendiente="true"], button[aria-busy="true"], form[aria-busy="true"] 
 .alternar { background: #ddf0e9; padding: 10px 5px; border-radius: 0; }
 
 .contenido { padding: 24px clamp(16px, 3vw, 40px); background: var(--fondo); }
-h1 { font-size: clamp(25px, 2.8vw, 36px); font-weight: 700; }
+h1 { font-size: clamp(40px, 2.8vw, 36px); font-weight: 700; }
 
 .encabezado { gap: 16px; margin-bottom: 20px; }
 .icono-categoria, .icono-panel { width: 28px; height: 28px; flex: 0 0 28px; object-fit: contain; }
 .icono-panel { width: 36px; height: 36px; flex-basis: 36px; }
 .icono-vacio { display: inline-block; border: var(--borde) solid var(--petroleo); border-radius: 4px; background: #ddf0e9; }
+
 .catalogos { gap: 20px; padding: 0; }
 .catalogos button { display: flex; align-items: center; justify-content: flex-start; gap: 16px; min-height: 88px; text-align: left; padding: 20px; }
 .catalogos button:nth-child(6n+1) { background: #ddf0e9; }
@@ -64,6 +69,7 @@ h1 { font-size: clamp(25px, 2.8vw, 36px); font-weight: 700; }
 .catalogos button:nth-child(6n+4) { background: #f5e4de; }
 .catalogos button:nth-child(6n+5) { background: #dcf1f3; }
 .catalogos button:nth-child(6n) { background: #f8ebcf; }
+
 .productos { gap: 20px; }
 .productos .tarjeta { background: #fff; padding: 16px; border-radius: 6px; gap: 6px; text-align: left; align-items: stretch; }
 .productos .tarjeta .imagen { margin-bottom: 8px; border: var(--borde) solid var(--petroleo); border-radius: 4px; }
@@ -72,6 +78,7 @@ h1 { font-size: clamp(25px, 2.8vw, 36px); font-weight: 700; }
 .producto > .imagen.grande { background: #fff; border-radius: 6px; padding: 12px; }
 .producto-documento { background: #edf2f2; }
 .producto-anadir, .sugerencia-enviar, .sugerencia-agradecimiento button { background: var(--menta); }
+
 .panel-cuadricula { gap: 24px; }
 .panel-cuadricula button { display: flex; align-items: center; gap: 20px; text-align: left; background: #fff; min-height: 100px; padding: 20px; }
 .panel-cuadricula button span:last-child { flex: 1; }
@@ -80,11 +87,13 @@ h1 { font-size: clamp(25px, 2.8vw, 36px); font-weight: 700; }
 .contenido > .menu button:first-child, .contenido > .menu button:last-child { background: var(--menta); }
 .fila, .tarjeta-registro { background: #fff; border-radius: 6px; gap: 16px; padding: 16px; }
 .datos-ficha, .recuadro, .resumen-operacion, .sugerencia-opinion { background: #fff; border-radius: 6px; }
+
 .perfil-principal .datos-ficha { background: var(--suave); }
 .perfil-accesos { gap: 16px; grid-template-rows: none; align-content: start; }
 .perfil-accesos button { min-height: 64px; }
 .perfil-cerrar { background: #f5e4de; }
 .formulario { gap: 16px; }
+
 .catalogo-producto .dos-columnas { gap: 24px; }
 .catalogo-producto .encabezado { display: block; }
 .catalogo-producto .formulario textarea { min-height: 160px; }
@@ -101,16 +110,21 @@ h1 { font-size: clamp(25px, 2.8vw, 36px); font-weight: 700; }
 .categoria-form .categoria-icono .icono-categoria { display: block; margin-top: 12px; width: 48px; height: 48px; }
 .categoria-form button { grid-column: 1; }
 .categoria-form button[type="submit"] { grid-row: 3; }
+
 .catalogo-producto .producto-form-acciones { display: flex; flex-direction: column; gap: 12px; align-self: start; }
 .producto-form-acciones button { width: 100%; background: var(--menta); }
 .producto-form-acciones button:last-child { background: #f5e4de; }
+
 .sugerencia-formulario .encabezado button { background: #f5e4de; }
 .sugerencia-opinion { background: #fff; }
 .sugerencia-ver-mas { background: #edf2f2; padding: 6px 12px; margin-top: 8px; }
+
 .informes-filtros input, .informes-encabezado select { border-radius: 4px; }
 .informe-fila button { background: var(--menta); border-radius: 0; }
+
 .notificaciones-lista .tarjeta-registro { background: #edf2f2; }
 .metodos button[aria-pressed="true"] { background: #ddf0e9; }
+
 .pedido-realizado-acciones button:last-child { background: var(--menta); }
 
 /* Primeras pantallas: referencias de imagen a la izquierda y contenido compacto a la derecha. */

@@ -26,6 +26,7 @@
 .informe-fila dd { margin: 0; overflow-wrap: anywhere; }
 .informe-fila button { border-radius: 0; border-left: 2px solid #000; padding: 16px; }
 .informe-fila button:disabled { opacity: 1; cursor: not-allowed; }
+
 @media (max-width: 1100px) {
   .informes-filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .informes-filtros > .campo:first-child { grid-column: 1 / -1; grid-template-columns: 110px minmax(0, 220px); }
@@ -33,6 +34,7 @@
   .informes-filtros > .campo:not(:first-child) > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .informes-filtros > span:not(.periodo-titulo) { display: none; }
 }
+
 @media (max-width: 650px) {
   .informes-encabezado { align-items: stretch; flex-direction: column; }
   .informes-encabezado select { width: 100%; min-width: 0; max-width: none; }
@@ -97,6 +99,7 @@
 .catalogo-producto input[type="file"] { max-width: 100%; font-size: 14px; }
 .catalogo-producto small, .catalogo-producto .ayuda-stock { display: block; line-height: 1.5; }
 .catalogo-producto output { display: block; font-weight: 600; }
+
 @media (max-width: 800px) {
   .catalogo-producto .encabezado, .catalogo-producto .dos-columnas { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }
