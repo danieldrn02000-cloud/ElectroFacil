@@ -3,7 +3,7 @@ import Boton from "../../componentes/Boton.jsx";
 import { Acceso } from "../../componentes/componentes.jsx";
 export default function Bienvenida({ navegar }) {
   return (
-    <Acceso >
+    <Acceso className="acceso-bienvenida">
       <h1>¡Bienvenido a Electro<strong>Facil</strong>!</h1>
       <h2><b>Sencillez para tus prácticas</b></h2>
       <p className="descripcion">¿Cansado de hacer filas en Cetrionic o no saber el nombre de algún componente?</p>

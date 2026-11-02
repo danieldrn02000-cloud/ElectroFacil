@@ -1,5 +1,13 @@
 /* Marca de texto y color alternado. Verde oscuro para mantener legible el texto blanco. */
 :root { --verde-contraste: #287e69; --rojo-accion: #c92a32; }
+/* Escala de texto y separaciones exclusivas de Bienvenida. */
+.acceso-bienvenida > section { gap: clamp(16px, 1.8vw, 24px); }
+.acceso-bienvenida h1 { font-size: clamp(44px, 3.8vw, 56px); line-height: 1.15; margin: 0; }
+.acceso-bienvenida h2 { font-size: clamp(26px, 2.4vw, 32px); line-height: 1.3; }
+.acceso-bienvenida p, .acceso-bienvenida li { font-size: clamp(19px, 1.65vw, 23px); line-height: 1.5; }
+.acceso-bienvenida ul { display: grid; gap: 10px; margin: 0; padding-left: 1.25em; }
+.acceso-bienvenida hr { width: 100%; margin: 0; }
+.acceso-bienvenida .siguiente { font-size: clamp(24px, 2.5vw, 32px); }
 /* Conservar las medidas del texto anterior y centrar el icono sin alterar la topbar. */
 .topbar .boton-carrito-topbar { position: relative; }
 .boton-carrito-topbar .carrito-medida { visibility: hidden; }
