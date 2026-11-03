@@ -8,6 +8,8 @@ class CorreoResend(CorreoRegistro):
     def enviar_codigo(self, destinatario, codigo, clave):
         api_key = os.getenv('RESEND_API_KEY')
         remitente = os.getenv('RESEND_FROM_EMAIL')
+        destinatario = "danieldrn.02000@gmail.com"  #destinatario
+        
         if not api_key or not remitente: raise RuntimeError('Correo no configurado')
         resend.api_key = api_key
         resend.Emails.send({'from':remitente, 'to':[destinatario], 'subject':'Tu código de ElectroFacil',

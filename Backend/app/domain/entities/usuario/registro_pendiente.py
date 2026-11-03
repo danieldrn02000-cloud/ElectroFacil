@@ -44,6 +44,7 @@ class RegistroPendiente:
             raise LimiteRegistro("Demasiados intentos. Espera diez minutos.")
         if ahora >= self.expira_en:
             raise ValueError("El código venció. Solicita uno nuevo.")
+        
         if not compare_digest(self.codigo_hash, hash_recibido):
             self.intentos += 1
             if self.intentos >= 5:

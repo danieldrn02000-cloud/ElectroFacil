@@ -77,10 +77,12 @@ def reenviar(response: Response, token=Depends(pendiente_cookie), caso=Depends(c
 @router.post("/confirmar", status_code=201)
 def confirmar(request: ConfirmacionRegistro, response: Response, token=Depends(pendiente_cookie), caso=Depends(caso_registro)):
     resultado, sesion = ejecutar(lambda: caso.confirmar(token, request.codigo))
+
     response.set_cookie(
         "sesion", sesion, httponly=True, secure=segura(), samesite="lax", path="/",
         expires=resultado["expira_en"].astimezone(timezone.utc),
     )
+    
     response.delete_cookie("registro_pendiente", path="/")
     response.headers["Cache-Control"] = "no-store"
     return {"mensaje": "Cuenta verificada y sesión iniciada", **resultado}

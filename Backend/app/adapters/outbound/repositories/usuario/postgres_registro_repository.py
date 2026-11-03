@@ -39,30 +39,35 @@ class PostgresRegistroRepository(RegistroRepository):
             )).first()
             if existente:
                 raise ValueError("Ya existe una cuenta con ese registro o correo. Inicia sesión.")
+            
             consulta = self.db.query(Modelo)
             if token_anterior:
                 consulta = consulta.filter_by(token_hash=token_anterior)
             else:
                 consulta = consulta.filter_by(registro=datos["registro"])
             modelo = consulta.populate_existing().with_for_update().one_or_none()
+
             if token_anterior and modelo is None:
                 raise ValueError("El registro pendiente no existe.")
             valor = entidad(modelo) if modelo else RegistroPendiente(
                 str(uuid4()), datos["registro"], datos["correo"], datos, token_hash,
                 codigo_hash, ahora, ahora, ahora,
             )
+
             valor.renovar(ahora)
             valor.datos, valor.correo = datos, datos["correo"]
             valor.token_hash, valor.codigo_hash = token_hash, codigo_hash
             if modelo is None:
                 modelo = Modelo()
                 self.db.add(modelo)
+
             aplicar(modelo, valor)
             clave = f"registro-email:{valor.id}:{uuid4()}"
             notificacion = NotificacionModel(
                 usuario_registro=None, tipo="verificacion_registro", destinatario=valor.correo,
                 clave_evento=clave, estado="pendiente", intentos=0,
             )
+
             self.db.add(notificacion)
             self.db.flush()
             resultado = (valor, notificacion.id, clave)
@@ -98,24 +103,32 @@ class PostgresRegistroRepository(RegistroRepository):
             if modelo is None:
                 raise ValueError("No hay un registro pendiente. Completa el formulario de registro.")
             valor = entidad(modelo)
+            
             try:
-                valor.verificar(codigo_hash, ahora)
+                valor.verifalicar(codigo_hash, ahora)
             except ValueError:
                 aplicar(modelo, valor)
                 self.db.commit()  # Persistir intentos inválidos también ante solicitudes simultáneas.
                 raise
+
+            #crear usuario y sesión en la misma transacción para evitar inconsistencias
             usuario = UsuarioModel(**valor.datos, rol="cliente", estado="activo")
             self.db.add(usuario)
             self.db.flush()
+
             sesion.usuario_registro = usuario.registro
             guardada = SesionUsuarioModel(**{k: v for k, v in vars(sesion).items() if k != "id"})
             self.db.add(guardada)
+
+            # Consumir el código y limpiar datos sensibles para que no se pueda reutilizar ni exponer.
+            #actualizar el modelo con los cambios del valor y limpiar datos sensibles
             valor.consumido_en, valor.datos, valor.codigo_hash = ahora, {}, ""
             aplicar(modelo, valor)
             self.db.query(NotificacionModel).filter(
                 NotificacionModel.clave_evento.like(f"registro-email:{valor.id}:%"),
             ).update({"usuario_registro": usuario.registro}, synchronize_session=False)
             self.db.flush()
+            
             resultado = {
                 "usuario_registro": usuario.registro, "rol": "cliente", "nombre": usuario.nombre,
                 "apellidos": usuario.apellidos, "correo": usuario.correo,
@@ -123,6 +136,7 @@ class PostgresRegistroRepository(RegistroRepository):
             }
             self.db.commit()
             return resultado
+        
         except Exception:
             self.db.rollback()
             raise
