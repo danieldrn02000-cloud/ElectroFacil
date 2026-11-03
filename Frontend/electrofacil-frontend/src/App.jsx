@@ -36,7 +36,7 @@ export default function App({ onAccion }) {
   const { categorias, cargandoCategorias, errorCategorias } = estadoCategorias;
   const datosPagina = useDatosPagina(sesion, pagina);
   const { productos, pedidos, reembolsos, usuarios, movimientos, items, pagos, eventosPago, notificaciones, informes, sesiones } = datosPagina;
-  const seleccion = resolverSeleccion({ pagina, idSeleccion }, { categorias, productos, pedidos, reembolsos, usuarios });
+  const seleccion = resolverSeleccion({ pagina, idSeleccion }, { categorias, productos, pedidos, reembolsos, usuarios, notificaciones });
   // La ruta y los datos actuales determinan el resaltado, también al recargar o volver atrás.
   const categoriaSeleccionada = ["Categoria", "AnadirCategoria"].includes(pagina)
     ? idSeleccion
@@ -76,6 +76,7 @@ export default function App({ onAccion }) {
   const requiereObjeto = requiereSeleccion(pagina) || (["AnadirCategoria", "AnadirProducto"].includes(pagina) && idSeleccion !== null);
   const Vista = (requiereObjeto && !seleccion ? null : vistas[pagina]) ?? PaginaNoDisponible;
   const props = { rol, navegar, volver, invalidarSesion, accion, seleccion, productos, ...estadoCategorias,
+    flujo: ruta.flujo,
     pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items, pagos, eventosPago, notificaciones, sesiones,
     cambiarCantidad, quitar, confirmar: confirmarPedido,
   };

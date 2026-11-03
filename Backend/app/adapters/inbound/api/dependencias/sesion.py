@@ -49,3 +49,10 @@ def requerir_personal(identidad: ResultadoMiSesion = Depends(requerir_sesion)) -
     except PermissionError as error:
         raise HTTPException(403, str(error)) from error
     return identidad
+
+
+# El rol se comprueba con la identidad recuperada de PostgreSQL.
+def requerir_administrador(identidad: ResultadoMiSesion = Depends(requerir_sesion)) -> ResultadoMiSesion:
+    if identidad.rol != "administrador":
+        raise HTTPException(403, "Solo el administrador puede realizar esta operación.")
+    return identidad

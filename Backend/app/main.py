@@ -104,3 +104,7 @@ app.include_router(lecturas_router)
 # El alta pública de clientes requiere verificar el correo antes de crear la cuenta.
 from app.adapters.inbound.api.routes.usuario.registro_router import router as registro_router
 app.include_router(registro_router)
+
+# Altas administrativas verificadas y contraseña; el cambio autenticado no envía correo.
+from app.adapters.inbound.api.routes.usuario.cuenta_router import router as cuenta_router
+app.include_router(cuenta_router)

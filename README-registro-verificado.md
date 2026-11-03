@@ -59,7 +59,7 @@ Reinicia el backend y el frontend con sus comandos habituales. En este entorno n
 - La cookie `registro_pendiente` es HttpOnly, dura una hora y permite recargar la pantalla. El navegador no guarda la contraseña ni el código esperado en localStorage o en la URL.
 - Cada envío/reenvío crea una notificación `verificacion_registro`, con destinatario, clave de evento, fechas, intentos y estado `pendiente`, `enviado` o `fallido`. `enviado` significa que Resend aceptó el mensaje; no certifica su entrega al buzón.
 - Si el proveedor falla, la pantalla muestra el error y permite reenviar cuando termine la espera. No se crea el usuario. Si falta el secreto del servidor, la API responde 503 antes de iniciar la solicitud.
-- `POST /usuarios/` requiere administrador para evitar que un cliente omita la verificación usando el alta directa. La administración conserva ese mecanismo para crear usuarios autorizados.
+- El alta administrativa también requiere verificar un código enviado al administrador autenticado; el antiguo `POST /usuarios/` ya no crea cuentas directamente. Consulta [los flujos de seguridad de cuenta](README-seguridad-cuentas-y-notificaciones.md).
 
 ## Archivos y responsabilidades
 

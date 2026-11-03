@@ -35,6 +35,10 @@ def ejecutar(operacion):
         return operacion()
     except LimiteRegistro as error:
         raise HTTPException(429, str(error)) from error
+    except PermissionError as error:
+        raise HTTPException(403, str(error)) from error
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
     except IntegrityError as error:

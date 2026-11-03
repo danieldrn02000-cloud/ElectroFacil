@@ -44,15 +44,16 @@ export function useSesionAutenticada(ruta, navegar) {
 
   // La URL permanece disponible mientras se recupera la identidad inicial.
   const publica = esPaginaPublica(ruta.pagina);
+  const codigoAdministrativo = ruta.pagina === "CodigoRegistro" && ruta.flujo === "alta" && sesion?.rol === "administrador";
   useEffect(() => {
     if (!restaurada) return;
-    if (sesion && publica) {
+    if (sesion && publica && !codigoAdministrativo) {
       navegar(sesion.rol === "cliente" ? "Principal" : "Panel", null, true);
     } else if (!sesion && !publica) {
       // Reemplazar la entrada evita regresar a una pantalla privada después de expirar.
       navegar("Bienvenida", null, true);
     }
-  }, [restaurada, sesion, publica, navegar]);
+  }, [restaurada, sesion, publica, codigoAdministrativo, navegar]);
 
   return { sesion, setSesion, usuario, setUsuario, invalidarSesion };
 }

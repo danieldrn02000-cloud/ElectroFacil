@@ -2,6 +2,9 @@ import { cerrarMiSesion, iniciarSesion } from "../services/sesiones.js";
 import { registrarCliente, confirmarRegistro } from "../services/usuarios.js";
 import { confirmarSesion } from "../services/eventosSesion.js";
 import { esAccionCatalogo, useAccionesCatalogo } from "./useAccionesCatalogo.js";
+import { solicitarAltaUsuario, confirmarAltaUsuario, solicitarRecuperacion, verificarRecuperacion,
+  cambiarPassword, restablecerPassword, cancelarRecuperacion } from "../services/cuentas.js";
+import { reintentarNotificacion } from "../services/miscelaneos.js";
 
 // Dependencias de aplicación: el archivo no accede a variables globales de App.
 export function useAccion({
@@ -10,7 +13,7 @@ export function useAccion({
   //crea un objeto segun la funcion de use 
   const gestionarCatalogo = useAccionesCatalogo({ rol, actualizarCatalogo, navegar, aviso });
   // Finalización común para login explícito y login posterior al registro.
-  function finalizarAutenticacion(resultado, perfil = {}) {
+  function finalizarAutenticacion(resultado, perfil = {}, destino) {
     confirmarSesion();
     setSesion(resultado);
     setUsuario({
@@ -20,7 +23,7 @@ export function useAccion({
       apellidos: perfil.apellidos ?? "",
       correo: perfil.correo ?? "",
     });
-    navegar(resultado.rol === "cliente" ? "Principal" : "Panel", null, true);
+    navegar(destino ?? (resultado.rol === "cliente" ? "Principal" : "Panel"), null, true);
     return resultado;
   }
 
@@ -35,7 +38,7 @@ export function useAccion({
       try {
         await onAccion(nombre, datos);
       } catch (error) {
-        if (nombre === "registrar" || nombre === "confirmar-registro" || nombre === "iniciar-sesion" || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
+        if (["registrar", "confirmar-registro", "iniciar-sesion", "guardar-usuario", "recuperar-contrasena", "guardar-contrasena", "restablecer-contrasena", "reintentar-notificacion"].includes(nombre) || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
         aviso("No se pudo completar la operación");
       }
       return;
@@ -66,9 +69,55 @@ export function useAccion({
         break;
       }
       case "confirmar-registro": {
+        if (datos.flujo === "alta") {
+          const resultado = await confirmarAltaUsuario(datos.codigo);
+          actualizarCatalogo();
+          navegar("Usuarios", null, true);
+          aviso("Usuario creado. Se conserva tu sesión de administrador.");
+          return resultado;
+        }
+        if (datos.flujo === "recuperacion") {
+          await verificarRecuperacion(datos.codigo);
+          navegar("ReestablecerContrasena", null, true);
+          return;
+        }
         const resultado = await confirmarRegistro(datos.codigo);
         finalizarAutenticacion(resultado, resultado);
         aviso("Cuenta verificada. Sesión iniciada.");
+        return resultado;
+      }
+
+      case "guardar-usuario":
+        await solicitarAltaUsuario(datos);
+        navegar("CodigoRegistro", { flujo: "alta" });
+        break;
+      case "recuperar-contrasena":
+        await solicitarRecuperacion(datos.registro);
+        navegar("CodigoRegistro", { flujo: "recuperacion" });
+        break;
+      case "cambiar-contrasena":
+        navegar("CambiarContrasena");
+        break;
+      case "guardar-contrasena": {
+        const resultado = await cambiarPassword(datos);
+        navegar("MiSesion", null, true);
+        aviso(resultado.mensaje);
+        return resultado;
+      }
+      case "restablecer-contrasena": {
+        const resultado = await restablecerPassword(datos.nueva);
+        finalizarAutenticacion(resultado, resultado, "Principal");
+        aviso("Contraseña restablecida. Sesión iniciada.");
+        return resultado;
+      }
+      case "cancelar-recuperacion":
+        await cancelarRecuperacion();
+        navegar("IniciarSesion", null, true);
+        break;
+      case "reintentar-notificacion": {
+        const resultado = await reintentarNotificacion(datos.id);
+        actualizarCatalogo();
+        aviso(resultado.mensaje);
         return resultado;
       }
 
@@ -85,11 +134,9 @@ export function useAccion({
 
       // Las interfaces conservan sus acciones; no se simulan escrituras locales.
       // Cada módulo se habilitará cuando tenga su servicio real correspondiente.
-      case "guardar-usuario":
       case "baja-usuario":
       case "ver-pedidos-usuario":
       case "ver-reembolsos-usuario":
-      case "reintentar-notificacion":
       case "aceptar-detalle-reembolso":
       case "pedido-listo":
       case "aceptar-reembolso":

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { obtenerRegistroPendiente, reenviarCodigo } from "../services/usuarios.js";
+import { obtenerCodigoPendiente, reenviarCodigoCuenta } from "../services/cuentas.js";
 
 // Solo estado de presentación: la contraseña y el código esperado permanecen en el backend.
-export function useCodigoRegistro(accion) {
+export function useCodigoRegistro(accion, flujo = "registro") {
   const [pendiente, setPendiente] = useState(null);
   const [codigo, setCodigo] = useState("");
   const [error, setError] = useState("");
@@ -16,7 +16,7 @@ export function useCodigoRegistro(accion) {
     const controlador = new AbortController();
 
     //obtiene el registro pendiente del backend, que incluye el correo y la fecha de reenvío
-    obtenerRegistroPendiente(controlador.signal).then((datos) => {
+    obtenerCodigoPendiente(flujo, controlador.signal).then((datos) => {
       if (!controlador.signal.aborted) {
         setPendiente(datos);
         if (datos.enviado === false) setError(datos.mensaje);
@@ -25,7 +25,7 @@ export function useCodigoRegistro(accion) {
       if (!controlador.signal.aborted) setError(fallo.message);
     }).finally(() => { if (!controlador.signal.aborted) setCargando(false); });
     return () => controlador.abort();
-  }, []);
+  }, [flujo]);
 
   const limite = new Date(pendiente?.reenviar_en ?? 0).getTime();
   const segundos = Math.max(0, Math.ceil((limite - ahora) / 1000));
@@ -43,8 +43,8 @@ export function useCodigoRegistro(accion) {
     if (!/^[0-9]{6}$/.test(codigo)) { setError("Ingresa los seis dígitos del código."); return; }
     enCurso.current = true; setValidando(true); setError("");
 
-    // El backend valida el código y la contraseña, y devuelve un token de sesión si es correcto.
-    try { await accion("confirmar-registro", { codigo }); }
+    // El backend confirma el propósito; solo el registro de cliente inicia sesión en este paso.
+    try { await accion("confirmar-registro", { codigo, flujo }); }
     catch (fallo) { setError(fallo.message || "No se pudo validar el código."); }
     finally { enCurso.current = false; setValidando(false); }
   }
@@ -55,7 +55,7 @@ export function useCodigoRegistro(accion) {
     enCurso.current = true; setReenviando(true); setError("");
   
     try {
-      const datos = await reenviarCodigo(); setPendiente(datos); setCodigo(""); setAhora(Date.now());
+      const datos = await reenviarCodigoCuenta(flujo); setPendiente(datos); setCodigo(""); setAhora(Date.now());
       if (!datos.enviado) setError(datos.mensaje);
     } catch (fallo) { setError(fallo.message || "No se pudo reenviar el código."); }
     finally { enCurso.current = false; setReenviando(false); }

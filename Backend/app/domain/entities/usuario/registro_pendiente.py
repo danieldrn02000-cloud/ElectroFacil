@@ -19,6 +19,11 @@ class RegistroPendiente:
     intentos: int = 0
     bloqueado_hasta: datetime | None = None
     consumido_en: datetime | None = None
+    proposito: str = "registro"
+    actor_registro: int | None = None
+    verificado_en: datetime | None = None
+    recuperacion_hash: str | None = field(default=None, repr=False)
+    recuperacion_expira_en: datetime | None = None
 
     def renovar(self, ahora):
         if self.consumido_en:

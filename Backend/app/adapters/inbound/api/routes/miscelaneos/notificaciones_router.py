@@ -5,8 +5,11 @@ from app.adapters.outbound.repositories.miscelaneos.postgres_notificaciones_repo
 from app.application.use_cases.miscelaneos.notificaciones_UC.Crear import Crear
 from app.application.use_cases.miscelaneos.notificaciones_UC.ObtenerPorId import ObtenerPorId
 from app.application.use_cases.miscelaneos.notificaciones_UC.ObtenerTodos import ObtenerTodos
+from app.adapters.inbound.api.dependencias.sesion import requerir_personal
+from app.adapters.inbound.api.routes.usuario.cuenta_router import caso_cuenta
+from app.adapters.inbound.api.routes.usuario.registro_router import ejecutar
 
-router = APIRouter(prefix="/notificaciones", tags=["notificaciones"])
+router = APIRouter(prefix="/notificaciones", tags=["notificaciones"], dependencies=[Depends(requerir_personal)])
 
 def get_db():
     db = SessionLocal()
@@ -20,6 +23,7 @@ def respuesta(entidad):
         raise HTTPException(status_code=404, detail="Registro no encontrado")
     valores = vars(entidad).copy()
     valores.pop("token_hash", None)
+    valores.pop("clave_evento", None)
     return valores
 
 @router.get("/")
@@ -52,14 +56,9 @@ def registrarresultadointento(id: int, request: NotificacionRegistrarResultadoIn
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
-from app.application.use_cases.miscelaneos.notificaciones_UC.Reintentar import Reintentar
-
 @router.patch("/{id}/reintentar")
-def reintentar(id: int, db=Depends(get_db)):
-    try:
-        return respuesta(Reintentar(PostgresRepository(db)).ejecutar(id))
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error)) from error
+def reintentar(id: int, actor=Depends(requerir_personal), caso=Depends(caso_cuenta)):
+    return ejecutar(lambda: caso.reintentar_notificacion(id, actor))
 
 from app.application.use_cases.miscelaneos.notificaciones_UC.ObtenerPorUsuario import ObtenerPorUsuario
 

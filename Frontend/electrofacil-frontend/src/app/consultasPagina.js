@@ -55,6 +55,7 @@ export const CONSULTAS_PAGINA = {
   Usuarios: ["usuarios", "sesiones"],
   DetalleUsuario: ["usuarios", "sesiones"],
   Notificaciones: ["notificaciones"],
+  DetalleNotificacion: ["notificaciones"],
   Informes: ["informes"],
   MisReembolsos: REEMBOLSOS,
   Reembolsos: REEMBOLSOS,

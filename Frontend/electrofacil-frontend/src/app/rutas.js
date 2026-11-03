@@ -1,6 +1,6 @@
 // Nombres de páginas y rutas públicas, independientes del estado de autenticación.
 const PAGINAS = [
-  "CodigoRegistro",
+  "CodigoRegistro", "CambiarContrasena", "ReestablecerContrasena", "DetalleNotificacion",
   "AnadirSugerencia", "AgradecimientoSugerencia", "Sugerencias",
   "Bienvenida", "Acceso", "IniciarSesion", "Registro", "Principal", "Productos",
   "Categoria", "Producto", "Carrito", "MisPedidos", "DetallePedido", "PedidoRealizado",
@@ -11,13 +11,13 @@ const PAGINAS = [
 //recorre cada arreglo de paginas y transforma cada nombre en un par como: "principal":"Principal", "misesion":"MiSesion"
 const POR_NOMBRE = new Map(PAGINAS.map((pagina) => [pagina.toLowerCase(), pagina]));
 //clasificacion de paginas:
-const PUBLICAS = new Set(["CodigoRegistro","Bienvenida", "Acceso", "IniciarSesion", "Registro"]);
+const PUBLICAS = new Set(["CodigoRegistro", "ReestablecerContrasena", "Bienvenida", "Acceso", "IniciarSesion", "Registro"]);
 const CON_ID = new Set([
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso",
-  "AnadirCategoria", "AnadirProducto", "FinalizarPedido", "DetalleUsuario",
+  "AnadirCategoria", "AnadirProducto", "FinalizarPedido", "DetalleUsuario", "DetalleNotificacion",
 ]); //permiten un identificador
 const CON_SELECCION = new Set([
-  "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso", "FinalizarPedido", "DetalleUsuario",
+  "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso", "FinalizarPedido", "DetalleUsuario", "DetalleNotificacion",
 ]); //necesitan un objeto seleccionado para funcionar
 
 export const esPaginaPublica = (pagina) => PUBLICAS.has(pagina);
@@ -52,6 +52,8 @@ export function leerRuta(inicial = "Bienvenida") {
     return {
       pagina,
       idSeleccion,
+      flujo: ["alta", "recuperacion"].includes(new URLSearchParams(window.location.search).get("flujo"))
+        ? new URLSearchParams(window.location.search).get("flujo") : "registro",
       busqueda: new URLSearchParams(window.location.search).get("buscar") ?? "",
     };
   } catch {
@@ -70,7 +72,10 @@ export function crearDireccion(destino, dato = null, busqueda = "") {
   const pagina = POR_NOMBRE.get(destino.toLowerCase()) ?? "NoEncontrada";
   //obtiene id
   const id = CON_ID.has(pagina) && dato?.id != null? `/${encodeURIComponent(dato.id)}` : "";
-  const consulta = busqueda ? `?${new URLSearchParams({ buscar: busqueda })}`: "";
+  const parametros = new URLSearchParams();
+  if (busqueda) parametros.set("buscar", busqueda);
+  if (pagina === "CodigoRegistro" && ["alta", "recuperacion"].includes(dato?.flujo)) parametros.set("flujo", dato.flujo);
+  const consulta = parametros.size ? `?${parametros}` : "";
   return { pagina, url: `/${pagina}${id}${consulta}` };
 }
 
@@ -87,6 +92,7 @@ export function resolverSeleccion({ pagina, idSeleccion }, datos = {}) {
     FinalizarPedido: datos.pedidos,
     DetalleReembolso: datos.reembolsos,
     DetalleUsuario: datos.usuarios,
+    DetalleNotificacion: datos.notificaciones,
   };
   return (
     colecciones[pagina]?.find((dato) => String(dato.id ?? dato.registro) === idSeleccion) ?? null

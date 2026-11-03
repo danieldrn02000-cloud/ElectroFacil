@@ -4,7 +4,7 @@ import AvisoIntentos from "../../componentes/acceso/AvisoIntentos.jsx";
 import { useInicioSesion } from "../../hooks/useInicioSesion.js";
 
 export default function IniciarSesion({ navegar, volver, accion }) {
-  const { error, enviando, enviar, bloqueado, segundosRestantes, intentosRestantes } = useInicioSesion(accion);
+  const { error, enviando, recuperando, enviar, recuperar, bloqueado, segundosRestantes, intentosRestantes } = useInicioSesion(accion);
 
   // Presentación del formulario; validación y envío viven en el hook.
   return (
@@ -27,15 +27,15 @@ export default function IniciarSesion({ navegar, volver, accion }) {
           disabled={enviando}
         />
 
-        {/* La recuperación conserva su lugar visual; su flujo se conectará por separado. */}
-        <Boton type="button" className="enlace recuperar-contrasena" onClick={() => accion("recuperar-contrasena")} disabled={enviando}>
-          ¿Olvidaste tu contraseña?
+        {/* La recuperación envía un código al usuario identificado por el registro escrito. */}
+        <Boton type="button" className="enlace recuperar-contrasena" onClick={recuperar} cargando={recuperando} disabled={enviando}>
+          {recuperando ? "Enviando código..." : "¿Olvidaste tu contraseña?"}
         </Boton>
 
         {error && <p className="error-formulario" role="alert">{error}</p>}
         <AvisoIntentos bloqueado={bloqueado} segundosRestantes={segundosRestantes} intentosRestantes={intentosRestantes} />
-        <Boton type="submit" cargando={enviando} disabled={enviando || bloqueado}>
-          {bloqueado ? "INICIO DE SESIÓN BLOQUEADO" : enviando ? "INICIANDO SESIÓN..." : "INICIAR SESIÓN"}
+        <Boton type="submit" cargando={enviando && !recuperando} disabled={enviando || bloqueado}>
+          {bloqueado ? "INICIO DE SESIÓN BLOQUEADO" : enviando && !recuperando ? "INICIANDO SESIÓN..." : "INICIAR SESIÓN"}
         </Boton>
       </form>
 

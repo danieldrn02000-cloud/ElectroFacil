@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 # Puerto transaccional del registro pendiente y sus notificaciones, sin SDK ni modelos ORM.
 class RegistroRepository(ABC):
     @abstractmethod
-    def preparar(self, datos, token_hash, codigo_hash, ahora, token_anterior=None): pass
+    def preparar(self, datos, token_hash, codigo_hash, ahora, token_anterior=None, proposito="registro", actor_registro=None, destinatario=None): pass
     @abstractmethod
     def obtener(self, token_hash): pass
     @abstractmethod

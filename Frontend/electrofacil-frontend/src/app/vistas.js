@@ -45,10 +45,15 @@ import aAnadirUsuario from "../pages/administrador/AnadirUsuario.jsx";
 import aDetalleUsuario from "../pages/administrador/DetalleUsuario.jsx";
 
 import CodigoRegistro from "../pages/inicio/CodigoRegistro.jsx";
+import CambiarContraseña from "../pages/cliente/CambiarContraseña.jsx";
+import ReestablecerContraseña from "../pages/inicio/ReestablecerContraseña.jsx";
+import DetalleNotificacion from "../pages/trabajador/detalleNotificacion.jsx";
 
 //Objetos de vistas:
 export const vistasCliente = {
   CodigoRegistro,
+  CambiarContrasena: CambiarContraseña,
+  ReestablecerContrasena: ReestablecerContraseña,
   AnadirSugerencia: cAnadirSugerencia,
   AgradecimientoSugerencia: cAgradecimientoSugerencia,
   Acceso: iAcceso,
@@ -82,6 +87,7 @@ export const vistasTrabajador = {
   Panel: tPanel,
   EventosPago: tEventosPago,
   Notificaciones: tNotificaciones,
+  DetalleNotificacion,
   Pedidos: tPedidos,
   Producto: tProducto,
   Reembolsos: tReembolsos,

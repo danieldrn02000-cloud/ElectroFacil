@@ -11,6 +11,7 @@ import './styles/secciones-petroleo.css'
 import './styles/ajustes-interfaz.css'
 import './styles/movimiento-y-registros.css'
 import './styles/codigo-registro.css'
+import './styles/cuenta-y-notificaciones.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(

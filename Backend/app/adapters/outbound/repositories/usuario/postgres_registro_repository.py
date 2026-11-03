@@ -32,15 +32,15 @@ class PostgresRegistroRepository(RegistroRepository):
             raise ValueError("No hay un registro pendiente. Completa el formulario de registro.")
         return entidad(modelo)
 
-    def preparar(self, datos, token_hash, codigo_hash, ahora, token_anterior=None):
+    def preparar(self, datos, token_hash, codigo_hash, ahora, token_anterior=None, proposito="registro", actor_registro=None, destinatario=None):
         try:
             existente = self.db.query(UsuarioModel).filter(or_(
                 UsuarioModel.registro == datos["registro"], UsuarioModel.correo == datos["correo"],
             )).first()
-            if existente:
+            if existente and proposito != "recuperar_password":
                 raise ValueError("Ya existe una cuenta con ese registro o correo. Inicia sesión.")
             
-            consulta = self.db.query(Modelo)
+            consulta = self.db.query(Modelo).filter_by(proposito=proposito)
             if token_anterior:
                 consulta = consulta.filter_by(token_hash=token_anterior)
             else:
@@ -54,8 +54,15 @@ class PostgresRegistroRepository(RegistroRepository):
                 codigo_hash, ahora, ahora, ahora,
             )
 
+            # Una recuperación nueva invalida la autorización anterior, conservando sus límites.
+            if proposito == "recuperar_password" and not token_anterior:
+                valor.consumido_en = valor.verificado_en = None
+                valor.recuperacion_hash = valor.recuperacion_expira_en = None
+
             valor.renovar(ahora)
-            valor.datos, valor.correo = datos, datos["correo"]
+            valor.datos = datos
+            valor.correo = datos["correo"] if destinatario is None else destinatario
+            valor.proposito, valor.actor_registro = proposito, actor_registro
             valor.token_hash, valor.codigo_hash = token_hash, codigo_hash
             if modelo is None:
                 modelo = Modelo()
@@ -63,8 +70,14 @@ class PostgresRegistroRepository(RegistroRepository):
 
             aplicar(modelo, valor)
             clave = f"registro-email:{valor.id}:{uuid4()}"
+            # Un registro desconocido sigue la misma respuesta pública, sin destinatario ficticio.
+            if not valor.correo:
+                self.db.flush()
+                self.db.commit()
+                return valor, None, clave
             notificacion = NotificacionModel(
-                usuario_registro=None, tipo="verificacion_registro", destinatario=valor.correo,
+                usuario_registro=actor_registro if proposito == "alta_usuario" else datos["registro"] if proposito == "recuperar_password" else None,
+                tipo={"registro": "verificacion_registro", "alta_usuario": "alta_usuario", "recuperar_password": "recuperacion_password"}[proposito], destinatario=valor.correo,
                 clave_evento=clave, estado="pendiente", intentos=0,
             )
 
@@ -88,7 +101,8 @@ class PostgresRegistroRepository(RegistroRepository):
         try:
             notificacion = self.db.get(NotificacionModel, notificacion_id)
             notificacion.estado = "enviado" if enviado else "fallido"
-            notificacion.intentos, notificacion.ultimo_intento_en = 1, ahora
+            notificacion.intentos += 1
+            notificacion.ultimo_intento_en = ahora
             notificacion.enviado_en = ahora if enviado else None
             notificacion.error = None if enviado else "El proveedor no pudo aceptar el correo de verificación."
             self.db.commit()
@@ -103,6 +117,8 @@ class PostgresRegistroRepository(RegistroRepository):
             if modelo is None:
                 raise ValueError("No hay un registro pendiente. Completa el formulario de registro.")
             valor = entidad(modelo)
+            if valor.proposito != "registro":
+                raise ValueError("Este código corresponde a otra operación.")
             
             try:
                 valor.verificar(codigo_hash, ahora)
