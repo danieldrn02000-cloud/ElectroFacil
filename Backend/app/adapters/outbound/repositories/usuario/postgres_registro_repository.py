@@ -105,7 +105,7 @@ class PostgresRegistroRepository(RegistroRepository):
             valor = entidad(modelo)
             
             try:
-                valor.verifalicar(codigo_hash, ahora)
+                valor.verificar(codigo_hash, ahora)
             except ValueError:
                 aplicar(modelo, valor)
                 self.db.commit()  # Persistir intentos inválidos también ante solicitudes simultáneas.

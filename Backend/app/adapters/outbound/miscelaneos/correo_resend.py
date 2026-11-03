@@ -8,7 +8,6 @@ class CorreoResend(CorreoRegistro):
     def enviar_codigo(self, destinatario, codigo, clave):
         api_key = os.getenv('RESEND_API_KEY')
         remitente = os.getenv('RESEND_FROM_EMAIL')
-        destinatario = "a22300925@ceti.mx"  #destinatario
         
         if not api_key or not remitente: raise RuntimeError('Correo no configurado')
         resend.api_key = api_key
