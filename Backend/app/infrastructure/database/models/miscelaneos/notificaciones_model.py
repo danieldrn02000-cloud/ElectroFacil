@@ -1,7 +1,7 @@
 from datetime import datetime, date, timezone
 from decimal import Decimal
 from uuid import UUID, uuid4
-from sqlalchemy import Integer, SmallInteger, String, Text, Numeric, Date, DateTime, Uuid, ForeignKey, CheckConstraint, func, text
+from sqlalchemy import Integer, SmallInteger, String, Text, Numeric, Date, DateTime, Uuid, ForeignKey, CheckConstraint, func, text, JSON
 from sqlalchemy.orm import Mapped, mapped_column
 from app.infrastructure.database.database import Base
 
@@ -22,3 +22,5 @@ class NotificacionModel(Base):
     ultimo_intento_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     enviado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Motivo y datos del aviso administrativo, necesarios para reintentar sin cambiar su contenido.
+    contexto: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)

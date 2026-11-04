@@ -5,6 +5,7 @@ import { esAccionCatalogo, useAccionesCatalogo } from "./useAccionesCatalogo.js"
 import { solicitarAltaUsuario, confirmarAltaUsuario, solicitarRecuperacion, verificarRecuperacion,
   cambiarPassword, restablecerPassword, cancelarRecuperacion } from "../services/cuentas.js";
 import { reintentarNotificacion } from "../services/miscelaneos.js";
+import { esAccionUsuarios, useAccionesUsuarios } from "./useAccionesUsuarios.js";
 
 // Dependencias de aplicación: el archivo no accede a variables globales de App.
 export function useAccion({
@@ -12,6 +13,7 @@ export function useAccion({
 }) {
   //crea un objeto segun la funcion de use 
   const gestionarCatalogo = useAccionesCatalogo({ rol, actualizarCatalogo, navegar, aviso });
+  const gestionarUsuarios = useAccionesUsuarios({ rol, actualizarCatalogo, navegar, aviso });
   // Finalización común para login explícito y login posterior al registro.
   function finalizarAutenticacion(resultado, perfil = {}, destino) {
     confirmarSesion();
@@ -38,11 +40,13 @@ export function useAccion({
       try {
         await onAccion(nombre, datos);
       } catch (error) {
-        if (["registrar", "confirmar-registro", "iniciar-sesion", "guardar-usuario", "recuperar-contrasena", "guardar-contrasena", "restablecer-contrasena", "reintentar-notificacion"].includes(nombre) || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
+        if (esAccionUsuarios(nombre) || ["registrar", "confirmar-registro", "iniciar-sesion", "guardar-usuario", "recuperar-contrasena", "guardar-contrasena", "restablecer-contrasena", "reintentar-notificacion"].includes(nombre) || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
         aviso("No se pudo completar la operación");
       }
       return;
     }
+
+    if (esAccionUsuarios(nombre)) return gestionarUsuarios(nombre, datos);
 
     // si es accion de catalogo llama a gestionar catalogo y cacha errores
     if (esAccionCatalogo(nombre)) {
@@ -140,15 +144,12 @@ export function useAccion({
 
       // Las interfaces conservan sus acciones; no se simulan escrituras locales.
       // Cada módulo se habilitará cuando tenga su servicio real correspondiente.
-      case "baja-usuario":
       case "ver-pedidos-usuario":
       case "ver-reembolsos-usuario":
       case "aceptar-detalle-reembolso":
       case "pedido-listo":
       case "aceptar-reembolso":
       case "denegar-reembolso":
-      case "revocar-sesion":
-      case "suspender-usuario":
       case "anadir-carrito":
       // Compatibilidad con la acción emitida por la pantalla del mostrador.
       case "anadir-pedido-fisico":

@@ -1,7 +1,7 @@
 from __future__ import annotations
-from datetime import datetime
+from datetime import datetime, date
 from sqlalchemy import (
-    Boolean, CheckConstraint, DateTime, Integer, String, func, text
+    Boolean, CheckConstraint, DateTime, Date, Integer, String, func, text
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.database.database import Base
@@ -29,7 +29,8 @@ class UsuarioModel(Base):
         CheckConstraint(
             "estado IN('activo', 'suspendido', 'baja')",
             name="ck_usuarios_estado"
-        )
+        ),
+        CheckConstraint("suspendido_hasta IS NULL OR estado = 'suspendido'", name="ck_usuario_fecha_suspension"),
     )
 
 #mapped es un tipo de dato que se utiliza en SQLAlchemy para definir columnas en una tabla de base de datos.
@@ -69,6 +70,9 @@ class UsuarioModel(Base):
         nullable=False,
         server_default=text("'activo'"),
     )
+
+    # Fecha exclusiva de vencimiento: al llegar este día se permite un nuevo inicio de sesión.
+    suspendido_hasta: Mapped[date | None] = mapped_column(Date, nullable=True)
 
 #esta columna almacena la fecha y hora en que se creó el registro del usuario en la base de datos.
 #timezone es un parámetro que indica si se debe almacenar la información de la zona horaria junto con la fecha y hora.

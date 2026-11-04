@@ -108,3 +108,7 @@ app.include_router(registro_router)
 # Altas administrativas verificadas y contraseña; el cambio autenticado no envía correo.
 from app.adapters.inbound.api.routes.usuario.cuenta_router import router as cuenta_router
 app.include_router(cuenta_router)
+
+# Estado y sesiones de usuarios: las decisiones requieren un administrador autenticado.
+from app.adapters.inbound.api.routes.usuario.administracion_usuarios_router import router as administracion_usuarios_router
+app.include_router(administracion_usuarios_router)

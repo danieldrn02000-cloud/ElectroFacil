@@ -16,3 +16,10 @@ export function formatearFecha(valor) {
     timeStyle: "short", //hora corta, normalemente sin segundso
   }).format(fecha); //devuelve el texto formateado como fecha.
 }
+
+// PostgreSQL DATE no representa un instante UTC; conservar su día al mostrarlo en México.
+export function formatearFechaCalendario(valor) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(valor ?? "")) return "No disponible";
+  const [anio, mes, dia] = valor.split("-").map(Number);
+  return new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(new Date(anio, mes - 1, dia));
+}

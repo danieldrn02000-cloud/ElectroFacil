@@ -54,6 +54,7 @@ export const CONSULTAS_PAGINA = {
   MiSesion: ["sesiones"],
   Usuarios: ["usuarios", "sesiones"],
   DetalleUsuario: ["usuarios", "sesiones"],
+  MotivoSuspensionBaja: ["usuarios"],
   Notificaciones: ["notificaciones"],
   DetalleNotificacion: ["notificaciones"],
   Informes: ["informes"],

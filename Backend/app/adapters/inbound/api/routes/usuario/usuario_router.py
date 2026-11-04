@@ -7,7 +7,6 @@ from app.application.dto.schemas.usuario.usuario_request_update import UsuarioRe
 from app.application.use_cases.usuario.usuario_useCases.ObtenerPorRegistro import ObtenerPorRegistro
 from app.application.use_cases.usuario.usuario_useCases.ObtenerTodos import ObtenerTodos
 from app.application.use_cases.usuario.usuario_useCases.Actualizar import Actualizar
-from app.application.use_cases.usuario.usuario_useCases.Eliminar import Eliminar
 
 from app.adapters.inbound.api.dependencias.sesion import requerir_sesion, requerir_administrador
 
@@ -73,6 +72,8 @@ def crear(request: UsuarioRequest, db=Depends(get_db), identidad=Depends(requeri
 def actualizar(registro: int, request: UsuarioRequestUpdate, db=Depends(get_db)):
     if "password_hash" in request.model_fields_set:
         raise HTTPException(400, "Usa el cambio de contraseña con la contraseña actual o la recuperación por correo.")
+    if "estado" in request.model_fields_set:
+        raise HTTPException(400, "Usa las acciones de suspensión, baja o anulación para cambiar el estado del usuario.")
     try:
         return respuesta_usuario(Actualizar(PostgresRepository(db)).ejecutar(registro, request.model_dump(exclude_unset=True)))
     except LookupError as error:
@@ -83,14 +84,6 @@ def actualizar(registro: int, request: UsuarioRequestUpdate, db=Depends(get_db))
         db.rollback()
         raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
 
-@router.delete("/{registro}", dependencies=[Depends(requerir_administrador)])
+@router.delete("/{registro}", status_code=409, deprecated=True, dependencies=[Depends(requerir_administrador)])
 def eliminar(registro: int, db=Depends(get_db)):
-    try:
-        return Eliminar(PostgresRepository(db)).ejecutar(registro)
-    except LookupError as error:
-        raise HTTPException(404, str(error)) from error
-    except ValueError as error:
-        raise HTTPException(400, str(error)) from error
-    except IntegrityError as error:
-        db.rollback()
-        raise HTTPException(409, "Registro duplicado o relacion/restriccion invalida") from error
+    raise HTTPException(409, "La baja requiere un motivo. Usa /administracion/usuarios/{registro}/restriccion.")

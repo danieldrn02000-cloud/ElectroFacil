@@ -10,7 +10,7 @@ class Actualizar:
 
         if not cambios:
             raise ValueError("Envia al menos un cambio")
-        permitidos = ('nombre', 'apellidos', 'correo', 'password_hash', 'rol', 'estado')
+        permitidos = ('nombre', 'apellidos', 'correo', 'password_hash', 'rol')
         if any(campo not in permitidos for campo in cambios):
             raise ValueError("Campo no modificable")
         if any(valor is None and campo not in [] for campo, valor in cambios.items()):

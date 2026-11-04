@@ -9,12 +9,18 @@ from app.infrastructure.database.models.usuario.registro_pendiente_model import 
 from app.infrastructure.database.models.usuario.usuario import UsuarioModel
 from app.infrastructure.database.models.usuario.sesiones_usuarios_model import SesionUsuarioModel
 from app.infrastructure.database.models.miscelaneos.notificaciones_model import NotificacionModel
+from app.domain.policies.estado_usuario import fecha_actual_mexico, suspension_vencida
+from app.adapters.outbound.repositories.usuario.postgres_usuario_repository import PostgresRepository as UsuariosRepository
 
 
 # Transacciones de cuenta: comprobar autoridad, consumir prueba y modificar datos juntos.
 class PostgresCuentaRepository(PostgresRegistroRepository, CuentaRepository):
     def usuario(self, registro):
         usuario = self.db.get(UsuarioModel, registro)
+        # Una cuenta cuya suspensión venció también puede recuperar una contraseña olvidada.
+        if usuario and suspension_vencida(usuario, fecha_actual_mexico()):
+            UsuariosRepository(self.db).habilitar_suspension_vencida(registro, fecha_actual_mexico())
+            usuario = self.db.get(UsuarioModel, registro)
         return {c.name: getattr(usuario, c.name) for c in UsuarioModel.__table__.columns} if usuario else None
 
     def _pendiente(self, token_hash):

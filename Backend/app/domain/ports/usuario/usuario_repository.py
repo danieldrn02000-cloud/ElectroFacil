@@ -21,3 +21,7 @@ class UsuarioRepository(ABC):
     @abstractmethod
     def eliminar(self, id: int) -> None:
        pass
+
+    @abstractmethod
+    def habilitar_suspension_vencida(self, registro: int, hoy) -> Usuario | None:
+       pass

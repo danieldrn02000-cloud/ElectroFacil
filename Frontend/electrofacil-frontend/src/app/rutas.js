@@ -1,6 +1,7 @@
 // Nombres de páginas y rutas públicas, independientes del estado de autenticación.
 const PAGINAS = [
   "CodigoRegistro", "CambiarContrasena", "ReestablecerContrasena", "DetalleNotificacion",
+  "MotivoSuspensionBaja",
   "AnadirSugerencia", "AgradecimientoSugerencia", "Sugerencias",
   "Bienvenida", "Acceso", "IniciarSesion", "Registro", "Principal", "Productos",
   "Categoria", "Producto", "Carrito", "MisPedidos", "DetallePedido", "PedidoRealizado",
@@ -15,9 +16,11 @@ const PUBLICAS = new Set(["CodigoRegistro", "ReestablecerContrasena", "Bienvenid
 const CON_ID = new Set([
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso",
   "AnadirCategoria", "AnadirProducto", "FinalizarPedido", "DetalleUsuario", "DetalleNotificacion",
+  "MotivoSuspensionBaja",
 ]); //permiten un identificador
 const CON_SELECCION = new Set([
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso", "FinalizarPedido", "DetalleUsuario", "DetalleNotificacion",
+  "MotivoSuspensionBaja",
 ]); //necesitan un objeto seleccionado para funcionar
 
 export const esPaginaPublica = (pagina) => PUBLICAS.has(pagina);
@@ -52,6 +55,7 @@ export function leerRuta(inicial = "Bienvenida") {
     return {
       pagina,
       idSeleccion,
+      accionUsuario: new URLSearchParams(window.location.search).get("accion") === "baja" ? "baja" : "suspender",
       flujo: ["alta", "recuperacion"].includes(new URLSearchParams(window.location.search).get("flujo"))
         ? new URLSearchParams(window.location.search).get("flujo") : "registro",
       busqueda: new URLSearchParams(window.location.search).get("buscar") ?? "",
@@ -75,6 +79,7 @@ export function crearDireccion(destino, dato = null, busqueda = "") {
   const parametros = new URLSearchParams();
   if (busqueda) parametros.set("buscar", busqueda);
   if (pagina === "CodigoRegistro" && ["alta", "recuperacion"].includes(dato?.flujo)) parametros.set("flujo", dato.flujo);
+  if (pagina === "MotivoSuspensionBaja" && ["suspender", "baja"].includes(dato?.accion)) parametros.set("accion", dato.accion);
   const consulta = parametros.size ? `?${parametros}` : "";
   return { pagina, url: `/${pagina}${id}${consulta}` };
 }
@@ -92,6 +97,7 @@ export function resolverSeleccion({ pagina, idSeleccion }, datos = {}) {
     FinalizarPedido: datos.pedidos,
     DetalleReembolso: datos.reembolsos,
     DetalleUsuario: datos.usuarios,
+    MotivoSuspensionBaja: datos.usuarios,
     DetalleNotificacion: datos.notificaciones,
   };
   return (

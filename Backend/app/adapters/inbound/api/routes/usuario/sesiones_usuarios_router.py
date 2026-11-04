@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Query
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response
 from app.infrastructure.database.database import SessionLocal
 from app.application.dto.schemas.usuario.sesiones_usuarios_request import SesionUsuarioRequest as Request
 from app.adapters.outbound.repositories.usuario.postgres_sesiones_usuarios_repository import PostgresRepository
@@ -7,8 +7,11 @@ from app.application.use_cases.usuario.sesiones_usuario_UC.ObtenerPorId import O
 from app.application.use_cases.usuario.sesiones_usuario_UC.ObtenerTodos import ObtenerTodos
 from app.application.dto.outputs.sesion.mi_sesion_response import MiSesionResponse
 from app.application.dto.outputs.sesion.resultado_mi_sesion import ResultadoMiSesion
-from app.adapters.inbound.api.dependencias.sesion import requerir_sesion
+from app.adapters.inbound.api.dependencias.sesion import requerir_sesion, requerir_administrador
+from app.adapters.inbound.api.routes.usuario.administracion_usuarios_router import caso_moderacion
+from app.adapters.inbound.api.routes.usuario.registro_router import ejecutar
 from app.application.use_cases.usuario.sesiones_usuario_UC.CerrarMiSesion import CerrarMiSesion
+from app.application.use_cases.usuario.sesiones_usuario_UC.AutenticarSesion import AutenticarSesion, SesionNoValida
 
 router = APIRouter(prefix="/sesiones_usuarios", tags=["sesiones_usuarios"])
 
@@ -36,6 +39,17 @@ def obtener_mi_sesion(perfil: ResultadoMiSesion = Depends(requerir_sesion)):
     return perfil
 
 
+# Comprobación en segundo plano: no inventar actividad por mantener una pestaña abierta.
+@router.get("/vigencia")
+def comprobar_vigencia(response: Response, sesion: str | None = Cookie(default=None), db=Depends(get_db)):
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        AutenticarSesion(UsuarioPostgresRepository(db), PostgresRepository(db)).ejecutar(sesion, actualizar_actividad=False)
+    except SesionNoValida as error:
+        raise HTTPException(401, str(error), headers={"Cache-Control": "no-store"}) from error
+    return {"vigente": True}
+
+
 @router.get("/{id}", dependencies=[Depends(requerir_sesion)])
 def obtener(id: int, db=Depends(get_db)):
     return respuesta(ObtenerPorId(PostgresRepository(db)).ejecutar(id))
@@ -56,7 +70,7 @@ def actualizaractividad(id: int, db=Depends(get_db)):
 
 from app.application.use_cases.usuario.sesiones_usuario_UC.Revocar import Revocar
 
-@router.delete("/{id}", dependencies=[Depends(requerir_sesion)])
+@router.delete("/{id}", dependencies=[Depends(requerir_administrador)])
 def revocar(id: int, db=Depends(get_db)):
     try:
         return respuesta(Revocar(PostgresRepository(db)).ejecutar(id))
@@ -69,14 +83,12 @@ from app.application.use_cases.usuario.sesiones_usuario_UC.ObtenerPorUsuario imp
 def obtenerporusuario(usuario_registro: int, limite: int = Query(100, ge=1, le=500), desplazamiento: int = Query(0, ge=0), db=Depends(get_db)):
     return [respuesta(e) for e in ObtenerPorUsuario(PostgresRepository(db)).ejecutar(usuario_registro, limite, desplazamiento)]
 
-from app.application.use_cases.usuario.sesiones_usuario_UC.RevocarTodasDelUsuario import RevocarTodasDelUsuario
-
-@router.delete("/usuario/{usuario_registro}/sesiones", dependencies=[Depends(requerir_sesion)])
-def revocar_todas(usuario_registro: int, db=Depends(get_db)):
-    return {"revocadas": RevocarTodasDelUsuario(PostgresRepository(db)).ejecutar(usuario_registro)}
+@router.delete("/usuario/{usuario_registro}/sesiones")
+def revocar_todas(usuario_registro: int, actor=Depends(requerir_administrador), caso=Depends(caso_moderacion)):
+    resultado = ejecutar(lambda: caso.ejecutar(usuario_registro, "cerrar_sesiones", actor))
+    return {"revocadas": resultado["sesiones_revocadas"]}
 
 #inicio de sesion:
-from fastapi import Response
 from datetime import timezone
 
 # Cerrar la sesión real evita que se restaure de nuevo al recargar el navegador.

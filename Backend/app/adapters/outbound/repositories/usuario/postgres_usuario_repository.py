@@ -1,6 +1,7 @@
 from app.domain.entities.usuario.usuario import Usuario as Entidad
 from app.domain.ports.usuario.usuario_repository import UsuarioRepository as Repositorio
 from app.infrastructure.database.models.usuario.usuario import UsuarioModel as Modelo
+from app.domain.policies.estado_usuario import suspension_vencida
 
 def conversionModeloEntidad(modelo: Modelo) -> Entidad:
     entidad = Entidad(
@@ -12,6 +13,7 @@ def conversionModeloEntidad(modelo: Modelo) -> Entidad:
         rol=modelo.rol,
         estado=modelo.estado,
         creado_en=modelo.creado_en,
+        suspendido_hasta=modelo.suspendido_hasta,
     )
     return entidad
 
@@ -25,6 +27,7 @@ def conversionClaseModelo(clase: Entidad) -> Modelo:
         "rol": clase.rol,
         "estado": clase.estado,
         "creado_en": clase.creado_en,
+        "suspendido_hasta": clase.suspendido_hasta,
     }
     return Modelo(**{campo: valor for campo, valor in valores.items() if valor is not None})
 
@@ -58,7 +61,7 @@ class PostgresRepository(Repositorio):
         return [conversionModeloEntidad(m) for m in consulta.order_by(Modelo.registro).offset(desplazamiento).limit(limite).all()]
 
     def actualizar(self, entidad: Entidad, registro: int) -> Entidad:
-        modelo = self.db.get(Modelo, registro)
+        modelo = self.db.query(Modelo).filter_by(registro=registro).populate_existing().with_for_update().one_or_none()
         if modelo is None:
             raise LookupError("Registro no encontrado")
         try:
@@ -67,7 +70,7 @@ class PostgresRepository(Repositorio):
             modelo.password_hash = entidad.password_hash
             modelo.correo = entidad.correo
             modelo.rol = entidad.rol
-            modelo.estado = entidad.estado
+            # Los estados y fechas se modifican únicamente mediante la moderación transaccional.
             self.db.commit()
             self.db.refresh(modelo)
         except Exception:
@@ -82,6 +85,18 @@ class PostgresRepository(Repositorio):
         try:
             modelo.estado = "baja"
             self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+
+    # La comprobación se repite bajo bloqueo para no anular una sanción concurrente más reciente.
+    def habilitar_suspension_vencida(self, registro, hoy):
+        try:
+            modelo = self.db.query(Modelo).filter_by(registro=registro).populate_existing().with_for_update().one_or_none()
+            if modelo and suspension_vencida(modelo, hoy):
+                modelo.estado, modelo.suspendido_hasta = "activo", None
+            self.db.commit()
+            return conversionModeloEntidad(modelo) if modelo else None
         except Exception:
             self.db.rollback()
             raise

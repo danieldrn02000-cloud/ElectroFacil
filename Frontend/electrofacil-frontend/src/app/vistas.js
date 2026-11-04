@@ -48,6 +48,7 @@ import CodigoRegistro from "../pages/inicio/CodigoRegistro.jsx";
 import CambiarContraseña from "../pages/cliente/CambiarContraseña.jsx";
 import ReestablecerContraseña from "../pages/inicio/ReestablecerContraseña.jsx";
 import DetalleNotificacion from "../pages/trabajador/detalleNotificacion.jsx";
+import MotivoSuspensionBaja from "../pages/administrador/motivoSuspensionBaja.jsx";
 
 //Objetos de vistas:
 export const vistasCliente = {
@@ -95,6 +96,7 @@ export const vistasTrabajador = {
 };
 
 export const vistasAdministrador = {
+  MotivoSuspensionBaja,
   Sugerencias: aSugerencias,
   Panel: aPanel,
   Usuarios: aUsuarios,

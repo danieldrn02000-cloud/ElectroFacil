@@ -77,6 +77,7 @@ export default function App({ onAccion }) {
   const Vista = (requiereObjeto && !seleccion ? null : vistas[pagina]) ?? PaginaNoDisponible;
   const props = { rol, navegar, volver, invalidarSesion, accion, seleccion, productos, ...estadoCategorias,
     flujo: ruta.flujo,
+    accionUsuario: ruta.accionUsuario,
     pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items, pagos, eventosPago, notificaciones, sesiones,
     cambiarCantidad, quitar, confirmar: confirmarPedido,
   };

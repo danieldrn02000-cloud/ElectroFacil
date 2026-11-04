@@ -14,6 +14,7 @@ from app.application.use_cases.usuario.usuario_useCases.ObtenerPorRegistro impor
 )
 from app.domain.entities.usuario.sesiones_usuarios import SesionUsuario
 from app.application.dto.outputs.sesion.resultado_inicio_sesion import (ResultadoInicioSesion)
+from app.domain.policies.estado_usuario import fecha_actual_mexico, suspension_vencida, AccesoUsuarioDenegado
 
 class CredencialesInvalidas(Exception):
     pass
@@ -26,6 +27,7 @@ class IniciarSesion:
         sesiones: SesionUsuarioRepository,
     ):
         self.obtener_usuario = ObtenerPorRegistro(usuarios)
+        self.usuarios = usuarios
         self.sesiones = sesiones
         self.password_hash = PasswordHash.recommended()
 
@@ -64,10 +66,16 @@ class IniciarSesion:
         except UnknownHashError:
             coincide = False
 
-        if usuario is None or not coincide or usuario.estado != "activo":
+        if usuario is None or not coincide:
             raise CredencialesInvalidas(
                 "Registro o contraseña incorrectos"
             )
+
+        ahora = datetime.now(timezone.utc)
+        if suspension_vencida(usuario, fecha_actual_mexico(ahora)):
+            usuario = self.usuarios.habilitar_suspension_vencida(usuario.registro, fecha_actual_mexico(ahora))
+        if usuario is None or usuario.estado != "activo":
+            raise CredencialesInvalidas("Inicio de sesión denegado")
 
         # El rol consultado al repositorio determina la duración, nunca el navegador.
         tipo_por_rol = {"cliente": "cliente", "trabajador": "personal", "administrador": "personal"}
@@ -78,7 +86,6 @@ class IniciarSesion:
             raise ValueError("Tipo de sesión no permitido para el usuario")
         tipo_sesion = tipo_real
 
-        ahora = datetime.now(timezone.utc)
         expira_en = ahora + duraciones[tipo_sesion]
 
         token = token_urlsafe(32)
@@ -93,7 +100,10 @@ class IniciarSesion:
             revocado_en=None,
         )
 
-        sesion_guardada = self.sesiones.crear(entidad)
+        try:
+            sesion_guardada = self.sesiones.crear(entidad)
+        except AccesoUsuarioDenegado as error:
+            raise CredencialesInvalidas("Inicio de sesión denegado") from error
 
         if sesion_guardada.id is None:
             raise RuntimeError("La sesion guardada no tiene identificador")
