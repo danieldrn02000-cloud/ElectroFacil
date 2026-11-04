@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { obtenerMiSesion } from "../services/sesiones.js";
 import { confirmarSesion, observarSesionPerdida, obtenerVersionSesion } from "../services/eventosSesion.js";
 import { esPaginaPublica } from "../app/rutas.js";
-import { useVigenciaSesion } from "./useVigenciaSesion.js";
 
 //aqui se coordina quien está autenticado y cooridna las redirecciones de acceso
 export function useSesionAutenticada(ruta, navegar) {
@@ -10,7 +9,6 @@ export function useSesionAutenticada(ruta, navegar) {
   const [sesion, setSesion] = useState(null);  //datos publicos de la sesión y del usuario autenticado
   const [usuario, setUsuario] = useState(null); //perfil recuperado
   const [restaurada, setRestaurada] = useState(false);
-  useVigenciaSesion(sesion);
   const invalidarSesion = useCallback(() => {
     setSesion(null);
     setUsuario(null);

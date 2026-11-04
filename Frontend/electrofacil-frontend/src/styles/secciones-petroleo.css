@@ -27,8 +27,8 @@
 
 /* Paneles: zona blanca para el SVG exportado y zona petróleo para el texto. */
 .panel-cuadricula button { background: #fff; padding: 0; gap: 0; overflow: hidden; align-items: stretch; }
-.panel-cuadricula .panel-icono-marco { display: grid; place-items: center; flex: 0 0 64px; padding: 12px; background: #fff; color: #000; border-right: var(--borde) solid var(--petroleo); }
-.panel-cuadricula .panel-etiqueta { display: flex; align-items: center; flex: 1; padding: 18px; background: var(--petroleo); color: #fff; min-width: 0; overflow-wrap: anywhere; }
+.panel-cuadricula .panel-icono-marco { display: grid;place-items: center; flex: 0 0 64px; padding: 12px; background: #fff; color: #000; border-right: var(--borde) solid var(--petroleo); }
+.panel-cuadricula .panel-etiqueta { display: flex; align-items: center;flex: 1; padding: 18px; background: var(--petroleo); color: #fff; min-width: 0; overflow-wrap: anywhere; }
 .panel-icono-marco .icono-vacio { background: #fff; }
 
 /* Categorías: sustituir todos los colores alternados por una única tarjeta petróleo. */

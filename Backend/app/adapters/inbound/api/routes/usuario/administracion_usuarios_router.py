@@ -10,24 +10,24 @@ from app.application.dto.schemas.usuario.restriccion_usuario_request import Rest
 # Adaptación HTTP de las acciones administrativas: destinatario y autor se resuelven en el servidor.
 router = APIRouter(prefix="/administracion/usuarios", tags=["moderación de usuarios"])
 
-
+#se importa el caso de uso
 def caso_moderacion(db=Depends(get_db_sesion)):
     return ModerarUsuario(PostgresModeracionRepository(db), CorreoResend())
 
-
+#Se restringe el inicio de sesión al usuario seleccionado
 @router.post("/{registro}/restriccion")
 def restringir(registro: int, request: RestriccionUsuarioRequest, response: Response,
                actor=Depends(requerir_administrador), caso=Depends(caso_moderacion)):
     response.headers["Cache-Control"] = "no-store"
     return ejecutar(lambda: caso.ejecutar(registro, request.accion, actor, request.motivo, request.dias))
 
-
+#permite anular bajas/suspensiones
 @router.post("/{registro}/reactivar")
 def reactivar(registro: int, response: Response, actor=Depends(requerir_administrador), caso=Depends(caso_moderacion)):
     response.headers["Cache-Control"] = "no-store"
     return ejecutar(lambda: caso.ejecutar(registro, "reactivar", actor))
 
-
+#permite cerrar todas las sesiones activas de un usuario
 @router.post("/{registro}/cerrar-sesiones")
 def cerrar_sesiones(registro: int, response: Response, actor=Depends(requerir_administrador), caso=Depends(caso_moderacion)):
     response.headers["Cache-Control"] = "no-store"
