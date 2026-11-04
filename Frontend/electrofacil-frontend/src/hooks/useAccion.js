@@ -91,29 +91,35 @@ export function useAccion({
         await solicitarAltaUsuario(datos);
         navegar("CodigoRegistro", { flujo: "alta" });
         break;
+
       case "recuperar-contrasena":
         await solicitarRecuperacion(datos.registro);
         navegar("CodigoRegistro", { flujo: "recuperacion" });
         break;
+
       case "cambiar-contrasena":
         navegar("CambiarContrasena");
         break;
+        
       case "guardar-contrasena": {
         const resultado = await cambiarPassword(datos);
         navegar("MiSesion", null, true);
         aviso(resultado.mensaje);
         return resultado;
       }
+
       case "restablecer-contrasena": {
         const resultado = await restablecerPassword(datos.nueva);
         finalizarAutenticacion(resultado, resultado, "Principal");
         aviso("Contraseña restablecida. Sesión iniciada.");
         return resultado;
       }
+
       case "cancelar-recuperacion":
         await cancelarRecuperacion();
         navegar("IniciarSesion", null, true);
         break;
+
       case "reintentar-notificacion": {
         const resultado = await reintentarNotificacion(datos.id);
         actualizarCatalogo();

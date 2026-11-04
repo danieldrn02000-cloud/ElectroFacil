@@ -33,16 +33,20 @@ class GestionarCuenta:
     def solicitar_alta(self, datos, actor):
         if actor.rol != "administrador":
             raise PermissionError("Solo el administrador puede añadir usuarios.")
+        
         datos = dict(datos)
         for campo in ["nombre", "apellidos"]:
             datos[campo] = unicodedata.normalize("NFC", datos[campo].strip())
             if not datos[campo] or not all(c.isalpha() or c == " " for c in datos[campo]):
                 raise ValueError("Nombre y apellidos deben contener letras y espacios.")
+
+        #strip y lower para evitar problemas de mayúsculas y espacios en el correo
         datos["correo"] = datos["correo"].strip().lower()
+
         if datos["rol"] not in {"cliente", "trabajador", "administrador"}:
             raise ValueError("Selecciona un rol válido.")
-        if datos["registro"] <= 0 or not re.fullmatch(r"[^@\s]+@ceti\.mx", datos["correo"]):
-            raise ValueError("Introduce un registro válido y un correo institucional @ceti.mx.")
+        
+        
         if datos["rol"] == "cliente":
             validar_registro_cliente(datos["registro"], datos["nombre"], datos["apellidos"], datos["correo"])
         validar_contrasena(datos["password_hash"])
@@ -60,7 +64,7 @@ class GestionarCuenta:
         # La entidad sirve para vincular HMAC a propósito, autor, objetivo y destinatario.
         ahora = datetime.now(timezone.utc)
         pendiente = RegistroPendiente("", datos["registro"], destinatario, datos, "", "", ahora, ahora, ahora,
-                                     proposito=proposito, actor_registro=actor_registro)
+                                    proposito=proposito, actor_registro=actor_registro)
         token = secrets.token_urlsafe(32)
         return self._enviar(pendiente, token), token
 
@@ -71,8 +75,7 @@ class GestionarCuenta:
             anterior, pendiente.proposito, pendiente.actor_registro, pendiente.correo,
         )
         enviado = self._correo(valor, codigo, clave, notificacion)
-        return {**self._publico(valor), "enviado": enviado,
-                "mensaje": self._mensaje(valor, enviado)}
+        return {**self._publico(valor), "enviado": enviado, "mensaje": self._mensaje(valor, enviado)}
 
     def _correo(self, pendiente, codigo, clave, notificacion):
         if not notificacion:
@@ -82,6 +85,7 @@ class GestionarCuenta:
             self.correo.enviar_codigo(pendiente.correo, codigo, clave, pendiente.proposito)
         except Exception:
             enviado = False
+
         self.repo.resultado_correo(notificacion, enviado, datetime.now(timezone.utc))
         return enviado
 

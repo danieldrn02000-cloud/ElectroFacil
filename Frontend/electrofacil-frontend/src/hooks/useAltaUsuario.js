@@ -6,16 +6,19 @@ export function useAltaUsuario(accion) {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const enCurso = useRef(false);
+  
   async function enviar(evento) {
     evento.preventDefault();
     if (enCurso.current) return;
     const datos = Object.fromEntries(new FormData(evento.currentTarget));
     const fallo = validarContrasena(datos.password);
+
     if (fallo) { setError(fallo); return; }
     if (datos.password !== datos.confirmacion) { setError("Las contraseñas no coinciden."); return; }
     if (!/^[0-9]+$/.test(datos.registro) || Number(datos.registro) > 2147483647 || Number(datos.registro) <= 0) {
       setError("Introduce un registro válido, formado únicamente por números."); return;
     }
+
     enCurso.current = true; setEnviando(true); setError("");
     try {
       await accion("guardar-usuario", {

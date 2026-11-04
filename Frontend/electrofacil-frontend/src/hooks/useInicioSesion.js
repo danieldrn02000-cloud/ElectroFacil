@@ -48,9 +48,11 @@ export function useInicioSesion(accion) {
   async function recuperar(evento) {
     if (enCurso.current) return;
     const registro = String(new FormData(evento.currentTarget.form).get("registro") ?? "").trim();
+
     if (!/^[0-9]+$/.test(registro) || Number(registro) <= 0 || Number(registro) > 2147483647) {
       setError("Escribe tu registro para enviar el código al correo asociado a tu cuenta."); return;
     }
+    
     enCurso.current = true; setEnviando(true); setRecuperando(true); setError("");
     try { await accion("recuperar-contrasena", { registro: Number(registro) }); }
     catch (fallo) { setError(fallo.message || "No se pudo solicitar el código de recuperación."); }

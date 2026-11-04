@@ -28,16 +28,22 @@ class RegistroPendiente:
     def renovar(self, ahora):
         if self.consumido_en:
             raise ValueError("Este registro ya fue confirmado. Inicia sesión.")
+        
         if self.bloqueado_hasta and ahora < self.bloqueado_hasta:
             raise LimiteRegistro("Demasiados intentos. Espera diez minutos antes de solicitar otro código.")
+        
         if self.envios and ahora < self.ultimo_envio_en + timedelta(seconds=60):
             raise LimiteRegistro("Espera un minuto entre envíos de código.")
+        
         if ahora >= self.ventana_en + timedelta(hours=1):
             self.ventana_en, self.envios = ahora, 0
-        if self.envios >= 5:
-            raise LimiteRegistro("Se alcanzó el límite de cinco envíos por hora. Inténtalo más tarde.")
+
+        if self.envios >= 10:
+            raise LimiteRegistro("Se alcanzó el límite de diez envíos por hora. Inténtalo más tarde.")
+        
         if ahora >= self.expira_en:
             self.intentos = 0
+
         self.envios += 1
         self.ultimo_envio_en = ahora
         self.expira_en = ahora + timedelta(minutes=10)
@@ -52,7 +58,7 @@ class RegistroPendiente:
         
         if not compare_digest(self.codigo_hash, hash_recibido):
             self.intentos += 1
-            if self.intentos >= 5:
+            if self.intentos >= 10:
                 self.bloqueado_hasta = ahora + timedelta(minutes=10)
                 raise LimiteRegistro("Demasiados intentos. Espera diez minutos.")
             raise ValueError("Código inválido.")

@@ -57,6 +57,7 @@ def solicitar(request: SolicitudRegistro, response: Response, caso=Depends(caso_
     datos = request.model_dump()
     datos["password_hash"] = request.password_hash.get_secret_value()
     resultado, token = ejecutar(lambda: caso.solicitar(datos))
+    
     # Cookie HttpOnly compatible con /registro y el proxy /api de Vite.
     response.set_cookie(
         "registro_pendiente", token, httponly=True, secure=segura(),

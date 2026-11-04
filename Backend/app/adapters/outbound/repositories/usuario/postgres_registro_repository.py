@@ -15,7 +15,7 @@ from app.infrastructure.database.models.miscelaneos.notificaciones_model import 
 def entidad(modelo):
     return RegistroPendiente(**{f.name: getattr(modelo, f.name) for f in fields(RegistroPendiente)})
 
-
+#aplicar los cambios de la entidad al modelo para persistir en la base de datos
 def aplicar(modelo, valor):
     for campo in fields(RegistroPendiente):
         setattr(modelo, campo.name, getattr(valor, campo.name))
@@ -45,10 +45,13 @@ class PostgresRegistroRepository(RegistroRepository):
                 consulta = consulta.filter_by(token_hash=token_anterior)
             else:
                 consulta = consulta.filter_by(registro=datos["registro"])
+                #la linea de abajo sirve para que no se pueda crear un nuevo registro si ya hay uno pendiente de confirmación
             modelo = consulta.populate_existing().with_for_update().one_or_none()
 
             if token_anterior and modelo is None:
                 raise ValueError("El registro pendiente no existe.")
+            
+            #valor es la entidad que representa el registro pendiente, si no existe se crea uno nuevo
             valor = entidad(modelo) if modelo else RegistroPendiente(
                 str(uuid4()), datos["registro"], datos["correo"], datos, token_hash,
                 codigo_hash, ahora, ahora, ahora,
@@ -70,11 +73,13 @@ class PostgresRegistroRepository(RegistroRepository):
 
             aplicar(modelo, valor)
             clave = f"registro-email:{valor.id}:{uuid4()}"
+
             # Un registro desconocido sigue la misma respuesta pública, sin destinatario ficticio.
             if not valor.correo:
-                self.db.flush()
+                self.db.flush() #flush sirve para que se genere el id del modelo antes de hacer commit
                 self.db.commit()
                 return valor, None, clave
+            
             notificacion = NotificacionModel(
                 usuario_registro=actor_registro if proposito == "alta_usuario" else datos["registro"] if proposito == "recuperar_password" else None,
                 tipo={"registro": "verificacion_registro", "alta_usuario": "alta_usuario", "recuperar_password": "recuperacion_password"}[proposito], destinatario=valor.correo,

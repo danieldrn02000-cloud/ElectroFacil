@@ -27,6 +27,7 @@ class PostgresCuentaRepository(PostgresRegistroRepository, CuentaRepository):
         valor = entidad(modelo)
         if valor.verificado_en:
             raise ValueError("Este código ya fue validado. Continúa con la nueva contraseña.")
+        
         try:
             valor.verificar(codigo_hash, ahora)
         except ValueError:
@@ -44,11 +45,14 @@ class PostgresCuentaRepository(PostgresRegistroRepository, CuentaRepository):
     def confirmar_alta(self, token_hash, codigo_hash, ahora, actor):
         try:
             modelo = self._pendiente(token_hash)
+
             if modelo.proposito != "alta_usuario":
                 raise ValueError("Este código no corresponde a un alta administrativa.")
+            
             self._actor(modelo, actor)
             valor = self._verificar(modelo, codigo_hash, ahora)
             usuario = UsuarioModel(**valor.datos, estado="activo")
+
             self.db.add(usuario)
             self.db.flush()
             # Se conserva la sesión del administrador; nunca se entra como el nuevo usuario.
@@ -62,8 +66,10 @@ class PostgresCuentaRepository(PostgresRegistroRepository, CuentaRepository):
     def verificar_recuperacion(self, token_hash, codigo_hash, recuperacion_hash, ahora):
         try:
             modelo = self._pendiente(token_hash)
+
             if modelo.proposito != "recuperar_password":
                 raise ValueError("Este código no corresponde a una recuperación.")
+            
             self._verificar(modelo, codigo_hash, ahora)
             usuario = self.db.get(UsuarioModel, modelo.registro)
             self._comprobar_password_ref(modelo, usuario)
@@ -84,8 +90,10 @@ class PostgresCuentaRepository(PostgresRegistroRepository, CuentaRepository):
 
     def obtener_recuperacion(self, recuperacion_hash, ahora):
         pendiente = self.db.query(Modelo).filter_by(recuperacion_hash=recuperacion_hash).one_or_none()
+        
         if not pendiente or not pendiente.verificado_en or pendiente.consumido_en or ahora >= pendiente.recuperacion_expira_en:
             raise ValueError("La autorización de recuperación venció o ya fue utilizada. Solicita otro código.")
+        
         self._comprobar_password_ref(pendiente, self.db.get(UsuarioModel, pendiente.registro))
         return entidad(pendiente)
 
@@ -95,27 +103,34 @@ class PostgresCuentaRepository(PostgresRegistroRepository, CuentaRepository):
             pendiente = self.obtener_recuperacion(recuperacion_hash, ahora)
             usuario = self.db.query(UsuarioModel).filter_by(registro=pendiente.registro).populate_existing().with_for_update().one()
             modelo = self.db.query(Modelo).filter_by(recuperacion_hash=recuperacion_hash).populate_existing().with_for_update().one_or_none()
+            
             if not modelo or modelo.consumido_en or ahora >= modelo.recuperacion_expira_en:
                 raise ValueError("La autorización de recuperación ya no está disponible.")
+            
             self._comprobar_password_ref(modelo, usuario)
-            usuario.password_hash = password_hash
+            usuario.password_hash = password_hash #se asigna la nueva contraseña
+            
             self.db.query(SesionUsuarioModel).filter_by(usuario_registro=usuario.registro, revocado_en=None).update({"revocado_en": ahora})
             tipo = "cliente" if usuario.rol == "cliente" else "personal"
             expira = ahora + (timedelta(days=30) if tipo == "cliente" else timedelta(hours=8))
+
+            #se crea nueva sesión para el usuario con la nueva contraseña
             self.db.add(SesionUsuarioModel(
                 usuario_registro=usuario.registro, token_hash=token_sesion_hash, tipo_sesion=tipo,
                 creado_en=ahora, ultima_actividad_en=ahora, expira_en=expira,
             ))
             self._invalidar_recuperaciones(usuario.registro, ahora)
             self.db.flush()
+            
             resultado = {"usuario_registro": usuario.registro, "rol": usuario.rol, "nombre": usuario.nombre,
-                         "apellidos": usuario.apellidos, "correo": usuario.correo, "tipo_sesion": tipo, "expira_en": expira}
+                        "apellidos": usuario.apellidos, "correo": usuario.correo, "tipo_sesion": tipo, "expira_en": expira}
             self.db.commit()
             return resultado
         except Exception:
             self.db.rollback()
             raise
 
+        #actualiza la tabla de registros pendientes para que no se pueda usar el mismo código de recuperación nuevamente
     def _invalidar_recuperaciones(self, registro, ahora):
         self.db.query(Modelo).filter_by(registro=registro, proposito="recuperar_password").update({
             "consumido_en": ahora, "datos": {}, "codigo_hash": "", "recuperacion_hash": None,
