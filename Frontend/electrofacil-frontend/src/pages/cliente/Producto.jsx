@@ -19,11 +19,11 @@ export default function Producto({
                 <div>
                     {/*informacion detallada del producto */}
                     <div className="recuadro producto-info">
-                        <p>Precio: ${p.precio}</p>
-                        {valor && valor !== "—" && <p>Valor: {valor}</p>}
-                        <p>Descripción: {p.descripcion}</p>
-                        <p>Stock disponible: {p.stock}</p>
-                        <p>Estado del producto: {p.estado}</p>
+                        <p><strong>Precio:</strong> ${p.precio}</p>
+                        {valor && valor !== "—" && <p><strong>Valor:</strong> {valor}</p>}
+                        <p><strong>Descripción:</strong> {p.descripcion}</p>
+                        <p><strong>Stock disponible:</strong> {p.stock}</p>
+                        <p><strong>Estado del producto:</strong> {p.estado}</p>
                         {/* El documento se abre en otra pestaña solo cuando existe. */}
                         {documento && <Boton type="button" className="producto-documento"
                             onClick={() => window.open(urlArchivo(documento), "_blank", "noopener,noreferrer")}>

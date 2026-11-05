@@ -24,7 +24,7 @@ export default function ImagenProducto({ actual, disabled }) {
       aria-label="Selección y vista previa de imagen"
     >
       <label className="campo">
-        <span>{actual ? "Cambiar imagen" : "Añadir imagen"}</span>
+        <span>{actual ? <strong>Cambiar imagen</strong> : <strong>Añadir imagen</strong>}</span>
         <input
           aria-label="Imagen del producto"
           name="imagen"
@@ -36,7 +36,7 @@ export default function ImagenProducto({ actual, disabled }) {
       </label>
       <small>
         Una imagen por producto. JPEG, PNG o WebP, hasta 5 MB. Si eliges otra,
-        sustituirá la actual; si no eliges ninguna, se conserva.
+        sustituirá la actual
       </small>
       {(vistaPrevia || actual) && (
         <Imagen src={vistaPrevia || actual} texto="Vista previa del producto" />

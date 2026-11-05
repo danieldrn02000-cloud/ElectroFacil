@@ -2,10 +2,14 @@
 :root {
   --petroleo: #223f50;
   --menta: #50ae94;
+  --verde: #50c878;
   --fondo: #f7faf9;
   --suave: #edf2f2;
   --gris: #d4dfdf;
+  --naranja: #efbb59;
+  --blanco: #fff;
   --borde: 2px;
+  --negro: #000;
   color: #000;
   background: var(--fondo);
 }
@@ -34,7 +38,7 @@ button[data-pendiente="true"], button[aria-busy="true"], form[aria-busy="true"] 
 :is(button, input, select, textarea, a):focus-visible { outline: 3px solid var(--petroleo); outline-offset: 3px; }
 .error-formulario { color: #f9f9f9; background: #c94240; }
 .aviso-intentos { color: #000; background: #f8ebcf; }
-.aviso { color: #000; background: #ddf0e9; border: var(--borde) solid var(--petroleo); }
+.aviso { color: #000; background: var(--menta); border: var(--borde) solid var(--negro); font-size:20px ; text-align: center;}
 
 /* Estructura compacta: sin alturas artificiales para repartir contenido. */
 .topbar { height: auto; min-height: 88px; padding: 12px 16px; gap: 16px; background: #fff; }
@@ -104,6 +108,7 @@ h1 { font-size: clamp(40px, 2.8vw, 36px); font-weight: 700; }
 .catalogo-producto .formulario input[type="file"] { padding: 8px; }
 .catalogo-producto .selector-imagen-producto .imagen { border: var(--borde) solid var(--petroleo); border-radius: 4px; }
 .catalogo-producto .ayuda-stock { margin: 0; }
+
 .categoria-form { max-width: 780px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
 .categoria-form h1, .categoria-form .error-formulario { grid-column: 1/-1; }
 .categoria-form .categoria-icono { grid-column: 2; grid-row: 2/5; align-self: start; }

@@ -59,7 +59,7 @@ export default function Carrito({ items = [], carrito, carritoRevision, cambiarC
         </fieldset>
         {!mostrador && <HorarioRecoleccion />}
       </div>
-      <Boton type="submit" className="continuar-carrito" disabled={!mostrador || !items.length || ocupado || confirmando || noDisponibles}>Continuar</Boton>
+      <Boton type="submit" className="continuar-carrito" disabled={!mostrador || !items.length || ocupado || confirmando || noDisponibles}>Finalizar pedido</Boton>
       {!mostrador && <p className="carrito-proximamente">La creación de pedidos para clientes estará disponible próximamente.</p>}
     </form>
     {confirmando && <ConfirmarEntrega total={total} cerrar={() => setConfirmando(false)}

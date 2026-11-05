@@ -9,7 +9,8 @@ export function useSesionAutenticada(ruta, navegar) {
   const [sesion, setSesion] = useState(null);  //datos publicos de la sesión y del usuario autenticado
   const [usuario, setUsuario] = useState(null); //perfil recuperado
   const [restaurada, setRestaurada] = useState(false);
-  useVigenciaSesion(sesion);
+  const rutaComprobada = useRef(null);
+
   const invalidarSesion = useCallback(() => {
     setSesion(null);
     setUsuario(null);
@@ -47,8 +48,10 @@ export function useSesionAutenticada(ruta, navegar) {
   useEffect(() => {
     if (rutaComprobada.current === ruta) return;
     rutaComprobada.current = ruta;
+  
     if (!restaurada || !sesion) return;
     const controlador = new AbortController();
+  
     obtenerMiSesion({ signal: controlador.signal, requiereSesion: true })
       .catch(() => { /* Los 401 los gestiona el cliente HTTP; un fallo de red conserva la identidad. */ });
     return () => controlador.abort();
@@ -57,8 +60,10 @@ export function useSesionAutenticada(ruta, navegar) {
   // La URL permanece disponible mientras se recupera la identidad inicial.
   const publica = esPaginaPublica(ruta.pagina);
   const codigoAdministrativo = ruta.pagina === "CodigoRegistro" && ruta.flujo === "alta" && sesion?.rol === "administrador";
+  
   useEffect(() => {
     if (!restaurada) return;
+  
     if (sesion && publica && !codigoAdministrativo) {
       navegar(sesion.rol === "cliente" ? "Principal" : "Panel", null, true);
     } else if (!sesion && !publica) {

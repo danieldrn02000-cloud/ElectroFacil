@@ -25,12 +25,11 @@ export default function AnadirProducto({
       <div className="encabezado">
         <h1>{p.id ? "Editar" : "Añadir"} producto</h1>
 
-  
       </div>
       <div className="dos-columnas">
         <div className="formulario">
           <Campo
-            titulo="Nombre"
+            titulo={<strong>Nombre del producto</strong>}
             name="nombre"
             defaultValue={p.nombre}
             maxLength={100}
@@ -38,7 +37,7 @@ export default function AnadirProducto({
             disabled={enviando}
           />
           <label className="campo">
-            <span>Categoría</span>
+            <span><strong>Categoría</strong></span>
             <select
               aria-label="Selecciona categoría"
               name="categoria_id"
@@ -57,10 +56,12 @@ export default function AnadirProducto({
               ))}
             </select>
           </label>
-          <Campo titulo="Valor del producto (opcional)" name="valor" defaultValue={p.valor === "—" ? "" : p.valor}
+          <Campo titulo={<strong>Valor del producto (opcional)</strong>} name="valor" defaultValue={p.valor === "—" ? "" : p.valor}
             maxLength={100} placeholder="Ej. 330 Ω, 10 µF o 5 V" disabled={enviando} />
+          
           <ExistenciasProducto producto={p} disabled={enviando} />
         </div>
+        
         <div className="formulario">
           <PrecioProducto precio={p.precio} disabled={enviando} />
           <DocumentoProducto actual={p.doc_tecnico_url} disabled={enviando} />
@@ -69,8 +70,9 @@ export default function AnadirProducto({
             actual={p.imagen_url ?? p.imagen}
             disabled={enviando}
           />
+          
           <label>
-            Descripción del producto
+            <strong>Descripción del producto</strong>
             <textarea
               name="descripcion"
               defaultValue={p.descripcion ?? ""}

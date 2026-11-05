@@ -10,16 +10,21 @@ from app.infrastructure.database import models as m
 class PostgresCarritoActualRepository(CarritoActualRepository):
     def __init__(self, db): self.db = db
 
+    #corrobora usuario activo y, si se requiere, que sea personal. Bloquea el registro del usuario.
     def _usuario(self, actor, personal=False):
         usuario = self.db.query(m.UsuarioModel).filter_by(registro=actor.registro).populate_existing().with_for_update().one_or_none()
         if not usuario or usuario.estado != 'activo':
             raise PermissionError('La cuenta ya no está activa.')
+        
         if personal and usuario.rol not in {'trabajador', 'administrador'}:
             raise PermissionError('Solo el personal puede confirmar una venta en mostrador.')
-        return usuario
+        return usuario #retorna el usuario bloqueado para que la transacción no se cierre antes de tiempo
 
+    # Recupera el carrito activo del usuario
     def _carrito(self, actor, crear=False):
         carrito = self.db.query(m.CarritoModel).filter_by(registro_usuario=actor.registro, estado=True).populate_existing().with_for_update().one_or_none()
+
+        #si no existe carrito, se crea uno nuevo
         if not carrito and crear:
             carrito = m.CarritoModel(registro_usuario=actor.registro, estado=True)
             self.db.add(carrito); self.db.flush()
@@ -29,20 +34,24 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
         if not carrito: return []
         return self.db.query(m.ItemCarritoModel).filter_by(carrito_id=carrito.id, activo=True).populate_existing().order_by(m.ItemCarritoModel.id).all()
 
+    #consulta el producto y la categoría de una lista de ids. Si bloquear=True, bloquea los productos para escritura.
     def _productos(self, ids, bloquear=False):
         consulta = self.db.query(m.ProductoModel, m.CategoriaModel.activa).join(m.CategoriaModel, m.ProductoModel.categoria_id == m.CategoriaModel.id).filter(m.ProductoModel.id.in_(ids)).order_by(m.ProductoModel.id).populate_existing()
+        
         if bloquear: consulta = consulta.with_for_update(of=m.ProductoModel)
         return {p.id: (p, activa) for p, activa in consulta.all()}
 
     def _publico(self, carrito, items, productos):
         filas = []
+        
         for item in items:
             p, activa = productos[item.producto_id]
             filas.append({'id': item.id, 'carrito_id': item.carrito_id, 'producto_id': item.producto_id,
-                          'cantidad': item.cantidad, 'activo': item.activo, 'producto': {
-                              'id': p.id, 'nombre': p.nombre, 'precio': str(p.precio), 'imagen_url': p.imagen_url,
-                              'stock_disponible': p.stock_fisico - p.stock_reservado, 'activo': p.activo,
-                              'categoria_activa': activa, 'categoria_id': p.categoria_id, 'valor': p.valor}})
+                            'cantidad': item.cantidad, 'activo': item.activo, 'producto': {
+                            'id': p.id, 'nombre': p.nombre, 'precio': str(p.precio), 'imagen_url': p.imagen_url,
+                            'stock_disponible': p.stock_fisico - p.stock_reservado, 'activo': p.activo,
+                            'categoria_activa': activa, 'categoria_id': p.categoria_id, 'valor': p.valor}})
+        
         return {'carrito': {'id': carrito.id, 'estado': carrito.estado, 'registro_usuario': carrito.registro_usuario} if carrito else None,
                 'items': filas, 'total': str(total_carrito(filas)), 'revision': revision_carrito(carrito.id if carrito else None, filas)}
 
@@ -50,6 +59,7 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
         items = self._items(carrito)
         return self._publico(carrito, items, self._productos([i.producto_id for i in items]))
 
+    # Recupera el carrito activo del usuario, sus articulos, total y revision. No bloquea nada, solo lee.
     def obtener(self, actor):
         try:
             self._usuario(actor)
@@ -59,16 +69,20 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
         except Exception:
             self.db.rollback(); raise
 
+    #añade un producto activo o incremente la cantidad de un producto activo en el carrito. Bloquea el carrito y el producto.
     def agregar(self, actor, producto_id, cantidad):
         try:
             self._usuario(actor)
             carrito = self._carrito(actor, crear=True)
             producto = self._productos([producto_id], bloquear=True).get(producto_id)
             if not producto: raise LookupError('Producto no encontrado.')
+            
             p, activa = producto
             item = self.db.query(m.ItemCarritoModel).filter_by(carrito_id=carrito.id, producto_id=producto_id).one_or_none()
             nueva = cantidad + (item.cantidad if item and item.activo else 0)
             validar_existencias(SimpleNamespace(**{'activo': p.activo, 'categoria_activa': activa, 'stock_fisico': p.stock_fisico, 'stock_reservado': p.stock_reservado, 'nombre': p.nombre}), nueva)
+
+            #si no item lo crea, si existe lo actualiza. Si estaba inactivo, lo reactiva.
             if not item:
                 item = m.ItemCarritoModel(carrito_id=carrito.id, producto_id=producto_id, cantidad=nueva, activo=True); self.db.add(item)
             else: item.cantidad, item.activo = nueva, True
@@ -81,17 +95,20 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
         if not item: raise LookupError('El artículo no pertenece a tu carrito activo.')
         return item
 
+    #modifica la cantidad de un item del carrito
     def cambiar(self, actor, item_id, delta):
         try:
             self._usuario(actor); carrito = self._carrito(actor); item = self._item_propio(carrito, item_id)
             p, activa = self._productos([item.producto_id], bloquear=True)[item.producto_id]
             nueva = item.cantidad + delta
+            
             validar_existencias(SimpleNamespace(activo=p.activo, categoria_activa=activa, stock_fisico=p.stock_fisico, stock_reservado=p.stock_reservado, nombre=p.nombre), nueva)
             item.cantidad = nueva
             self.db.flush(); resultado = self._vista(carrito); self.db.commit(); return resultado
         except Exception:
             self.db.rollback(); raise
 
+    #Desactiva el articulo, conservando el registro en la base
     def quitar(self, actor, item_id):
         try:
             self._usuario(actor); carrito = self._carrito(actor); item = self._item_propio(carrito, item_id)
@@ -109,38 +126,49 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
         try:
             self._usuario(actor, personal=True)
             carrito = self.db.query(m.CarritoModel).filter_by(id=carrito_id, registro_usuario=actor.registro).populate_existing().with_for_update().one_or_none()
+            
             if not carrito: raise LookupError('Carrito no encontrado.')
             anterior = self.db.query(m.OrdenPedidoModel).filter_by(carrito_id=carrito_id).one_or_none()
+            
             if anterior:
                 if anterior.metodo_pago != metodo: raise ValueError('Este carrito ya se vendió con otro método de pago.')
                 resultado = self._pedido_publico(anterior); self.db.commit(); return resultado
+            
             if not carrito.estado: raise ValueError('El carrito ya está cerrado.')
             items = self._items(carrito)
+            
             if not items: raise ValueError('El carrito está vacío.')
             productos = self._productos([i.producto_id for i in items], bloquear=True)
             vista = self._publico(carrito, items, productos)
+            
             if vista['revision'] != revision: raise ValueError('El carrito o sus precios cambiaron. Revisa el resumen antes de confirmar otra vez.')
             for item in items:
                 p, activa = productos[item.producto_id]
                 validar_existencias(SimpleNamespace(activo=p.activo, categoria_activa=activa, stock_fisico=p.stock_fisico, stock_reservado=p.stock_reservado, nombre=p.nombre), item.cantidad)
+            
             pedido = m.OrdenPedidoModel(registro_usuario=actor.registro, carrito_id=carrito.id, franja_id=None,
                 metodo_pago=metodo, total=total_carrito(vista['items']), estado_pago='finalizado', estado_pedido='finalizado',
                 creado_en=ahora, entregado_en=ahora, listo_en=ahora, clave_idempotencia=f'mostrador:carrito:{carrito.id}')
+            
             self.db.add(pedido); self.db.flush()
             for item in items:
                 p, activa = productos[item.producto_id]
                 self.db.add(m.DetallePedidoModel(orden_pedido_id=pedido.id, producto_id=p.id, cantidad=item.cantidad,
                                                 precio_unitario=p.precio, nombre_producto=p.nombre, activo=True))
+                
                 p.stock_fisico -= item.cantidad
                 p.stock_disponible = p.stock_fisico - p.stock_reservado
                 p.stock_referencia = (Decimal(p.stock_fisico) * p.porcentaje_escasez / 100).quantize(Decimal('0.01'))
+                
                 self.db.add(m.MovimientoInventarioModel(producto_id=p.id, tipo='venta_mostrador', delta_fisico=-item.cantidad,
                     delta_reservado=0, motivo='Venta entregada en mostrador', responsable_registro=actor.registro,
                     pedido_id=pedido.id, clave_operacion=f'venta-mostrador:{pedido.id}:{p.id}', creado_en=ahora))
                 item.activo = False
+            
             self.db.add(m.HistorialPedidoModel(orden_pedido_id=pedido.id, tipo_evento='entregado_mostrador', usuario_id=actor.registro,
-                                               clave_evento=f'mostrador:entregado:{pedido.id}', creado_en=ahora, activo=True))
+                                            clave_evento=f'mostrador:entregado:{pedido.id}', creado_en=ahora, activo=True))
             carrito.estado = False
             self.db.flush(); resultado = self._pedido_publico(pedido); self.db.commit(); return resultado
+        
         except Exception:
             self.db.rollback(); raise

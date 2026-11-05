@@ -9,11 +9,11 @@ from app.application.dto.schemas.catalogo.carrito_actual_request import AgregarC
 # Cada escritura obtiene propietario y rol de la cookie; nunca se aceptan precios o totales.
 router = APIRouter(prefix='/mi-carrito', tags=['carrito y mostrador'])
 
-
+#función que inicializa el caso de uso de carrito actual con la sesión de base de datos
 def caso_carrito(db=Depends(get_db_sesion)):
     return GestionarCarrito(PostgresCarritoActualRepository(db))
 
-
+#acceso y control de errores del caso de uso
 def ejecutar(operacion):
     try: return operacion()
     except PermissionError as error: raise HTTPException(403, str(error)) from error
@@ -33,7 +33,7 @@ def horarios(response: Response, actor=Depends(requerir_sesion), caso=Depends(ca
     response.headers['Cache-Control'] = 'no-store'
     return caso.horarios()
 
-
+#agregar productos al carrito
 @router.post('/items')
 def agregar(request: AgregarCarritoRequest, response: Response, actor=Depends(requerir_sesion), caso=Depends(caso_carrito)):
     response.headers['Cache-Control'] = 'no-store'

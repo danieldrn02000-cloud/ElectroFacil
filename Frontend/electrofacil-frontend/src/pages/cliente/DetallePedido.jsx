@@ -14,17 +14,18 @@ return (
         <div className={`dos-columnas ${personal ? "pedido-resumen-personal" : ""}`}>
             <div>
                 {!personal && <h1>Pedido #{p.id}</h1>}
-                <p>Fecha de creación del pedido: {p.fecha}</p>
-                <p>Pedido listo en: {p.listo}</p>
-                <p>Límite de prórroga: {p.limite}</p>
-                {personal && <p>Pedido entregado / cancelado en: {p.entregado}</p>}
+                <p> <strong>Fecha de creación del pedido:</strong> {p.fecha}</p>
+                <p> <strong>Pedido listo en:</strong> {p.listo}</p>
+                <p> <strong>Límite de prórroga:</strong> {p.limite}</p>
+                {personal  && <p> <strong>Pedido {p.estado === "finalizado" ? "entregado en: " : p.estado === "cancelado" ? "cancelado en: " : ""}</strong>{p.entregado}</p>}
             </div>
 
             <div>
-                {!personal && <p>Pedido entregado / cancelado en: {p.entregado}</p>}
-                <p>Estado del pedido: {p.estado}</p>
-                <p>Estado del pago: {p.pago}</p>
-                <p>Método de pago: {p.metodo}</p>
+                {!personal && <p> <strong>Pedido {p.estado === "finalizado" ? "entregado en: " : p.estado === "cancelado" ? "cancelado en: " : ""}{p.entregado}</strong></p>}
+                <p> <strong>Estado del pedido:</strong> {p.estado}</p>
+                <p> <strong>Estado del pago:</strong> {p.pago}</p>
+                <p> <strong>Método de pago:</strong> {p.metodo}</p>
+
                 {personal && !["finalizado", "cancelado"].includes(p.estado) && (
                     <Boton
                     className="pedido-marcar"

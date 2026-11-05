@@ -19,5 +19,6 @@ def total_carrito(items):
 def validar_existencias(producto, cantidad):
     if not producto.activo or not producto.categoria_activa:
         raise ValueError("El producto o su categoría ya no está disponible.")
+    
     if cantidad < 1 or cantidad > producto.stock_fisico - producto.stock_reservado:
         raise ValueError(f"Stock insuficiente para {producto.nombre}.")

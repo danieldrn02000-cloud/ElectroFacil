@@ -6,8 +6,10 @@ export const esAccionCarrito = (nombre) => ACCIONES.has(nombre);
 // Coordinación de escrituras: actualizar la lectura sin perder el formulario del carrito.
 export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso }) {
   return async function gestionar(nombre, datos) {
+
     if (nombre === "confirmar-pedido") {
       if (rol === "cliente") throw new Error("La creación de pedidos para clientes aún no está disponible.");
+      
       try {
         const pedido = await carrito.venderMostrador(datos);
         actualizarCatalogo();
@@ -20,6 +22,7 @@ export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo,
       }
     }
     let resultado;
+    
     if (nombre === "cambiar-cantidad") resultado = await carrito.cambiarCantidad(datos.id, datos.delta);
     else if (nombre === "quitar-carrito") resultado = await carrito.quitarArticulo(datos.id);
     else {
