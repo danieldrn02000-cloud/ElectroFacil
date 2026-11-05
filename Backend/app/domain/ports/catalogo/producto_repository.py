@@ -15,6 +15,10 @@ class ProductoRepository(ABC):
          pass
         
     @abstractmethod
+    def obtener_para_actualizar(self, id: int) -> Producto | None:
+        """Lee existencias actuales y mantiene exclusión hasta terminar la actualización."""
+
+    @abstractmethod
     def actualizar(self, producto: Producto, id: int) -> Producto:
        pass
 

@@ -59,5 +59,8 @@ export function useDatosPagina(sesion, pagina) {
     cargandoDatos: Boolean(sesion && clave && !actual),
     errorDatos: actual?.error ?? proyeccion.error,
     reintentarDatos: () => setRevision((valor) => valor + 1),
+    actualizarCarrito: (carritoActual) => setResultado((anterior) =>
+      anterior?.sesion === sesion && anterior.clave === "carritoActual"
+        ? { ...anterior, colecciones: { carritoActual } } : anterior),
   };
 }

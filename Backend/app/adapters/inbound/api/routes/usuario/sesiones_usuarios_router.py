@@ -11,7 +11,6 @@ from app.adapters.inbound.api.dependencias.sesion import requerir_sesion, requer
 from app.adapters.inbound.api.routes.usuario.administracion_usuarios_router import caso_moderacion
 from app.adapters.inbound.api.routes.usuario.registro_router import ejecutar
 from app.application.use_cases.usuario.sesiones_usuario_UC.CerrarMiSesion import CerrarMiSesion
-from app.application.use_cases.usuario.sesiones_usuario_UC.AutenticarSesion import AutenticarSesion, SesionNoValida
 
 router = APIRouter(prefix="/sesiones_usuarios", tags=["sesiones_usuarios"])
 
@@ -37,17 +36,6 @@ def obtener_todo(limite: int = Query(100, ge=1, le=500), desplazamiento: int = Q
 @router.get("/mi_sesion", response_model=MiSesionResponse)
 def obtener_mi_sesion(perfil: ResultadoMiSesion = Depends(requerir_sesion)):
     return perfil
-
-
-# Comprobación en segundo plano: no inventar actividad por mantener una pestaña abierta.
-@router.get("/vigencia")
-def comprobar_vigencia(response: Response, sesion: str | None = Cookie(default=None), db=Depends(get_db)):
-    response.headers["Cache-Control"] = "no-store"
-    try:
-        AutenticarSesion(UsuarioPostgresRepository(db), PostgresRepository(db)).ejecutar(sesion, actualizar_actividad=False)
-    except SesionNoValida as error:
-        raise HTTPException(401, str(error), headers={"Cache-Control": "no-store"}) from error
-    return {"vigente": True}
 
 
 @router.get("/{id}", dependencies=[Depends(requerir_sesion)])

@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { obtenerMiSesion } from "../services/sesiones.js";
 import { confirmarSesion, observarSesionPerdida, obtenerVersionSesion } from "../services/eventosSesion.js";
 import { esPaginaPublica } from "../app/rutas.js";
-import { useVigenciaSesion } from "./useVigenciaSesion.js";
 
 //aqui se coordina quien está autenticado y cooridna las redirecciones de acceso
 export function useSesionAutenticada(ruta, navegar) {
@@ -10,7 +9,7 @@ export function useSesionAutenticada(ruta, navegar) {
   const [sesion, setSesion] = useState(null);  //datos publicos de la sesión y del usuario autenticado
   const [usuario, setUsuario] = useState(null); //perfil recuperado
   const [restaurada, setRestaurada] = useState(false);
-  useVigenciaSesion(sesion);
+  const rutaComprobada = useRef(ruta);
   const invalidarSesion = useCallback(() => {
     setSesion(null);
     setUsuario(null);
@@ -22,7 +21,7 @@ export function useSesionAutenticada(ruta, navegar) {
     navegar("Bienvenida", null, true);
   }), [invalidarSesion, navegar]);
 
-  // Restauración inicial en segundo plano; navegar ya no dispara consultas adicionales.
+  // Restauración inicial en segundo plano desde la cookie del servidor.
   useEffect(() => {
     const controlador = new AbortController();
     const version = obtenerVersionSesion();
@@ -43,6 +42,17 @@ export function useSesionAutenticada(ruta, navegar) {
       });
     return () => controlador.abort();
   }, [invalidarSesion]);
+
+  // Comprobar una vez por navegación, también Atrás/Adelante; sin sondeo de tiempo.
+  useEffect(() => {
+    if (rutaComprobada.current === ruta) return;
+    rutaComprobada.current = ruta;
+    if (!restaurada || !sesion) return;
+    const controlador = new AbortController();
+    obtenerMiSesion({ signal: controlador.signal, requiereSesion: true })
+      .catch(() => { /* Los 401 los gestiona el cliente HTTP; un fallo de red conserva la identidad. */ });
+    return () => controlador.abort();
+  }, [ruta, restaurada, sesion]);
 
   // La URL permanece disponible mientras se recupera la identidad inicial.
   const publica = esPaginaPublica(ruta.pagina);

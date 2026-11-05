@@ -17,7 +17,7 @@ class AutenticarSesion:
         self.obtener_usuario = ObtenerPorRegistro(usuarios)
         self.actualizar_actividad = ActualizarActividad(sesiones)
 
-    def ejecutar(self, token: str | None, actualizar_actividad: bool = True) -> ResultadoMiSesion:
+    def ejecutar(self, token: str | None) -> ResultadoMiSesion:
         # La identidad procede del token validado, nunca de un registro del navegador.
         if not token:
             raise SesionNoValida("Tu sesión no es válida o ha expirado. Inicia sesión nuevamente.")
@@ -32,12 +32,11 @@ class AutenticarSesion:
         if usuario.estado != "activo":
             raise SesionNoValida("Tu sesión no es válida o ha expirado. Inicia sesión nuevamente.")
 
-        # Las peticiones de negocio registran actividad; la consulta de vigencia solo lee.
-        if actualizar_actividad:
-            try:
-                sesion = self.actualizar_actividad.ejecutar(sesion.id)  #consulta id
-            except ValueError as error:
-                raise SesionNoValida("Tu sesión no es válida o ha expirado. Inicia sesión nuevamente.") from error
+        # Cada petición autenticada registra actividad sin prolongar el vencimiento.
+        try:
+            sesion = self.actualizar_actividad.ejecutar(sesion.id)  #consulta id
+        except ValueError as error:
+            raise SesionNoValida("Tu sesión no es válida o ha expirado. Inicia sesión nuevamente.") from error
         if sesion is None:
             raise SesionNoValida("Tu sesión no es válida o ha expirado. Inicia sesión nuevamente.")
 

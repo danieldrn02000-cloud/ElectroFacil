@@ -87,3 +87,44 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
   .inventario-pagina > .menu { grid-template-columns: minmax(0, 1fr); }
   .inventario-pagina > .menu button { grid-column: 1; }
 }
+
+/* Carrito: filas claras y resumen alineado con la referencia del mostrador. */
+.carrito-layout .carrito-resumen { background: transparent; }
+.carrito-layout h1 { color: var(--petroleo); font-size: clamp(25px, 2.5vw, 36px); line-height: 1.2; margin: 0 0 22px; }
+.carrito-layout .lista { gap: 24px; }
+.carrito-layout .carrito-fila { background: #fff; color: var(--petroleo); border: 3px solid #d4dfdf !important; border-radius: 6px; grid-template-columns: 100px minmax(0, 1fr) auto; gap: 16px; }
+.carrito-layout .carrito-fila p { color: var(--petroleo); overflow-wrap: anywhere; }
+.carrito-layout .carrito-fila .imagen { width: 100px; min-height: 120px; border: 1px solid #d4dfdf; border-radius: 6px; }
+.carrito-layout .carrito-cantidad button { border: 1px solid #d4dfdf; border-radius: 6px; background: #fff; color: var(--petroleo); }
+.carrito-layout .carrito-fila > button { padding: 12px 18px; }
+.carrito-layout .carrito-resumen .recuadro { border: 4px solid #d4dfdf !important; border-radius: 6px; color: var(--petroleo); }
+.carrito-layout .carrito-resumen :is(h1, p, label, span, strong, legend) { color: var(--petroleo); }
+.carrito-layout .carrito-total { margin: 0 0 8px; }
+.metodos-carrito, .horario-recoleccion { border: 0; padding: 0; margin: 0; min-width: 0; }
+.metodos-carrito label { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.metodos-carrito input { accent-color: var(--verde-contraste); }
+.horario-recoleccion { margin-top: 24px; }
+.horario-recoleccion legend { font-weight: 700; }
+.carrito-layout .horario-recoleccion p, .carrito-layout .carrito-proximamente { font-size: 15px; line-height: 1.5; }
+.horario-recoleccion label { display: grid; gap: 8px; margin: 14px 0; }
+.horario-recoleccion select { width: 100%; min-width: 0; }
+.carrito-layout .continuar-carrito { border: 0; border-radius: 6px; background: var(--menta); color: #000; }
+.carrito-layout .continuar-carrito:disabled { background: #d4dfdf; color: #3d5058; }
+
+/* Confirmación de entrega: foco contenido por dialog y fondo atenuado. */
+.confirmar-entrega { width: min(900px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box; border: 2px solid #000; padding: clamp(20px, 4vw, 40px); background: #f5f9f8; color: #000; text-align: center; }
+.confirmar-entrega::backdrop { background: #142d3bcc; }
+.confirmar-entrega h1 { color: #000; font-size: clamp(25px, 3.5vw, 42px); margin: 0 0 12px; }
+.confirmar-entrega .entrega-total { font-size: 26px; font-weight: 700; margin-bottom: 32px; }
+.confirmar-entrega button { min-height: 54px; border: 3px solid #000; border-radius: 0; font-size: 18px; font-weight: 700; }
+.confirmar-entrega .entrega-confirmar { background: var(--menta); color: #000; width: 100%; }
+.confirmar-entrega .entrega-cancelar { display: block; width: min(100%, 540px); margin: 0 auto 20px; background: #ff3034 !important; color: #fff !important; }
+@media (max-width: 1100px) {
+  .carrito-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .carrito-layout .carrito-fila { grid-template-columns: 75px minmax(0, 1fr); gap: 12px; }
+  .carrito-layout .carrito-fila .imagen { width: 75px; min-height: 100px; }
+  .carrito-layout .carrito-fila > button { grid-column: 1 / -1; width: 100%; }
+  .carrito-layout .carrito-fila p { font-size: 17px; }
+}

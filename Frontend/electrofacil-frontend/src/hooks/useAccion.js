@@ -1,3 +1,4 @@
+import { esAccionCarrito, useAccionesCarrito } from "./useAccionesCarrito.js";
 import { cerrarMiSesion, iniciarSesion } from "../services/sesiones.js";
 import { registrarCliente, confirmarRegistro } from "../services/usuarios.js";
 import { confirmarSesion } from "../services/eventosSesion.js";
@@ -9,8 +10,9 @@ import { esAccionUsuarios, useAccionesUsuarios } from "./useAccionesUsuarios.js"
 
 // Dependencias de aplicación: el archivo no accede a variables globales de App.
 export function useAccion({
-  onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo,
+  onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo, actualizarCarrito,
 }) {
+  const gestionarCarrito = useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso });
   //crea un objeto segun la funcion de use 
   const gestionarCatalogo = useAccionesCatalogo({ rol, actualizarCatalogo, navegar, aviso });
   const gestionarUsuarios = useAccionesUsuarios({ rol, actualizarCatalogo, navegar, aviso });
@@ -40,12 +42,13 @@ export function useAccion({
       try {
         await onAccion(nombre, datos);
       } catch (error) {
-        if (esAccionUsuarios(nombre) || ["registrar", "confirmar-registro", "iniciar-sesion", "guardar-usuario", "recuperar-contrasena", "guardar-contrasena", "restablecer-contrasena", "reintentar-notificacion"].includes(nombre) || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
+        if (esAccionCarrito(nombre) || esAccionUsuarios(nombre) || ["registrar", "confirmar-registro", "iniciar-sesion", "guardar-usuario", "recuperar-contrasena", "guardar-contrasena", "restablecer-contrasena", "reintentar-notificacion"].includes(nombre) || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
         aviso("No se pudo completar la operación");
       }
       return;
     }
 
+    if (esAccionCarrito(nombre)) return gestionarCarrito(nombre, datos);
     if (esAccionUsuarios(nombre)) return gestionarUsuarios(nombre, datos);
 
     // si es accion de catalogo llama a gestionar catalogo y cacha errores
@@ -150,13 +153,6 @@ export function useAccion({
       case "pedido-listo":
       case "aceptar-reembolso":
       case "denegar-reembolso":
-      case "anadir-carrito":
-      // Compatibilidad con la acción emitida por la pantalla del mostrador.
-      case "anadir-pedido-fisico":
-      case "añadir-pedido-fisico":
-      case "cambiar-cantidad":
-      case "quitar-carrito":
-      case "confirmar-pedido":
       default:
         aviso("Esta operación aún no está disponible.");
     }

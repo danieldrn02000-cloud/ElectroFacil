@@ -30,6 +30,8 @@ from app.adapters.inbound.api.routes.miscelaneos.notificaciones_router import (r
 from app.adapters.inbound.api.routes.miscelaneos.sugerencias_router import router as sugerencias_router
 
 from app.adapters.inbound.api.dependencias.sesion import requerir_sesion
+from app.adapters.inbound.api.dependencias.sesion import requerir_personal
+from app.adapters.inbound.api.dependencias.flujo_carrito import solo_lectura_legacy
 
 from app.infrastructure.archivos import CARPETA_ICONOS, RUTA_ICONOS
 
@@ -77,15 +79,15 @@ app.include_router(sesion_router)
 # Todos los módulos de negocio requieren una sesión vigente antes de ejecutar su acción.
 app.include_router(categoria_router, dependencies=[Depends(requerir_sesion)])
 app.include_router(producto_router, dependencies=[Depends(requerir_sesion)])
-app.include_router(carrito_router, dependencies=[Depends(requerir_sesion)])
-app.include_router(item_carrito_router, dependencies=[Depends(requerir_sesion)])
-app.include_router(movimiento_inventario_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(carrito_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_legacy)])
+app.include_router(item_carrito_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_legacy)])
+app.include_router(movimiento_inventario_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_legacy)])
 
 #modulo de pedidos:
 app.include_router(franja_router, dependencies=[Depends(requerir_sesion)])
-app.include_router(orden_pedido_router, dependencies=[Depends(requerir_sesion)])
-app.include_router(detalle_pedido_router, dependencies=[Depends(requerir_sesion)])
-app.include_router(historial_pedido_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(orden_pedido_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_legacy)])
+app.include_router(detalle_pedido_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_legacy)])
+app.include_router(historial_pedido_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_legacy)])
 
 #modulo de pagos:
 app.include_router(pago_virtual_router, dependencies=[Depends(requerir_sesion)])
@@ -112,3 +114,7 @@ app.include_router(cuenta_router)
 # Estado y sesiones de usuarios: las decisiones requieren un administrador autenticado.
 from app.adapters.inbound.api.routes.usuario.administracion_usuarios_router import router as administracion_usuarios_router
 app.include_router(administracion_usuarios_router)
+
+# Carrito propio y venta de mostrador: precio, stock, detalles y cierre se guardan juntos.
+from app.adapters.inbound.api.routes.catalogo.carrito_actual_router import router as carrito_actual_router
+app.include_router(carrito_actual_router)

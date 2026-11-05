@@ -54,7 +54,7 @@ export function adaptarDatos(datos) {
     pago: p.estado_pago,
     metodo: p.metodo_pago,
     total: Number(p.total),
-    franja: franjas.get(p.franja_id) ?? String(p.franja_id),
+    franja: p.franja_id == null ? "Entrega en mostrador" : franjas.get(p.franja_id) ?? String(p.franja_id),
     listo: formatearFecha(p.listo_en),
     limite: formatearFecha(p.limite_prorroga ?? p.limite_retiro),
     entregado: formatearFecha(p.entregado_en ?? p.cancelado_en),
@@ -122,14 +122,14 @@ export function adaptarDatos(datos) {
     anterior: "—",
     actual: "—",
   }));
-  const carritos = datos.carritos ?? [];
+  const carritos = datos.carritoActual ? [datos.carritoActual.carrito].filter(Boolean) : datos.carritos ?? [];
   if (carritos.length > 1)
     throw new Error(
       "Hay más de un carrito activo para este usuario. Revisa la integridad de la base de datos.",
     );
 
   const carrito = carritos[0] ?? null;
-  const items = (datos.items ?? [])
+  const items = (datos.carritoActual?.items ?? datos.items ?? [])
     .filter((i) => i.carrito_id === carrito?.id)
     .map((i) => {
       const p = i.producto
@@ -172,6 +172,7 @@ export function adaptarDatos(datos) {
     detalles,
     historialPedidos: datos.historialPedidos ?? [],
     carrito,
+    carritoRevision: datos.carritoActual?.revision ?? "",
     items,
     movimientos,
     sesiones,

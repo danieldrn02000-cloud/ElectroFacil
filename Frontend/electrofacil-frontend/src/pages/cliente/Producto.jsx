@@ -49,6 +49,7 @@ export default function Producto({
                 <Boton
                     type="button"
                     className="ancho producto-anadir"
+                    disabled={p.stock <= 0 || !p.activo}
                     onClick={() =>
                     accion(personal ? "anadir-pedido-fisico" : "anadir-carrito", p)
                     }

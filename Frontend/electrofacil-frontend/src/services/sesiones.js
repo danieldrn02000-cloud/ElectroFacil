@@ -14,10 +14,10 @@ export function iniciarSesion({ usuario_registro, password }) {
 }
 
 // Perfil de la sesión actual: el navegador envía automáticamente la cookie HttpOnly.
-export function obtenerMiSesion({ signal } = {}) {
+export function obtenerMiSesion({ signal, requiereSesion = false } = {}) {
   return peticion(
     "/sesiones_usuarios/mi_sesion",
-    { signal, cache: "no-store", requiereSesion: false },
+    { signal, cache: "no-store", requiereSesion },
     "No se pudieron cargar los datos de tu sesión.",
   );
 }
@@ -26,6 +26,3 @@ export function obtenerMiSesion({ signal } = {}) {
 export function cerrarMiSesion() {
   return peticion("/sesiones_usuarios/cerrar_sesion", { method: "POST" }, "No se pudo cerrar la sesión.");
 }
-
-// La vigencia no cuenta como actividad del usuario ni renueva el vencimiento.
-export const comprobarVigenciaSesion = (signal) => peticion("/sesiones_usuarios/vigencia", { signal, cache: "no-store" });

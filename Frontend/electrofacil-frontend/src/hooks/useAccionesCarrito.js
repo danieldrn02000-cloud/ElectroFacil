@@ -1,0 +1,32 @@
+import * as carrito from "../services/carrito.js";
+
+const ACCIONES = new Set(["anadir-carrito", "anadir-pedido-fisico", "añadir-pedido-fisico", "cambiar-cantidad", "quitar-carrito", "confirmar-pedido"]);
+export const esAccionCarrito = (nombre) => ACCIONES.has(nombre);
+
+// Coordinación de escrituras: actualizar la lectura sin perder el formulario del carrito.
+export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso }) {
+  return async function gestionar(nombre, datos) {
+    if (nombre === "confirmar-pedido") {
+      if (rol === "cliente") throw new Error("La creación de pedidos para clientes aún no está disponible.");
+      try {
+        const pedido = await carrito.venderMostrador(datos);
+        actualizarCatalogo();
+        aviso(`Pedido #${pedido.id} entregado. Total: $${Number(pedido.total).toFixed(2)}.`);
+        return pedido;
+      } catch (error) {
+        // Un precio o una cantidad modificados exigen revisar un resumen nuevo.
+        if (error.status === 409) { actualizarCatalogo(); aviso(error.message); }
+        throw error;
+      }
+    }
+    let resultado;
+    if (nombre === "cambiar-cantidad") resultado = await carrito.cambiarCantidad(datos.id, datos.delta);
+    else if (nombre === "quitar-carrito") resultado = await carrito.quitarArticulo(datos.id);
+    else {
+      resultado = await carrito.agregarProducto(datos.id);
+      aviso("Producto añadido al carrito.");
+    }
+    actualizarCarrito(resultado);
+    return resultado;
+  };
+}
