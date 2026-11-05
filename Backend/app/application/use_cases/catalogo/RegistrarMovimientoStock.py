@@ -8,6 +8,7 @@ class RegistrarMovimientoStock:
 
     def ejecutar(self, actor, producto_id, delta, referencia, clave):
         autorizar_gestion_catalogo(actor.rol)
+        
         if type(delta) is not int or delta == 0:
             raise ValueError('Indica una cantidad de unidades distinta de cero.')
         return self.repositorio.registrar(actor, producto_id, delta, referencia, clave)

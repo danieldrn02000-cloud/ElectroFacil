@@ -14,7 +14,7 @@ class OrdenPedido:
         estado_pedido: str = "pendiente",
         estado_pago: str = "pendiente",
         creado_en: datetime | None = None, 
-        listo_en: datetime | None = None,  #cuando se cumpla la franja y el trabajador lo habilite
+        listo_en: datetime | None = None,  #cuando el trabajador lo habilite
         limite_retiro: datetime | None = None, 
         limite_prorroga: datetime | None = None, 
         entregado_en: datetime | None = None, 
