@@ -21,14 +21,18 @@ class OrdenPedidoModel(Base):
     __tablename__ = "ordenes_pedido"
     __table_args__ = (
         CheckConstraint("total >= 0", name="ck_ordenes_total"),
-        CheckConstraint("metodo_pago IN ('fisico', 'virtual')", name="ck_ordenes_metodo_pago"),
+        CheckConstraint("metodo_pago IN ('fisico', 'virtual', 'pago fisico con tarjeta', 'pago fisico con efectivo')", name="ck_ordenes_metodo_pago"),
+        CheckConstraint("franja_id IS NOT NULL OR metodo_pago IN ('pago fisico con tarjeta', 'pago fisico con efectivo')", name="ck_pedido_franja_mostrador"),
+        UniqueConstraint("carrito_id", name="uq_pedido_carrito"),
         CheckConstraint("estado_pedido IN ('pendiente', 'listo', 'cancelado', 'prorroga', 'finalizado')", name="ck_ordenes_estado_pedido"),
         CheckConstraint("estado_pago IN ('pendiente', 'rechazado', 'finalizado', 'reembolso', 'reembolso pendiente')", name="ck_ordenes_estado_pago")
         )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     registro_usuario: Mapped[int] = mapped_column(Integer, ForeignKey("usuarios.registro", ondelete="RESTRICT"), nullable=False, index=True)
-    franja_id: Mapped[int] = mapped_column(Integer, ForeignKey("franjas_recoleccion.id", ondelete="RESTRICT"), nullable=False, index=True)
+    franja_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("franjas_recoleccion.id", ondelete="RESTRICT"), nullable=True, index=True)
+    # Un carrito vendido solo puede originar un pedido; los pedidos antiguos conservan NULL.
+    carrito_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("carritos.id", name="fk_pedido_carrito_origen", ondelete="RESTRICT"), nullable=True)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("CURRENT_TIMESTAMP"))
     metodo_pago: Mapped[str] = mapped_column(String(32), nullable=False)
     total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)

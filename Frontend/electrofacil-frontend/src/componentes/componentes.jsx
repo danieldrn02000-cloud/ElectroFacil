@@ -141,9 +141,9 @@ export function Lineas({ detalles, textoAccion, accion, className = "" }) {
             </div>
             <div className="linea-acciones">
                 <p>Subtotal: ${d.subtotal}</p>
-                <Boton onClick={() => accion(d, i)}>
+                {textoAccion && <Boton onClick={() => accion(d, i)}>
                     {typeof textoAccion === "function" ? textoAccion(i) : textoAccion}
-                </Boton>
+                </Boton>}
             </div>
         </article>
         ))}

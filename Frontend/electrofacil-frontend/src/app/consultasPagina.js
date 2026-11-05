@@ -1,4 +1,5 @@
 //reune las exportaciones de ese archivo bajo un alias
+import { obtenerCarritoActual } from "../services/carrito.js";
 import * as catalogo from "../services/catalogo.js";
 import * as pedidos from "../services/pedidos.js";
 import * as pagos from "../services/pagos.js";
@@ -9,8 +10,7 @@ import * as miscelaneos from "../services/miscelaneos.js";
 // Relaciona cada recurso con su función
 export const CARGADORES = {
   productos: catalogo.obtenerProductos,
-  carritos: catalogo.obtenerCarritos,
-  items: catalogo.obtenerItemsCarrito,
+  carritoActual: obtenerCarritoActual,
   movimientos: catalogo.obtenerMovimientos,
   franjas: catalogo.obtenerFranjas,
   pedidos: pedidos.obtenerPedidos,
@@ -42,7 +42,7 @@ export const CONSULTAS_PAGINA = {
   Producto: ["productos"],
   AnadirProducto: ["productos"],
   Inventario: ["productos"],
-  Carrito: ["carritos", "items"],
+  Carrito: ["carritoActual"],
   Historial: ["movimientos"],
   MisPedidos: PEDIDOS,
   Pedidos: PEDIDOS,

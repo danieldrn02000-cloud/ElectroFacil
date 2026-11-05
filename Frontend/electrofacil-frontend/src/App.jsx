@@ -35,7 +35,7 @@ export default function App({ onAccion }) {
   const estadoCategorias = useCategorias(sesion);
   const { categorias, cargandoCategorias, errorCategorias } = estadoCategorias;
   const datosPagina = useDatosPagina(sesion, pagina);
-  const { productos, pedidos, reembolsos, usuarios, movimientos, items, pagos, eventosPago, notificaciones, informes, sesiones } = datosPagina;
+  const { productos, pedidos, reembolsos, usuarios, movimientos, items, pagos, eventosPago, notificaciones, informes, sesiones, carrito, carritoRevision } = datosPagina;
   const seleccion = resolverSeleccion({ pagina, idSeleccion }, { categorias, productos, pedidos, reembolsos, usuarios, notificaciones });
   // La ruta y los datos actuales determinan el resaltado, también al recargar o volver atrás.
   const categoriaSeleccionada = ["Categoria", "AnadirCategoria"].includes(pagina)
@@ -49,7 +49,7 @@ export default function App({ onAccion }) {
   // Conecta explícitamente las dependencias del coordinador de acciones.
   const accion = useAccion({
     onAccion, setSesion, setUsuario,
-    navegar, aviso, rol,
+    navegar, aviso, rol, actualizarCarrito: datosPagina.actualizarCarrito,
     actualizarCatalogo: () => {
       estadoCategorias.reintentarCategorias();
       datosPagina.reintentarDatos();
@@ -79,7 +79,7 @@ export default function App({ onAccion }) {
     flujo: ruta.flujo,
     accionUsuario: ruta.accionUsuario,
     pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items, pagos, eventosPago, notificaciones, sesiones,
-    cambiarCantidad, quitar, confirmar: confirmarPedido,
+    carrito, carritoRevision, cambiarCantidad, quitar, confirmar: confirmarPedido,
   };
 
   // La validación inicial y los 401 se coordinan en el hook sin una pantalla de espera.

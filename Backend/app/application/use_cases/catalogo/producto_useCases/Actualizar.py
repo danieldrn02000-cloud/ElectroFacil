@@ -15,7 +15,7 @@ class Actualizar:
             raise ValueError("Campo no modificable")
         if any(valor is None and campo not in ['descripcion', 'valor'] for campo, valor in cambios.items()):
             raise ValueError("El campo no admite null")
-        actual = self.repositorio.obtener_por_id(id)
+        actual = self.repositorio.obtener_para_actualizar(id)
         if actual is None:
             raise LookupError("Registro no encontrado")
         datos = vars(actual).copy()

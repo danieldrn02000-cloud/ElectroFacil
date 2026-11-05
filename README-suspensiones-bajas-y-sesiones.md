@@ -33,7 +33,7 @@ Cerrar sesiones revoca todas las del usuario, sin cambiar su estado ni enviar co
 
 La creación de sesión bloquea y vuelve a leer el usuario, por lo que un login concurrente no puede emitir una sesión válida después de que se haya confirmado una suspensión o baja. La actualización de actividad vuelve a leer las sesiones bloqueadas y nunca borra una revocación concurrente.
 
-React comprueba `GET /sesiones_usuarios/vigencia` cada 15 segundos mientras la pestaña está visible, y al recuperar foco o visibilidad. Un 401 retira la identidad y vuelve a Bienvenida. Una petición protegida también detecta la revocación inmediatamente al ejecutarse. No se añaden spinners ni se consulta por cada cambio de página. La comprobación de vigencia no modifica última actividad ni prolonga el vencimiento; un fallo de red no cierra la sesión.
+React comprueba `GET /sesiones_usuarios/mi_sesion` al restaurar la identidad y al cambiar de pantalla, incluyendo Atrás y Adelante. Se retiraron el hook de sondeo y la ruta `/vigencia`: no hay comprobaciones cada 15 segundos, por foco ni por visibilidad. Un 401 de una petición protegida retira la identidad y vuelve a Bienvenida. La navegación registra actividad sin prolongar el vencimiento; un fallo de red no cierra la sesión ni se añade una pantalla de espera.
 
 Las rutas antiguas de baja y edición directa de estado se rechazan para impedir omitir motivo, aviso o revocación. La revocación de sesiones de otro usuario requiere administrador. La ruta antigua de revocación de todas las sesiones delega a la misma operación transaccional.
 
@@ -69,20 +69,20 @@ La migración se aplicó y verificó en PostgreSQL temporal, incluyendo upgrade/
 - `PostgresModeracionRepository`: bloqueos, transacción, sesiones, notificaciones y reintentos.
 - `CorreoResend`: implementa el puerto de avisos administrativos además del puerto de códigos existente.
 - `administracion_usuarios_router.py`: adaptación HTTP y autorización.
-- `useAccionesUsuarios`, `useMotivoSuspensionBaja` y `useVigenciaSesion`: coordinación de acciones, formulario y comprobación de sesión.
+- `useAccionesUsuarios`, `useMotivoSuspensionBaja` y `useSesionAutenticada`: coordinación de acciones, formulario y comprobación de sesión.
 
 | Endpoint | Función |
 | --- | --- |
 | `POST /administracion/usuarios/{registro}/restriccion` | Recibe `accion` (`suspender` o `baja`), `motivo` y `dias` solamente para suspensión. |
 | `POST /administracion/usuarios/{registro}/reactivar` | Anula suspensión/baja, sin correo. |
 | `POST /administracion/usuarios/{registro}/cerrar-sesiones` | Revoca las sesiones del usuario, sin cambiar su estado. |
-| `GET /sesiones_usuarios/vigencia` | Comprueba la cookie sin registrar actividad artificial. |
+| `GET /sesiones_usuarios/mi_sesion` | Recupera el perfil y valida la cookie al navegar. |
 | `PATCH /notificaciones/{id}/reintentar` | Mantiene los reintentos de códigos y admite los nuevos avisos administrativos. |
 
 ## Comprobaciones
 
 Se probaron API, PostgreSQL aislado y Chromium con correo simulado: permisos, motivo, límites 1–30, fecha de México, denegación, vencimiento, baja, anulación sin correo, cierre de todas las sesiones, recuperación invalidada, fallo/reintento de avisos, rollback ante error SQL y login concurrente con suspensión.
 
-También se comprobaron colores, cancelación, recarga, advertencia SVG, cierre de una pestaña abierta por vigencia/foco y anchos 390/768/1280 sin errores JavaScript ni desbordamiento. Se verificó que una entidad de actividad obsoleta no revive una sesión revocada y que consultar vigencia no cambia última actividad.
+También se comprobaron colores, cancelación, recarga, advertencia SVG, cierre de sesión detectado al navegar y anchos 390/768/1280 sin errores JavaScript ni desbordamiento. Se verificó que una entidad de actividad obsoleta no revive una sesión revocada y que validar la sesión no prolonga su vencimiento.
 
 Los scripts, claves, cuentas y correos de prueba son temporales. No se enviaron correos reales durante estas comprobaciones.

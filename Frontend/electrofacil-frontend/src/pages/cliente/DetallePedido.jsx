@@ -25,7 +25,7 @@ return (
                 <p>Estado del pedido: {p.estado}</p>
                 <p>Estado del pago: {p.pago}</p>
                 <p>Método de pago: {p.metodo}</p>
-                {personal && (
+                {personal && !["finalizado", "cancelado"].includes(p.estado) && (
                     <Boton
                     className="pedido-marcar"
                     onClick={() =>
@@ -43,7 +43,7 @@ return (
         <Lineas
             className={personal ? "lineas-pedido-personal" : ""}
             detalles={p.detalles}
-            textoAccion={personal ? "Marcar Como Listo" : "Solicitar reembolso"}
+            textoAccion={personal ? (["finalizado", "cancelado"].includes(p.estado) ? null : "Marcar Como Listo") : "Solicitar reembolso"}
             accion={(d) =>
                 accion(
                     personal ? "detalle-listo" : "solicitar-reembolso",

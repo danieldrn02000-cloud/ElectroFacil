@@ -78,6 +78,12 @@ class PostgresRepository(Repositorio):
         modelo = self.db.get(Modelo, id)
         return conversionModeloEntidad(modelo) if modelo is not None else None
 
+    # El cálculo del caso de uso usa stock fresco y conserva este bloqueo hasta commit.
+    def obtener_para_actualizar(self, id: int) -> Entidad | None:
+        modelo = (self.db.query(Modelo).filter(Modelo.id == id)
+                  .populate_existing().with_for_update().one_or_none())
+        return conversionModeloEntidad(modelo) if modelo is not None else None
+
     # Bloqueo y actualización de un solo campo: no sobrescribir otros cambios del producto.
     def actualizar_documento(self, id: int, referencia: str) -> tuple[Entidad, str | None]:
         try:
