@@ -1,3 +1,4 @@
+import NuevoAbastecimiento from "../pages/trabajador/NuevoAbastecimiento.jsx";
 // importaciones de las paginas
 
 import iAcceso from "../pages/inicio/Acceso.jsx";
@@ -76,6 +77,7 @@ export const vistasCliente = {
 };
 
 export const vistasTrabajador = {
+  NuevoAbastecimiento,
   AnadirCategoria: tAnadirCategoria,
   AnadirProducto: tAnadirProducto,
   Categoria: tCategoria,

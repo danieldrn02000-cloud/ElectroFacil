@@ -16,7 +16,8 @@ export function prepararCatalogo(tipo, datos, id) {
   const precio = Number(datos.precio);
   const categoria = Number(datos.categoria_id);
   const stock = Number(datos.stock_fisico);
-  const porcentaje = Number(datos.porcentaje_escasez);
+  const referencia = Number(datos.stock_referencia);
+  const referenciaModificada = id == null || referencia !== Number(datos.referencia_original);
   
   if (!Number.isFinite(precio) || precio <= 0)
     throw new Error("El precio debe ser mayor que cero.");
@@ -28,8 +29,8 @@ export function prepararCatalogo(tipo, datos, id) {
       "Las existencias deben ser un entero mayor o igual a cero.",
     );
  
-    if (!Number.isFinite(porcentaje) || porcentaje < 0 || porcentaje > 100)
-    throw new Error("El porcentaje debe estar entre 0 y 100.");
+  if (!Number.isSafeInteger(referencia) || referencia < 0 || (referenciaModificada && (stock > 0 ? referencia >= stock : referencia !== 0)))
+    throw new Error("El stock de referencia debe ser un entero no negativo menor al stock físico; si este es cero, usa cero.");
   const imagen = datos.imagen?.size ? datos.imagen : null;
   if (imagen && imagen.size > 5 * 1024 * 1024)
     throw new Error("La imagen no puede superar 5 MB.");
@@ -52,7 +53,7 @@ export function prepararCatalogo(tipo, datos, id) {
     precio: String(datos.precio),
     categoria_id: categoria,
     stock_fisico: stock,
-    porcentaje_escasez: String(datos.porcentaje_escasez),
+    stock_referencia: referenciaModificada ? referencia : undefined,
     descripcion: String(datos.descripcion ?? "").trim() || null,
     valor,
     activo: datos.activo === "on",

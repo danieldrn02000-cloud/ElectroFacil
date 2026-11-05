@@ -1,4 +1,4 @@
-from decimal import Decimal
+from app.domain.policies.stock_referencia import porcentaje_referencia
 from types import SimpleNamespace
 
 from app.domain.ports.catalogo.carrito_actual_repository import CarritoActualRepository
@@ -158,8 +158,7 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
                 
                 p.stock_fisico -= item.cantidad
                 p.stock_disponible = p.stock_fisico - p.stock_reservado
-                p.stock_referencia = (Decimal(p.stock_fisico) * p.porcentaje_escasez / 100).quantize(Decimal('0.01'))
-                
+                p.porcentaje_escasez = porcentaje_referencia(p.stock_referencia, p.stock_fisico)
                 self.db.add(m.MovimientoInventarioModel(producto_id=p.id, tipo='venta_mostrador', delta_fisico=-item.cantidad,
                     delta_reservado=0, motivo='Venta entregada en mostrador', responsable_registro=actor.registro,
                     pedido_id=pedido.id, clave_operacion=f'venta-mostrador:{pedido.id}:{p.id}', creado_en=ahora))

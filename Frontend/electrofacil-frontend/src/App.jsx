@@ -117,7 +117,7 @@ export default function App({ onAccion }) {
               key controla la identidad del componente para react, por ejemplo producto 8 */}
               {datosPagina.cargandoDatos || datosPagina.errorDatos ? (
                 <EstadoDatos {...datosPagina} pagina={pagina} />
-              ) : ["Principal", "Categoria", "AnadirCategoria", "AnadirProducto", "Inventario"].includes(pagina) && (cargandoCategorias || errorCategorias) ? (
+              ) : ["Principal", "Categoria", "AnadirCategoria", "AnadirProducto", "Inventario", "NuevoAbastecimiento"].includes(pagina) && (cargandoCategorias || errorCategorias) ? (
                 <EstadoCategorias {...estadoCategorias} pagina={pagina} />
               ) : (
                 <Vista key={pagina + String(seleccion?.id || "")} {...props} />

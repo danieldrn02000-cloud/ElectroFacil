@@ -1,5 +1,5 @@
 from decimal import Decimal
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 class ProductoRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -10,4 +10,4 @@ class ProductoRequest(BaseModel):
     descripcion: str | None = None
     # La referencia de imagen la genera el endpoint protegido de archivos.
     valor: str | None = None
-    porcentaje_escasez: Decimal = Decimal("15")
+    stock_referencia: int | None = Field(default=None, ge=0, strict=True)

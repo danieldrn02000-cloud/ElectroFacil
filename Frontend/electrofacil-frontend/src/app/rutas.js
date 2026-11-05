@@ -1,5 +1,6 @@
 // Nombres de páginas y rutas públicas, independientes del estado de autenticación.
 const PAGINAS = [
+  "NuevoAbastecimiento",
   "CodigoRegistro", "CambiarContrasena", "ReestablecerContrasena", "DetalleNotificacion",
   "MotivoSuspensionBaja",
   "AnadirSugerencia", "AgradecimientoSugerencia", "Sugerencias",

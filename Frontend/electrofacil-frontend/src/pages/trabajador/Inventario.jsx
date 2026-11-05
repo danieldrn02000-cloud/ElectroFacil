@@ -7,10 +7,11 @@ export default function Inventario({ navegar }) {
       <Menu
         navegar={navegar}
         items={[
-          ["Añadir producto", "AnadirProducto"],
-          ["Añadir categoría", "AnadirCategoria"],
-          ["Ver historial", "Historial"],
-          ["Ver informes", "Informes"],
+          ["NUEVO ABASTECIMIENTO", "NuevoAbastecimiento"],
+          ["NUEVA CATEGORÍA", "AnadirCategoria"],
+          ["NUEVO PRODUCTO", "AnadirProducto"],
+          ["VER HISTORIAL", "Historial"],
+          ["VER INFORMES", "Informes"],
         ]}
       />
     </section>

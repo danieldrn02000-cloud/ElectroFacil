@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import {
+  registrarAbastecimiento,
   guardarCategoria,
   guardarProducto,
   eliminarCategoria,
@@ -9,6 +10,7 @@ import {
 // Coordinación de escrituras: servicios, actualización de lecturas y navegación posterior.
 export const esAccionCatalogo = (nombre) =>
   [
+    "guardar-abastecimiento",
     "guardar-categoria",
     "guardar-producto",
     "eliminar-categoria",
@@ -49,6 +51,13 @@ export function useAccionesCatalogo({
 
     
     try {
+      if (nombre === "guardar-abastecimiento") {
+        const resultado = await registrarAbastecimiento(datos);
+        actualizarCatalogo();
+        navegar("Inventario", null, true);
+        aviso("Movimiento de inventario registrado.");
+        return resultado;
+      }
       const resultado = eliminar
         ? await (categoria
             ? eliminarCategoria(datos.id)

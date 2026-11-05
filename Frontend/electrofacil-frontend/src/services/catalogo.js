@@ -36,7 +36,7 @@ export async function guardarProducto({
   precio,
   categoria_id,
   stock_fisico,
-  porcentaje_escasez,
+  stock_referencia,
   descripcion,
   valor,
   activo,
@@ -49,7 +49,7 @@ export async function guardarProducto({
     precio,
     categoria_id,
     stock_fisico,
-    porcentaje_escasez,
+    stock_referencia,
     descripcion,
     valor,
   };
@@ -95,3 +95,6 @@ export function guardarDocumentoProducto(id, documento) {
 
 export const eliminarCategoria = (id) => peticion(`/categorias/${id}`, { method: "DELETE" }, "No se pudo eliminar la categoría.");
 export const eliminarProducto = (id) => peticion(`/productos/${id}`, { method: "DELETE" }, "No se pudo eliminar el producto.");
+
+// Un movimiento ajusta existencias e historial conjuntamente; la clave permite reintentar.
+export const registrarAbastecimiento = (datos) => peticion("/inventario/abastecimientos", { method: "POST", body: JSON.stringify(datos) });

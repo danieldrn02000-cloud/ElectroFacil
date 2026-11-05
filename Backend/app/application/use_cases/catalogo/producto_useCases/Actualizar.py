@@ -1,3 +1,4 @@
+from app.domain.policies.stock_referencia import validar_referencia, porcentaje_referencia
 from app.domain.entities.catalogo.producto import Producto as Entidad
 from app.domain.ports.catalogo.producto_repository import ProductoRepository as Repository
 from app.domain.policies.permisos_catalogo import autorizar_gestion_catalogo
@@ -10,7 +11,7 @@ class Actualizar:
         autorizar_gestion_catalogo(rol_responsable)
         if not cambios:
             raise ValueError("Envia al menos un cambio")
-        permitidos = ('nombre', 'precio', 'categoria_id', 'stock_fisico', 'stock_referencia', 'descripcion', 'valor', 'porcentaje_escasez', 'activo', 'stock_reservado')
+        permitidos = ('nombre', 'precio', 'categoria_id', 'stock_fisico', 'stock_referencia', 'descripcion', 'valor', 'activo', 'stock_reservado')
         if any(campo not in permitidos for campo in cambios):
             raise ValueError("Campo no modificable")
         if any(valor is None and campo not in ['descripcion', 'valor'] for campo, valor in cambios.items()):
@@ -28,12 +29,12 @@ class Actualizar:
             raise ValueError('Nombre y categoria requeridos')
         if not datos['precio'].is_finite() or datos['precio'] <= 0:
             raise ValueError('Precio invalido')
-        if not datos['porcentaje_escasez'].is_finite() or not 0 <= datos['porcentaje_escasez'] <= 100:
-            raise ValueError('Porcentaje invalido')
         if datos['stock_fisico'] < 0 or datos['stock_referencia'] < 0 or not 0 <= datos['stock_reservado'] <= datos['stock_fisico']:
             raise ValueError('Existencias invalidas')
         datos['stock_disponible'] = datos['stock_fisico'] - datos['stock_reservado']
-        # Recalcular también al editar: referencia y porcentaje no deben quedar desincronizados.
-        datos['stock_referencia'] = datos['stock_fisico'] * datos['porcentaje_escasez'] / 100
+        # Solo una edición explícita cambia el umbral, aunque baje el stock físico.
+        if 'stock_referencia' in cambios:
+            validar_referencia(cambios['stock_referencia'], datos['stock_fisico'])
+        datos['porcentaje_escasez'] = porcentaje_referencia(datos['stock_referencia'], datos['stock_fisico'])
         entidad = Entidad(**datos)
         return self.repositorio.actualizar(entidad, id)

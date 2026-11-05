@@ -40,8 +40,7 @@ La vista previa del formulario conserva sus 200 px de alto.
   «330 Ω», «10 µF» o «5 V». Se guarda en la BD y se presenta en el detalle.
 - **Precio** sigue siendo el importe monetario. El `$` es un elemento visual fuera
   del input y no puede borrarse; el JSON envía solo el número.
-- El stock de referencia se muestra mientras cambian existencias o porcentaje:
-  `stock_fisico × porcentaje_escasez / 100`.
+- El stock de referencia se edita en unidades. En el alta se propone el 15% inicial redondeado hacia abajo; al editarlo manualmente deja de seguir los cambios del borrador de existencias. El porcentaje es informativo. Véase `README-abastecimiento-y-referencia.md`.
 - La ayuda describe el umbral de venta en línea. El cálculo definitivo sigue en
   el backend. Este cambio no añade operaciones nuevas de carrito ni de pedidos.
 - El documento técnico ahora se selecciona como archivo, en lugar de escribir una URL.

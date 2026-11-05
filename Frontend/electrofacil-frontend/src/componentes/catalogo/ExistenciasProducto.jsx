@@ -1,59 +1,23 @@
 import { useState } from "react";
 import { Campo } from "../componentes.jsx";
 
-// Ayuda de presentación; el backend sigue calculando y validando las existencias.
+// El 15% propone un umbral inicial; una elección manual deja de seguir el borrador de stock.
 export default function ExistenciasProducto({ producto, disabled }) {
-  const [stock, setStock] = useState(producto.stock_fisico ?? 0);
-  const [porcentaje, setPorcentaje] = useState(
-    producto.porcentaje_escasez ?? 15,
-  );
-  const referencia = (Number(stock) * Number(porcentaje)) / 100;
-  return (
-    <>
-      <Campo
-        titulo={<strong>Existencias físicas totales</strong>}
-        name="stock_fisico"
-        type="number"
-        min="0"
-        max="2147483647"
-        step="1"
-        value={stock}
-        required
-        disabled={disabled}
-        onChange={(evento) => setStock(evento.target.value)}
-      />
-
-      <p className="ayuda-stock" id="ayuda-stock">
-        Indica el porcentaje mínimo de venta en línea. Se dejará de vender en
-        línea si el stock disponible es menor al stock de referencia: stock
-        físico × porcentaje de escasez ÷ 100.
-      </p>
-
-      <Campo
-        titulo={<strong>Porcentaje de escasez</strong>}
-        name="porcentaje_escasez"
-        type="number"
-        min="0"
-        max="100"
-        step="0.01"
-        value={porcentaje}
-        required
-        disabled={disabled}
-        aria-describedby="ayuda-stock"
-        onChange={(evento) => setPorcentaje(evento.target.value)}
-      />
-      <output aria-live="polite">
-        Stock de referencia:{" "}
-        {Number.isFinite(referencia)
-          ? referencia.toLocaleString("es-MX", { maximumFractionDigits: 2 })
-          : "—"}{" "}
-        unidades.
-      </output>
-      {producto.id && (
-        <p>
-          <strong>Unidades reservadas:</strong> {producto.stock_reservado}. 
-        </p>
-      )}
-    </>
-  );
+  const [stock, setStock] = useState(producto.stock_fisico ?? "");
+  const [referencia, setReferencia] = useState(producto.stock_referencia ?? "");
+  const [manual, setManual] = useState(Boolean(producto.id));
+  const porcentaje = Number(stock) > 0 ? Number(referencia) * 100 / Number(stock) : 0;
+  return <>
+    <Campo titulo={<strong>Existencias físicas totales</strong>} name="stock_fisico" type="number" min="0" max="2147483647" step="1"
+      value={stock} required disabled={disabled} onChange={(e) => {
+        setStock(e.target.value);
+        if (!manual) setReferencia(e.target.value === "" ? "" : Math.floor(Number(e.target.value) * 15 / 100));
+      }} />
+    <Campo titulo={<strong>Stock de referencia</strong>} name="stock_referencia" type="number" min="0" max="2147483647" step="1"
+      value={referencia} required disabled={disabled} aria-describedby="ayuda-stock" onChange={(e) => { setManual(true); setReferencia(e.target.value); }} />
+    <input type="hidden" name="referencia_original" value={producto.id ? producto.stock_referencia : ""} />
+    <p className="ayuda-stock" id="ayuda-stock">Si el stock disponible está por debajo de este valor, los clientes no podrán hacer pedidos de este producto. Por defecto se coloca el 15% del stock físico inicial, redondeado hacia abajo. Una referencia elegida manualmente se conserva al cambiar las existencias.</p>
+    <output aria-live="polite">Porcentaje de escasez: {Number.isFinite(porcentaje) ? porcentaje.toLocaleString("es-MX", { maximumFractionDigits: 2 }) : "—"}%</output>
+    {producto.id && <p><strong>Unidades reservadas:</strong> {producto.stock_reservado}. Las existencias no pueden ser menores que esta cantidad.</p>}
+  </>;
 }

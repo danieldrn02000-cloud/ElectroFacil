@@ -118,3 +118,7 @@ app.include_router(administracion_usuarios_router)
 # Carrito propio y venta de mostrador: precio, stock, detalles y cierre se guardan juntos.
 from app.adapters.inbound.api.routes.catalogo.carrito_actual_router import router as carrito_actual_router
 app.include_router(carrito_actual_router)
+
+# Ajustes físicos con historial y referencia manual en una transacción.
+from app.adapters.inbound.api.routes.catalogo.abastecimiento_router import router as abastecimiento_router
+app.include_router(abastecimiento_router)

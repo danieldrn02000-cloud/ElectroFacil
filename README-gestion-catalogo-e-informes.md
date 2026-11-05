@@ -31,8 +31,7 @@ repositorios; no borra los registros ni los detalles de pedidos históricos.
   política y requieren `rol_responsable` como argumento de palabra clave. Así se
   conserva la autorización también al invocarlos desde otra entrada de aplicación.
   El `*` de sus firmas obliga a escribir `rol_responsable=identidad.rol`.
-- La edición de productos recalcula `stock_referencia` con el stock y porcentaje,
-  además de `stock_disponible`. Sigue rechazando existencias menores que las
+- La edición conserva `stock_referencia` salvo cambio explícito y recalcula el porcentaje informativo y `stock_disponible`. Sigue rechazando existencias menores que las
   unidades reservadas. Los nombres se recortan y admiten hasta 100 caracteres.
 - El GET de categorías oculta las inactivas al cliente. Las lecturas de productos
   del cliente también excluyen las categorías inactivas. Personal conserva la
@@ -45,7 +44,7 @@ permisos de los demás módulos del sistema ni habilita sus acciones pendientes.
 
 - `services/catalogo.js`: POST/PATCH/DELETE con los campos reales del DTO. Editar
   no envía `imagen_url`, por lo que una imagen existente se conserva.
-- `utils/validarCatalogo.js`: valida nombre, categoría, precio, stock y porcentaje,
+- `utils/validarCatalogo.js`: valida nombre, categoría, precio, stock y referencia,
   y prepara los valores del formulario.
 - `hooks/useFormularioCatalogo.js`: envío, bloqueo de doble submit y errores inline.
 - `hooks/useAccionesCatalogo.js`: confirmación de baja, servicios, invalidación de
@@ -61,7 +60,7 @@ permisos de los demás módulos del sistema ni habilita sus acciones pendientes.
 - `styles/catalogo-informes.css`: estilos específicos, adaptación móvil y geometría
   del listado. Los estilos generales y la sidebar mantienen su distribución.
 
-El formulario de producto usa `stock_fisico`, `porcentaje_escasez` y
+El formulario de producto usa `stock_fisico`, `stock_referencia` y
 `doc_tecnico_url`. El antiguo campo `valor` no existe en el modelo ni en los DTO;
 se utiliza el campo real de documento técnico opcional. El precio debe ser
 positivo. La subida de imagen queda visible pero deshabilitada.
@@ -127,6 +126,6 @@ comportamiento de imágenes existentes, sin añadir el endpoint ni almacenamient
 No se añaden bibliotecas ni migraciones. Se revisó con FastAPI, PostgreSQL aislado
 y Chromium: 403 para clientes en las seis escrituras; altas, edición, baja lógica
 y reactivación de trabajador/administrador; conservación de imágenes y del
-historial, stock reservado y referencia recalculada; errores inline y recarga de
+historial, stock reservado y referencia manual; errores inline y recarga de
 catálogo. Informes se revisa con filtros, scroll y tamaños de escritorio y móvil,
 sin solicitar PDFs. No se modificó la base de datos del usuario.

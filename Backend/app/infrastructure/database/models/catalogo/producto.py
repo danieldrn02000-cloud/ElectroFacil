@@ -29,7 +29,7 @@ class ProductoModel(Base):
             name="ck_productos_stock_referencia",
         ),
         CheckConstraint(
-            "porcentaje_escasez >= 0 AND porcentaje_escasez <= 100",
+            "porcentaje_escasez >= 0",
             name="ck_productos_porcentaje_escasez",
         ),
         
@@ -69,8 +69,8 @@ class ProductoModel(Base):
         # indica que el valor predeterminado de la columna será 0 en el momento en que se inserte un nuevo registro.
     )
 
-    stock_referencia: Mapped[float] = mapped_column(
-        Numeric(5,2),
+    stock_referencia: Mapped[int] = mapped_column(
+        Integer,
         nullable=False,
         server_default=text("0")
     )
@@ -87,7 +87,7 @@ class ProductoModel(Base):
     )
 
     porcentaje_escasez: Mapped[float] = mapped_column(
-        Numeric(5, 2),
+        Numeric(14, 2),
         nullable=False,
         server_default=text("15"),
     )
