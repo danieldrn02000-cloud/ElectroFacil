@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': {
           target: destino,
+          ws: true,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api/, ''),
         },

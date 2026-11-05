@@ -1,3 +1,4 @@
+import { partesFechaPedido, formatearFechaPedido } from "../utils/fechaPedido.js";
 import { formatearFecha } from "../utils/formatearFecha.js";
 
 // Clave local YYYY-MM-DD: el input date y la fecha mostrada usan la misma zona del navegador.
@@ -49,15 +50,17 @@ export function adaptarDatos(datos) {
   const pedidos = (datos.pedidos ?? []).map((p) => ({
     ...p,
     fecha: fechaFiltro(p.creado_en),
-    fechaCompleta: formatearFecha(p.creado_en),
+    fechaCompleta: formatearFechaPedido(p.creado_en),
+    programacion: partesFechaPedido(p.fecha_programada),
+    programada: p.fecha_programada ? formatearFechaPedido(p.fecha_programada) : "Sin recolección programada",
     estado: p.estado_pedido,
     pago: p.estado_pago,
     metodo: p.metodo_pago,
     total: Number(p.total),
     franja: p.franja_id == null ? "Entrega en mostrador" : franjas.get(p.franja_id) ?? String(p.franja_id),
-    listo: formatearFecha(p.listo_en),
-    limite: formatearFecha(p.limite_prorroga ?? p.limite_retiro),
-    entregado: formatearFecha(p.entregado_en ?? p.cancelado_en),
+    listo: formatearFechaPedido(p.listo_en),
+    limite: formatearFechaPedido(p.limite_prorroga ?? p.limite_retiro),
+    entregado: formatearFechaPedido(p.entregado_en ?? p.cancelado_en),
     detalles: detalles.filter((d) => d.orden_pedido_id === p.id),
     historial: (datos.historialPedidos ?? []).filter(
       (h) => h.orden_pedido_id === p.id,

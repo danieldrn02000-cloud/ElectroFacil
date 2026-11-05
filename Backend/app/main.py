@@ -35,7 +35,10 @@ from app.adapters.inbound.api.dependencias.flujo_carrito import solo_lectura_leg
 
 from app.infrastructure.archivos import CARPETA_ICONOS, RUTA_ICONOS
 
+from app.adapters.outbound.eventos.redis_pedidos import ciclo_avisos
+
 app = FastAPI(
+    lifespan=ciclo_avisos,
     title="ElectroFacil API",
     description="API REST del sistema electroFacil",
     version="0.1.0"
@@ -84,7 +87,7 @@ app.include_router(item_carrito_router, dependencies=[Depends(requerir_personal)
 app.include_router(movimiento_inventario_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_legacy)])
 
 #modulo de pedidos:
-app.include_router(franja_router, dependencies=[Depends(requerir_sesion)])
+app.include_router(franja_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_legacy)])
 app.include_router(orden_pedido_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_legacy)])
 app.include_router(detalle_pedido_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_legacy)])
 app.include_router(historial_pedido_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_legacy)])
@@ -122,3 +125,6 @@ app.include_router(carrito_actual_router)
 # Ajustes físicos con historial y referencia manual en una transacción.
 from app.adapters.inbound.api.routes.catalogo.abastecimiento_router import router as abastecimiento_router
 app.include_router(abastecimiento_router)
+
+from app.adapters.inbound.api.routes.pedido.flujo_pedido_router import router as flujo_pedido_router
+app.include_router(flujo_pedido_router)

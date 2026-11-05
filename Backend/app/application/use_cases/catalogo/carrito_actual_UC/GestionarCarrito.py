@@ -17,7 +17,13 @@ class GestionarCarrito:
 
     def quitar(self, actor, item_id): return self.repo.quitar(actor, item_id)
 
-    def horarios(self): return horarios_recoleccion()
+    def horarios(self):
+        datos = horarios_recoleccion()
+        ocupadas = self.repo.franjas_no_disponibles()
+        for fecha in datos["fechas"]:
+            fecha["horas"] = [h for h in fecha["horas"] if f'{fecha["fecha"]}T{h}' not in ocupadas]
+        datos["fechas"] = [f for f in datos["fechas"] if f["horas"]]
+        return datos
 
     def vender(self, actor, carrito_id, revision, metodo):
         if actor.rol not in {'trabajador', 'administrador'}:

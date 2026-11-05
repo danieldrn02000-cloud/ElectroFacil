@@ -25,3 +25,5 @@ from .miscelaneos.sugerencia_model import SugerenciaModel
 #se importa con el prefijo "." para indicar que se está importando desde el mismo paquete, lo que ayuda a evitar errores de importación circular.
 
 from .usuario.registro_pendiente_model import RegistroPendienteModel
+
+from .pedido.avisos_pedido import AvisoPedidoModel, LecturaAvisosPedidoModel

@@ -21,3 +21,7 @@ class FranjaRecoleccionRepository(ABC):
     @abstractmethod
     def eliminar(self, id: int) -> None:
        pass
+
+    @abstractmethod
+    def obtener_por_inicio_bloqueado(self, inicio) -> Entidad | None:
+        """Serializa reservas para una ocurrencia, incluso si la fila aún no existe."""

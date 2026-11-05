@@ -154,3 +154,35 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
   .nuevo-abastecimiento .encabezado { flex-wrap: wrap; }
   .nuevo-abastecimiento .dos-columnas { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Avisos de pedidos: visibles fuera del panel y con reconocimiento individual persistente. */
+.panel-cuadricula .panel-etiqueta.pedidos-nuevos { color: #ffe256; }
+.aviso-pedidos { position: fixed; bottom: 18px; left: max(16px, 20%); right: 24px; z-index: 900; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #ffe256; padding: 8px 14px; color: #000; box-shadow: 0 2px 10px #0003; }
+.aviso-pedidos button { background: #fff; min-width: 44px; }
+.estado-pedido { font-weight: 700; }
+.estado-pedido.estado-pendiente { color: #c25714; }
+.estado-pedido.estado-listo, .estado-pedido.estado-finalizado { color: #16806a; }
+.estado-pedido.estado-cancelado, .estado-pedido.estado-rechazado { color: #c92832; }
+.estado-pedido.estado-mostrador { color: #55629f; }
+.estado-pedido.estado-prorroga { color: #846514; }
+.pedidos-filtros { display: grid; grid-template-columns: 1fr repeat(3, minmax(0, 1fr)); gap: 22px; align-items: end; margin-bottom: 24px; }
+.pedidos-filtros label { display: grid; gap: 10px; }
+.pedidos-filtros :is(input, select) { width: 100%; min-width: 0; }
+.pedidos-pagina .lista { gap: 24px; }
+.pedido-listado h2 { margin: 0 0 8px; font-size: clamp(19px, 2vw, 27px); }
+.pedido-tarjeta { background: var(--petroleo); border: 3px solid #d4dfdf; border-radius: 6px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.pedido-tarjeta p { color: #fff; font-size: 21px; margin: 4px 0; }
+.pedido-tarjeta button { background: #ffe256; color: #000; flex-shrink: 0; }
+.detalle-pedido-flujo { color: var(--petroleo); }
+.detalle-pedido-flujo p { font-size: clamp(18px, 2vw, 24px); line-height: 1.4; }
+.detalle-pedido-flujo small { display: block; margin-top: 8px; }
+.pedido-producto { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 12px; border: 3px solid #d4dfdf; border-radius: 6px; background: var(--petroleo); }
+.pedido-producto p, .pedido-producto > span { color: #fff; }
+.pedido-producto .imagen { width: 130px; min-height: 130px; background: #fff; }
+.pedido-producto .producto-listo { color: #c0ff72; font-size: 22px; }
+@media(max-width: 900px) { .pedidos-filtros { grid-template-columns: 1fr 1fr; } .pedido-producto { grid-template-columns: 85px minmax(0, 1fr); gap: 12px; } .pedido-producto .imagen { width: 85px; min-height: 100px; } .pedido-producto > :last-child { grid-column: 1 / -1; } }
+@media(max-width: 600px) { .pedidos-filtros { grid-template-columns: 1fr; } .pedido-tarjeta { flex-direction: column; align-items: stretch; } .aviso-pedidos { left: 12px; right: 12px; } }
+
+.pedidos-pagina h1, .detalle-pedido-flujo h1, .detalle-pedido-flujo > .dos-columnas p { color: var(--petroleo); }
+.detalle-pedido-flujo .pedido-resumen-personal button, .pedido-producto button { background: var(--menta); }
+.detalle-pedido-flujo .pedido-resumen-personal button:disabled { background: #d4dfdf; }

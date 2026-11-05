@@ -10,21 +10,15 @@ Clientes, trabajadores y administradores tienen un carrito propio persistido. A�
 4. Marcar como ENTREGADO crea el pedido y sus detalles históricos, registra el movimiento de inventario y la entrega, descuenta el stock físico y desactiva carrito y artículos, todo en una transacción.
 5. Al añadir el siguiente producto se crea otro carrito con artículos nuevos. Los anteriores quedan como historial.
 
-`ordenes_pedido.metodo_pago` guarda `pago fisico con efectivo` o `pago fisico con tarjeta`. `estado_pedido` y `estado_pago` quedan en `finalizado`; `entregado_en` registra la entrega. No se crean franjas de recolección para una venta inmediata. La tabla `pago_virtual` no se escribe en este flujo: efectivo y tarjeta física se registran únicamente en el pedido.
+`ordenes_pedido.metodo_pago` guarda `pago fisico con efectivo` o `pago fisico con tarjeta`. `estado_pedido` queda en `mostrador` y `estado_pago` en `finalizado`; `entregado_en` registra la entrega. No se crean franjas de recolección para una venta inmediata. La tabla `pago_virtual` no se escribe en este flujo: efectivo y tarjeta física se registran únicamente en el pedido.
 
 El total y los precios provienen de PostgreSQL. La revisión del carrito impide confirmar cantidades o precios distintos de los mostrados. Los bloqueos de productos ordenados evitan vender stock reservado o vender dos veces la última unidad. Un reintento del mismo carrito devuelve el mismo pedido sin descontar existencias nuevamente. Una edición del catálogo lee el stock bajo bloqueo para conservar ventas concurrentes al cambiar otros campos.
 
 ## Clientes y horarios
 
-La selección es visual por ahora: **Continuar está deshabilitado** y la API también rechaza ventas hechas por clientes. No crea pedidos, franjas persistentes, pagos ni reservas para ellos.
+El cliente ya puede crear pedidos físicos programados y pagar al recoger. Se reservan existencias y cupo; el personal prepara cada producto, marca el pedido como listo y confirma pago físico y entrega. Las ventas directas se identifican con estado `mostrador`.
 
-Los horarios se calculan con el reloj del servidor en `America/Mexico_City`: desde hoy hasta la fecha de hoy más 14 días, de lunes a viernes. Las franjas duran 10 minutos y deben caber entre 08:00 y 17:00: la última empieza a las 16:50. Se exige una antelación **mayor que 10 minutos**, siguiendo los ejemplos solicitados:
-
-- Miércoles 11:04: primera opción 11:20.
-- Miércoles 11:10: primera opción 11:30; 11:20 queda excluida.
-- Después del cierre o en fin de semana: solo aparecen los siguientes días laborables dentro del límite.
-
-Se actualizan al entrar, recuperar foco, abrir los selectores o pulsar Actualizar horarios. El selector descarta franjas vencidas usando el tiempo transcurrido desde la lectura del reloj del servidor. No hay sondeo periódico de horarios ni de sesiones.
+La agenda mantiene México, días laborables, hasta 14 días y franjas de 08:00 a 16:50. Antelación estrictamente mayor de 10 minutos y máximo cinco pedidos por ocurrencia. Véase **README-pedidos-programados-y-avisos.md** para las nuevas rutas, migración, estados y avisos Redis/WebSocket.
 
 ## Migración
 

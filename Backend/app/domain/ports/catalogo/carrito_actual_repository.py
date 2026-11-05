@@ -17,3 +17,6 @@ class CarritoActualRepository(ABC):
 
     @abstractmethod
     def vender_mostrador(self, actor, carrito_id, revision, metodo, ahora): pass
+
+    @abstractmethod
+    def franjas_no_disponibles(self): pass

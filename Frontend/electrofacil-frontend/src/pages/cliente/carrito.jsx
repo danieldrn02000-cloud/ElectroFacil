@@ -6,7 +6,8 @@ import ConfirmarEntrega from "../../componentes/ConfirmarEntrega.jsx";
 
 // Misma lectura para cliente y personal; solo el personal puede confirmar una venta.
 export default function Carrito({ items = [], carrito, carritoRevision, cambiarCantidad, quitar, confirmar, mostrador = false }) {
-  const [metodo, setMetodo] = useState(mostrador ? "efectivo" : "virtual");
+  const [metodo, setMetodo] = useState(mostrador ? "efectivo" : "fisico");
+  const [fechaProgramada, setFechaProgramada] = useState("");
   const [confirmando, setConfirmando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const bloqueo = useRef(false);
@@ -22,7 +23,9 @@ export default function Carrito({ items = [], carrito, carritoRevision, cambiarC
   }
   function enviar(e) {
     e.preventDefault();
-    if (mostrador && items.length && !ocupado && !noDisponibles) setConfirmando(true);
+    if (!items.length || ocupado || noDisponibles) return;
+    if (mostrador) setConfirmando(true);
+    else if (fechaProgramada) return modificar(() => confirmar({ carrito_id: carrito.id, revision: carritoRevision, fecha_programada: fechaProgramada }));
   }
   return <div className={`carrito-layout ${mostrador ? "carrito-mostrador" : "carrito-cliente"}`}>
     <section>
@@ -54,13 +57,13 @@ export default function Carrito({ items = [], carrito, carritoRevision, cambiarC
         <p className="carrito-total"><strong>Total: ${total.toFixed(2)}</strong></p>
         <fieldset className="metodos-carrito" disabled={ocupado || confirmando}>
           <legend>Método de pago:</legend>
-          {(mostrador ? [["efectivo", "Efectivo"], ["tarjeta", "Tarjeta"]] : [["virtual", "Virtual"], ["fisico", "En mostrador"]]).map(([valor, texto]) =>
+          {(mostrador ? [["efectivo", "Efectivo"], ["tarjeta", "Tarjeta"]] : [["fisico", "Pagar en tienda al recoger"]]).map(([valor, texto]) =>
             <label key={valor}><input type="radio" name="metodo" value={valor} checked={metodo === valor} onChange={() => setMetodo(valor)} />{texto}</label>)}
         </fieldset>
-        {!mostrador && <HorarioRecoleccion />}
+        {!mostrador && <HorarioRecoleccion onChange={setFechaProgramada} />}
       </div>
-      <Boton type="submit" className="continuar-carrito" disabled={!mostrador || !items.length || ocupado || confirmando || noDisponibles}>Finalizar pedido</Boton>
-      {!mostrador && <p className="carrito-proximamente">La creación de pedidos para clientes estará disponible próximamente.</p>}
+      <Boton type="submit" className="continuar-carrito" disabled={(!mostrador && !fechaProgramada) || !items.length || ocupado || confirmando || noDisponibles}>{mostrador ? "Finalizar pedido" : "Crear pedido físico"}</Boton>
+
     </form>
     {confirmando && <ConfirmarEntrega total={total} cerrar={() => setConfirmando(false)}
       confirmar={() => confirmar({ carrito_id: carrito.id, revision: carritoRevision, metodo })} />}

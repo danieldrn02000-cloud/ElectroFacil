@@ -1,3 +1,4 @@
+import { crearPedidoFisico } from "../services/pedidos.js";
 import * as carrito from "../services/carrito.js";
 
 const ACCIONES = new Set(["anadir-carrito", "anadir-pedido-fisico", "añadir-pedido-fisico", "cambiar-cantidad", "quitar-carrito", "confirmar-pedido"]);
@@ -8,12 +9,12 @@ export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo,
   return async function gestionar(nombre, datos) {
 
     if (nombre === "confirmar-pedido") {
-      if (rol === "cliente") throw new Error("La creación de pedidos para clientes aún no está disponible.");
+
       
       try {
-        const pedido = await carrito.venderMostrador(datos);
+        const pedido = await (rol === "cliente" ? crearPedidoFisico(datos) : carrito.venderMostrador(datos));
         actualizarCatalogo();
-        aviso(`Pedido #${pedido.id} entregado. Total: $${Number(pedido.total).toFixed(2)}.`);
+        aviso(rol === "cliente" ? `Pedido #${pedido.id} creado. Pagarás al recogerlo en tienda.` : `Pedido #${pedido.id} entregado. Total: $${Number(pedido.total).toFixed(2)}.`);
         return pedido;
       } catch (error) {
         // Un precio o una cantidad modificados exigen revisar un resumen nuevo.

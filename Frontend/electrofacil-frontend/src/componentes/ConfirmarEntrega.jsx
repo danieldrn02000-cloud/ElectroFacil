@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Boton from "./Boton.jsx";
 
 
-export default function ConfirmarEntrega({ total, confirmar, cerrar }) {
+export default function ConfirmarEntrega({ total, confirmar, cerrar, children }) {
   const dialogo = useRef(null);
   const enviando = useRef(false);
   const [ocupado, setOcupado] = useState(false);
@@ -42,6 +42,7 @@ export default function ConfirmarEntrega({ total, confirmar, cerrar }) {
     >
       <h1 id="titulo-entrega">Confirmar entrega de pedido</h1>
       <p className="entrega-total">TOTAL: ${total.toFixed(2)}</p>
+      {children}
       {error && (
         <p role="alert" className="error-formulario">
           {error}

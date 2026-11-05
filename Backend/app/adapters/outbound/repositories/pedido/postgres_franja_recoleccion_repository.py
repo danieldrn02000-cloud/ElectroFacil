@@ -19,14 +19,15 @@ def conversionClaseModelo(clase: Entidad) -> Modelo:
     return Modelo(**{campo: valor for campo, valor in valores.items() if valor is not None})
 
 class PostgresRepository(Repositorio):
-    def __init__(self, db):
+    def __init__(self, db, confirmar=True):
         self.db = db
+        self.confirmar = confirmar
 
     def crear(self, entidad: Entidad) -> Entidad:
         modelo = conversionClaseModelo(entidad)
         try:
             self.db.add(modelo)
-            self.db.commit()
+            self.db.commit() if self.confirmar else self.db.flush()
             self.db.refresh(modelo)
         except Exception:
             self.db.rollback()
@@ -53,7 +54,7 @@ class PostgresRepository(Repositorio):
             raise LookupError("Registro no encontrado")
         try:
             modelo.cupo = entidad.cupo
-            self.db.commit()
+            self.db.commit() if self.confirmar else self.db.flush()
             self.db.refresh(modelo)
         except Exception:
             self.db.rollback()
@@ -66,7 +67,14 @@ class PostgresRepository(Repositorio):
             raise LookupError("Registro no encontrado")
         try:
             modelo.activo = False
-            self.db.commit()
+            self.db.commit() if self.confirmar else self.db.flush()
         except Exception:
             self.db.rollback()
             raise
+
+    # Un bloqueo asesor serializa incluso cuando aún no existe la fila de la franja.
+    def obtener_por_inicio_bloqueado(self, inicio):
+        from sqlalchemy import text
+        self.db.execute(text('SELECT pg_advisory_xact_lock(:clave)'), {'clave': int(inicio.timestamp()) // 600})
+        modelo = self.db.query(Modelo).filter_by(inicio=inicio).populate_existing().with_for_update().one_or_none()
+        return conversionModeloEntidad(modelo) if modelo else None

@@ -1,58 +1,34 @@
+import { useState } from "react";
 import Boton from "../../componentes/Boton.jsx";
 import HistorialPedido from "../../componentes/HistorialPedido.jsx";
+import { Imagen } from "../../componentes/componentes.jsx";
+import ConfirmarEntrega from "../../componentes/ConfirmarEntrega.jsx";
 
-import { Lineas } from "../../componentes/componentes.jsx";
-export default function DetallePedido({
-    seleccion: p,
-    accion,
-    navegar,
-    personal = false,
-}) {
-return (
-    <>
-        {personal && <h1>Pedido #{p.id}</h1>}
-        <div className={`dos-columnas ${personal ? "pedido-resumen-personal" : ""}`}>
-            <div>
-                {!personal && <h1>Pedido #{p.id}</h1>}
-                <p> <strong>Fecha de creación del pedido:</strong> {p.fecha}</p>
-                <p> <strong>Pedido listo en:</strong> {p.listo}</p>
-                <p> <strong>Límite de prórroga:</strong> {p.limite}</p>
-                {personal  && <p> <strong>Pedido {p.estado === "finalizado" ? "entregado en: " : p.estado === "cancelado" ? "cancelado en: " : ""}</strong>{p.entregado}</p>}
-            </div>
-
-            <div>
-                {!personal && <p> <strong>Pedido {p.estado === "finalizado" ? "entregado en: " : p.estado === "cancelado" ? "cancelado en: " : ""}{p.entregado}</strong></p>}
-                <p> <strong>Estado del pedido:</strong> {p.estado}</p>
-                <p> <strong>Estado del pago:</strong> {p.pago}</p>
-                <p> <strong>Método de pago:</strong> {p.metodo}</p>
-
-                {personal && !["finalizado", "cancelado"].includes(p.estado) && (
-                    <Boton
-                    className="pedido-marcar"
-                    onClick={() =>
-                        p.estado === "listo"
-                        ? navegar("FinalizarPedido", p)
-                        : accion("pedido-listo", p)
-                    }
-                    >
-                        Marcar Como {p.estado === "listo" ? "Entregado" : "Listo"}
-                    </Boton>
-                )}
-            </div>
-
-        </div>
-        <Lineas
-            className={personal ? "lineas-pedido-personal" : ""}
-            detalles={p.detalles}
-            textoAccion={personal ? (["finalizado", "cancelado"].includes(p.estado) ? null : "Marcar Como Listo") : "Solicitar reembolso"}
-            accion={(d) =>
-                accion(
-                    personal ? "detalle-listo" : "solicitar-reembolso",
-                    { pedido: p, detalle: d },
-                )
-            }
-        />
-        <HistorialPedido eventos={p.historial} />
-    </>
-);
+export default function DetallePedido({ seleccion: p, accion, personal = false }) {
+  const [entregar, setEntregar] = useState(false);
+  const [metodo, setMetodo] = useState("efectivo");
+  const todosListos = p.detalles.length > 0 && p.detalles.every((d) => d.listo);
+  return <section className="detalle-pedido-flujo">
+    <h1>Pedido #{p.id}</h1><div className="dos-columnas pedido-resumen-personal">
+      <div><p>Fecha de recolección programada: {p.programada}</p><p>Fecha de creación del pedido: {p.fechaCompleta}</p>
+        {p.listo_en && <p>Pedido listo en: {p.listo}</p>}
+        {p.limite_retiro && <p>Límite de retiro: {new Date(p.limite_retiro).toLocaleString("es-MX", { timeZone: "America/Mexico_City" })}</p>}
+        {p.limite_prorroga && <p>Límite de prórroga: {p.limite}</p>}
+        {p.entregado_en && <p>Pedido entregado en: {p.entregado}</p>}
+        {p.estado === "cancelado" && p.cancelado_en && <p>Pedido cancelado en: {p.entregado}</p>}
+      </div>
+      <div><p>Estado del pedido: <span className={`estado-pedido estado-${p.estado}`}>{p.estado}</span></p><p>Estado del pago: <span className={`estado-pedido estado-${p.pago}`}>{p.pago}</span></p><p>Método de pago: {p.metodo}</p>
+        {personal && p.estado === "pendiente" && <><Boton disabled={!todosListos} onClick={() => accion("pedido-listo", p)}>Marcar pedido como listo</Boton>{!todosListos && <small>Marca todos los productos como listos para continuar.</small>}</>}
+        {personal && p.estado === "listo" && <Boton onClick={() => setEntregar(true)}>Entregar pedido</Boton>}
+      </div>
+    </div>
+    <div className="lista">{p.detalles.map((d) => <article className="pedido-producto" key={d.id}>
+      <Imagen src={d.imagen} /><div><p>{d.nombre}</p><p>Cantidad: {d.cantidad}</p><p>Subtotal: ${d.subtotal.toFixed(2)}</p></div>
+      {d.listo ? <strong className="producto-listo">Producto listo</strong> : personal && p.estado === "pendiente" ? <Boton onClick={() => accion("detalle-listo", { pedido: p, detalle: d })}>Marcar como listo</Boton> : <span>Pendiente de preparación</span>}
+    </article>)}</div>
+    <HistorialPedido eventos={p.historial} />
+    {entregar && <ConfirmarEntrega total={p.total} cerrar={() => setEntregar(false)} confirmar={() => accion("entregar-pedido", { pedido: p, metodo })}>
+      <fieldset><legend>Pago físico recibido</legend>{["efectivo", "tarjeta"].map((m) => <label key={m}><input type="radio" name="pago-entrega" value={m} checked={metodo === m} onChange={() => setMetodo(m)} />{m}</label>)}</fieldset>
+    </ConfirmarEntrega>}
+  </section>;
 }

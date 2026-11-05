@@ -1,5 +1,8 @@
 import { formatearFecha } from "../utils/formatearFecha.js";
 
+const nombresEventos = { creado: "Pedido creado", listo: "Pedido listo", entregado: "Pedido entregado", entregado_mostrador: "Venta entregada en mostrador" };
+const nombreEvento = (tipo) => tipo.startsWith("detalle_listo:") ? "Producto marcado como listo" : nombresEventos[tipo] ?? tipo;
+
 // Eventos reales asociados al pedido seleccionado, con autor y fecha de registro.
 export default function HistorialPedido({ eventos = [] }) {
   return (
@@ -9,7 +12,7 @@ export default function HistorialPedido({ eventos = [] }) {
       <div className="lista" tabIndex={0} aria-label="Historial del pedido">
         {eventos.map((e) => (
           <article className="tarjeta-registro" key={e.id}>
-            <strong>{e.tipo_evento}</strong>
+            <strong>{nombreEvento(e.tipo_evento)}</strong>
             <p>{formatearFecha(e.creado_en)}</p>
             <p>Responsable: {e.usuario_id}</p>
           </article>

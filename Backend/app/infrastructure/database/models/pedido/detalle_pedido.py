@@ -30,6 +30,7 @@ class DetallePedidoModel(Base):
     precio_unitario: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     nombre_producto: Mapped[str] = mapped_column(String(100), nullable=False)
     activo : Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    listo: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     # subtotal = cantidad * precio_unitario; no se duplica en una columna.
 
     orden: Mapped[OrdenPedidoModel] = relationship("OrdenPedidoModel", back_populates="detalles")

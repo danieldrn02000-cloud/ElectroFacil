@@ -147,14 +147,14 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
                 validar_existencias(SimpleNamespace(activo=p.activo, categoria_activa=activa, stock_fisico=p.stock_fisico, stock_reservado=p.stock_reservado, nombre=p.nombre), item.cantidad)
             
             pedido = m.OrdenPedidoModel(registro_usuario=actor.registro, carrito_id=carrito.id, franja_id=None,
-                metodo_pago=metodo, total=total_carrito(vista['items']), estado_pago='finalizado', estado_pedido='finalizado',
+                metodo_pago=metodo, total=total_carrito(vista['items']), estado_pago='finalizado', estado_pedido='mostrador',
                 creado_en=ahora, entregado_en=ahora, listo_en=ahora, clave_idempotencia=f'mostrador:carrito:{carrito.id}')
             
             self.db.add(pedido); self.db.flush()
             for item in items:
                 p, activa = productos[item.producto_id]
                 self.db.add(m.DetallePedidoModel(orden_pedido_id=pedido.id, producto_id=p.id, cantidad=item.cantidad,
-                                                precio_unitario=p.precio, nombre_producto=p.nombre, activo=True))
+                                                precio_unitario=p.precio, nombre_producto=p.nombre, activo=True, listo=True))
                 
                 p.stock_fisico -= item.cantidad
                 p.stock_disponible = p.stock_fisico - p.stock_reservado
@@ -171,3 +171,9 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
         
         except Exception:
             self.db.rollback(); raise
+
+    def franjas_no_disponibles(self):
+        from app.domain.policies.horarios_recoleccion import ZONA
+        from sqlalchemy import or_
+        filas = self.db.query(m.FranjaRecoleccionModel).filter(or_(m.FranjaRecoleccionModel.cupo >= 5, m.FranjaRecoleccionModel.activo.is_(False))).all()
+        return {f.inicio.astimezone(ZONA).strftime('%Y-%m-%dT%H:%M') for f in filas}

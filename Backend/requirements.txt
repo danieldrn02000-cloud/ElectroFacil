@@ -28,3 +28,6 @@ Pillow==12.3.0
 pypdf==6.21.4
 
 resend==2.50.1
+
+redis==6.4.0
+websockets>=13,<17

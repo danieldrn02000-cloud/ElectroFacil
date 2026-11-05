@@ -24,7 +24,7 @@ class OrdenPedidoModel(Base):
         CheckConstraint("metodo_pago IN ('fisico', 'virtual', 'pago fisico con tarjeta', 'pago fisico con efectivo')", name="ck_ordenes_metodo_pago"),
         CheckConstraint("franja_id IS NOT NULL OR metodo_pago IN ('pago fisico con tarjeta', 'pago fisico con efectivo')", name="ck_pedido_franja_mostrador"),
         UniqueConstraint("carrito_id", name="uq_pedido_carrito"),
-        CheckConstraint("estado_pedido IN ('pendiente', 'listo', 'cancelado', 'prorroga', 'finalizado')", name="ck_ordenes_estado_pedido"),
+        CheckConstraint("estado_pedido IN ('pendiente', 'listo', 'cancelado', 'prorroga', 'finalizado', 'mostrador')", name="ck_ordenes_estado_pedido"),
         CheckConstraint("estado_pago IN ('pendiente', 'rechazado', 'finalizado', 'reembolso', 'reembolso pendiente')", name="ck_ordenes_estado_pago")
         )
 
@@ -38,6 +38,7 @@ class OrdenPedidoModel(Base):
     total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     estado_pedido: Mapped[str] = mapped_column(String(32), nullable=False, server_default=text("'pendiente'"))
     estado_pago: Mapped[str] = mapped_column(String(32), nullable=False, server_default=text("'pendiente'"))
+    fecha_programada: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     listo_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     limite_retiro: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     limite_prorroga: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

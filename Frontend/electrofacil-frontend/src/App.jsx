@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+import { useAvisosPedidos } from "./hooks/useAvisosPedidos.js";
 import Boton from "./componentes/Boton.jsx";
 import SideBar from "./componentes/barras/SideBar.jsx";
 import TopBar from "./componentes/barras/TopBar.jsx";
@@ -20,12 +22,18 @@ export default function App({ onAccion }) {
   // Navegación y estado visual; la sesión real determina el rol tras autenticar.
   const {
     pagina: paginaRuta, idSeleccion, ruta, abierta, setAbierta,
-    busqueda, setBusqueda, mensaje, setMensaje, navegar, volver,
+    busqueda, setBusqueda, mensaje, setMensaje, navegar: navegarRuta, volver,
   } = useNavegacion("Bienvenida");
   const {
     sesion, setSesion, usuario, setUsuario,
     invalidarSesion,
-  } = useSesionAutenticada(ruta, navegar);
+  } = useSesionAutenticada(ruta, navegarRuta);
+  const avisosPedidos = useAvisosPedidos(sesion);
+  const { abrir: abrirAvisosPedidos } = avisosPedidos;
+  const navegar = useCallback((destino, ...args) => {
+    if (destino === "Pedidos") abrirAvisosPedidos().catch(() => setMensaje("No se pudo confirmar la lectura de avisos. Intenta abrir Pedidos otra vez."));
+    navegarRuta(destino, ...args);
+  }, [navegarRuta, abrirAvisosPedidos, setMensaje]);
 
   const rol = sesion?.rol ?? "cliente";
   // Mostrar contenido público mientras se recupera la identidad, sin bloquear la aplicación.
@@ -34,7 +42,7 @@ export default function App({ onAccion }) {
   // Categorías y lecturas de la pantalla, con responsabilidades de transporte y presentación separadas.
   const estadoCategorias = useCategorias(sesion);
   const { categorias, cargandoCategorias, errorCategorias } = estadoCategorias;
-  const datosPagina = useDatosPagina(sesion, pagina);
+  const datosPagina = useDatosPagina(sesion, pagina, avisosPedidos.revision);
   const { productos, pedidos, reembolsos, usuarios, movimientos, items, pagos, eventosPago, notificaciones, informes, sesiones, carrito, carritoRevision } = datosPagina;
   const seleccion = resolverSeleccion({ pagina, idSeleccion }, { categorias, productos, pedidos, reembolsos, usuarios, notificaciones });
   // La ruta y los datos actuales determinan el resaltado, también al recargar o volver atrás.
@@ -75,7 +83,7 @@ export default function App({ onAccion }) {
   //React toma el nombre de la vista
   const requiereObjeto = requiereSeleccion(pagina) || (["AnadirCategoria", "AnadirProducto"].includes(pagina) && idSeleccion !== null);
   const Vista = (requiereObjeto && !seleccion ? null : vistas[pagina]) ?? PaginaNoDisponible;
-  const props = { rol, navegar, volver, invalidarSesion, accion, seleccion, productos, ...estadoCategorias,
+  const props = { nuevosPedidos: avisosPedidos.nuevo, rol, navegar, volver, invalidarSesion, accion, seleccion, productos, ...estadoCategorias,
     flujo: ruta.flujo,
     accionUsuario: ruta.accionUsuario,
     pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items, pagos, eventosPago, notificaciones, sesiones,
@@ -127,6 +135,7 @@ export default function App({ onAccion }) {
         </>
       )}
   
+      {avisosPedidos.mensaje && <div className="aviso-pedidos" role="status"><span>{avisosPedidos.mensaje}</span><Boton aria-label="Cerrar aviso de pedidos" onClick={avisosPedidos.cerrar}>X</Boton></div>}
       {mensaje && (
         <div className="aviso" role="status">
           {mensaje}

@@ -1,3 +1,4 @@
+import { esAccionPedidos, useAccionesPedidos } from "./useAccionesPedidos.js";
 import { esAccionCarrito, useAccionesCarrito } from "./useAccionesCarrito.js";
 import { cerrarMiSesion, iniciarSesion } from "../services/sesiones.js";
 import { registrarCliente, confirmarRegistro } from "../services/usuarios.js";
@@ -12,6 +13,7 @@ import { esAccionUsuarios, useAccionesUsuarios } from "./useAccionesUsuarios.js"
 export function useAccion({
   onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo, actualizarCarrito,
 }) {
+  const gestionarPedidos = useAccionesPedidos({ actualizarCatalogo, aviso });
   const gestionarCarrito = useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso });
   //crea un objeto segun la funcion de use 
   const gestionarCatalogo = useAccionesCatalogo({ rol, actualizarCatalogo, navegar, aviso });
@@ -48,6 +50,7 @@ export function useAccion({
       return;
     }
 
+    if (esAccionPedidos(nombre)) return gestionarPedidos(nombre, datos);
     if (esAccionCarrito(nombre)) return gestionarCarrito(nombre, datos);
     if (esAccionUsuarios(nombre)) return gestionarUsuarios(nombre, datos);
 
@@ -150,7 +153,6 @@ export function useAccion({
       case "ver-pedidos-usuario":
       case "ver-reembolsos-usuario":
       case "aceptar-detalle-reembolso":
-      case "pedido-listo":
       case "aceptar-reembolso":
       case "denegar-reembolso":
       default:

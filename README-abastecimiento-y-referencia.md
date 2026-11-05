@@ -13,7 +13,7 @@ La operación `POST /inventario/abastecimientos` requiere personal autenticado y
 - Una referencia nueva o modificada debe ser menor al stock físico resultante. Si el producto inicia sin existencias, ambos valores son cero.
 - Ventas, abastecimientos y retiros posteriores conservan la referencia. Puede quedar por encima del físico al bajar existencias: eso no rebaja automáticamente el umbral.
 - El porcentaje es de solo lectura: `referencia × 100 / físico`, con dos decimales. Puede superar el 100% si el stock cae por debajo del umbral; con físico cero se representa como 0 para evitar división por cero.
-- La condición prevista para bloquear nuevos pedidos de clientes es `stock_disponible < stock_referencia`; la igualdad no está por debajo. La creación de pedidos de clientes sigue deshabilitada, como en el módulo anterior. No se habilitaron pagos ni pedidos de clientes en este cambio.
+- La condición prevista para bloquear nuevos pedidos de clientes es `stock_disponible < stock_referencia`; la igualdad no está por debajo. El flujo de pedidos programados comprueba `stock_disponible >= stock_referencia` antes de admitir un nuevo pedido; la cantidad solicitada tampoco puede superar las existencias disponibles. Véase `README-pedidos-programados-y-avisos.md`.
 
 El backend calcula el porcentaje y rechaza su edición directa mediante los DTO. La edición del formulario omite la referencia si no cambió, de modo que guardar otros campos no la sobrescriba accidentalmente. El botón Añadir producto ocupa todo el ancho de la columna derecha; Cancelar queda debajo, centrado y más pequeño.
 

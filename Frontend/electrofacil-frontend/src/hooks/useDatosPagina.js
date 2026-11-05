@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { CARGADORES, CONSULTAS_PAGINA } from "../app/consultasPagina.js";
 import { adaptarDatos } from "../adaptadores/datosInterfaz.js";
 
-export function useDatosPagina(sesion, pagina) {
+export function useDatosPagina(sesion, pagina, revisionExterna = 0) {
   // La identidad y los recursos identifican la respuesta; no reutilizar datos de otro usuario.
   const [resultado, setResultado] = useState(null);
   const [revision, setRevision] = useState(0);
   //clave consulta la configuracion, por ejemplo si la pagina es carrito, se consulta carrito e items carrito
   const clave = (CONSULTAS_PAGINA[pagina] ?? []).join(",");
 
+  const revisionPedidos = ["Pedidos", "MisPedidos", "DetallePedido"].includes(pagina) ? revisionExterna : 0;
   useEffect(() => {
     if (!sesion || !clave) return;
     const controlador = new AbortController();
@@ -36,7 +37,7 @@ export function useDatosPagina(sesion, pagina) {
           setResultado({ sesion, clave, revision, colecciones: {}, error });
       });
     return () => controlador.abort();
-  }, [sesion, clave, revision]);
+  }, [sesion, clave, revision, revisionPedidos]);
 
   // Normalizar DTO fuera de las páginas; distinguir carga/error de una lista realmente vacía.
   const actual =

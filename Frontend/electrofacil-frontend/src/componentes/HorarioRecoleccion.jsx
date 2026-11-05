@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Boton from "./Boton.jsx";
 import { useHorariosRecoleccion } from "../hooks/useHorariosRecoleccion.js";
 
-// Solo selección visual: todavía no crea franjas, reservas ni pedidos de clientes.
-export default function HorarioRecoleccion() {
+// El servidor comprueba de nuevo fecha y capacidad al crear el pedido.
+export default function HorarioRecoleccion({ onChange }) {
   const { datos, recibido, error, cargando, refrescar } = useHorariosRecoleccion(true);
   const [fecha, setFecha] = useState("");
   const [hora, setHora] = useState("");
@@ -22,6 +22,7 @@ export default function HorarioRecoleccion() {
   const horas = fechas.find((f) => f.fecha === fechaActual)?.horas ?? [];
   const horaActual = horas.includes(hora) ? hora : "";
   
+  useEffect(() => { onChange(fechaActual && horaActual ? `${fechaActual}T${horaActual}:00${zona}` : ""); }, [fechaActual, horaActual, zona, onChange]);
   return <fieldset className="horario-recoleccion">
     <legend>Programa horario de recolección</legend>
     <p>Lunes a viernes, de 8:00 a 17:00, en franjas de 10 minutos. Hora de Ciudad de México.</p>
