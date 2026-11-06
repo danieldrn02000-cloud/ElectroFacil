@@ -1,7 +1,6 @@
 import asyncio
-import json
 import os
-from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect, HTTPException
+from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.inbound.api.dependencias.sesion import requerir_sesion, requerir_personal, get_db_sesion
@@ -12,12 +11,13 @@ from app.adapters.outbound.repositories.pedido.postgres_avisos_pedido_repository
 from app.application.use_cases.pedido.GestionarAvisosPedidos import GestionarAvisosPedidos
 from app.application.use_cases.pedido.GestionarPedidoFisico import GestionarPedidoFisico
 from app.application.dto.schemas.pedido.pedido_fisico_request import PedidoFisicoRequest, EntregarPedidoRequest
-
-from app.adapters.outbound.eventos.redis_pedidos import publicar_pendientes, cliente_async, CANAL
 from app.infrastructure.database.database import SessionLocal
 from app.infrastructure.database.models.usuario.usuario import UsuarioModel
 from app.application.use_cases.usuario.sesiones_usuario_UC.ValidarToken import ValidarToken
 from app.adapters.outbound.repositories.usuario.postgres_sesiones_usuarios_repository import PostgresRepository as Sesiones
+
+from app.application.use_cases.pedido.GestionarAvisosCliente import GestionarAvisosCliente
+from app.adapters.outbound.repositories.pedido.postgres_avisos_cliente_repository import PostgresAvisosClienteRepository
 
 router=APIRouter(prefix='/pedidos-flujo',tags=['pedidos físicos'])
 #construye las despendencias
@@ -26,11 +26,7 @@ def caso(db=Depends(get_db_sesion)): return GestionarPedidoFisico(PostgresFlujoP
 #Crear pedido fisico desde carrito de compras. Se requiere sesión de cliente.
 @router.post('/cliente')
 def crear(request: PedidoFisicoRequest,actor=Depends(requerir_sesion),uc=Depends(caso)):
-    resultado=ejecutar(lambda:uc.crear(actor,request.carrito_id,request.revision,request.fecha_programada))
-    
-    try: publicar_pendientes()
-    except Exception: pass # El evento ya está en la transacción; el publicador lo reintentará.
-    return resultado
+    return ejecutar(lambda:uc.crear(actor,request.carrito_id,request.revision,request.fecha_programada))
 
 #Para marcar un detalle de pedido como listo, se requiere sesión de personal.
 @router.post('/{pedido_id}/detalles/{detalle_id}/listo')
@@ -62,18 +58,33 @@ def vistos(request:LecturaRequest,actor=Depends(requerir_personal),db=Depends(ge
     return GestionarAvisosPedidos(PostgresAvisosPedidoRepository(db)).reconocer(actor,request.hasta_evento)
 
 # Autenticación de solo lectura para sockets: comprueba revocación y expiración sin inventar actividad.
-def estado_socket(token):
+def estado_socket(token, cliente=False):
     with SessionLocal() as db:
         sesion=ValidarToken(Sesiones(db)).ejecutar(token) if token else None
         usuario=db.get(UsuarioModel,sesion.usuario_registro) if sesion else None
-        
-        if not usuario or usuario.estado!='activo' or usuario.rol not in {'administrador','trabajador'}:
+        if not usuario or usuario.estado!='activo' or usuario.rol not in ({'cliente'} if cliente else {'administrador','trabajador'}):
             raise PermissionError('Sesión no válida.')
-        return GestionarAvisosPedidos(PostgresAvisosPedidoRepository(db)).estado(usuario)
+        estado = (GestionarAvisosCliente(PostgresAvisosClienteRepository(db)) if cliente else GestionarAvisosPedidos(PostgresAvisosPedidoRepository(db))).estado(usuario)
+        return {**estado, "registro": usuario.registro}
+
+@router.get('/mis-avisos/estado')
+def estado_cliente(actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
+    return ejecutar(lambda: GestionarAvisosCliente(PostgresAvisosClienteRepository(db)).estado(actor))
+
+@router.post('/mis-avisos/vistos')
+def vistos_cliente(request:LecturaRequest,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
+    return ejecutar(lambda: GestionarAvisosCliente(PostgresAvisosClienteRepository(db)).reconocer(actor,request.hasta_evento))
 
 @router.websocket('/avisos/ws')
 async def avisos(websocket:WebSocket):
-    #configuración de CORS para sockets: no se puede usar el middleware de FastAPI, así que se hace manualmente.
+    await transmitir(websocket)
+
+@router.websocket('/mis-avisos/ws')
+async def avisos_cliente(websocket:WebSocket):
+    await transmitir(websocket, cliente=True)
+
+async def transmitir(websocket:WebSocket, cliente=False):
+    # Configuración de Origin para sockets; el middleware CORS no cubre WebSockets.
     origen=websocket.headers.get('origin')
     permitidos={o.strip().rstrip('/') for o in os.getenv('CORS_ORIGINS','').split(',') if o.strip()}
 
@@ -83,35 +94,29 @@ async def avisos(websocket:WebSocket):
 
     # Comprobar sesión de usuario y obtener estado inicial. Se hace en un hilo separado para no bloquear el bucle de eventos.
     token=websocket.cookies.get('sesion')
-    try: await asyncio.to_thread(estado_socket,token)
+    try: identidad = await asyncio.to_thread(estado_socket,token,cliente)
     except PermissionError:
         await websocket.close(code=1008); return
     await websocket.accept()
-
-    # Conexión a Redis y suscripción al canal de avisos de pedidos.
-    # Se hace en un bucle para recibir mensajes y enviar actualizaciones al cliente.
-    cliente=cliente_async()
+    escucha = websocket.app.state.avisos_pedidos
+    cola = escucha.suscribir()
     try:
-        async with cliente.pubsub() as suscripcion:
-            # Suscribir antes de la instantánea evita perder pedidos durante la conexión inicial.
-            await suscripcion.subscribe(CANAL)
-            #asyncio ejecuta las consultas de postgres en otro hilo para no bloquear el blucho asincrono que atiende las websockets
-            await websocket.send_json({'tipo':'resumen',**await asyncio.to_thread(estado_socket,token)})
-            
-            while True:
-                mensaje=await suscripcion.get_message(ignore_subscribe_messages=True,timeout=15)
-                estado=await asyncio.to_thread(estado_socket,token)
-                
-                if mensaje:
-                    dato=json.loads(mensaje['data'])
-                    await websocket.send_json({'tipo':'nuevo','evento':dato['evento'],**estado})
-                else: await websocket.send_json({'tipo':'latido'})
-    
+        # Registrar la cola antes de la instantánea evita pérdidas durante la conexión.
+        await websocket.send_json({'tipo':'resumen', **await asyncio.to_thread(estado_socket,token,cliente), 'refrescar':True})
+        while True:
+            try: dato = await asyncio.wait_for(cola.get(), timeout=15)
+            except asyncio.TimeoutError: dato = {'tipo':'latido'}
+            if cliente and dato['tipo'] not in {'latido','sincronizar'} and dato.get('registro') != identidad['registro']: continue
+            estado = await asyncio.to_thread(estado_socket,token,cliente)
+            tipo = dato['tipo']
+            if tipo == 'latido': await websocket.send_json({'tipo':'latido'})
+            else:
+                await websocket.send_json({'tipo': 'resumen' if tipo == 'sincronizar' else tipo,
+                    **estado, 'refrescar':True})
     except PermissionError: await websocket.close(code=1008)
     except WebSocketDisconnect: pass
 
     except Exception:
-        # Redis puede reiniciarse: el cliente reconecta y recupera pendientes desde PostgreSQL.
         try: await websocket.close(code=1013)
         except RuntimeError: pass
-    finally: await cliente.aclose()
+    finally: escucha.retirar(cola)

@@ -1,5 +1,6 @@
 from app.domain.policies.stock_referencia import porcentaje_referencia
 from types import SimpleNamespace
+from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedidos
 
 from app.domain.ports.catalogo.carrito_actual_repository import CarritoActualRepository
 from app.domain.policies.carrito_y_mostrador import revision_carrito, total_carrito, validar_existencias
@@ -167,7 +168,9 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
             self.db.add(m.HistorialPedidoModel(orden_pedido_id=pedido.id, tipo_evento='entregado_mostrador', usuario_id=actor.registro,
                                             clave_evento=f'mostrador:entregado:{pedido.id}', creado_en=ahora, activo=True))
             carrito.estado = False
-            self.db.flush(); resultado = self._pedido_publico(pedido); self.db.commit(); return resultado
+            self.db.flush(); resultado = self._pedido_publico(pedido)
+            notificar_pedidos(self.db, registro=pedido.registro_usuario)
+            self.db.commit(); return resultado
         
         except Exception:
             self.db.rollback(); raise

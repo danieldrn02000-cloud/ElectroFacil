@@ -35,7 +35,7 @@ from app.adapters.inbound.api.dependencias.flujo_carrito import solo_lectura_leg
 
 from app.infrastructure.archivos import CARPETA_ICONOS, RUTA_ICONOS
 
-from app.adapters.outbound.eventos.redis_pedidos import ciclo_avisos
+from app.adapters.outbound.eventos.postgres_pedidos import ciclo_avisos
 
 app = FastAPI(
     lifespan=ciclo_avisos,

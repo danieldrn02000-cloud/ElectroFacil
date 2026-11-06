@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from sqlalchemy import text
+from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedidos
 from app.domain.ports.pedido.flujo_pedido_repository import FlujoPedidoRepository
 from app.domain.policies.pedido_programado import validar_fecha
 from app.domain.policies.carrito_y_mostrador import total_carrito, validar_existencias, METODOS_MOSTRADOR
@@ -73,8 +74,11 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
             self._historial(pedido, actor, 'creado')
             # Ordenar las secuencias de avisos por commit evita saltos al reconocer una lectura.
             self.db.execute(text('SELECT pg_advisory_xact_lock(-994810)'))
-            self.db.add(m.AvisoPedidoModel(pedido_id=pedido.id,publicado=False))
-            return self._confirmar(pedido)
+            evento = m.AvisoPedidoModel(pedido_id=pedido.id)
+            self.db.add(evento)
+            self.db.flush()
+            notificar_pedidos(self.db, 'nuevo', evento.id, registro=pedido.registro_usuario)
+            return self._confirmar(pedido, emitir_cambio=False)
         except Exception:
             self.db.rollback(); raise
 
@@ -91,10 +95,8 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
     def preparar(self, actor, pedido_id, detalle_id=None):
         try:
             p = self._pedido(actor, pedido_id)
-        
-            if p.estado_pedido == 'listo': return self._confirmar(p)
-            if p.estado_pedido != 'pendiente': raise ValueError('Solo los pedidos pendientes pueden prepararse.')
-        
+            if p.estado_pedido == 'listo' or (p.estado_pedido == 'prorroga' and p.listo_en and detalle_id is None): return self._confirmar(p)
+            if p.estado_pedido not in {'pendiente', 'prorroga'}: raise ValueError('Solo los pedidos pendientes pueden prepararse.')
             detalles = self._detalles(p)
             if detalle_id is not None:
                 d = next((d for d in detalles if d.id == detalle_id), None)
@@ -104,19 +106,15 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                     self._historial(p, actor, f'detalle_listo:{d.id}')
             else:
                 if not detalles or not all(d.listo for d in detalles): raise ValueError('Marca todos los productos como listos antes de marcar el pedido.')
-                
-                p.estado_pedido = 'listo'; p.listo_en = datetime.now(timezone.utc)
-                fecha = p.listo_en
-                
-                if p.listo_en < p.fecha_programada:
-                    fecha= p.fecha_programada
-                    p.limite_retiro= fecha+timedelta(hours=24)
-                    p.limite_prorroga=fecha+timedelta(hours=48)
-                else:
-                    p.limite_retiro= fecha+timedelta(hours=24)
-                    p.limite_prorroga=fecha+timedelta(hours=48)
-                
+                p.estado_pedido = 'prorroga' if p.estado_pedido == 'prorroga' else 'listo'; p.listo_en = datetime.now(timezone.utc)
+                # Conservar el plazo del flujo existente: desde la programación o la preparación, lo que ocurra después.
+                if p.estado_pedido != 'prorroga':
+                    fecha = max(p.listo_en, p.fecha_programada)
+                    p.limite_retiro = fecha + timedelta(hours=24)
+                    p.limite_prorroga = fecha + timedelta(hours=48)
                 self._historial(p, actor, 'listo')
+                self.db.execute(text('SELECT pg_advisory_xact_lock(-994811)'))
+                self.db.add(m.AvisoPedidoListoModel(pedido_id=p.id, registro_usuario=p.registro_usuario, visto=False))
             return self._confirmar(p)
         except Exception:
             self.db.rollback(); raise
@@ -128,9 +126,10 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
             if p.estado_pedido == 'finalizado':
                 if p.metodo_pago != METODOS_MOSTRADOR[metodo]: raise ValueError('El pedido ya fue entregado con otro método de pago.')
                 return self._confirmar(p)
-        
-            if p.estado_pedido != 'listo' or not p.fecha_programada: raise ValueError('Solo se entrega un pedido programado que esté listo.')
+            if p.estado_pedido not in {'listo', 'prorroga'} or not p.fecha_programada or (p.estado_pedido == 'prorroga' and not p.listo_en): raise ValueError('Solo se entrega un pedido programado que esté listo.')
+            if p.limite_prorroga and datetime.now(timezone.utc) >= p.limite_prorroga: raise ValueError('El plazo de recolección ya venció. Actualiza el pedido.')
             detalles = self._detalles(p)
+            if not detalles or not all(d.listo for d in detalles): raise ValueError('Hay productos que aún no están listos.')
             productos = self.carritos._productos([d.producto_id for d in detalles], bloquear=True)
         
             for d in detalles:
@@ -155,9 +154,9 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
         self.db.add(m.HistorialPedidoModel(orden_pedido_id=pedido.id,usuario_id=actor.registro,tipo_evento=tipo,
             clave_evento=f'{pedido.id}:{tipo}',activo=True))
 
-    def _confirmar(self, pedido):
+    def _confirmar(self, pedido, emitir_cambio=True):
         self.db.flush()
         resultado={'id':pedido.id,'total':str(pedido.total),'estado_pedido':pedido.estado_pedido,'fecha_programada':pedido.fecha_programada}
-        
+        if emitir_cambio: notificar_pedidos(self.db, registro=pedido.registro_usuario)
         self.db.commit()
         return resultado

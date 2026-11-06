@@ -28,14 +28,14 @@ export default function App({ onAccion }) {
     sesion, setSesion, usuario, setUsuario,
     invalidarSesion,
   } = useSesionAutenticada(ruta, navegarRuta);
+  const rol = sesion?.rol ?? "cliente";
   const avisosPedidos = useAvisosPedidos(sesion);
   const { abrir: abrirAvisosPedidos } = avisosPedidos;
   const navegar = useCallback((destino, ...args) => {
-    if (destino === "Pedidos") abrirAvisosPedidos().catch(() => setMensaje("No se pudo confirmar la lectura de avisos. Intenta abrir Pedidos otra vez."));
+    if (destino === (rol === "cliente" ? "MisPedidos" : "Pedidos")) abrirAvisosPedidos().catch(() => setMensaje("No se pudo confirmar la lectura de avisos. Intenta abrir Pedidos otra vez."));
     navegarRuta(destino, ...args);
-  }, [navegarRuta, abrirAvisosPedidos, setMensaje]);
+  }, [navegarRuta, abrirAvisosPedidos, setMensaje, rol]);
 
-  const rol = sesion?.rol ?? "cliente";
   // Mostrar contenido público mientras se recupera la identidad, sin bloquear la aplicación.
   const pagina = !sesion && !esPaginaPublica(paginaRuta) ? "Bienvenida" : paginaRuta;
 
@@ -100,6 +100,7 @@ export default function App({ onAccion }) {
         <>
           <TopBar
             rol={rol}
+            pedidoListo={rol === "cliente" && avisosPedidos.nuevo}
             buscando={pagina === "Productos" && datosPagina.cargandoDatos}
             navegar={navegar}
             buscar={(texto) => {

@@ -18,7 +18,7 @@ El total y los precios provienen de PostgreSQL. La revisión del carrito impide 
 
 El cliente ya puede crear pedidos físicos programados y pagar al recoger. Se reservan existencias y cupo; el personal prepara cada producto, marca el pedido como listo y confirma pago físico y entrega. Las ventas directas se identifican con estado `mostrador`.
 
-La agenda mantiene México, días laborables, hasta 14 días y franjas de 08:00 a 16:50. Antelación estrictamente mayor de 10 minutos y máximo cinco pedidos por ocurrencia. Véase **README-pedidos-programados-y-avisos.md** para las nuevas rutas, migración, estados y avisos Redis/WebSocket.
+La agenda mantiene México, días laborables, hasta 14 días y franjas de 08:00 a 16:50. Antelación estrictamente mayor de 10 minutos y máximo cinco pedidos por ocurrencia. Véase **README-pedidos-programados-y-avisos.md** para las nuevas rutas, migración, estados y avisos PostgreSQL LISTEN/NOTIFY y WebSocket.
 
 ## Migración
 

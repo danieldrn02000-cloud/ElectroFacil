@@ -52,8 +52,8 @@ export async function peticion(ruta, opciones = {}, mensajeError) {
 }
 
 // La URL conserva /api detrás del proxy y usa wss en despliegues HTTPS.
-export function urlSocketPedidos() {
-  const url = new URL(`${API_URL}/pedidos-flujo/avisos/ws`, window.location.href);
+export function urlSocketPedidos(cliente = false) {
+  const url = new URL(`${API_URL}/pedidos-flujo/${cliente ? "mis-avisos" : "avisos"}/ws`, window.location.href);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   return url.href;
 }

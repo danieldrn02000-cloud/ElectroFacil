@@ -13,8 +13,8 @@ import { esAccionUsuarios, useAccionesUsuarios } from "./useAccionesUsuarios.js"
 export function useAccion({
   onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo, actualizarCarrito,
 }) {
-  const gestionarPedidos = useAccionesPedidos({ actualizarCatalogo, aviso });
-  const gestionarCarrito = useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso });
+  const gestionarPedidos = useAccionesPedidos({ actualizarCatalogo, aviso, navegar });
+  const gestionarCarrito = useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso, navegar });
   //crea un objeto segun la funcion de use 
   const gestionarCatalogo = useAccionesCatalogo({ rol, actualizarCatalogo, navegar, aviso });
   const gestionarUsuarios = useAccionesUsuarios({ rol, actualizarCatalogo, navegar, aviso });

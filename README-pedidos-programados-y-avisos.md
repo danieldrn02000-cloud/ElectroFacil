@@ -1,95 +1,96 @@
-# Pedidos físicos programados, preparación y avisos
+# Pedidos programados, LISTEN/NOTIFY y vencimientos
 
-El cliente elige fecha y hora en el carrito y crea un pedido para pagar físicamente al recogerlo. El pedido comienza `pendiente`, con pago `pendiente`. En una sola transacción se guardan pedido, detalles históricos, reserva de inventario, incremento del cupo, cierre del carrito y aviso persistente. No se escribe en `pago_virtual`.
+Los pedidos físicos del cliente reservan inventario y un cupo de recolección; empiezan pendientes. El personal prepara productos, marca el pedido como listo y confirma pago físico y entrega. Las ventas directas entregadas conservan el estado mostrador, sin agenda. No se habilitan pagos virtuales ni devoluciones de dinero.
 
-## Agenda e inventario
+## Transporte PostgreSQL y actualización de pantallas
 
-Se mantiene `America/Mexico_City`, de lunes a viernes, franjas de diez minutos entre 08:00 y 16:50, hasta la fecha actual más 14 días y antelación estrictamente mayor que diez minutos. El servidor valida de nuevo al confirmar. Las franjas llenas o inactivas no aparecen en las opciones.
+Redis se sustituyó completamente por PostgreSQL LISTEN/NOTIFY. No se necesita otro servidor, Ubuntu ni otra biblioteca Python. `psycopg` y `websockets` ya estaban en requirements. Se eliminó `redis_pedidos.py` y la dependencia `redis`.
 
-Se reutilizan los casos `Crear` y `Actualizar` de franjas, coordinados por `ReservarFranja`. El repositorio admite participar sin commit propio en la transacción del pedido. Un bloqueo asesor de PostgreSQL serializa la ocurrencia fecha/hora incluso antes de existir la fila; el índice único de inicio y la restricción de cupo completan la protección. Cinco solicitudes pueden ocupar una franja: una sexta recibe conflicto y conserva su carrito. Las escrituras CRUD antiguas de franjas quedan bloqueadas para que no se pueda alterar cupo directamente.
+`postgres_notificaciones.py` ejecuta `pg_notify` parametrizado dentro de la misma transacción que modifica el pedido. PostgreSQL entrega la señal al hacer commit y la descarta si hay rollback. La creación emite tipo nuevo; preparación, entrega, venta directa y vencimientos emiten actualizado.
 
-La creación reserva unidades: aumenta `stock_reservado` y reduce `stock_disponible`, sin reducir físico. No se admite un nuevo pedido si el disponible actual de algún producto ya está por debajo de su referencia. La igualdad permite pedir, siempre que alcance para la cantidad solicitada. Si precio, cantidades, producto, categoría, umbral o cupo cambiaron, se rechaza y se debe revisar el resumen. Repetir la misma creación con el mismo carrito y fecha devuelve el pedido anterior.
+`postgres_pedidos.py` mantiene una conexión de escucha dedicada por proceso de FastAPI, con autocommit, y distribuye las señales a las colas de sus WebSockets. Las colas están acotadas: si un consumidor queda rezagado recibe una instrucción de sincronización completa. Los mensajes no contienen credenciales, correos ni detalles de pedidos.
 
-`fecha_programada` guarda el instante elegido. `limite_retiro = fecha_programada + 24 horas` y `limite_prorroga = fecha_programada + 48 horas`: intervalos exactos, sin omitir fines de semana. No se ejecuta ninguna transición automática por esos límites ni se habilitan prórrogas.
+Al iniciar o restablecer LISTEN se solicita una sincronización de los navegadores conectados, porque las señales emitidas durante una desconexión no se conservan. Las tablas `avisos_pedido` y `lecturas_avisos_pedido` siguen siendo la fuente durable de avisos y reconocimiento individual del trabajador. Cerrar la banda no reconoce avisos; abrir PEDIDOS sí. Se mantienen el aviso singular en vivo, el plural al volver y el amarillo hasta reconocerlos.
 
-## Preparación y entrega
+El frontend incrementa su revisión también para cambios de estado y sincronizaciones, aunque no haya un nuevo ID de aviso. `useDatosPagina` vuelve a consultar las colecciones de Pedidos y detalle/finalización conservando la pantalla y sus filtros. Un empleado que está mirando la lista ve aparecer pedidos y cambios de estado sin recargar.
 
-Solo trabajadores y administradores pueden:
+El socket continúa autenticándose con cookie HttpOnly y validando rol, cuenta, revocación, expiración y Origin. Sus latidos no son peticiones HTTP de sondeo de sesión.
 
-1. Marcar cada detalle activo como listo; el botón se sustituye por Producto listo.
-2. Marcar el pedido completo como listo cuando todos los detalles estén listos. Se guarda `listo_en`, conservando la fecha y los límites originales.
-3. Entregar un pedido listo mediante el diálogo de confirmación, seleccionando efectivo o tarjeta recibidos en tienda.
+## Revisión automática de plazos
 
-La entrega confirma pago y pedido como `finalizado`, guarda el método físico y `entregado_en`, resta físico y libera las unidades reservadas en la misma transacción. No descuenta dos veces, no cambia la referencia manual y no crea un pago virtual. El historial registra responsable y momentos de preparación/entrega.
+La tarea espera al siguiente límite exacto: hh:00, hh:10, hh:20, hh:30, hh:40 y hh:50. Arrancar a las 11:03 produce revisiones a las 11:10 y 11:20, sin revisión inicial. Si el equipo se reanuda tarde a las 11:13, espera a las 11:20. Tras una caída se recuperan vencimientos en la siguiente franja exacta, nunca a una hora arbitraria. Se necesita mantener el backend en ejecución; no se depende de un navegador abierto.
 
-Las ventas directas anteriores del personal siguen entregándose desde el carrito de mostrador. Se distinguen con el nuevo estado `mostrador`, sin fecha programada; ya están pagadas y entregadas. No pasan por preparación pendiente ni consumen una franja.
+Al crear se guardan retiro a 24 horas y prórroga a 48 horas de fecha_programada. Se conserva el ajuste de los commits del proyecto al marcar listo: los límites se cuentan desde la fecha programada o la preparación, lo que ocurra después. Preparar durante una prórroga ya iniciada no reinicia los plazos. Son horas exactas, sin omitir fines de semana.
 
-No se habilitaron cancelar, reembolsar, reprogramar, pagar virtualmente ni cambios automáticos.
+| Condición | Resultado |
+| --- | --- |
+| Antes del límite de retiro | Conserva su estado. |
+| Se alcanzó retiro, aún no prórroga | Pendiente/listo pasan a prorroga. |
+| Se alcanzó prórroga y no está pagado | Pedido cancelado. |
+| Se alcanzó prórroga y estaba pagado | Pedido cancelado y pago reembolso pendiente; interfaz muestra espera de reembolso. |
+| Ya entregado, cancelado o venta mostrador | No se modifica. |
 
-## Avisos en vivo y al volver
+Si ambos límites vencieron durante una caída, se cancela directamente. No se procesa un reembolso: solo se deja la marca pendiente para el módulo correspondiente.
 
-Redis Pub/Sub distribuye los avisos entre procesos de FastAPI. El navegador del personal mantiene un WebSocket autenticado con la cookie HttpOnly. Se comprueban rol, cuenta activa, expiración y revocación, además del encabezado Origin contra `CORS_ORIGINS`. Las comprobaciones internas del socket no crean peticiones HTTP de verificación de sesión ni renuevan su vencimiento.
+La cancelación libera las reservas, recalcula disponible y libera el cupo, sin alterar el stock físico ni la referencia manual. Se registra movimiento e historial con actor Sistema. Cada pedido confirma por separado, bajo bloqueo de pedido, productos por ID y franja. La comprobación del estado después del bloqueo y las claves únicas evitan duplicar efectos aunque haya varios procesos revisando. Si las reservas o el cupo son inconsistentes, se revierte ese pedido y se registra su ID para revisión; los demás pueden continuar.
 
-- Pedido creado mientras está conectado: HAY UN NUEVO PEDIDO y texto de PEDIDOS amarillo.
-- Al entrar o reconectar con avisos pendientes: un solo HAY NUEVOS PEDIDOS.
-- Abrir PEDIDOS reconoce los avisos conocidos para ese trabajador y devuelve el texto a blanco.
-- Cerrar la banda con X oculta el mensaje, pero no reconoce los avisos ni cambia el amarillo.
-- El cursor de lectura es individual y persistente. Otro trabajador conserva sus propios avisos. Abrir Pedidos nunca reconoce eventos posteriores al último recibido por ese navegador.
+Durante prórroga el personal todavía puede preparar los productos y entregar antes del límite final. Marcarlo listo no elimina la prórroga ni reinicia los plazos. La API rechaza entregar después del límite final aunque todavía no haya llegado el siguiente ciclo del temporizador.
 
-Redis no guarda el historial de Pub/Sub. Por eso `avisos_pedido` se escribe junto con el pedido y `lecturas_avisos_pedido` conserva el cursor por persona. Los IDs se asignan bajo exclusión de publicación para no saltar commits concurrentes. Una lectura autenticada recupera pendientes al iniciar y el socket se suscribe antes de obtener su instantánea, evitando una ventana de pérdida.
+## Pantallas
 
-Se publica después del commit. Si Redis falla, el pedido sigue creado y el evento queda pendiente; un proceso de fondo lo reintenta cada segundo. Este proceso consulta la bandeja del servidor: no es sondeo HTTP de sesiones desde el navegador. La entrega de eventos es al menos una vez; el navegador descarta duplicados. Si hay reconexión, recupera el estado persistente y aplica espera incremental entre intentos.
+Después de crear el pedido, el cliente navega a PedidoRealizado con el ID del pedido. La página muestra éxito, fecha programada y accesos a detalle y principal. Ver QR está deshabilitado. El texto no promete códigos o correos que todavía no se han implementado ni sustituye los plazos reales por días hábiles.
 
-## Interfaz
+Entregar pedido en el detalle del personal navega a FinalizarPedido. Tiene la distribución de la referencia: cámara, código y contraseña pendientes, con controles deshabilitados. No se recopilan contraseñas ni se simula validación. Se mantiene la entrega manual existente, selección de pago físico y diálogo de confirmación. Al confirmar se vuelve al detalle actualizado.
 
-Pedidos inicia filtrado por pendiente. Se ordena por fecha programada descendente; las ventas sin agenda usan su fecha de creación para el orden. Los filtros de fecha y hora corresponden a la programación en México, no a la creación. Se distinguen colores de estados en tarjetas y selector. Se muestran total y creación dentro de la tarjeta, sin ID en la lista, y Detalles del pedido en amarillo.
+Pedidos conserva filtros y orden por agenda descendente, pendiente predeterminado, estados coloreados y detalles amarillos. Se añade el filtro Espera de reembolso mediante el estado de pago reembolso pendiente.
 
-El detalle conserva su ID, aumenta texto, colorea estados, muestra fecha programada y oculta fechas de entrega/cancelación inexistentes. Los botones responden al estado real y a todos los detalles listos. Mis pedidos reutiliza la presentación, con datos limitados por el backend al cliente autenticado y sin acciones de personal.
+## Instalación y arranque, incluido Windows
 
-## Instalación y configuración
+Con el entorno virtual activo, desde Backend:
 
-No cambies las variables de Resend. Con el entorno virtual activo:
-
-```bash
-cd Backend
+```powershell
 python -m pip install -r requirements.txt
 alembic current
 alembic upgrade head
+python -m uvicorn app.main:app --reload --loop app.infrastructure.bucle_asyncio:crear_bucle
 ```
 
-Dependencias nuevas: `redis==6.4.0` (cliente Redis síncrono y asíncrono) y `websockets>=13,<17` (transporte WebSocket de Uvicorn). React usa la API WebSocket nativa, sin biblioteca adicional.
+El comando de arranque usa SelectorEventLoop, compatible con psycopg asíncrono en Windows. También sirve en Linux. No hace falta instalar WSL, Redis ni una extensión de PostgreSQL.
 
-Redis es un servicio independiente, no basta instalar la biblioteca Python. Por ejemplo, en Ubuntu/WSL:
+Se conserva `DATABASE_URL`. Si usabas REDIS_URL, ya no se consulta y puedes retirarla de tu .env; el archivo local no fue modificado. Quitar Redis de requirements no desinstala automáticamente el paquete de un entorno existente; opcionalmente puedes ejecutar `python -m pip uninstall redis`.
 
-```bash
-sudo apt update
-sudo apt install redis-server
-sudo service redis-server start
-redis-cli ping
-```
+LISTEN necesita una conexión PostgreSQL directa o con pooling en modo sesión, no un pool en modo transacción. Si la aplicación usa un pool transaccional, configura opcionalmente `DATABASE_LISTEN_URL` con la conexión directa o de sesión para la escucha. Si no está definida, se utiliza DATABASE_URL. Se consume una conexión dedicada adicional por proceso.
 
-La última orden debe responder PONG. Configura en `Backend/.env`:
+`CORS_ORIGINS` debe incluir el origen real del frontend. Vite ya permite el Upgrade WebSocket; el proxy de producción también debe reenviarlo. HTTPS utiliza wss. La tarea de revisión debe vivir en un proceso de backend persistente; un alojamiento que se suspende no puede ejecutar revisiones mientras está detenido.
 
-```dotenv
-REDIS_URL=redis://127.0.0.1:6379/0
-```
+## Migración
 
-En producción usa un servicio Redis accesible por todos los procesos del backend y su URL privada autenticada (`rediss://` cuando el proveedor requiera TLS). Conserva `CORS_ORIGINS` con el origen real del frontend. El proxy de desarrollo de Vite ya admite WebSockets; el proxy de producción debe reenviar el Upgrade de `/api/pedidos-flujo/avisos/ws`, o la ruta equivalente según `VITE_API_URL`. Las conexiones HTTPS usan wss automáticamente. Los mensajes no contienen tokens, correos ni contenido de pedidos.
+Revisión `b62e709ac815`, posterior a `a95fd87320bc`:
 
-No se modificó `.env` ni se migró tu base externa. La migración `a95fd87320bc` sigue a `f82ac7069d14`: añade fecha_programada, detalle.listo, estado mostrador y tablas de avisos/lecturas. Recupera fechas de las franjas existentes, identifica ventas directas entregadas y prepara avisos para pedidos pendientes antiguos. El downgrade se detiene si perdería avisos. Para una base con tablas sin Alembic, primero contrasta el esquema; no uses stamp head para saltar cambios pendientes.
+- Elimina el indicador publicado, exclusivo del transporte Redis; conserva avisos e identificadores de lectura.
+- Permite actor NULL en historial para acciones del sistema, sin atribuirlas a un empleado.
+- Añade índice parcial de límites para pedidos activos.
 
-## API
+Se verificó upgrade/downgrade/upgrade en PostgreSQL aislado. El downgrade se detiene si hay eventos automáticos que requieren actor NULL. No se aplicó a tu base externa ni se cambió .env. Si tu base tiene tablas pero no usa Alembic, primero contrasta el esquema antes de elegir una revisión inicial.
 
-| Ruta | Acción |
-| --- | --- |
-| POST `/pedidos-flujo/cliente` | `{carrito_id, revision, fecha_programada}`; cliente autenticado. |
-| POST `/pedidos-flujo/{pedido}/detalles/{detalle}/listo` | Marca un producto como listo; personal. |
-| POST `/pedidos-flujo/{pedido}/listo` | Valida que todos los productos estén listos; personal. |
-| POST `/pedidos-flujo/{pedido}/entregar` | `{metodo: "efectivo" o "tarjeta"}`; personal. |
-| GET `/pedidos-flujo/avisos/estado` | Recupera aviso pendiente y último evento; personal. |
-| POST `/pedidos-flujo/avisos/vistos` | `{hasta_evento}`; reconocimiento del trabajador autenticado. |
-| WS `/pedidos-flujo/avisos/ws` | Resumen inicial, nuevos avisos y latidos de conexión; personal. |
+## Validación
 
-## Comprobaciones
+PostgreSQL y FastAPI locales sin Redis: avisos WebSocket reales, NOTIFY visible solo tras commit y ausente tras rollback, dos escuchas independientes, corte real de la conexión LISTEN y recuperación de cambios en una lista abierta. Vencimientos con reloj inyectado: antes e igualdad de 24/48 horas, prórroga entregable, cancelación pagada y no pagada, conservación de ventas entregadas, reservas/cupo, dos revisores simultáneos y rollback de liberación ante fallo de historial.
 
-PostgreSQL aislado: upgrade/downgrade/upgrade, seis clientes concurrentes para cinco cupos, idempotencia, reservas y entrega, límites 24/48h, propiedad/roles, protección del umbral y rollback tras reservar una franja. Redis y FastAPI reales: Pub/Sub y WebSocket, rechazo de cliente/cookie inválida/Origin ajeno, caída de Redis sin perder el pedido y reintento al restaurarlo. Chromium: creación desde carrito, aviso instantáneo amarillo, lectura individual, ausencia y regreso con aviso plural, preparación por producto, pedido listo y entrega con pago físico; pantallas a 390/768/1280 sin desbordamiento ni errores JS. Lint, build y prueba existente de rutas del frontend.
+Chromium: creación redirige a confirmación, lista abierta recibe pedidos y cambios de estado sin navegación, entrega navega a finalización, identificación pendiente deshabilitada, confirmación manual y vuelta al detalle. Pantallas a 390/768/1280 sin errores JS ni desbordamiento. Lint, build y prueba existente de rutas.
+
+## Avisos de pedido listo para el cliente
+
+Al marcar el pedido completo como listo se guarda un registro único en `avisos_pedido_listo`, asociado al cliente, dentro de la misma transacción. El canal incluye el propietario y los sockets de cliente descartan eventos de otras cuentas. El personal conserva sus avisos independientes.
+
+El cliente recibe **tu pedido ya esta listo!**, se actualiza su interfaz y **Mis pedidos** se resalta en naranja. Si estaba fuera del sitio, recupera el aviso no visto al volver. Cerrar la banda solo oculta el mensaje; pulsar Mis pedidos reconoce los avisos recibidos y retira el resaltado. Los posteriores no se reconocen por accidente. Pedidos entregados o cancelados dejan de avisar.
+
+Rutas propias del cliente, con sesión y comprobación de rol/propiedad:
+
+- GET `/pedidos-flujo/mis-avisos/estado`.
+- POST `/pedidos-flujo/mis-avisos/vistos`, con `{hasta_evento}`.
+- WS `/pedidos-flujo/mis-avisos/ws`.
+
+Nueva revisión **c83d920ea614**, posterior a b62e709ac815: crea tabla e índice y recupera avisos para pedidos programados ya listos y no entregados/cancelados. No envía correos ni modifica pagos. El downgrade se detiene si perdería avisos o lecturas. Ejecuta `alembic upgrade head` sobre una base ya gestionada por Alembic; no se migró tu base externa ni se modificó .env.
+
+Se probaron migraciones de ida y vuelta sin datos, reloj controlado 11:03→11:10→11:20 y reanudación tardía 11:13→11:20; aviso en vivo y al volver en Chromium, actualización de Mis pedidos, color de toolbar, lectura persistente, cierre sin reconocer, aislamiento entre clientes, permisos HTTP/WebSocket y supresión del aviso tras entregar. Sin errores JS ni desbordamiento a 390/768/1280.

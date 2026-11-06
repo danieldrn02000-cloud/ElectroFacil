@@ -24,7 +24,7 @@ class HistorialPedidoModel(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     orden_pedido_id: Mapped[int] = mapped_column(Integer, ForeignKey("ordenes_pedido.id", ondelete="RESTRICT"), nullable=False, index=True)
     tipo_evento: Mapped[str] = mapped_column(String(50), nullable=False)
-    usuario_id: Mapped[int] = mapped_column(Integer, ForeignKey("usuarios.registro", ondelete="RESTRICT"), nullable=False, index=True)
+    usuario_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("usuarios.registro", ondelete="RESTRICT"), nullable=True, index=True)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("CURRENT_TIMESTAMP"))
     clave_evento: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     activo : Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))

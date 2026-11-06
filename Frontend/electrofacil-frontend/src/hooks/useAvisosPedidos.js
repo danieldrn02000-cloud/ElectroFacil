@@ -11,13 +11,9 @@ export function useAvisosPedidos(sesion) {
     revision: 0,
   });
   const ultimo = useRef(0);
-
   //verifica identidad
-  const identidad =
-    sesion && sesion.rol !== "cliente"
-      ? (sesion.usuario_registro ?? sesion.registro)
-      : null;
-
+  const cliente = sesion?.rol === "cliente";
+  const identidad = sesion ? `${sesion.rol}:${sesion.usuario_registro ?? sesion.registro}` : null;
   useEffect(() => {
     if (!identidad) return;
     let cerrado = false,
@@ -33,39 +29,16 @@ export function useAvisosPedidos(sesion) {
       if (id < ultimo.current) return;
       const esNuevo = id > ultimo.current;
       ultimo.current = id;
-    
-      setEstado((anterior) => ({
-        identidad,
-        nuevo: dato.hay_nuevos,
-        mensaje:
-          dato.hay_nuevos && esNuevo
-            ? dato.tipo === "nuevo"
-              ? "HAY UN NUEVO PEDIDO"
-              : "HAY NUEVOS PEDIDOS"
-            : anterior.identidad === identidad
-              ? anterior.mensaje
-              : "",
-        revision: anterior.revision + (esNuevo ? 1 : 0),
-      }));
+      setEstado((anterior) => ({ identidad, nuevo: dato.hay_nuevos,
+        mensaje: !dato.hay_nuevos ? "" : esNuevo ? (cliente ? "tu pedido ya esta listo!" : dato.tipo === "nuevo" ? "HAY UN NUEVO PEDIDO" : "HAY NUEVOS PEDIDOS") : anterior.identidad === identidad ? anterior.mensaje : "",
+        revision: anterior.revision + (esNuevo || dato.refrescar ? 1 : 0) }));
     }
-    
-    obtenerAvisosPedidos()
-      .then((dato) => recibir({ ...dato, tipo: "resumen" }))
-      .catch(() => {});
-    
-      function conectar() {
+    obtenerAvisosPedidos(cliente).then((dato) => recibir({ ...dato, tipo: "resumen" })).catch(() => {});
+    function conectar() {
       if (cerrado) return;
-      socket = new WebSocket(urlSocketPedidos());
-      socket.onopen = () => {
-        espera = 1000;
-      };
-      socket.onmessage = (evento) => {
-        try {
-          recibir(JSON.parse(evento.data));
-        } catch {
-          /* Descartar mensajes no JSON. */
-        }
-      };
+      socket = new WebSocket(urlSocketPedidos(cliente));
+      socket.onopen = () => { espera = 1000; };
+      socket.onmessage = (evento) => { try { recibir(JSON.parse(evento.data)); } catch { /* Descartar mensajes no JSON. */ } };
       socket.onclose = (evento) => {
         if (!cerrado && evento.code !== 1008) {
           temporizador = setTimeout(conectar, espera);
@@ -74,35 +47,15 @@ export function useAvisosPedidos(sesion) {
       };
     }
     conectar();
-    return () => {
-      cerrado = true;
-      clearTimeout(temporizador);
-      socket?.close();
-    };
-  }, [identidad]);
-  
+    return () => { cerrado = true; clearTimeout(temporizador); socket?.close(); };
+  }, [identidad, cliente]);
   const abrir = useCallback(async () => {
     const hasta = ultimo.current;
-    const resultado = await reconocerAvisosPedidos(hasta);
-    setEstado((anterior) =>
-      anterior.identidad === identidad
-        ? {
-            ...anterior,
-            nuevo: resultado.hay_nuevos || ultimo.current > hasta,
-            mensaje:
-              resultado.hay_nuevos || ultimo.current > hasta
-                ? anterior.mensaje
-                : "",
-          }
-        : anterior,
-    );
-  }, [identidad]);
-  
-  return {
-    nuevo: estado.identidad === identidad && estado.nuevo,
-    mensaje: estado.identidad === identidad ? estado.mensaje : "",
-    revision: estado.revision,
-    abrir,
-    cerrar: () => setEstado((anterior) => ({ ...anterior, mensaje: "" })),
-  };
+    const resultado = await reconocerAvisosPedidos(hasta, cliente);
+    setEstado((anterior) => anterior.identidad === identidad ? { ...anterior, nuevo: resultado.hay_nuevos || ultimo.current > hasta,
+      mensaje: resultado.hay_nuevos || ultimo.current > hasta ? anterior.mensaje : "" } : anterior);
+  }, [identidad, cliente]);
+  return { nuevo: estado.identidad === identidad && estado.nuevo,
+    mensaje: estado.identidad === identidad ? estado.mensaje : "", revision: estado.revision,
+    abrir, cerrar: () => setEstado((anterior) => ({ ...anterior, mensaje: "" })) };
 }

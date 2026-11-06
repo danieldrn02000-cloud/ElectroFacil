@@ -186,3 +186,27 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .pedidos-pagina h1, .detalle-pedido-flujo h1, .detalle-pedido-flujo > .dos-columnas p { color: var(--petroleo); }
 .detalle-pedido-flujo .pedido-resumen-personal button, .pedido-producto button { background: var(--menta); }
 .detalle-pedido-flujo .pedido-resumen-personal button:disabled { background: #d4dfdf; }
+
+/* Confirmación del cliente y finalización del personal: medidas de las referencias. */
+.pedido-realizado h1, .finalizacion-pedido h1 { color: var(--petroleo); font-size: clamp(28px, 3vw, 38px); }
+.pedido-realizado .pedido-realizado-texto { margin: clamp(32px, 6vw, 80px) 0; }
+.pedido-realizado-texto p { color: var(--petroleo); font-size: clamp(18px, 2vw, 24px); line-height: 1.5; }
+.pedido-realizado .pedido-realizado-acciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.pedido-realizado-acciones button { min-height: 115px; width: 100%; }
+.pedido-realizado-acciones button:last-child { background: var(--menta); }
+.finalizacion-pedido .finalizacion-camara { width: 100%; min-height: 110px; margin: 24px 0; }
+.finalizacion-pedido label { display: grid; gap: 12px; color: var(--petroleo); }
+.finalizacion-pedido .dos-columnas input { width: 100%; min-height: 85px; min-width: 0; text-align: center; }
+.finalizacion-pedido .ayuda-entrega { color: var(--petroleo); font-size: 15px; margin-top: 20px; }
+.pago-finalizacion { border: 1px solid #d4dfdf; padding: 16px; margin-top: 24px; }
+.pago-finalizacion label { display: inline-flex; align-items: center; gap: 10px; margin-right: 24px; }
+.pago-finalizacion input { width: auto; }
+.finalizacion-pedido .finalizacion-entregar { width: 100%; min-height: 95px; background: var(--menta); margin-top: 24px; }
+.finalizacion-volver { display: block; margin: 16px auto; }
+.estado-pedido.estado-prorroga { color: #846514; }
+@media(max-width: 700px) { .pedido-realizado .pedido-realizado-acciones { grid-template-columns: 1fr; gap: 16px; } }
+
+.estado-pedido.estado-reembolso { color: #c92832; }
+
+/* Pedido preparado: indicador propio del cliente, con contraste sobre la toolbar blanca. */
+.topbar > button.mis-pedidos-listos { color: #b85b00; font-weight: 700; }

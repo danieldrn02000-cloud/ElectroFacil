@@ -9,7 +9,7 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0) {
   //clave consulta la configuracion, por ejemplo si la pagina es carrito, se consulta carrito e items carrito
   const clave = (CONSULTAS_PAGINA[pagina] ?? []).join(",");
 
-  const revisionPedidos = ["Pedidos", "MisPedidos", "DetallePedido"].includes(pagina) ? revisionExterna : 0;
+  const revisionPedidos = ["Pedidos", "MisPedidos", "DetallePedido", "FinalizarPedido", "PedidoRealizado"].includes(pagina) ? revisionExterna : 0;
   useEffect(() => {
     if (!sesion || !clave) return;
     const controlador = new AbortController();

@@ -5,7 +5,7 @@ const ACCIONES = new Set(["anadir-carrito", "anadir-pedido-fisico", "añadir-ped
 export const esAccionCarrito = (nombre) => ACCIONES.has(nombre);
 
 // Coordinación de escrituras: actualizar la lectura sin perder el formulario del carrito.
-export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso }) {
+export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso, navegar }) {
   return async function gestionar(nombre, datos) {
 
     if (nombre === "confirmar-pedido") {
@@ -14,6 +14,7 @@ export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo,
       try {
         const pedido = await (rol === "cliente" ? crearPedidoFisico(datos) : carrito.venderMostrador(datos));
         actualizarCatalogo();
+        if (rol === "cliente") navegar("PedidoRealizado", pedido, true);
         aviso(rol === "cliente" ? `Pedido #${pedido.id} creado. Pagarás al recogerlo en tienda.` : `Pedido #${pedido.id} entregado. Total: $${Number(pedido.total).toFixed(2)}.`);
         return pedido;
       } catch (error) {

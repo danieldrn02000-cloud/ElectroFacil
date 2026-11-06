@@ -27,3 +27,5 @@ from .miscelaneos.sugerencia_model import SugerenciaModel
 from .usuario.registro_pendiente_model import RegistroPendienteModel
 
 from .pedido.avisos_pedido import AvisoPedidoModel, LecturaAvisosPedidoModel
+
+from .pedido.avisos_pedido import AvisoPedidoListoModel

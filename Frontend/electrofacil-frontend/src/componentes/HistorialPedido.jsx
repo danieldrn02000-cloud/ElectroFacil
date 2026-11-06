@@ -1,6 +1,6 @@
 import { formatearFecha } from "../utils/formatearFecha.js";
 
-const nombresEventos = { creado: "Pedido creado", listo: "Pedido listo", entregado: "Pedido entregado", entregado_mostrador: "Venta entregada en mostrador" };
+const nombresEventos = { creado: "Pedido creado", listo: "Pedido listo", entregado: "Pedido entregado", entregado_mostrador: "Venta entregada en mostrador", prorroga_por_vencimiento: "Inicio automático de prórroga", cancelado_por_vencimiento: "Pedido cancelado por vencimiento" };
 const nombreEvento = (tipo) => tipo.startsWith("detalle_listo:") ? "Producto marcado como listo" : nombresEventos[tipo] ?? tipo;
 
 // Eventos reales asociados al pedido seleccionado, con autor y fecha de registro.
@@ -14,7 +14,7 @@ export default function HistorialPedido({ eventos = [] }) {
           <article className="tarjeta-registro" key={e.id}>
             <strong>{nombreEvento(e.tipo_evento)}</strong>
             <p>{formatearFecha(e.creado_en)}</p>
-            <p>Responsable: {e.usuario_id}</p>
+            <p>Responsable: {e.usuario_id ?? "Sistema"}</p>
           </article>
         ))}
         
