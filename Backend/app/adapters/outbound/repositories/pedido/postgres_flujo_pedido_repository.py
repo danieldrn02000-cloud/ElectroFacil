@@ -18,31 +18,46 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
 
     def crear(self, actor, carrito_id, revision, fecha):
         try:
+            #obtiene usuario
             usuario = self.carritos._usuario(actor)
             if usuario.rol != 'cliente': raise PermissionError('Se requiere una cuenta de cliente.')
+
+            #obtiene el carrito del usuario
             carrito = self.db.query(m.CarritoModel).filter_by(id=carrito_id, registro_usuario=actor.registro).populate_existing().with_for_update().one_or_none()
             if not carrito: raise LookupError('Carrito no encontrado.')
+
+            #control de idempotencia
             anterior = self.db.query(m.OrdenPedidoModel).filter_by(carrito_id=carrito.id).one_or_none()
             if anterior:
                 if anterior.fecha_programada != fecha: raise ValueError('El carrito ya originó otro pedido.')
                 return self._confirmar(anterior)
+            
             if not carrito.estado: raise ValueError('El carrito ya está cerrado.')
+            #revisa los items del carrito
             items = self.carritos._items(carrito)
             if not items: raise ValueError('El carrito está vacío.')
+
+            #obtiene productos
             productos = self.carritos._productos([i.producto_id for i in items], bloquear=True)
+            
             vista = self.carritos._publico(carrito, items, productos)
             if vista['revision'] != revision: raise ValueError('El carrito o los precios cambiaron. Revisa el resumen.')
+            
             for i in items:
                 p, activa = productos[i.producto_id]
                 validar_existencias(SimpleNamespace(activo=p.activo, categoria_activa=activa, stock_fisico=p.stock_fisico, stock_reservado=p.stock_reservado, nombre=p.nombre), i.cantidad)
                 if p.stock_fisico - p.stock_reservado < p.stock_referencia:
                     raise ValueError(f'El stock disponible de {p.nombre} está por debajo del stock de referencia y no permite nuevos pedidos.')
+            
             fecha = validar_fecha(fecha)
             franja = ReservarFranja(Franjas(self.db, confirmar=False)).ejecutar(fecha)
+            
             pedido = m.OrdenPedidoModel(registro_usuario=actor.registro,carrito_id=carrito.id,franja_id=franja.id,fecha_programada=fecha,
-                limite_retiro=fecha+timedelta(hours=24),limite_prorroga=fecha+timedelta(hours=48),metodo_pago='fisico',
+                metodo_pago='fisico',
                 total=total_carrito(vista['items']),estado_pedido='pendiente',estado_pago='pendiente',clave_idempotencia=f'cliente:carrito:{carrito.id}')
             self.db.add(pedido); self.db.flush()
+
+            #creacion de detalles del pedido
             for i in items:
                 p, _ = productos[i.producto_id]
                 self.db.add(m.DetallePedidoModel(orden_pedido_id=pedido.id,producto_id=p.id,cantidad=i.cantidad,precio_unitario=p.precio,nombre_producto=p.nombre,activo=True,listo=False))
@@ -50,7 +65,11 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                 p.stock_disponible = p.stock_fisico - p.stock_reservado
                 self._movimiento(pedido, p.id, actor.registro, 0, i.cantidad, 'reserva_pedido')
                 i.activo = False
+
+            #se desactiva el carrito
             carrito.estado = False
+
+            #se registrar movimiento en el historial
             self._historial(pedido, actor, 'creado')
             # Ordenar las secuencias de avisos por commit evita saltos al reconocer una lectura.
             self.db.execute(text('SELECT pg_advisory_xact_lock(-994810)'))
@@ -62,6 +81,7 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
     def _pedido(self, actor, pedido_id):
         self.carritos._usuario(actor, personal=True)
         pedido = self.db.query(m.OrdenPedidoModel).filter_by(id=pedido_id).populate_existing().with_for_update().one_or_none()
+        
         if not pedido: raise LookupError('Pedido no encontrado.')
         return pedido
 
@@ -71,8 +91,10 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
     def preparar(self, actor, pedido_id, detalle_id=None):
         try:
             p = self._pedido(actor, pedido_id)
+        
             if p.estado_pedido == 'listo': return self._confirmar(p)
             if p.estado_pedido != 'pendiente': raise ValueError('Solo los pedidos pendientes pueden prepararse.')
+        
             detalles = self._detalles(p)
             if detalle_id is not None:
                 d = next((d for d in detalles if d.id == detalle_id), None)
@@ -82,7 +104,11 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                     self._historial(p, actor, f'detalle_listo:{d.id}')
             else:
                 if not detalles or not all(d.listo for d in detalles): raise ValueError('Marca todos los productos como listos antes de marcar el pedido.')
+                
                 p.estado_pedido = 'listo'; p.listo_en = datetime.now(timezone.utc)
+                fecha = p.listo_en
+                p.limite_retiro= fecha+timedelta(hours=24)
+                p.limite_prorroga=fecha+timedelta(hours=48)
                 self._historial(p, actor, 'listo')
             return self._confirmar(p)
         except Exception:
@@ -91,12 +117,15 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
     def entregar(self, actor, pedido_id, metodo):
         try:
             p = self._pedido(actor, pedido_id)
+        
             if p.estado_pedido == 'finalizado':
                 if p.metodo_pago != METODOS_MOSTRADOR[metodo]: raise ValueError('El pedido ya fue entregado con otro método de pago.')
                 return self._confirmar(p)
+        
             if p.estado_pedido != 'listo' or not p.fecha_programada: raise ValueError('Solo se entrega un pedido programado que esté listo.')
             detalles = self._detalles(p)
             productos = self.carritos._productos([d.producto_id for d in detalles], bloquear=True)
+        
             for d in detalles:
                 producto, _ = productos[d.producto_id]
                 if producto.stock_reservado < d.cantidad or producto.stock_fisico < d.cantidad: raise ValueError('Las reservas del pedido requieren revisión.')
@@ -104,6 +133,7 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                 producto.stock_disponible = producto.stock_fisico - producto.stock_reservado
                 producto.porcentaje_escasez = porcentaje_referencia(producto.stock_referencia,producto.stock_fisico)
                 self._movimiento(p, producto.id, actor.registro, -d.cantidad,-d.cantidad,'entrega_pedido')
+            
             p.estado_pedido='finalizado'; p.estado_pago='finalizado'; p.metodo_pago=METODOS_MOSTRADOR[metodo]; p.entregado_en=datetime.now(timezone.utc)
             self._historial(p, actor, 'entregado')
             return self._confirmar(p)
@@ -121,5 +151,6 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
     def _confirmar(self, pedido):
         self.db.flush()
         resultado={'id':pedido.id,'total':str(pedido.total),'estado_pedido':pedido.estado_pedido,'fecha_programada':pedido.fecha_programada}
+        
         self.db.commit()
         return resultado
