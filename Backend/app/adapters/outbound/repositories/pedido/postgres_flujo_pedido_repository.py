@@ -107,8 +107,15 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                 
                 p.estado_pedido = 'listo'; p.listo_en = datetime.now(timezone.utc)
                 fecha = p.listo_en
-                p.limite_retiro= fecha+timedelta(hours=24)
-                p.limite_prorroga=fecha+timedelta(hours=48)
+                
+                if p.listo_en < p.fecha_programada:
+                    fecha= p.fecha_programada
+                    p.limite_retiro= fecha+timedelta(hours=24)
+                    p.limite_prorroga=fecha+timedelta(hours=48)
+                else:
+                    p.limite_retiro= fecha+timedelta(hours=24)
+                    p.limite_prorroga=fecha+timedelta(hours=48)
+                
                 self._historial(p, actor, 'listo')
             return self._confirmar(p)
         except Exception:
