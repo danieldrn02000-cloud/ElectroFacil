@@ -8,8 +8,11 @@ class PostgresAvisosPedidoRepository(AvisosPedidoRepository):
     def __init__(self, db): self.db=db
     
     def estado(self, registro):
+        #obtiene ultimo aviso de la tablar avisio pedido
         ultimo=self.db.query(func.max(m.AvisoPedidoModel.id)).scalar() or 0
+        #obtiene lectura de la tabla lectura avisos
         lectura=self.db.get(m.LecturaAvisosPedidoModel,registro)
+        #retorna a ver si avisos
         return {'hasta_evento':ultimo,'hay_nuevos':ultimo > (lectura.ultimo_evento if lectura else 0)}
     
     def reconocer(self, registro, hasta):

@@ -32,6 +32,9 @@ class ProductoModel(Base):
             "porcentaje_escasez >= 0",
             name="ck_productos_porcentaje_escasez",
         ),
+        CheckConstraint(
+            "estado IN ('disponible', 'escaso', 'agotado'), ",
+        ),
         
     )
 
@@ -91,7 +94,9 @@ class ProductoModel(Base):
         nullable=False,
         server_default=text("15"),
     )
-
+    estado:Mapped[str] = mapped_column(
+        server_default=text("Disponible")
+    )
     imagen_url: Mapped[str|None] = mapped_column(Text)
     doc_tecnico_url: Mapped[str|None] = mapped_column(Text)
 

@@ -13,6 +13,7 @@ from app.application.use_cases.pedido.GestionarPedidoFisico import GestionarPedi
 from app.application.dto.schemas.pedido.pedido_fisico_request import PedidoFisicoRequest, EntregarPedidoRequest
 from app.infrastructure.database.database import SessionLocal
 from app.infrastructure.database.models.usuario.usuario import UsuarioModel
+
 from app.application.use_cases.usuario.sesiones_usuario_UC.ValidarToken import ValidarToken
 from app.adapters.outbound.repositories.usuario.postgres_sesiones_usuarios_repository import PostgresRepository as Sesiones
 
@@ -59,11 +60,16 @@ def vistos(request:LecturaRequest,actor=Depends(requerir_personal),db=Depends(ge
 
 # Autenticación de solo lectura para sockets: comprueba revocación y expiración sin inventar actividad.
 def estado_socket(token, cliente=False):
+    #comprueba que el token corresponda a una sesión vigente
+    #que la cuenta esté activa
     with SessionLocal() as db:
         sesion=ValidarToken(Sesiones(db)).ejecutar(token) if token else None
         usuario=db.get(UsuarioModel,sesion.usuario_registro) if sesion else None
+        
         if not usuario or usuario.estado!='activo' or usuario.rol not in ({'cliente'} if cliente else {'administrador','trabajador'}):
             raise PermissionError('Sesión no válida.')
+        
+        #comrpueba que el rol sea cliente o personal, segun la conexion solicitada
         estado = (GestionarAvisosCliente(PostgresAvisosClienteRepository(db)) if cliente else GestionarAvisosPedidos(PostgresAvisosPedidoRepository(db))).estado(usuario)
         return {**estado, "registro": usuario.registro}
 
@@ -83,6 +89,7 @@ async def avisos(websocket:WebSocket):
 async def avisos_cliente(websocket:WebSocket):
     await transmitir(websocket, cliente=True)
 
+#transimitir concentra la comunicacion websocket. Los dos endpoints anteriores la llaman, distinguiendo con cliente=true
 async def transmitir(websocket:WebSocket, cliente=False):
     # Configuración de Origin para sockets; el middleware CORS no cubre WebSockets.
     origen=websocket.headers.get('origin')
@@ -93,30 +100,39 @@ async def transmitir(websocket:WebSocket, cliente=False):
         await websocket.close(code=1008); return
 
     # Comprobar sesión de usuario y obtener estado inicial. Se hace en un hilo separado para no bloquear el bucle de eventos.
-    token=websocket.cookies.get('sesion')
-    try: identidad = await asyncio.to_thread(estado_socket,token,cliente)
+    token=websocket.cookies.get('sesion') #obtiene cookie 
+    
+    try: identidad = await asyncio.to_thread(estado_socket,token,cliente) # valida identifdad
     except PermissionError:
         await websocket.close(code=1008); return
     await websocket.accept()
+
+    #registra una cola en la escucha del proceso
     escucha = websocket.app.state.avisos_pedidos
     cola = escucha.suscribir()
     try:
+        #envia un resumen inicial
         # Registrar la cola antes de la instantánea evita pérdidas durante la conexión.
         await websocket.send_json({'tipo':'resumen', **await asyncio.to_thread(estado_socket,token,cliente), 'refrescar':True})
         while True:
             try: dato = await asyncio.wait_for(cola.get(), timeout=15)
             except asyncio.TimeoutError: dato = {'tipo':'latido'}
+
+            #filtro para clientes, en donde un cliente solo procesa las señales dirigidas a su cuenta
             if cliente and dato['tipo'] not in {'latido','sincronizar'} and dato.get('registro') != identidad['registro']: continue
+
             estado = await asyncio.to_thread(estado_socket,token,cliente)
             tipo = dato['tipo']
+            
             if tipo == 'latido': await websocket.send_json({'tipo':'latido'})
             else:
                 await websocket.send_json({'tipo': 'resumen' if tipo == 'sincronizar' else tipo,
-                    **estado, 'refrescar':True})
+                    **estado, 'refrescar':True}) #refrescar permite actualizar la pantalla incluso cuando cambió el estado de un pedido sin crearse un nuevo identificador de aviso
     except PermissionError: await websocket.close(code=1008)
     except WebSocketDisconnect: pass
 
     except Exception:
         try: await websocket.close(code=1013)
+        
         except RuntimeError: pass
     finally: escucha.retirar(cola)

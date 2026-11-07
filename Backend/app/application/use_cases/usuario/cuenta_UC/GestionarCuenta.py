@@ -42,6 +42,7 @@ class GestionarCuenta:
 
         #strip y lower para evitar problemas de mayúsculas y espacios en el correo
         datos["correo"] = datos["correo"].strip().lower()
+        correo= datos["correo"]
 
         if datos["rol"] not in {"cliente", "trabajador", "administrador"}:
             raise ValueError("Selecciona un rol válido.")
@@ -51,7 +52,7 @@ class GestionarCuenta:
             validar_registro_cliente(datos["registro"], datos["nombre"], datos["apellidos"], datos["correo"])
         validar_contrasena(datos["password_hash"])
         datos["password_hash"] = PasswordHash.recommended().hash(datos["password_hash"])
-        return self._solicitar(datos, "alta_usuario", actor.registro, actor.correo)
+        return self._solicitar(datos, "alta_usuario", actor.registro, correo)
 
     def solicitar_recuperacion(self, registro):
         usuario = self.repo.usuario(registro)
