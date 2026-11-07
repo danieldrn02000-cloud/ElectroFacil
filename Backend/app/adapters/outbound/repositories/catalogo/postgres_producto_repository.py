@@ -19,6 +19,7 @@ def conversionModeloEntidad(modelo: Modelo) -> Entidad:
         categoria_id=modelo.categoria_id,
         porcentaje_escasez=modelo.porcentaje_escasez,
         valor=modelo.valor,
+        estado=modelo.estado,
     )
     return entidad
 

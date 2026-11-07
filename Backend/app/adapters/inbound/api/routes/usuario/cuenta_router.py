@@ -108,7 +108,7 @@ def obtener_autorizacion(response: Response, token=Depends(autorizacion), caso=D
 #recibe la nueva contraseña
 @router.post("/recuperacion/restablecer")
 def restablecer(request: NuevaPasswordRequest, response: Response, token=Depends(autorizacion), caso=Depends(caso_cuenta)):
-    resultado, sesion = ejecutar(lambda: caso.restablecer(token, request.nueva.get_secret_value()))
+    resultado, sesion = ejecutar(lambda: caso.restablecer(token, request.password_confirmada()))
 
     #actualiza la cuenta
     response.set_cookie("sesion", sesion, httponly=True, secure=segura(), samesite="lax", path="/", expires=resultado["expira_en"])
@@ -129,4 +129,4 @@ def cancelar_recuperacion(response: Response):
 @router.patch("/password")
 def cambiar_password(request: CambiarPasswordRequest, response: Response, actor=Depends(requerir_sesion), sesion: str | None = Cookie(default=None), caso=Depends(caso_cuenta)):
     response.headers["Cache-Control"] = "no-store"
-    return ejecutar(lambda: caso.cambiar_password(actor.registro, request.actual.get_secret_value(), request.nueva.get_secret_value(), sesion))
+    return ejecutar(lambda: caso.cambiar_password(actor.registro, request.actual.get_secret_value(), request.password_confirmada(), sesion))

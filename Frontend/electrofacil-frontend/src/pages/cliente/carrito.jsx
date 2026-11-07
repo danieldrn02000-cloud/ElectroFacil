@@ -13,7 +13,8 @@ export default function Carrito({ items = [], carrito, carritoRevision, cambiarC
   const bloqueo = useRef(false);
   const [error, setError] = useState("");
   const total = items.reduce((suma, i) => suma + Math.round(i.precio * 100) * i.cantidad, 0) / 100;
-  const noDisponibles = items.some((i) => !i.producto.activo || !i.producto.categoria_activa || i.cantidad > i.producto.stock_disponible);
+  const restringidos = items.filter((i) => i.producto.estado === "agotado" || (!mostrador && i.producto.estado !== "disponible"));
+  const noDisponibles = items.some((i) => !i.producto.activo || !i.producto.categoria_activa || i.cantidad > i.producto.stock_disponible) || restringidos.length > 0;
   async function modificar(operacion) {
     if (bloqueo.current) return;
     bloqueo.current = true; setOcupado(true); setError("");
@@ -31,6 +32,7 @@ export default function Carrito({ items = [], carrito, carritoRevision, cambiarC
     <section>
       <h1>{mostrador ? "Carrito para pedido en mostrador" : "Carrito"}</h1>
       {error && <p role="alert" className="error-formulario">{error}</p>}
+      {restringidos.length > 0 && <div role="status" className={`aviso-disponibilidad ${restringidos.some((i) => i.producto.estado === "agotado") ? "aviso-rojo" : "aviso-amarillo"}`}><p>No se pueden agregar {restringidos.map((i) => `${i.nombre} (${i.producto.estado})`).join(", ")}, porque sus existencias son escasas o agotadas. Retíralos para continuar.</p></div>}
       <div className="lista" tabIndex={0} role="region" aria-label="Items del carrito" aria-busy={ocupado}>
         {!items.length && <p>El carrito está vacío.</p>}
         {items.map((item) => <article className="carrito-fila" key={item.id}>
@@ -39,11 +41,12 @@ export default function Carrito({ items = [], carrito, carritoRevision, cambiarC
             <p>{item.nombre}</p>
             <div className="carrito-cantidad">
               <span>Cantidad: {item.cantidad}</span>
-              <Boton type="button" aria-label={`Aumentar ${item.nombre}`} disabled={ocupado || confirmando || item.cantidad >= item.producto.stock_disponible || !item.producto.activo || !item.producto.categoria_activa}
+              <Boton type="button" aria-label={`Aumentar ${item.nombre}`} disabled={ocupado || confirmando || item.cantidad >= item.producto.stock_disponible || !item.producto.activo || !item.producto.categoria_activa || (!mostrador && item.producto.estado !== "disponible")}
                 onClick={() => modificar(() => cambiarCantidad(item.id, 1))}>+</Boton>
               <Boton type="button" aria-label={`Disminuir ${item.nombre}`} disabled={ocupado || confirmando || item.cantidad <= 1}
                 onClick={() => modificar(() => cambiarCantidad(item.id, -1))}>−</Boton>
             </div>
+            <p>Estado: <span className={`estado-producto estado-producto-${item.producto.estado}`}>{item.producto.estado}</span></p>
             <p>Subtotal: ${(Math.round(item.precio * 100) * item.cantidad / 100).toFixed(2)}</p>
             {(!item.producto.activo || !item.producto.categoria_activa || item.cantidad > item.producto.stock_disponible) && <p className="error-formulario">Revisa la cantidad o quita este producto: no hay existencias suficientes disponibles.</p>}
           </div>

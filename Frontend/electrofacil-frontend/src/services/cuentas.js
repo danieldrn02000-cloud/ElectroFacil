@@ -43,10 +43,10 @@ export const obtenerAutorizacion = (signal) =>
     "Primero debes verificar el código.",
   );
 
-export const restablecerPassword = (nueva) =>
+export const restablecerPassword = ({ nueva, confirmar }) =>
   peticion(
     "/cuenta/recuperacion/restablecer",
-    opciones("POST", { nueva }),
+    opciones("POST", { nueva, confirmar }),
     "No se pudo restablecer la contraseña.",
   );
 

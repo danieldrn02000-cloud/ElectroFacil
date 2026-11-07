@@ -5,7 +5,7 @@ import logging
 import os
 
 from datetime import datetime, timezone
-from app.domain.policies.franja_revision import proxima_revision
+from app.domain.policies.franja_revision import proxima_revision, ultima_revision
 from app.domain.policies.horarios_recoleccion import ZONA
 from contextlib import asynccontextmanager
 
@@ -81,14 +81,13 @@ class EscuchaPedidos:
                 espera = min(espera * 2, 30)
             finally: self.conexion = None
 
-# La revisión se ejecuta exclusivamente al llegar al siguiente límite de diez minutos.
-def revisar_vencimientos():
+# Recuperación inicial de la última franja y revisiones posteriores en límites de diez minutos.
+def revisar_vencimientos(ahora=None):
     with SessionLocal() as db:
 
         while True:
-            #construye el caso de uso
-            resultado = RevisarVencimientos(PostgresVencimientoPedidoRepository(db)).ejecutar()
-
+            #construye el caso de uso con el instante de corte de la franja
+            resultado = RevisarVencimientos(PostgresVencimientoPedidoRepository(db)).ejecutar(ahora)
             if resultado['errores']:
                 logging.getLogger(__name__).error('Pedidos con reservas inconsistentes: %s', resultado['errores'])
             #procesa lotes de hasta 100 pedidos
@@ -99,7 +98,9 @@ def revisar_vencimientos():
 async def reloj_vencimientos(ahora=None, dormir=asyncio.sleep, revisar=None):
     reloj = ahora or (lambda: datetime.now(timezone.utc))
     operacion = revisar or revisar_vencimientos
-    
+    # Solo al iniciar: recuperar la última franja, usando su instante como corte.
+    try: await asyncio.to_thread(operacion, ultima_revision(reloj()))
+    except Exception: logging.getLogger(__name__).warning('No se pudo recuperar la franja anterior; se reintentará en la siguiente.')
     while True:
         inicio = reloj()
         destino = proxima_revision(inicio) #espera proxima revision
@@ -110,7 +111,7 @@ async def reloj_vencimientos(ahora=None, dormir=asyncio.sleep, revisar=None):
         #si cuando se llegue la hora:
         # Si el equipo se reanudó tarde, no ejecutar a las xx:03/xx:13: esperar otra franja.
         if reloj().astimezone(ZONA).minute % 10: continue
-        try: await asyncio.to_thread(operacion)
+        try: await asyncio.to_thread(operacion, ultima_revision(reloj()))
         except Exception: logging.getLogger(__name__).warning('No se pudieron revisar vencimientos; se reintentará en la próxima franja.')
 
 #inicia las dos tareas mediante el lifespan de fast api. escuchar notificaciones y esperar las franjas de revision

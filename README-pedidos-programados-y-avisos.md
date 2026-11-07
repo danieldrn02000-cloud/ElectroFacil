@@ -18,9 +18,9 @@ El socket continúa autenticándose con cookie HttpOnly y validando rol, cuenta,
 
 ## Revisión automática de plazos
 
-La tarea espera al siguiente límite exacto: hh:00, hh:10, hh:20, hh:30, hh:40 y hh:50. Arrancar a las 11:03 produce revisiones a las 11:10 y 11:20, sin revisión inicial. Si el equipo se reanuda tarde a las 11:13, espera a las 11:20. Tras una caída se recuperan vencimientos en la siguiente franja exacta, nunca a una hora arbitraria. Se necesita mantener el backend en ejecución; no se depende de un navegador abierto.
+Al arrancar el servidor se revisa inmediatamente la última franja de diez minutos, utilizando su fecha y hora como corte: 11:03→11:00, 11:33→11:30. Así se recuperan los vencimientos ocurridos durante una caída sin adelantar los que aún no correspondían a esa franja. Después se espera al siguiente límite exacto: hh:00, hh:10, hh:20, hh:30, hh:40 y hh:50. Si el equipo se reanuda tarde a las 11:13, espera a las 11:20. Se necesita mantener el backend en ejecución; no se depende de un navegador abierto.
 
-Al crear se guardan retiro a 24 horas y prórroga a 48 horas de fecha_programada. Se conserva el ajuste de los commits del proyecto al marcar listo: los límites se cuentan desde la fecha programada o la preparación, lo que ocurra después. Preparar durante una prórroga ya iniciada no reinicia los plazos. Son horas exactas, sin omitir fines de semana.
+Se conserva el comportamiento actual del proyecto: los límites se establecen al marcar listo, a 24 y 48 horas desde la fecha programada o la preparación, lo que ocurra después. Los pedidos sin límites establecidos todavía no vencen automáticamente. Preparar durante una prórroga ya iniciada no reinicia los plazos. Son horas exactas, sin omitir fines de semana.
 
 | Condición | Resultado |
 | --- | --- |
@@ -93,4 +93,4 @@ Rutas propias del cliente, con sesión y comprobación de rol/propiedad:
 
 Nueva revisión **c83d920ea614**, posterior a b62e709ac815: crea tabla e índice y recupera avisos para pedidos programados ya listos y no entregados/cancelados. No envía correos ni modifica pagos. El downgrade se detiene si perdería avisos o lecturas. Ejecuta `alembic upgrade head` sobre una base ya gestionada por Alembic; no se migró tu base externa ni se modificó .env.
 
-Se probaron migraciones de ida y vuelta sin datos, reloj controlado 11:03→11:10→11:20 y reanudación tardía 11:13→11:20; aviso en vivo y al volver en Chromium, actualización de Mis pedidos, color de toolbar, lectura persistente, cierre sin reconocer, aislamiento entre clientes, permisos HTTP/WebSocket y supresión del aviso tras entregar. Sin errores JS ni desbordamiento a 390/768/1280.
+Se probaron migraciones de ida y vuelta sin datos, reloj controlado con recuperación inicial 11:03→revisión 11:00→11:10→11:20 y reanudación tardía 11:13→11:20; aviso en vivo y al volver en Chromium, actualización de Mis pedidos, color de toolbar, lectura persistente, cierre sin reconocer, aislamiento entre clientes, permisos HTTP/WebSocket y supresión del aviso tras entregar. Sin errores JS ni desbordamiento a 390/768/1280.

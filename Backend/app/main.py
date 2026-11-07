@@ -44,6 +44,10 @@ app = FastAPI(
     version="0.1.0"
 )
 
+from fastapi.exceptions import RequestValidationError
+from app.adapters.inbound.api.errores_password import error_validacion
+app.add_exception_handler(RequestValidationError, error_validacion)
+
 # Archivos públicos del catálogo; las operaciones de subida sí requieren personal.
 CARPETA_IMAGENES.mkdir(parents=True, exist_ok=True)
 app.mount(RUTA_IMAGENES, StaticFiles(directory=str(CARPETA_IMAGENES)), name="imagenes-productos")

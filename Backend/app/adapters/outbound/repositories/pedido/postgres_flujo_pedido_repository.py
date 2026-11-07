@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from app.domain.policies.disponibilidad_producto import estado_disponibilidad, ProductosNoDisponibles
 from sqlalchemy import text
 from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedidos
 from app.domain.ports.pedido.flujo_pedido_repository import FlujoPedidoRepository
@@ -42,6 +43,9 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
             productos = self.carritos._productos([i.producto_id for i in items], bloquear=True)
             
             vista = self.carritos._publico(carrito, items, productos)
+            no_disponibles = [{'id': p.id, 'nombre': p.nombre, 'estado': estado_disponibilidad(p.stock_fisico - p.stock_reservado, p.stock_referencia)}
+                for p, activa in productos.values() if estado_disponibilidad(p.stock_fisico - p.stock_reservado, p.stock_referencia) != 'disponible']
+            if no_disponibles: raise ProductosNoDisponibles(no_disponibles)
             if vista['revision'] != revision: raise ValueError('El carrito o los precios cambiaron. Revisa el resumen.')
             
             for i in items:

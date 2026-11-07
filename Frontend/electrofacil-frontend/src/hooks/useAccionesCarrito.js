@@ -19,7 +19,7 @@ export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo,
         return pedido;
       } catch (error) {
         // Un precio o una cantidad modificados exigen revisar un resumen nuevo.
-        if (error.status === 409) { actualizarCatalogo(); aviso(error.message); }
+        if (error.status === 409) { actualizarCatalogo(); aviso(error.message, error.tono ?? "advertencia"); }
         throw error;
       }
     }
@@ -28,7 +28,8 @@ export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo,
     if (nombre === "cambiar-cantidad") resultado = await carrito.cambiarCantidad(datos.id, datos.delta);
     else if (nombre === "quitar-carrito") resultado = await carrito.quitarArticulo(datos.id);
     else {
-      resultado = await carrito.agregarProducto(datos.id);
+      try { resultado = await carrito.agregarProducto(datos.id); }
+      catch (error) { aviso(error.message, error.tono ?? "advertencia"); throw error; }
       aviso("Producto añadido al carrito.");
     }
     actualizarCarrito(resultado);

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from sqlalchemy import (
-    Boolean, CheckConstraint, ForeignKey, Integer, Numeric, String, Text, text
+    Boolean, Computed, CheckConstraint, ForeignKey, Integer, Numeric, String, Text, text
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING #type checking es una herramienta que permite verificar el tipo de datos en tiempo de desarrollo
@@ -32,9 +32,6 @@ class ProductoModel(Base):
             "porcentaje_escasez >= 0",
             name="ck_productos_porcentaje_escasez",
         ),
-        CheckConstraint(
-            "estado IN ('disponible', 'escaso', 'agotado'), ",
-        ),
         
     )
 
@@ -58,6 +55,9 @@ class ProductoModel(Base):
 
     precio: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False) 
     #Numeric(10, 2) indica que el valor puede tener hasta 10 dígitos en total, de los cuales 2 pueden ser decimales.
+
+    # Columna calculada por PostgreSQL: no puede quedar obsoleta tras reservar, liberar o abastecer.
+    estado: Mapped[str] = mapped_column(String(16), Computed("CASE WHEN stock_disponible <= 0 THEN 'agotado' WHEN stock_disponible < stock_referencia THEN 'escaso' ELSE 'disponible' END", persisted=True))
 
     activo: Mapped[bool] = mapped_column(
         Boolean,
@@ -93,9 +93,6 @@ class ProductoModel(Base):
         Numeric(14, 2),
         nullable=False,
         server_default=text("15"),
-    )
-    estado:Mapped[str] = mapped_column(
-        server_default=text("Disponible")
     )
     imagen_url: Mapped[str|None] = mapped_column(Text)
     doc_tecnico_url: Mapped[str|None] = mapped_column(Text)

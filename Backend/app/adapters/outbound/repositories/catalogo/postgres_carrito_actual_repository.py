@@ -1,5 +1,6 @@
 from app.domain.policies.stock_referencia import porcentaje_referencia
 from types import SimpleNamespace
+from app.domain.policies.disponibilidad_producto import estado_disponibilidad, validar_para_carrito
 from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedidos
 
 from app.domain.ports.catalogo.carrito_actual_repository import CarritoActualRepository
@@ -50,7 +51,8 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
             filas.append({'id': item.id, 'carrito_id': item.carrito_id, 'producto_id': item.producto_id,
                             'cantidad': item.cantidad, 'activo': item.activo, 'producto': {
                             'id': p.id, 'nombre': p.nombre, 'precio': str(p.precio), 'imagen_url': p.imagen_url,
-                            'stock_disponible': p.stock_fisico - p.stock_reservado, 'activo': p.activo,
+                            'stock_disponible': p.stock_fisico - p.stock_reservado, 'stock_referencia': p.stock_referencia,
+                            'estado': estado_disponibilidad(p.stock_fisico - p.stock_reservado, p.stock_referencia), 'activo': p.activo,
                             'categoria_activa': activa, 'categoria_id': p.categoria_id, 'valor': p.valor}})
         
         return {'carrito': {'id': carrito.id, 'estado': carrito.estado, 'registro_usuario': carrito.registro_usuario} if carrito else None,
@@ -73,12 +75,13 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
     #añade un producto activo o incremente la cantidad de un producto activo en el carrito. Bloquea el carrito y el producto.
     def agregar(self, actor, producto_id, cantidad):
         try:
-            self._usuario(actor)
+            usuario = self._usuario(actor)
             carrito = self._carrito(actor, crear=True)
             producto = self._productos([producto_id], bloquear=True).get(producto_id)
             if not producto: raise LookupError('Producto no encontrado.')
             
             p, activa = producto
+            validar_para_carrito(p, cliente=usuario.rol == 'cliente')
             item = self.db.query(m.ItemCarritoModel).filter_by(carrito_id=carrito.id, producto_id=producto_id).one_or_none()
             nueva = cantidad + (item.cantidad if item and item.activo else 0)
             validar_existencias(SimpleNamespace(**{'activo': p.activo, 'categoria_activa': activa, 'stock_fisico': p.stock_fisico, 'stock_reservado': p.stock_reservado, 'nombre': p.nombre}), nueva)
@@ -99,8 +102,9 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
     #modifica la cantidad de un item del carrito
     def cambiar(self, actor, item_id, delta):
         try:
-            self._usuario(actor); carrito = self._carrito(actor); item = self._item_propio(carrito, item_id)
+            usuario = self._usuario(actor); carrito = self._carrito(actor); item = self._item_propio(carrito, item_id)
             p, activa = self._productos([item.producto_id], bloquear=True)[item.producto_id]
+            if delta > 0: validar_para_carrito(p, cliente=usuario.rol == 'cliente')
             nueva = item.cantidad + delta
             
             validar_existencias(SimpleNamespace(activo=p.activo, categoria_activa=activa, stock_fisico=p.stock_fisico, stock_reservado=p.stock_reservado, nombre=p.nombre), nueva)
@@ -145,6 +149,7 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
             if vista['revision'] != revision: raise ValueError('El carrito o sus precios cambiaron. Revisa el resumen antes de confirmar otra vez.')
             for item in items:
                 p, activa = productos[item.producto_id]
+                validar_para_carrito(p, cliente=False)
                 validar_existencias(SimpleNamespace(activo=p.activo, categoria_activa=activa, stock_fisico=p.stock_fisico, stock_reservado=p.stock_reservado, nombre=p.nombre), item.cantidad)
             
             pedido = m.OrdenPedidoModel(registro_usuario=actor.registro, carrito_id=carrito.id, franja_id=None,

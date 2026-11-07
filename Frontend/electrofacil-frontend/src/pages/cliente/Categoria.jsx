@@ -48,7 +48,7 @@ export default function Categoria({
             >
                 <Imagen src={p.imagen} />
                 <span>{p.nombre}</span>
-                <span>Disponibles: {p.stock}</span>
+                <span>Estado pedido: <strong className={`estado-producto estado-producto-${p.estado}`}>{p.estado}</strong></span>
                 <span>${p.precio}</span>
             </Boton>
         ))}

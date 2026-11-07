@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, Response, HTTPException
 from sqlalchemy.exc import IntegrityError
+from app.domain.policies.disponibilidad_producto import ProductosNoDisponibles
 from app.adapters.inbound.api.dependencias.sesion import get_db_sesion, requerir_sesion
 from app.adapters.outbound.repositories.catalogo.postgres_carrito_actual_repository import PostgresCarritoActualRepository
 from app.application.use_cases.catalogo.carrito_actual_UC.GestionarCarrito import GestionarCarrito
@@ -18,6 +19,8 @@ def ejecutar(operacion):
     try: return operacion()
     except PermissionError as error: raise HTTPException(403, str(error)) from error
     except LookupError as error: raise HTTPException(404, str(error)) from error
+    except ProductosNoDisponibles as error:
+        raise HTTPException(409, {'mensaje': str(error), 'productos': error.productos, 'tono': error.tono}) from error
     except ValueError as error: raise HTTPException(409, str(error)) from error
     except IntegrityError as error: raise HTTPException(409, 'El carrito o el inventario cambió. Recarga y vuelve a revisar.') from error
 
