@@ -36,6 +36,8 @@ class PostgresVencimientoPedidoRepository(VencimientoPedidoRepository):
                     self._liberar(pedido, ahora)
                     pedido.cancelado_en = ahora
                     pedido.motivo_cancelacion = 'Venció el límite de prórroga para recoger el pedido.'
+                    pedido.token_recoleccion_hash = pedido.codigo_recoleccion_hash = pedido.recoleccion_cifrada = None
+                    pedido.intentos_recoleccion = 0; pedido.recoleccion_bloqueada_hasta = None
 
                     #estado_pago y estado _pedido se cambian
                     if pedido.estado_pago == 'finalizado': pedido.estado_pago = 'reembolso pendiente'

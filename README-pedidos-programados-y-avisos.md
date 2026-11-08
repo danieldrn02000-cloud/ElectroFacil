@@ -38,9 +38,9 @@ Durante prórroga el personal todavía puede preparar los productos y entregar a
 
 ## Pantallas
 
-Después de crear el pedido, el cliente navega a PedidoRealizado con el ID del pedido. La página muestra éxito, fecha programada y accesos a detalle y principal. Ver QR está deshabilitado. El texto no promete códigos o correos que todavía no se han implementado ni sustituye los plazos reales por días hábiles.
+Después de crear el pedido, el cliente navega a PedidoRealizado con el ID del pedido. La página muestra éxito, fecha programada, instrucciones de recolección y accesos a detalle, QR y principal. El texto conserva los plazos reales de 24/48 horas y los avisos en el sitio.
 
-Entregar pedido en el detalle del personal navega a FinalizarPedido. Tiene la distribución de la referencia: cámara, código y contraseña pendientes, con controles deshabilitados. No se recopilan contraseñas ni se simula validación. Se mantiene la entrega manual existente, selección de pago físico y diálogo de confirmación. Al confirmar se vuelve al detalle actualizado.
+Entregar pedido en el detalle del personal navega a FinalizarPedido. Después de elegir el pago físico recibido, se exige identificar al cliente mediante QR, código de seis dígitos o contraseña del propietario. Una validación correcta registra la entrega y vuelve al detalle actualizado. No hay un botón que omita la identificación. Instalación, migración y validación se describen en `README-recoleccion-qr.md`.
 
 Pedidos conserva filtros y orden por agenda descendente, pendiente predeterminado, estados coloreados y detalles amarillos. Se añade el filtro Espera de reembolso mediante el estado de pago reembolso pendiente.
 

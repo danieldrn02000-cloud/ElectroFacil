@@ -1,6 +1,6 @@
 import asyncio
 import os
-from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.inbound.api.dependencias.sesion import requerir_sesion, requerir_personal, get_db_sesion
@@ -19,10 +19,27 @@ from app.adapters.outbound.repositories.usuario.postgres_sesiones_usuarios_repos
 
 from app.application.use_cases.pedido.GestionarAvisosCliente import GestionarAvisosCliente
 from app.adapters.outbound.repositories.pedido.postgres_avisos_cliente_repository import PostgresAvisosClienteRepository
+from app.adapters.outbound.seguridad.credenciales_recoleccion import CredencialesRecoleccionSeguras
+from app.adapters.outbound.archivos.qr_recoleccion import imagen_qr
+from app.domain.policies.recoleccion_pedido import IntentosRecoleccionExcedidos
 
 router=APIRouter(prefix='/pedidos-flujo',tags=['pedidos físicos'])
 #construye las despendencias
-def caso(db=Depends(get_db_sesion)): return GestionarPedidoFisico(PostgresFlujoPedidoRepository(db))
+def caso(db=Depends(get_db_sesion)):
+    try: credenciales = CredencialesRecoleccionSeguras(os.getenv('REGISTRATION_CODE_SECRET', ''))
+    except RuntimeError as error:
+        raise HTTPException(503, 'Configura el secreto de recolección en el backend.') from error
+    return GestionarPedidoFisico(PostgresFlujoPedidoRepository(db, credenciales))
+
+# Solo el propietario recibe el QR y el código; las lecturas generales no los incluyen.
+@router.get('/{pedido_id}/recoleccion')
+def recoleccion(pedido_id: int, response: Response, actor=Depends(requerir_sesion), uc=Depends(caso)):
+    response.headers['Cache-Control'] = 'no-store, private'
+    response.headers['Pragma'] = 'no-cache'
+    try: datos = ejecutar(lambda: uc.recoleccion(actor, pedido_id))
+    except RuntimeError as error:
+        raise HTTPException(503, 'No se pudieron recuperar los códigos de recolección. Revisa la configuración del servidor.') from error
+    return {'codigo': datos['codigo'], 'qr': imagen_qr(datos['contenido_qr']), 'valido': datos['valido']}
 
 #Crear pedido fisico desde carrito de compras. Se requiere sesión de cliente.
 @router.post('/cliente')
@@ -42,7 +59,10 @@ def listo(pedido_id:int,actor=Depends(requerir_personal),uc=Depends(caso)):
 #entregar pedido
 @router.post('/{pedido_id}/entregar')
 def entregar(pedido_id:int,request:EntregarPedidoRequest,actor=Depends(requerir_personal),uc=Depends(caso)):
-    return ejecutar(lambda:uc.entregar(actor,pedido_id,request.metodo))
+    try:
+        return ejecutar(lambda:uc.entregar(actor,pedido_id,request.metodo,request.identificacion,request.credencial.get_secret_value()))
+    except IntentosRecoleccionExcedidos as error:
+        raise HTTPException(429, str(error), headers={'Retry-After': '300'}) from error
 
 class LecturaRequest(BaseModel):
     model_config=ConfigDict(extra='forbid')

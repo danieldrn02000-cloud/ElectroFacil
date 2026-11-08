@@ -44,7 +44,7 @@ export function useAccion({
       try {
         await onAccion(nombre, datos);
       } catch (error) {
-        if (esAccionCarrito(nombre) || esAccionUsuarios(nombre) || ["registrar", "confirmar-registro", "iniciar-sesion", "guardar-usuario", "recuperar-contrasena", "guardar-contrasena", "restablecer-contrasena", "reintentar-notificacion"].includes(nombre) || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
+        if (esAccionPedidos(nombre) || esAccionCarrito(nombre) || esAccionUsuarios(nombre) || ["registrar", "confirmar-registro", "iniciar-sesion", "guardar-usuario", "recuperar-contrasena", "guardar-contrasena", "restablecer-contrasena", "reintentar-notificacion"].includes(nombre) || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
         aviso("No se pudo completar la operación");
       }
       return;

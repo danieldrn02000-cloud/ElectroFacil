@@ -6,7 +6,7 @@ export function useAccionesPedidos({ actualizarCatalogo, aviso, navegar }) {
     let resultado;
     if (nombre === "detalle-listo") resultado = await marcarDetalleListo(datos.pedido.id, datos.detalle.id);
     else if (nombre === "pedido-listo") resultado = await marcarPedidoListo(datos.id);
-    else resultado = await entregarPedido(datos.pedido.id, datos.metodo);
+    else resultado = await entregarPedido(datos.pedido.id, datos);
     actualizarCatalogo();
     if (nombre === "entregar-pedido") navegar("DetallePedido", datos.pedido, true);
     aviso(nombre === "entregar-pedido" ? "Pedido entregado y pago físico registrado." : "Preparación actualizada.");

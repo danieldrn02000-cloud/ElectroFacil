@@ -1,25 +1,46 @@
-import { useState } from "react";
 import Boton from "../../componentes/Boton.jsx";
-import ConfirmarEntrega from "../../componentes/ConfirmarEntrega.jsx";
+import CamaraRecoleccion from "../../componentes/pedidos/CamaraRecoleccion.jsx";
+import { useEntregaPedido } from "../../hooks/useEntregaPedido.js";
 
-// Pantalla de entrega manual. No recopilar credenciales ni simular validaciones aún inexistentes.
+// El pago se elige antes de identificar: una validación correcta entrega el pedido en el servidor.
 export default function FinalizarPedido({ seleccion: pedido, accion, navegar }) {
-  const [confirmando, setConfirmando] = useState(false);
-  const [metodo, setMetodo] = useState("efectivo");
-  const listo = pedido.estado === "listo" || (pedido.estado === "prorroga" && pedido.listo_en && pedido.detalles.every((d) => d.listo));
+  const entrega = useEntregaPedido(pedido, accion);
+  const listo = Boolean((pedido.estado === "listo" || (pedido.estado === "prorroga" && pedido.listo_en))
+    && pedido.detalles.length && pedido.detalles.every((d) => d.listo));
+  const bloqueado = !listo || entrega.enviando || entrega.camara;
   return <section className="finalizacion-pedido">
     <h1>Finalización de pedido</h1>
     <p>Pedido #{pedido.id} · Total: ${pedido.total.toFixed(2)}</p>
-    <Boton className="finalizacion-camara" disabled>Abrir cámara para identificar el QR</Boton>
-    <div className="dos-columnas">
-      <label>Alternativa, ingresa código de recolección<input placeholder="Código" disabled /></label>
-      <label>Alternativa de emergencia, pídele al usuario que ingrese su contraseña<input type="password" placeholder="Ingresa tu contraseña como cliente" disabled autoComplete="off" /></label>
+    <fieldset className="pago-finalizacion" disabled={bloqueado}>
+      <legend>Selecciona el pago físico recibido antes de identificar al cliente</legend>
+      {["efectivo", "tarjeta"].map((m) => <label key={m}>
+        <input type="radio" name="pago-entrega" value={m} checked={entrega.metodo === m} onChange={() => entrega.setMetodo(m)} />
+        {m === "efectivo" ? "Efectivo" : "Tarjeta"}
+      </label>)}
+    </fieldset>
+    <Boton className="finalizacion-camara" disabled={bloqueado || !entrega.metodo} onClick={() => entrega.setCamara(true)}>Abrir cámara para identificar el QR</Boton>
+    {entrega.camara && <CamaraRecoleccion onLeer={entrega.leerQr} cerrar={() => entrega.setCamara(false)} />}
+    <div className="dos-columnas alternativas-recoleccion">
+      <form onSubmit={(e) => { e.preventDefault(); entrega.entregar("codigo", entrega.codigo); }}>
+        <label>Alternativa, ingresa código de recolección
+          <input aria-label="Código de recolección" name="codigo" inputMode="numeric" autoComplete="off" pattern="[0-9]{6}" maxLength={6} required
+            placeholder="Código de seis dígitos" value={entrega.codigo} disabled={bloqueado}
+            onChange={(e) => entrega.setCodigo(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))} />
+        </label>
+        <Boton type="submit" disabled={bloqueado || !entrega.metodo || entrega.codigo.length !== 6} cargando={entrega.enviando}>Validar código y entregar</Boton>
+      </form>
+      <form onSubmit={(e) => { e.preventDefault(); entrega.entregar("password", entrega.password); }}>
+        <label>Alternativa de emergencia: el cliente ingresa su contraseña
+          <input aria-label="Contraseña del cliente" name="password-recoleccion" type="password" autoComplete="off" maxLength={128} required
+            placeholder="Contraseña de la cuenta del cliente" value={entrega.password} disabled={bloqueado}
+            onChange={(e) => entrega.setPassword(e.target.value)} />
+        </label>
+        <Boton type="submit" disabled={bloqueado || !entrega.metodo || !entrega.password} cargando={entrega.enviando}>Validar contraseña y entregar</Boton>
+      </form>
     </div>
-    <p className="ayuda-entrega">La validación por cámara, código o contraseña aún no está configurada. Por ahora el personal confirma la entrega manualmente.</p>
-    <fieldset className="pago-finalizacion"><legend>Pago físico recibido</legend>{["efectivo", "tarjeta"].map((m) => <label key={m}><input type="radio" name="pago-entrega" checked={metodo === m} onChange={() => setMetodo(m)} />{m === "efectivo" ? "Efectivo" : "Tarjeta"}</label>)}</fieldset>
-    {!listo && <p role="status">Este pedido ya no está listo para entregar. Revisa su estado actualizado.</p>}
-    <Boton className="finalizacion-entregar" disabled={!listo} onClick={() => setConfirmando(true)}>Marcar como “entregado”</Boton>
-    <Boton className="finalizacion-volver" onClick={() => navegar("DetallePedido", pedido)}>Volver a detalles</Boton>
-    {confirmando && <ConfirmarEntrega total={pedido.total} cerrar={() => setConfirmando(false)} confirmar={() => accion("entregar-pedido", { pedido, metodo })} />}
+    {entrega.enviando && <p role="status">Validando identificación y registrando entrega…</p>}
+    {entrega.error && <p role="alert" className="error-formulario">{entrega.error}</p>}
+    {!listo && <p role="status">Este pedido no está listo para entregar. Revisa su estado actualizado.</p>}
+    <Boton className="finalizacion-volver" disabled={entrega.enviando} onClick={() => navegar("DetallePedido", pedido)}>Volver a detalles</Boton>
   </section>;
 }

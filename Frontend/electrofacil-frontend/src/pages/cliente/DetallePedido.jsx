@@ -1,6 +1,9 @@
 import Boton from "../../componentes/Boton.jsx";
 import HistorialPedido from "../../componentes/HistorialPedido.jsx";
 import { Imagen } from "../../componentes/componentes.jsx";
+import { useState } from "react";
+import { useRecoleccionPedido } from "../../hooks/useRecoleccionPedido.js";
+import QrPantallaCompleta from "../../componentes/pedidos/QrPantallaCompleta.jsx";
 
 export default function DetallePedido({
   seleccion: p,
@@ -9,6 +12,8 @@ export default function DetallePedido({
   personal = false,
 }) {
   const todosListos = p.detalles.length > 0 && p.detalles.every((d) => d.listo);
+  const [mostrarQr, setMostrarQr] = useState(false);
+  const { recoleccion, errorRecoleccion, cargandoRecoleccion } = useRecoleccionPedido(p, !personal);
   
   return (
     <section className="detalle-pedido-flujo">
@@ -33,6 +38,15 @@ export default function DetallePedido({
           )}
         </div>
         <div>
+          {!personal && p.fecha_programada && <div className="recoleccion-cliente">
+            <Boton className="pedido-ver-qr" disabled={!recoleccion} onClick={() => setMostrarQr(true)}>Ver QR</Boton>
+            {cargandoRecoleccion && <p role="status">Cargando código de recolección…</p>}
+            {errorRecoleccion && <p role="alert" className="error-formulario">{errorRecoleccion}</p>}
+            {recoleccion && <>
+              <p><b>Código de recolección:</b> <output className="codigo-recoleccion">{recoleccion.codigo.slice(0, 3)} {recoleccion.codigo.slice(3)}</output></p>
+              {!recoleccion.valido && <small>El QR y el código serán válidos cuando el pedido esté listo.</small>}
+            </>}
+          </div>}
           <p>
             <b>Estado del pedido: </b>{" "}
             <span className={`estado-pedido estado-${p.estado}`}>
@@ -47,7 +61,7 @@ export default function DetallePedido({
                 : p.pago}
             </span>
           </p>
-          <p><b>Metodo de pago: </b> {p.metodo === "fisico" ? (<>Mostrador</>) :(<>En linea</>)}</p>
+          <p><b>Método de pago: </b> {p.metodo === "virtual" ? "En línea" : p.metodo === "fisico" ? "Pago en mostrador" : p.metodo}</p>
           {personal &&
             (p.estado === "pendiente" ||
               (p.estado === "prorroga" && !p.listo_en)) && (
@@ -83,7 +97,7 @@ export default function DetallePedido({
               <p>Cantidad: {d.cantidad}</p>
               <p>Subtotal: ${d.subtotal.toFixed(2)}</p>
             </div>
-            {d.listo ? (
+            {!personal ? <Boton className="pedido-ver-producto" onClick={() => navegar("Producto", { id: d.producto_id })}>Ver producto</Boton> : d.listo ? (
               <strong className="producto-listo">Producto listo</strong>
             ) : personal &&
               (p.estado === "pendiente" ||
@@ -105,7 +119,9 @@ export default function DetallePedido({
           </article>
         ))}
       </div>
+      {!personal && <Boton className="detalle-pedido-cancelar" disabled title="La cancelación de pedidos aún no está disponible">Cancelar pedido</Boton>}
       <HistorialPedido eventos={p.historial} />
+      {mostrarQr && recoleccion && <QrPantallaCompleta qr={recoleccion.qr} pedidoId={p.id} cerrar={() => setMostrarQr(false)} />}
     </section>
   );
 }

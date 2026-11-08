@@ -235,3 +235,27 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 
 /* Marco común para avisos generales, de pedidos, de stock y de intentos de acceso. */
 .aviso, .aviso-pedidos, .aviso-disponibilidad, .aviso-intentos { border: 2px solid #000 !important; }
+
+/* Recolección del cliente y lector del personal. */
+.pedido-realizado .pedido-realizado-texto { margin: 28px 0 36px; }
+.pedido-realizado-texto h2 { font-size: 20px; margin: 0 0 20px; }
+.pedido-realizado-texto ul { padding-left: 24px; line-height: 1.55; }
+.pedido-realizado-texto li { color: var(--petroleo); font-size: clamp(18px, 2vw, 22px); }
+.pedido-realizado-texto strong { color: inherit; }
+.recoleccion-cliente { margin-bottom: 20px; }
+.pedido-ver-qr { width: 100%; background: var(--petroleo); color: #fff; margin-bottom: 14px; }
+.detalle-pedido-flujo .pedido-resumen-personal .pedido-ver-qr { background: var(--petroleo); color: #fff; }
+.codigo-recoleccion { font-size: 1.25em; font-weight: 700; letter-spacing: .12em; white-space: nowrap; }
+.pedido-producto .pedido-ver-producto { background: #ffe256; color: #172d3a; min-width: 160px; }
+.detalle-pedido-cancelar { display: block; width: min(100%, 380px); margin: 24px auto; }
+.detalle-pedido-cancelar:disabled { background: #ff3037; color: #fff; }
+.alternativas-recoleccion form { display: grid; gap: 18px; align-content: start; }
+.alternativas-recoleccion label { display: grid; gap: 12px; }
+.alternativas-recoleccion input { width: 100%; min-width: 0; }
+.camara-recoleccion { margin: 20px 0; text-align: center; }
+.camara-recoleccion video { display: block; max-width: 100%; width: min(100%, 640px); aspect-ratio: 4 / 3; background: #172d3a; margin: 0 auto; }
+.qr-pantalla-completa { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 72px 20px 20px; border: 0; background: var(--fondo); }
+.qr-pantalla-completa[open] { display: flex; justify-content: center; align-items: center; }
+.qr-pantalla-completa::backdrop { background: var(--fondo); }
+.qr-pantalla-completa img { width: min(88vw, calc(100dvh - 110px)); height: min(88vw, calc(100dvh - 110px)); object-fit: contain; background: #fff; }
+.qr-pantalla-completa .qr-cerrar { position: absolute; top: 18px; right: 18px; width: 80px; background: #ff3037; color: #fff; }

@@ -7,6 +7,8 @@ from app.domain.ports.pedido.flujo_pedido_repository import FlujoPedidoRepositor
 from app.domain.policies.pedido_programado import validar_fecha
 from app.domain.policies.carrito_y_mostrador import total_carrito, validar_existencias, METODOS_MOSTRADOR
 from app.domain.policies.stock_referencia import porcentaje_referencia
+from app.domain.policies.recoleccion_pedido import recoleccion_vigente, IntentosRecoleccionExcedidos
+from app.domain.ports.pedido.credenciales_recoleccion import CredencialesRecoleccion
 from app.infrastructure.database import models as m
 from app.adapters.outbound.repositories.catalogo.postgres_carrito_actual_repository import PostgresCarritoActualRepository
 from app.adapters.outbound.repositories.pedido.postgres_franja_recoleccion_repository import PostgresRepository as Franjas
@@ -14,9 +16,35 @@ from app.application.use_cases.pedido.franja_recoleccion_UC.ReservarFranja impor
 
 # Usuario → carrito/pedido → productos por ID → franja. Pedido, reservas y evento confirman juntos.
 class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
-    def __init__(self, db):
+    def __init__(self, db, credenciales: CredencialesRecoleccion):
         self.db = db
         self.carritos = PostgresCarritoActualRepository(db)
+        self.credenciales = credenciales
+
+    # Se generan una sola vez bajo el bloqueo del pedido, también para pedidos anteriores.
+    def _asegurar_credenciales(self, pedido):
+        if not pedido.recoleccion_cifrada:
+            for campo, valor in self.credenciales.generar(pedido.id).items():
+                setattr(pedido, campo, valor)
+
+    def recoleccion(self, actor, pedido_id):
+        try:
+            usuario = self.carritos._usuario(actor)
+            if usuario.rol != 'cliente': raise PermissionError('Solo el propietario puede consultar sus códigos.')
+            pedido = self.db.query(m.OrdenPedidoModel).filter_by(id=pedido_id, registro_usuario=usuario.registro).populate_existing().with_for_update().one_or_none()
+            if not pedido: raise LookupError('Pedido no encontrado.')
+            ahora = datetime.now(timezone.utc)
+            if not pedido.fecha_programada or pedido.estado_pedido not in {'pendiente', 'listo', 'prorroga'} or pedido.entregado_en or pedido.cancelado_en:
+                raise ValueError('Los códigos de este pedido ya no están disponibles.')
+            if pedido.limite_prorroga and ahora >= pedido.limite_prorroga:
+                raise ValueError('El plazo de recolección ya venció.')
+            self._asegurar_credenciales(pedido)
+            datos = self.credenciales.revelar(pedido.recoleccion_cifrada, pedido.id)
+            resultado = {**datos, 'valido': recoleccion_vigente(pedido, ahora)}
+            self.db.commit()
+            return resultado
+        except Exception:
+            self.db.rollback(); raise
 
     def crear(self, actor, carrito_id, revision, fecha):
         try:
@@ -61,6 +89,7 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                 metodo_pago='fisico',
                 total=total_carrito(vista['items']),estado_pedido='pendiente',estado_pago='pendiente',clave_idempotencia=f'cliente:carrito:{carrito.id}')
             self.db.add(pedido); self.db.flush()
+            self._asegurar_credenciales(pedido)
 
             #creacion de detalles del pedido
             for i in items:
@@ -99,8 +128,11 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
     def preparar(self, actor, pedido_id, detalle_id=None):
         try:
             p = self._pedido(actor, pedido_id)
-            if p.estado_pedido == 'listo' or (p.estado_pedido == 'prorroga' and p.listo_en and detalle_id is None): return self._confirmar(p)
+            if p.estado_pedido == 'listo' or (p.estado_pedido == 'prorroga' and p.listo_en and detalle_id is None):
+                self._asegurar_credenciales(p)
+                return self._confirmar(p)
             if p.estado_pedido not in {'pendiente', 'prorroga'}: raise ValueError('Solo los pedidos pendientes pueden prepararse.')
+            self._asegurar_credenciales(p)
             detalles = self._detalles(p)
             if detalle_id is not None:
                 d = next((d for d in detalles if d.id == detalle_id), None)
@@ -123,15 +155,31 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
         except Exception:
             self.db.rollback(); raise
 
-    def entregar(self, actor, pedido_id, metodo):
+    # Un intento fallido solo confirma su contador; stock y pago cambian tras identificar al cliente.
+    def _identificar(self, pedido, tipo, valor, ahora):
+        if pedido.recoleccion_bloqueada_hasta:
+            if pedido.recoleccion_bloqueada_hasta > ahora:
+                raise IntentosRecoleccionExcedidos(pedido.recoleccion_bloqueada_hasta)
+            pedido.intentos_recoleccion = 0
+            pedido.recoleccion_bloqueada_hasta = None
+        usuario = self.db.get(m.UsuarioModel, pedido.registro_usuario) if tipo == 'password' else None
+        valido = self.credenciales.verificar(pedido.id, tipo, valor, pedido.token_recoleccion_hash,
+            pedido.codigo_recoleccion_hash, usuario.password_hash if usuario else None)
+        if not valido:
+            pedido.intentos_recoleccion += 1
+            if pedido.intentos_recoleccion >= 5:
+                pedido.recoleccion_bloqueada_hasta = ahora + timedelta(minutes=5)
+            hasta = pedido.recoleccion_bloqueada_hasta
+            self.db.commit()
+            if hasta: raise IntentosRecoleccionExcedidos(hasta)
+            raise ValueError('No se pudo validar la identificación de este pedido.')
+
+    def entregar(self, actor, pedido_id, metodo, identificacion, credencial):
         try:
             p = self._pedido(actor, pedido_id)
-        
-            if p.estado_pedido == 'finalizado':
-                if p.metodo_pago != METODOS_MOSTRADOR[metodo]: raise ValueError('El pedido ya fue entregado con otro método de pago.')
-                return self._confirmar(p)
-            if p.estado_pedido not in {'listo', 'prorroga'} or not p.fecha_programada or (p.estado_pedido == 'prorroga' and not p.listo_en): raise ValueError('Solo se entrega un pedido programado que esté listo.')
-            if p.limite_prorroga and datetime.now(timezone.utc) >= p.limite_prorroga: raise ValueError('El plazo de recolección ya venció. Actualiza el pedido.')
+            ahora = datetime.now(timezone.utc)
+            if not recoleccion_vigente(p, ahora): raise ValueError('Solo se entrega un pedido listo y dentro de su plazo de recolección.')
+            self._identificar(p, identificacion, credencial, ahora)
             detalles = self._detalles(p)
             if not detalles or not all(d.listo for d in detalles): raise ValueError('Hay productos que aún no están listos.')
             productos = self.carritos._productos([d.producto_id for d in detalles], bloquear=True)
@@ -145,6 +193,8 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                 self._movimiento(p, producto.id, actor.registro, -d.cantidad,-d.cantidad,'entrega_pedido')
             
             p.estado_pedido='finalizado'; p.estado_pago='finalizado'; p.metodo_pago=METODOS_MOSTRADOR[metodo]; p.entregado_en=datetime.now(timezone.utc)
+            p.token_recoleccion_hash = p.codigo_recoleccion_hash = p.recoleccion_cifrada = None
+            p.intentos_recoleccion = 0; p.recoleccion_bloqueada_hasta = None
             self._historial(p, actor, 'entregado')
             return self._confirmar(p)
         except Exception:

@@ -7,4 +7,6 @@ class FlujoPedidoRepository(ABC):
     @abstractmethod
     def preparar(self, actor, pedido_id, detalle_id=None): pass
     @abstractmethod
-    def entregar(self, actor, pedido_id, metodo): pass
+    def entregar(self, actor, pedido_id, metodo, identificacion, credencial): pass
+    @abstractmethod
+    def recoleccion(self, actor, pedido_id): pass

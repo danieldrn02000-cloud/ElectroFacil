@@ -11,7 +11,7 @@ MODELOS = {
     "usuarios": m.UsuarioModel, "franjas": m.FranjaRecoleccionModel,
     "reembolsos": m.ReembolsoModel, "informes": m.InformeModel,
 }
-PRIVADOS = {"password_hash", "token_hash", "token_recoleccion_hash", "codigo_recoleccion_hash", "clave_idempotencia", "clave_evento", "clave_operacion", "contexto"}
+PRIVADOS = {"password_hash", "token_hash", "token_recoleccion_hash", "codigo_recoleccion_hash", "recoleccion_cifrada", "intentos_recoleccion", "recoleccion_bloqueada_hasta", "clave_idempotencia", "clave_evento", "clave_operacion", "contexto"}
 
 #metodo que excluye los datos privados
 def publico(entidad):
