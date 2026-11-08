@@ -60,6 +60,7 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null)
     ...proyeccion.datos,
     cargandoDatos: Boolean(sesion && clave && !actual),
     errorDatos: actual?.error ?? proyeccion.error,
+    
     reintentarDatos: () => setRevision((valor) => valor + 1),
     actualizarCarrito: (carritoActual) => setResultado((anterior) =>
       anterior?.sesion === sesion && anterior.clave === "carritoActual"

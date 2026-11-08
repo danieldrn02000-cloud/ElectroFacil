@@ -32,7 +32,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
   return (
     <section className="pedidos-pagina">
       <header className="pedidos-filtros">
-        <h1>{cliente ? "Mis pedidos" : "Pedidos"}</h1>
+        <h1>{cliente ? "MIS PEDIDOS" : "PEDIDOS"}</h1>
         <label>
           Fecha
           <input
@@ -85,6 +85,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
           </select>
         </label>
       </header>
+
       <div className="lista" role="region" aria-label="Pedidos">
         {items.map((p) => (
           <article key={p.id} className="pedido-listado">
@@ -98,8 +99,8 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
             </h2>
             <div className="pedido-tarjeta">
               <div>
-                <p>Total: ${p.total.toFixed(2)}</p>
-                <p>Fecha de creación del pedido: {p.fechaCompleta}</p>
+                <p><b>Total: </b>${p.total.toFixed(2)}</p>
+                <p><b>Fecha de creación del pedido: </b> {p.fechaCompleta}</p>
               </div>
               <Boton onClick={() => navegar("DetallePedido", p)}>
                 Detalles del pedido

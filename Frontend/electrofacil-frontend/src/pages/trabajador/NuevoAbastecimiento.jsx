@@ -67,7 +67,7 @@ export default function NuevoAbastecimiento({ categorias, productos, accion, nav
       ...(editada ? { stock_referencia: umbral } : {}),
     };
     const firma = JSON.stringify(datos);
-   
+    
     if (intento.current?.firma !== firma)
       intento.current = { firma, clave: crypto.randomUUID() };
     ocupado.current = true;

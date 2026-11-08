@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from sqlalchemy import (
-    Boolean, CheckConstraint, ForeignKey, Integer, Numeric, String, Text, text
+    Boolean, Computed, CheckConstraint, ForeignKey, Integer, Numeric, String, Text, text
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING #type checking es una herramienta que permite verificar el tipo de datos en tiempo de desarrollo
@@ -31,9 +31,6 @@ class ProductoModel(Base):
         CheckConstraint(
             "porcentaje_escasez >= 0",
             name="ck_productos_porcentaje_escasez",
-        ),
-        CheckConstraint(
-            "estado IN ('disponible', 'escaso', 'agotado') s",
         ),
         
     )
@@ -94,9 +91,9 @@ class ProductoModel(Base):
         nullable=False,
         server_default=text("15"),
     )
-    estado:Mapped[str] = mapped_column(
-        server_default=text("Disponible")
-    )
+    estado:Mapped[str] = mapped_column( String(16), Computed("CASE WHEN stock_disponible <= 0 THEN 'agotado' WHEN stock_disponible <= stock_referencia THEN 'escaso' ELSE 'disponible' END ",
+                                                            persisted=True))
+    
     imagen_url: Mapped[str|None] = mapped_column(Text)
     doc_tecnico_url: Mapped[str|None] = mapped_column(Text)
 

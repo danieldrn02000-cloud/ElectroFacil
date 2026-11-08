@@ -8,9 +8,12 @@ export function useFormularioPassword(accion, restablecer = false) {
   const [enviando, setEnviando] = useState(false);
   const [autorizacion, setAutorizacion] = useState({ cargando: restablecer, valida: !restablecer });
   const enCurso = useRef(false);
+  
   useEffect(() => {
     if (!restablecer) return;
     const controlador = new AbortController();
+    
+    //se manda el codigo al usuario
     obtenerAutorizacion(controlador.signal).then(() => {
       if (!controlador.signal.aborted) setAutorizacion({ cargando: false, valida: true });
     }).catch((fallo) => {
@@ -18,15 +21,22 @@ export function useFormularioPassword(accion, restablecer = false) {
     });
     return () => controlador.abort();
   }, [restablecer]);
+  
   async function enviar(evento) {
     evento.preventDefault();
     if (enCurso.current || !autorizacion.valida) return;
-    const datos = Object.fromEntries(new FormData(evento.currentTarget));
-    if (datos.nueva !== datos.confirmar) { setError("Las contraseñas no coinciden."); return; }
+    
+    const datos = Object.fromEntries(new FormData(evento.currentTarget)); //obtiene datos del formulario
+    if (datos.nueva !== datos.confirmar) { setError("Las contraseñas no coinciden."); return; } //corrobora que coincidan las contraseñas
+    
+    //validación de contraseña, si hay error se muestra
     const fallo = validarContrasena(datos.nueva);
     if (fallo) { setError(fallo); return; }
     enCurso.current = true; setEnviando(true); setError("");
+    
+    //envia accion dependiendo del estado de reestablecer, si se reestablece se envia un correo al usuario
     try { await accion(restablecer ? "restablecer-contrasena" : "guardar-contrasena", datos); }
+    //atrapa errores y/o finaliza la opcion
     catch (fallo) { setError(fallo.message || "No se pudo actualizar la contraseña."); }
     finally { enCurso.current = false; setEnviando(false); }
   }
