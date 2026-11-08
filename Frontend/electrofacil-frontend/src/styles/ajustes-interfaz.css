@@ -222,10 +222,12 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .productos .tarjeta .estado-producto-disponible, .producto-info .estado-producto-disponible { color: #b9ff67; }
 .productos .tarjeta .estado-producto-escaso, .producto-info .estado-producto-escaso { color: #ffe256; }
 .productos .tarjeta .estado-producto-agotado, .producto-info .estado-producto-agotado { color: #ff898e; }
-.aviso-disponibilidad { display: flex; align-items: center; gap: 16px; padding: 14px 18px; margin: 24px 0; border-radius: 4px; }
+
+.aviso-disponibilidad { display: flex; align-items: center; gap: 16px; padding: 14px 18px; margin: 24px 0; border-radius: 4px;border: 1px;  border-color: #000; }
 .aviso-disponibilidad p { flex: 1; margin: 0; color: inherit !important; font-size: 18px; line-height: 1.5; }
 .aviso-disponibilidad button { flex-shrink: 0; background: #fff; }
-.aviso-amarillo, .aviso.aviso-advertencia { background: #ffe256; color: #172d3a; }
+.aviso-amarillo, .aviso.aviso-advertencia { background: #ffe256; color: var(--negro); }
+
 .aviso-rojo, .aviso.aviso-peligro { background: #bb2532; color: #fff; }
 .detalle-producto .producto-info { background: var(--petroleo); }
 .detalle-producto .producto-info :is(p, strong) { color: #fff; }

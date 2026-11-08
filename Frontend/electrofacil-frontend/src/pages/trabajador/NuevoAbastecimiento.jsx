@@ -15,6 +15,28 @@ export default function NuevoAbastecimiento({ categorias, productos, accion, nav
   const intento = useRef(null);
   const producto = productos.find((p) => String(p.id) === productoId);
   const opciones = productos.filter((p) => String(p.categoria_id) === categoria && p.activo);
+  
+  //para solucionar errore de navegador
+  function generarUUID() {
+  const generador = globalThis.crypto;
+
+  if (typeof generador?.randomUUID === "function") {
+    return generador.randomUUID();
+  }
+
+  if (typeof generador?.getRandomValues !== "function") {
+    throw new Error("El navegador no permite generar el identificador.");
+  }
+
+  //permite generar una alternativa basada en crypto.getRandomValue() que permite generar el UUID sin depender de random UUID
+  const bytes = generador.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+ 
   function seleccionar(id) {
     const p = productos.find((p) => String(p.id) === id);
     setProductoId(id); setReferencia(p?.stock_referencia ?? ""); setEditada(false); setDelta(""); setError("");
@@ -69,7 +91,7 @@ export default function NuevoAbastecimiento({ categorias, productos, accion, nav
     const firma = JSON.stringify(datos);
     
     if (intento.current?.firma !== firma)
-      intento.current = { firma, clave: crypto.randomUUID() };
+      intento.current = { firma, clave: generarUUID() };
     ocupado.current = true;
     setEnviando(true);
     

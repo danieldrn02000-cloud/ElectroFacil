@@ -3,7 +3,11 @@ import { Campo } from "../../componentes/componentes.jsx";
 export default function Historial({ movimientos }) {
 const [evento, setEvento] = useState("");
 const [fecha, setFecha] = useState("");
-const eventos = [...new Set(movimientos.map((m) => m.evento))].sort();
+const eventos = [...new Set(movimientos.map((m) => m.evento))].sort(
+    (a, b) =>
+        new Date(b.fecha) -
+        new Date(a.fecha ),
+)
 const visibles = movimientos.filter((m) => (!evento || m.evento === evento) && (!fecha || m.fecha === fecha));
     return (
         <>
