@@ -1,13 +1,10 @@
 import React, { useState } from "react";
 import { Campo } from "../../componentes/componentes.jsx";
+import { formatearFecha } from "../../utils/formatearFecha.js";
 export default function Historial({ movimientos }) {
 const [evento, setEvento] = useState("");
 const [fecha, setFecha] = useState("");
-const eventos = [...new Set(movimientos.map((m) => m.evento))].sort(
-    (a, b) =>
-        new Date(b.fecha) -
-        new Date(a.fecha ),
-)
+const eventos = [...new Set(movimientos.map((m) => m.evento))].sort();
 const visibles = movimientos.filter((m) => (!evento || m.evento === evento) && (!fecha || m.fecha === fecha));
     return (
         <>
@@ -33,7 +30,7 @@ const visibles = movimientos.filter((m) => (!evento || m.evento === evento) && (
                 <article key={m.id} className="fila">
                 <div className="identificador">#{m.id}</div>
                 <div>
-                    <strong>{m.fecha}</strong>
+                    <strong><time dateTime={m.creado_en}>{formatearFecha(m.creado_en)}</time></strong>
                     <p>Delta físico: {m.fisico}</p>
                     <p>Delta reservado: {m.reservado}</p>
                 </div>

@@ -40,6 +40,13 @@ Recursos admitidos: `productos`, `carritos`, `items`, `pedidos`, `detalles`,
 `historial_pedidos`, `pagos`, `eventos_pago`, `movimientos`, `sesiones`,
 `notificaciones`, `usuarios`, `franjas`, `reembolsos` e `informes`.
 
+Los historiales de inventario y reembolsos se ordenan por `creado_en` descendente;
+los eventos de pago, por `registrado_en` descendente. El ID descendente desempata
+fechas iguales. El orden se aplica en SQL antes de paginar, tanto en las lecturas
+de la interfaz como en los repositorios específicos, para mostrar primero los
+registros más recientes aunque sus identificadores no sigan la cronología.
+Inventario muestra también hora y minuto, manteniendo el filtro por día.
+
 La identidad procede de la cookie, no de un número de usuario enviado por el
 navegador. Un cliente solo recibe sus pedidos, detalles, historial, pagos,
 reembolsos, sesiones, notificaciones y carrito. Sus productos de catálogo son los

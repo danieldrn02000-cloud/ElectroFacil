@@ -14,6 +14,8 @@ Clientes, trabajadores y administradores tienen un carrito propio persistido. A�
 
 El total y los precios provienen de PostgreSQL. La revisión del carrito impide confirmar cantidades o precios distintos de los mostrados. Los bloqueos de productos ordenados evitan vender stock reservado o vender dos veces la última unidad. Un reintento del mismo carrito devuelve el mismo pedido sin descontar existencias nuevamente. Una edición del catálogo lee el stock bajo bloqueo para conservar ventas concurrentes al cambiar otros campos.
 
+Comprobación del descuento en mostrador: con físico 30, reservado 7 y disponible 23, vender 4 deja físico 26, reservado 7 y disponible 19. Dos confirmaciones simultáneas del mismo carrito conservan esos valores y generan un único pedido y movimiento, sin crear un pago virtual. Este descuento ya estaba implementado; se verificó en PostgreSQL para evitar aplicarlo dos veces.
+
 ## Clientes y horarios
 
 El cliente ya puede crear pedidos físicos programados y pagar al recoger. Se reservan existencias y cupo; el personal prepara cada producto, marca el pedido como listo y confirma pago físico y entrega. Las ventas directas se identifican con estado `mostrador`.

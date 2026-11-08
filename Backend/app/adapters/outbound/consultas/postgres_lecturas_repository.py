@@ -60,8 +60,14 @@ class PostgresLecturasRepository(LecturasRepository):
         elif recurso == "notificaciones" and cliente:
             consulta = consulta.filter(modelo.usuario_registro == registro)
         
-        orden = modelo.registro if recurso == "usuarios" else modelo.id
-        filas = consulta.order_by(orden).offset(desplazamiento).limit(limite).all()
+        # Ordenar antes de paginar mantiene la cronología entre páginas; el ID desempata fechas iguales.
+        if recurso in {"movimientos", "reembolsos", "eventos_pago"}:
+            fecha = modelo.registrado_en if recurso == "eventos_pago" else modelo.creado_en
+            consulta = consulta.order_by(fecha.desc(), modelo.id.desc())
+        else:
+            orden = modelo.registro if recurso == "usuarios" else modelo.id
+            consulta = consulta.order_by(orden)
+        filas = consulta.offset(desplazamiento).limit(limite).all()
         
         if recurso == "items":
             return [{**publico(item), "producto": publico(producto)} for item, producto in filas]

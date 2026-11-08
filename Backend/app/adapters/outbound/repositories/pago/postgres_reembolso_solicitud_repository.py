@@ -87,7 +87,7 @@ class PostgresRepository(Repositorio):
             if campo not in Modelo.__table__.columns.keys():
                 raise ValueError("Filtro desconocido")
             consulta = consulta.filter(getattr(Modelo, campo) == valor)
-        return [conversionModeloEntidad(m) for m in consulta.order_by(Modelo.id).offset(desplazamiento).limit(limite).all()]
+        return [conversionModeloEntidad(m) for m in consulta.order_by(Modelo.creado_en.desc(), Modelo.id.desc()).offset(desplazamiento).limit(limite).all()]
 
     def actualizar(self, entidad: Entidad, id: int) -> Entidad | None:
         modelo = self.db.query(Modelo).filter(Modelo.id == id).with_for_update().first()
