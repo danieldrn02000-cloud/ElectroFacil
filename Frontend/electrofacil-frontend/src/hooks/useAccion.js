@@ -119,7 +119,7 @@ export function useAccion({
       }
 
       case "restablecer-contrasena": {
-        const resultado = await restablecerPassword(datos.nueva);
+        const resultado = await restablecerPassword(datos);
         finalizarAutenticacion(resultado, resultado, "Principal");
         aviso("Contraseña restablecida. Sesión iniciada.");
         return resultado;

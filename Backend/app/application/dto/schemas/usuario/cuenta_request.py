@@ -17,6 +17,12 @@ class RecuperarRequest(BaseModel):
 class NuevaPasswordRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     nueva: SecretStr = Field(min_length=8, max_length=128)
+    confirmar: SecretStr = Field(min_length=1, max_length=128)
+
+    def password_confirmada(self):
+        if self.nueva.get_secret_value() != self.confirmar.get_secret_value():
+            raise ValueError('Las contraseñas no coinciden.')
+        return self.nueva.get_secret_value()
 
 
 class CambiarPasswordRequest(NuevaPasswordRequest):

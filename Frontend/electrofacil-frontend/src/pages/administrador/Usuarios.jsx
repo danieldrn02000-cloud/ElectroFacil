@@ -4,15 +4,17 @@ import { formatearFecha } from "../../utils/formatearFecha.js";
 
 // Lista y navegación de administración, sin mutaciones de usuarios.
 export default function Usuarios({ usuarios = [], navegar }) {
+  const [rol, setRol] = useState("");
   const [estado, setEstado] = useState("activo");
   const visibles = usuarios.filter(
     (u) =>
-      !estado || (u.estado ?? (u.activo ? "activo" : "suspendido")) === estado,
+      (!rol || u.rol === rol) && (!estado || (u.estado ?? (u.activo ? "activo" : "suspendido")) === estado),
   );
   return (
     <section className="interfaz">
       <div className="encabezado filtros-operaciones">
         <h1>Usuarios</h1>
+        <label className="campo"><span>Rol</span><select aria-label="Rol" value={rol} onChange={(e) => setRol(e.target.value)}><option value="">TODOS</option>{["cliente", "trabajador", "administrador"].map((r) => <option key={r} value={r}>{r.toUpperCase()}</option>)}</select></label>
         <label className="campo">
           <span>Estado</span>
           <select

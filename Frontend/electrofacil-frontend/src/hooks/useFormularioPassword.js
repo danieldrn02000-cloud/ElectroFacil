@@ -22,6 +22,7 @@ export function useFormularioPassword(accion, restablecer = false) {
     evento.preventDefault();
     if (enCurso.current || !autorizacion.valida) return;
     const datos = Object.fromEntries(new FormData(evento.currentTarget));
+    if (datos.nueva !== datos.confirmar) { setError("Las contraseñas no coinciden."); return; }
     const fallo = validarContrasena(datos.nueva);
     if (fallo) { setError(fallo); return; }
     enCurso.current = true; setEnviando(true); setError("");

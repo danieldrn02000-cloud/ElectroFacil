@@ -1,3 +1,4 @@
+import AvisoDisponibilidad from "../../componentes/catalogo/AvisoDisponibilidad.jsx";
 import Boton from "../../componentes/Boton.jsx";
 
 import { Imagen } from "../../componentes/componentes.jsx";
@@ -23,7 +24,7 @@ export default function Producto({
                         {valor && valor !== "—" && <p><strong>Valor:</strong> {valor}</p>}
                         <p><strong>Descripción:</strong> {p.descripcion}</p>
                         <p><strong>Stock disponible:</strong> {p.stock}</p>
-                        <p><strong>Estado del producto:</strong> {p.estado}</p>
+                        <p><strong>Estado del producto:</strong> <span className={`estado-producto estado-producto-${p.estado}`}>{p.estado}</span></p>
                         {/* El documento se abre en otra pestaña solo cuando existe. */}
                         {documento && <Boton type="button" className="producto-documento"
                             onClick={() => window.open(urlArchivo(documento), "_blank", "noopener,noreferrer")}>
@@ -45,11 +46,12 @@ export default function Producto({
                 </div>
             </div>
                 
+                <AvisoDisponibilidad key={p.estado} estado={p.estado} personal={personal} />
                 {/*boton de añadir al carrito: ocupa el ancho de ambas columnas */}
                 <Boton
                     type="button"
                     className="ancho producto-anadir"
-                    disabled={p.stock <= 0 || !p.activo}
+                    disabled={p.stock <= 0 || !p.activo || (!personal && p.estado !== "disponible")}
                     onClick={() =>
                     accion(personal ? "anadir-pedido-fisico" : "anadir-carrito", p)
                     }

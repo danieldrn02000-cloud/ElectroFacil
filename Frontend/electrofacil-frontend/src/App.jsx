@@ -42,7 +42,7 @@ export default function App({ onAccion }) {
   // Categorías y lecturas de la pantalla, con responsabilidades de transporte y presentación separadas.
   const estadoCategorias = useCategorias(sesion);
   const { categorias, cargandoCategorias, errorCategorias } = estadoCategorias;
-  const datosPagina = useDatosPagina(sesion, pagina, avisosPedidos.revision);
+  const datosPagina = useDatosPagina(sesion, pagina, avisosPedidos.revision, ruta);
   const { productos, pedidos, reembolsos, usuarios, movimientos, items, pagos, eventosPago, notificaciones, informes, sesiones, carrito, carritoRevision } = datosPagina;
   const seleccion = resolverSeleccion({ pagina, idSeleccion }, { categorias, productos, pedidos, reembolsos, usuarios, notificaciones });
   // La ruta y los datos actuales determinan el resaltado, también al recargar o volver atrás.
@@ -52,7 +52,7 @@ export default function App({ onAccion }) {
 
   // El usuario autenticado procede del backend.
   // Su estado y restauración están encapsulados en useSesionAutenticada.
-  const aviso = (texto) => setMensaje(texto);
+  const aviso = (texto, tono) => setMensaje(tono ? { texto, tono } : texto);
 
   // Conecta explícitamente las dependencias del coordinador de acciones.
   const accion = useAccion({
@@ -138,8 +138,8 @@ export default function App({ onAccion }) {
   
       {avisosPedidos.mensaje && <div className="aviso-pedidos" role="status"><span>{avisosPedidos.mensaje}</span><Boton aria-label="Cerrar aviso de pedidos" onClick={avisosPedidos.cerrar}>X</Boton></div>}
       {mensaje && (
-        <div className="aviso" role="status">
-          {mensaje}
+        <div className={`aviso ${typeof mensaje === "object" ? `aviso-${mensaje.tono}` : ""}`} role="status">
+          {typeof mensaje === "object" ? mensaje.texto : mensaje}
           <Boton aria-label="Cerrar aviso" onClick={() => setMensaje("")}>
             ×
           </Boton>

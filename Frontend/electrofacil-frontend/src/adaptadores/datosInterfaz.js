@@ -20,7 +20,7 @@ function producto(p) {
     precio: Number(p.precio),
     imagen: p.imagen_url,
     stock: p.stock_disponible,
-    estado: p.activo ? "activo" : "inactivo",
+    estado: p.estado ?? (Number(p.stock_disponible) <= 0 ? "agotado" : Number(p.stock_disponible) < Number(p.stock_referencia) ? "escaso" : "disponible"),
     valor: p.valor ?? "—",
   };
 }

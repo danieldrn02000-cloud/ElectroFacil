@@ -46,6 +46,8 @@ export async function peticion(ruta, opciones = {}, mensajeError) {
     );
     // Permite distinguir credenciales rechazadas de errores de red o servidor.
     error.status = respuesta.status;
+    error.productos = contenido?.detail?.productos;
+    error.tono = contenido?.detail?.tono;
     throw error;
   }
   return contenido;

@@ -54,7 +54,7 @@ export default function FormularioPassword({
           />
           <Campo
             titulo="Confirmación de contraseña"
-            name="confirmacion"
+            name="confirmar"
             type="password"
             placeholder="ingresa nuevamente tu contraseña"
             autoComplete="new-password"
