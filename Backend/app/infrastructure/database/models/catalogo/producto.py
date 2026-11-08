@@ -33,7 +33,7 @@ class ProductoModel(Base):
             name="ck_productos_porcentaje_escasez",
         ),
         CheckConstraint(
-            "estado IN ('disponible', 'escaso', 'agotado'), ",
+            "estado IN ('disponible', 'escaso', 'agotado') s",
         ),
         
     )
