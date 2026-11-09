@@ -264,3 +264,33 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .qr-pantalla-completa::backdrop { background: var(--fondo); }
 .qr-pantalla-completa img { width: min(88vw, calc(100dvh - 110px)); height: min(88vw, calc(100dvh - 110px)); object-fit: contain; background: #fff; }
 .qr-pantalla-completa .qr-cerrar { position: absolute; top: 18px; right: 18px; width: 80px; background: #ff3037; color: #fff; }
+
+/* Acciones de agenda y cancelación del cliente. */
+.pedido-acciones-cliente { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 18px; margin: 20px 0; }
+.pedido-acciones-cliente > button { flex: 1 1 220px; margin: 0; width: auto; }
+.pedido-acciones-cliente .pedido-accion-neutra { background: #fff; color: var(--petroleo); }
+.pedido-acciones-cliente .detalle-pedido-cancelar:not(:disabled) { background: #ff3037; color: #fff; }
+.pedido-acciones-cliente .detalle-pedido-cancelar:disabled { background: #d4dfdf; color: #000; }
+.confirmar-cancelacion { width: min(1000px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: clamp(20px, 3vw, 36px); background: var(--fondo); border: 2px solid #000; text-align: center; }
+.confirmar-cancelacion::backdrop { background: #0007; }
+.confirmar-cancelacion h1 { font-size: clamp(26px, 3.6vw, 44px); margin: 0 0 12px; }
+.confirmar-cancelacion h1 span { color: #ff3037; }
+.confirmar-cancelacion > p { font-size: clamp(18px, 2.2vw, 26px); font-weight: 700; }
+.confirmar-cancelacion button { min-height: 54px; margin-top: 26px; }
+.confirmar-cancelacion .cancelacion-regresar { width: 100%; background: var(--menta); }
+.confirmar-cancelacion .cancelacion-confirmar { width: min(100%, 560px); background: #ff3037; color: #fff; }
+.reprogramacion-pagina, .cambio-pago-pagina { color: var(--petroleo); }
+.reprogramacion-pagina > p, .cambio-pago-pagina > p { color: inherit; font-size: clamp(18px, 2.1vw, 24px); }
+.reprogramacion-pagina h1, .cambio-pago-pagina h1 { color: var(--petroleo); font-size: clamp(28px, 3.5vw, 38px); }
+.reprogramacion-pagina form > button, .cambio-pago-pagina .cambio-pago-pendiente { width: 100%; min-height: 76px; margin: 28px 0; }
+.reprogramacion-pagina form > button { background: var(--menta); }
+.agenda-reprogramacion { border: 0; padding: 0; min-width: 0; }
+.agenda-reprogramacion .horario-recoleccion { max-width: none; }
+.cambio-pago-pagina .cambio-pago-pendiente:disabled { background: var(--petroleo); color: #fff; }
+
+/* El selector se abre por encima del botón y conserva los controles administrativos existentes. */
+.selector-rol { position: relative; width: 100%; }
+.selector-rol > button { width: 100%; background: var(--petroleo); color: #fff; }
+.roles-desplegados { position: absolute; bottom: calc(100% + 8px); right: 0; width: max(100%, 200px); z-index: 10; display: grid; gap: 4px; padding: 8px; background: #fff; border: 2px solid #000; box-shadow: 0 6px 20px #0003; }
+.roles-desplegados button { width: 100%; min-height: 44px; text-transform: capitalize; background: #fff; }
+@media(max-width: 700px) { .pedido-acciones-cliente { flex-direction: column; } .pedido-acciones-cliente > button { flex-basis: auto; } }

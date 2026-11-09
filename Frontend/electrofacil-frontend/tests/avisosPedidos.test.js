@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mensajesPedidos } from '../src/utils/avisosPedidos.js';
+
+// Una reconexión debe recuperar cada cambio, agrupar altas y respetar el orden durable.
+test('recupera cambios durante la ausencia sin adelantar los más recientes', () => {
+  const dato = { tipo: 'resumen', hay_nuevos: true, hasta_evento: 15, avisos: [
+    { id: 15, pedido_id: 105, tipo: 'reprogramado' },
+    { id: 11, pedido_id: 101, tipo: 'nuevo' },
+    { id: 13, pedido_id: 103, tipo: 'nuevo' },
+    { id: 12, pedido_id: 102, tipo: 'cancelado' },
+    { id: 10, pedido_id: 100, tipo: 'nuevo' },
+  ] };
+  const avisos = mensajesPedidos(dato, 10, false);
+  assert.deepEqual(avisos.map((a) => a.texto), [
+    'HAY NUEVOS PEDIDOS', 'Pedido 102 cancelado', 'Pedido 105 reprogramado',
+  ]);
+  assert.equal(new Set(avisos.map((a) => a.id)).size, avisos.length);
+  assert.deepEqual(mensajesPedidos(dato, 15, false), []);
+});
+
+test('un evento en vivo recupera cambios intermedios sin perderlos', () => {
+  const avisos = mensajesPedidos({ tipo: 'nuevo', hay_nuevos: true, hasta_evento: 24, avisos: [
+    { id: 21, pedido_id: 101, tipo: 'nuevo' },
+    { id: 22, pedido_id: 101, tipo: 'cancelado' },
+    { id: 24, pedido_id: 103, tipo: 'nuevo' },
+  ] }, 20, false);
+  assert.deepEqual(avisos.map((a) => a.texto), [
+    'HAY UN NUEVO PEDIDO', 'Pedido 101 cancelado', 'HAY UN NUEVO PEDIDO',
+  ]);
+});
+
+test('los avisos del cliente permanecen separados de los del personal', () => {
+  const dato = { hay_nuevos: true, hasta_evento: 8, avisos: [{ id: 8, pedido_id: 50, tipo: 'cancelado' }] };
+  const avisos = mensajesPedidos(dato, 7, true);
+  assert.equal(avisos.length, 1);
+  assert.equal(avisos[0].texto, 'TU PEDIDO ESTA LISTO!');
+  assert.equal(avisos[0].grupo, 'pedido-listo');
+  assert.deepEqual(mensajesPedidos({ ...dato, hay_nuevos: false }, 7, true), []);
+});

@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { obtenerAvisosPedidos, reconocerAvisosPedidos } from "../services/pedidos.js";
 import { urlSocketPedidos } from "../services/clienteHttp.js";
+import { mensajesPedidos } from "../utils/avisosPedidos.js";
 
 // Un socket por identidad; el cursor persistente recupera pedidos recibidos durante la ausencia.
-export function useAvisosPedidos(sesion) {
+export function useAvisosPedidos(sesion, agregarAviso, retirarGrupo) {
   const [estado, setEstado] = useState({
     identidad: null,
     nuevo: false,
-    mensaje: "",
     revision: 0,
-    avisoId: 0,
   });
   const ultimo = useRef(0);
+  const procesador = useRef(null);
   //verifica identidad
   const cliente = sesion?.rol === "cliente";
   const identidad = sesion ? `${sesion.rol}:${sesion.usuario_registro ?? sesion.registro}` : null;
@@ -29,12 +29,13 @@ export function useAvisosPedidos(sesion) {
     
       if (id < ultimo.current) return;
       const esNuevo = id > ultimo.current;
+      mensajesPedidos(dato, ultimo.current, cliente).forEach(agregarAviso);
+      if (cliente && !dato.hay_nuevos) retirarGrupo("pedido-listo");
       ultimo.current = id;
       setEstado((anterior) => ({ identidad, nuevo: dato.hay_nuevos,
-        avisoId: anterior.avisoId + (dato.hay_nuevos && esNuevo ? 1 : 0),
-        mensaje: !dato.hay_nuevos ? "" : esNuevo ? (cliente ? "TU PEDIDO ESTA LISTO!" : dato.tipo === "nuevo" ? "HAY UN NUEVO PEDIDO" : "HAY NUEVOS PEDIDOS") : anterior.identidad === identidad ? anterior.mensaje : "",
         revision: anterior.revision + (esNuevo || dato.refrescar ? 1 : 0) }));
     }
+    procesador.current = { identidad, recibir };
     obtenerAvisosPedidos(cliente).then((dato) => recibir({ ...dato, tipo: "resumen" })).catch(() => {});
     function conectar() {
       if (cerrado) return;
@@ -49,16 +50,14 @@ export function useAvisosPedidos(sesion) {
       };
     }
     conectar();
-    return () => { cerrado = true; clearTimeout(temporizador); socket?.close(); };
-  }, [identidad, cliente]);
+    return () => { cerrado = true; procesador.current = null; clearTimeout(temporizador); socket?.close(); };
+  }, [identidad, cliente, agregarAviso, retirarGrupo]);
   const abrir = useCallback(async () => {
     const hasta = ultimo.current;
     const resultado = await reconocerAvisosPedidos(hasta, cliente);
-    setEstado((anterior) => anterior.identidad === identidad ? { ...anterior, nuevo: resultado.hay_nuevos || ultimo.current > hasta,
-      mensaje: resultado.hay_nuevos || ultimo.current > hasta ? anterior.mensaje : "" } : anterior);
+    if (procesador.current?.identidad === identidad) procesador.current.recibir({ ...resultado, tipo: "lectura" });
+    setEstado((anterior) => anterior.identidad === identidad ? { ...anterior, nuevo: resultado.hay_nuevos || ultimo.current > hasta } : anterior);
   }, [identidad, cliente]);
   return { nuevo: estado.identidad === identidad && estado.nuevo,
-    avisoId: estado.avisoId,
-    mensaje: estado.identidad === identidad ? estado.mensaje : "", revision: estado.revision,
-    abrir, cerrar: () => setEstado((anterior) => ({ ...anterior, mensaje: "" })) };
+    revision: estado.revision, abrir };
 }

@@ -49,6 +49,8 @@ export const CONSULTAS_PAGINA = {
   Pedidos: PEDIDOS,
   DetallePedido: PEDIDOS,
   PedidoRealizado: PEDIDOS,
+  Reprogramacion: PEDIDOS,
+  CambioMetodoPago: PEDIDOS,
   FinalizarPedido: PEDIDOS,
   MisPagos: ["pagos"],
   EventosPago: ["eventosPago", "pagos"],

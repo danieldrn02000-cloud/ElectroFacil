@@ -12,8 +12,10 @@ class PostgresAvisosPedidoRepository(AvisosPedidoRepository):
         ultimo=self.db.query(func.max(m.AvisoPedidoModel.id)).scalar() or 0
         #obtiene lectura de la tabla lectura avisos
         lectura=self.db.get(m.LecturaAvisosPedidoModel,registro)
+        avisos = self.db.query(m.AvisoPedidoModel).filter(m.AvisoPedidoModel.id > (lectura.ultimo_evento if lectura else 0)).order_by(m.AvisoPedidoModel.id).all()
         #retorna a ver si avisos
-        return {'hasta_evento':ultimo,'hay_nuevos':ultimo > (lectura.ultimo_evento if lectura else 0)}
+        return {'hasta_evento':ultimo,'hay_nuevos':ultimo > (lectura.ultimo_evento if lectura else 0),
+            'avisos': [{'id': a.id, 'pedido_id': a.pedido_id, 'tipo': a.tipo} for a in avisos]}
     
     def reconocer(self, registro, hasta):
         estado=self.estado(registro)

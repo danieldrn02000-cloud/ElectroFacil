@@ -132,3 +132,5 @@ app.include_router(abastecimiento_router)
 
 from app.adapters.inbound.api.routes.pedido.flujo_pedido_router import router as flujo_pedido_router
 app.include_router(flujo_pedido_router)
+from app.adapters.inbound.api.routes.pedido.cambios_pedido_router import router as cambios_pedido_router
+app.include_router(cambios_pedido_router)

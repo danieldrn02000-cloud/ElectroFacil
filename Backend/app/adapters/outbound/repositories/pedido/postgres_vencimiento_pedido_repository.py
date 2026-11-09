@@ -1,7 +1,8 @@
 from sqlalchemy import and_, or_
 from app.domain.ports.pedido.vencimiento_pedido_repository import VencimientoPedidoRepository
 from app.domain.policies.vencimiento_pedido import estado_por_vencimiento
-from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedidos
+from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedidos, registrar_aviso_pedido
+from app.adapters.outbound.repositories.pedido.liberar_reserva_pedido import liberar_reserva
 from app.infrastructure.database import models as m
 
 # Aqui se aplican los cambios de vencimiento sobre la base de datos
@@ -48,7 +49,8 @@ class PostgresVencimientoPedidoRepository(VencimientoPedidoRepository):
                     tipo_evento=f'{destino}_por_vencimiento', clave_evento=f'vencimiento:{pedido.id}:{destino}', creado_en=ahora, activo=True))
                 
                 self.db.flush()
-                notificar_pedidos(self.db, registro=pedido.registro_usuario)
+                if destino == 'cancelado': registrar_aviso_pedido(self.db, pedido, 'cancelado')
+                else: notificar_pedidos(self.db, registro=pedido.registro_usuario)
                 self.db.commit()
                 resultado['actualizados'] += 1
         
@@ -58,27 +60,4 @@ class PostgresVencimientoPedidoRepository(VencimientoPedidoRepository):
         return resultado
 
     def _liberar(self, pedido, ahora):
-        detalles = self.db.query(m.DetallePedidoModel).filter_by(orden_pedido_id=pedido.id, activo=True).all()
-        cantidades = {}
-        
-        for d in detalles: cantidades[d.producto_id] = cantidades.get(d.producto_id, 0) + d.cantidad
-        
-        productos = self.db.query(m.ProductoModel).filter(m.ProductoModel.id.in_(cantidades)).order_by(m.ProductoModel.id).populate_existing().with_for_update().all()
-        if len(productos) != len(cantidades): raise ValueError('Hay productos no disponibles en la reserva.')
-        
-        for p in productos:
-            cantidad = cantidades[p.id]
-            
-            if p.stock_reservado < cantidad: raise ValueError('Reserva inconsistente; requiere revisión del personal.')
-            p.stock_reservado -= cantidad
-            p.stock_disponible = p.stock_fisico - p.stock_reservado
-        
-            self.db.add(m.MovimientoInventarioModel(producto_id=p.id, pedido_id=pedido.id,
-                responsable_registro=None, tipo='liberacion_vencimiento', delta_fisico=0, delta_reservado=-cantidad,
-                motivo='Reserva liberada al vencer el pedido.', clave_operacion=f'liberacion-vencimiento:{pedido.id}:{p.id}', creado_en=ahora))
-        
-        if pedido.franja_id:
-            franja = self.db.query(m.FranjaRecoleccionModel).filter_by(id=pedido.franja_id).populate_existing().with_for_update().one()
-            
-            if franja.cupo <= 0: raise ValueError('Cupo inconsistente; requiere revisión del personal.')
-            franja.cupo -= 1
+        liberar_reserva(self.db, pedido, ahora)

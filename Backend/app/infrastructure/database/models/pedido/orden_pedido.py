@@ -40,6 +40,7 @@ class OrdenPedidoModel(Base):
     estado_pedido: Mapped[str] = mapped_column(String(32), nullable=False, server_default=text("'pendiente'"))
     estado_pago: Mapped[str] = mapped_column(String(32), nullable=False, server_default=text("'pendiente'"))
     fecha_programada: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    reprogramado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     listo_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     limite_retiro: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     limite_prorroga: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

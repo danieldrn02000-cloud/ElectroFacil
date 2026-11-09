@@ -1,6 +1,7 @@
 // Nombres de páginas y rutas públicas, independientes del estado de autenticación.
 const PAGINAS = [
   "NuevoAbastecimiento",
+  "Reprogramacion", "CambioMetodoPago",
   "CodigoRegistro", "CambiarContrasena", "ReestablecerContrasena", "DetalleNotificacion",
   "MotivoSuspensionBaja",
   "AnadirSugerencia", "AgradecimientoSugerencia", "Sugerencias",
@@ -15,11 +16,13 @@ const POR_NOMBRE = new Map(PAGINAS.map((pagina) => [pagina.toLowerCase(), pagina
 //clasificacion de paginas:
 const PUBLICAS = new Set(["CodigoRegistro", "ReestablecerContrasena", "Bienvenida", "Acceso", "IniciarSesion", "Registro"]);
 const CON_ID = new Set([
+  "Reprogramacion", "CambioMetodoPago",
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso",
   "AnadirCategoria", "AnadirProducto", "FinalizarPedido", "DetalleUsuario", "DetalleNotificacion",
   "MotivoSuspensionBaja",
 ]); //permiten un identificador
 const CON_SELECCION = new Set([
+  "Reprogramacion", "CambioMetodoPago",
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso", "FinalizarPedido", "DetalleUsuario", "DetalleNotificacion",
   "MotivoSuspensionBaja",
 ]); //necesitan un objeto seleccionado para funcionar
@@ -96,6 +99,8 @@ export function resolverSeleccion({ pagina, idSeleccion }, datos = {}) {
     DetallePedido: datos.pedidos,
     PedidoRealizado: datos.pedidos,
     FinalizarPedido: datos.pedidos,
+    Reprogramacion: datos.pedidos,
+    CambioMetodoPago: datos.pedidos,
     DetalleReembolso: datos.reembolsos,
     DetalleUsuario: datos.usuarios,
     MotivoSuspensionBaja: datos.usuarios,

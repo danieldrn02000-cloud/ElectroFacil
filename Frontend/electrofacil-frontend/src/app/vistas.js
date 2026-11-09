@@ -17,6 +17,8 @@ import cProducto from "../pages/cliente/Producto.jsx";
 import cProductos from "../pages/cliente/Productos.jsx";
 import cCarrito from "../pages/cliente/carrito.jsx";
 import cPedidoRealizado from "../pages/cliente/pedidoRealizado.jsx";
+import Reprogramacion from "../pages/cliente/Reprogramacion.jsx";
+import CambioMetodoPago from "../pages/cliente/CambioMetodoPago.jsx";
 
 import tAnadirCategoria from "../pages/trabajador/AnadirCategoria.jsx";
 import tAnadirProducto from "../pages/trabajador/AnadirProducto.jsx";
@@ -53,6 +55,8 @@ import MotivoSuspensionBaja from "../pages/administrador/motivoSuspensionBaja.js
 
 //Objetos de vistas:
 export const vistasCliente = {
+  Reprogramacion,
+  CambioMetodoPago,
   CodigoRegistro,
   CambiarContrasena: CambiarContraseña,
   ReestablecerContrasena: ReestablecerContraseña,

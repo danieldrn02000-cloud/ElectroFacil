@@ -1,17 +1,19 @@
-import { marcarDetalleListo, marcarPedidoListo, entregarPedido } from "../services/pedidos.js";
-export const esAccionPedidos = (nombre) => ["pedido-listo", "detalle-listo", "entregar-pedido"].includes(nombre);
+import { marcarDetalleListo, marcarPedidoListo, entregarPedido, cancelarPedido, reprogramarPedido } from "../services/pedidos.js";
+export const esAccionPedidos = (nombre) => ["pedido-listo", "detalle-listo", "entregar-pedido", "cancelar-pedido", "reprogramar-pedido"].includes(nombre);
 
 export function useAccionesPedidos({ actualizarPedidos, aviso, navegar }) {
   return async (nombre, datos) => {
     let resultado;
     if (nombre === "detalle-listo") resultado = await marcarDetalleListo(datos.pedido.id, datos.detalle.id);
     else if (nombre === "pedido-listo") resultado = await marcarPedidoListo(datos.id);
+    else if (nombre === "cancelar-pedido") resultado = await cancelarPedido(datos.id);
+    else if (nombre === "reprogramar-pedido") resultado = await reprogramarPedido(datos.pedido.id, datos.fecha_programada);
     else resultado = await entregarPedido(datos.pedido.id, datos);
     // Mantener el botón ocupado hasta recibir el nuevo estado, sin recargar las categorías.
     try { await actualizarPedidos(); }
     catch { throw new Error("El cambio se guardó, pero no se pudo actualizar la vista. Reintenta la actualización de datos."); }
-    if (nombre === "entregar-pedido") navegar("DetallePedido", datos.pedido, true);
-    aviso(nombre === "entregar-pedido" ? "Pedido entregado y pago físico registrado." : "Preparación actualizada.");
+    if (["entregar-pedido", "reprogramar-pedido"].includes(nombre)) navegar("DetallePedido", datos.pedido, true);
+    aviso(nombre === "entregar-pedido" ? "Pedido entregado y pago físico registrado." : nombre === "cancelar-pedido" ? `Pedido ${datos.id} cancelado.` : nombre === "reprogramar-pedido" ? `Pedido ${datos.pedido.id} reprogramado.` : "Preparación actualizada.");
     return resultado;
   };
 }

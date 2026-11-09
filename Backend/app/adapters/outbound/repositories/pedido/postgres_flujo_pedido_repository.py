@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from app.domain.policies.disponibilidad_producto import estado_disponibilidad, ProductosNoDisponibles
 from sqlalchemy import text
-from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedidos
+from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedidos, registrar_aviso_pedido
 from app.domain.ports.pedido.flujo_pedido_repository import FlujoPedidoRepository
 from app.domain.policies.pedido_programado import validar_fecha
 from app.domain.policies.carrito_y_mostrador import total_carrito, validar_existencias, METODOS_MOSTRADOR
@@ -113,11 +113,7 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
             #se registrar movimiento en el historial
             self._historial(pedido, actor, 'creado')
             # Ordenar las secuencias de avisos por commit evita saltos al reconocer una lectura.
-            self.db.execute(text('SELECT pg_advisory_xact_lock(-994810)'))
-            evento = m.AvisoPedidoModel(pedido_id=pedido.id)
-            self.db.add(evento)
-            self.db.flush()
-            notificar_pedidos(self.db, 'nuevo', evento.id, registro=pedido.registro_usuario)
+            registrar_aviso_pedido(self.db, pedido, 'nuevo')
             return self._confirmar(pedido, emitir_cambio=False)
         except Exception:
             self.db.rollback(); raise
@@ -226,8 +222,9 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
             delta_fisico=fisico,delta_reservado=reservado,motivo=tipo.replace('_',' '),clave_operacion=f'{tipo}:{pedido.id}:{producto}'))
 
     def _historial(self, pedido, actor, tipo):
+        ciclo = ':reprogramado' if pedido.reprogramado_en else ''
         self.db.add(m.HistorialPedidoModel(orden_pedido_id=pedido.id,usuario_id=actor.registro,tipo_evento=tipo,
-            clave_evento=f'{pedido.id}:{tipo}',activo=True))
+            clave_evento=f'{pedido.id}:{tipo}{ciclo}',activo=True))
 
     def _confirmar(self, pedido, emitir_cambio=True):
         self.db.flush()

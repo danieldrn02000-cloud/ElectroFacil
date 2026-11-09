@@ -5,6 +5,7 @@ from app.adapters.outbound.repositories.usuario.postgres_moderacion_repository i
 from app.adapters.outbound.miscelaneos.correo_resend import CorreoResend
 from app.application.use_cases.usuario.usuario_useCases.ModerarUsuario import ModerarUsuario
 from app.application.dto.schemas.usuario.restriccion_usuario_request import RestriccionUsuarioRequest
+from app.application.dto.schemas.usuario.cambio_rol_request import CambioRolRequest
 
 
 # Adaptación HTTP de las acciones administrativas: destinatario y autor se resuelven en el servidor.
@@ -32,3 +33,9 @@ def reactivar(registro: int, response: Response, actor=Depends(requerir_administ
 def cerrar_sesiones(registro: int, response: Response, actor=Depends(requerir_administrador), caso=Depends(caso_moderacion)):
     response.headers["Cache-Control"] = "no-store"
     return ejecutar(lambda: caso.ejecutar(registro, "cerrar_sesiones", actor))
+
+@router.patch('/{registro}/rol')
+def cambiar_rol(registro: int, request: CambioRolRequest, response: Response,
+                actor=Depends(requerir_administrador), caso=Depends(caso_moderacion)):
+    response.headers['Cache-Control'] = 'no-store'
+    return ejecutar(lambda: caso.cambiar_rol(registro, request.rol, actor))

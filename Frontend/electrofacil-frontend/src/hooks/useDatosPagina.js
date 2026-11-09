@@ -12,8 +12,8 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null)
   const clave = (CONSULTAS_PAGINA[pagina] ?? []).join(",");
 
   const rutaCatalogo = ["Producto", "Productos", "Categoria"].includes(pagina) ? ruta : null;
-  const revisionPedidos = ["Pedidos", "MisPedidos", "DetallePedido", "FinalizarPedido", "PedidoRealizado"].includes(pagina) ? revisionExterna : 0;
-  const conservarDetalle = ["DetallePedido", "FinalizarPedido"].includes(pagina) && ["trabajador", "administrador"].includes(sesion?.rol);
+  const revisionPedidos = ["Pedidos", "MisPedidos", "DetallePedido", "FinalizarPedido", "PedidoRealizado", "Reprogramacion", "CambioMetodoPago"].includes(pagina) ? revisionExterna : 0;
+  const conservarDetalle = ["DetallePedido", "FinalizarPedido", "Reprogramacion", "CambioMetodoPago", "DetalleUsuario"].includes(pagina);
 
   const consultar = useCallback((signal) => {
     if (!sesion || !clave) return null;
@@ -102,6 +102,7 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null)
     errorDatos: actual?.error ?? proyeccion.error,
     errorActualizacion: actual?.errorActualizacion,
     actualizarPedidos,
+    actualizarDatos: actualizarPedidos,
     
     reintentarDatos: () => setRevision((valor) => valor + 1),
     actualizarCarrito: (carritoActual) => setResultado((anterior) =>

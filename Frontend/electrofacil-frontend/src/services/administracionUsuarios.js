@@ -9,3 +9,4 @@ export const restringirUsuario = (registro, datos) => peticion(`${ruta(registro)
 
 export const reactivarUsuario = (registro) => peticion(`${ruta(registro)}/reactivar`, { method: "POST" }, "No se pudo anular la restricción.");
 export const cerrarSesionesUsuario = (registro) => peticion(`${ruta(registro)}/cerrar-sesiones`, { method: "POST" }, "No se pudieron cerrar las sesiones del usuario.");
+export const cambiarRolUsuario = (registro, rol) => peticion(`${ruta(registro)}/rol`, { method: "PATCH", body: JSON.stringify({ rol }) }, "No se pudo cambiar el rol.");

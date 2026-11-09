@@ -85,9 +85,9 @@ Chromium: creación redirige a confirmación, lista abierta recibe pedidos y cam
 
 ## Avisos de pedido listo para el cliente
 
-Al marcar el pedido completo como listo se guarda un registro único en `avisos_pedido_listo`, asociado al cliente, dentro de la misma transacción. El canal incluye el propietario y los sockets de cliente descartan eventos de otras cuentas. El personal conserva sus avisos independientes.
+Al marcar el pedido completo como listo se guarda un registro en `avisos_pedido_listo`, asociado al cliente, dentro de la misma transacción. Cada nueva preparación tras reprogramar genera otro aviso. El canal incluye el propietario y los sockets de cliente descartan eventos de otras cuentas. El personal conserva sus avisos independientes.
 
-El cliente recibe **tu pedido ya esta listo!**, se actualiza su interfaz y **Mis pedidos** se resalta en naranja. Si estaba fuera del sitio, recupera el aviso no visto al volver. Cerrar la banda solo oculta el mensaje; pulsar Mis pedidos reconoce los avisos recibidos y retira el resaltado. Los posteriores no se reconocen por accidente. Pedidos entregados o cancelados dejan de avisar.
+El cliente recibe **TU PEDIDO ESTA LISTO!**, se actualiza su interfaz y **Mis pedidos** se resalta en naranja. Si estaba fuera del sitio, recupera el aviso no visto al volver. Cerrar la banda solo oculta el mensaje; pulsar Mis pedidos reconoce los avisos recibidos y retira el resaltado. Los posteriores no se reconocen por accidente. Pedidos entregados o cancelados dejan de avisar.
 
 Rutas propias del cliente, con sesión y comprobación de rol/propiedad:
 
@@ -98,3 +98,7 @@ Rutas propias del cliente, con sesión y comprobación de rol/propiedad:
 Nueva revisión **c83d920ea614**, posterior a b62e709ac815: crea tabla e índice y recupera avisos para pedidos programados ya listos y no entregados/cancelados. No envía correos ni modifica pagos. El downgrade se detiene si perdería avisos o lecturas. Ejecuta `alembic upgrade head` sobre una base ya gestionada por Alembic; no se migró tu base externa ni se modificó .env.
 
 Se probaron migraciones de ida y vuelta sin datos, reloj controlado con recuperación inicial 11:03→revisión 11:00→11:10→11:20 y reanudación tardía 11:13→11:20; aviso en vivo y al volver en Chromium, actualización de Mis pedidos, color de toolbar, lectura persistente, cierre sin reconocer, aislamiento entre clientes, permisos HTTP/WebSocket y supresión del aviso tras entregar. Sin errores JS ni desbordamiento a 390/768/1280.
+
+## Cancelación y reprogramación manuales
+
+Se añadieron avisos durables de cancelación y reprogramación y una cola visual FIFO compartida con los avisos de operaciones: X avanza al siguiente sin superponer bandas. La revisión **f29c01ad673e** conserva IDs y cursores y permite avisar otra vez al cliente si el pedido reprogramado vuelve a estar listo. Reglas, migración y validación en [Cancelación, reprogramación y roles](README-cancelacion-reprogramacion-y-roles.md).

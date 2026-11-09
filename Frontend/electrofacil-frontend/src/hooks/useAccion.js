@@ -11,13 +11,14 @@ import { esAccionUsuarios, useAccionesUsuarios } from "./useAccionesUsuarios.js"
 
 // Dependencias de aplicación: el archivo no accede a variables globales de App.
 export function useAccion({
-  onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo, actualizarCarrito, actualizarPedidos,
+  onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo, actualizarCarrito, actualizarPedidos, actualizarDatos,
 }) {
   const gestionarPedidos = useAccionesPedidos({ actualizarPedidos, aviso, navegar });
   const gestionarCarrito = useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso, navegar });
   //crea un objeto segun la funcion de use 
   const gestionarCatalogo = useAccionesCatalogo({ rol, actualizarCatalogo, navegar, aviso });
-  const gestionarUsuarios = useAccionesUsuarios({ rol, actualizarCatalogo, navegar, aviso });
+  const gestionarUsuarios = useAccionesUsuarios({ rol, actualizarCatalogo, actualizarDatos, navegar, aviso,
+    cerrarIdentidad: () => { setSesion(null); setUsuario(null); navegar("IniciarSesion", null, true); } });
   // Finalización común para login explícito y login posterior al registro.
   function finalizarAutenticacion(resultado, perfil = {}, destino) {
     confirmarSesion();

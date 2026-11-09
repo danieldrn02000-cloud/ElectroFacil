@@ -7,13 +7,14 @@ import DatosSesion from "../../componentes/DatosSesion.jsx";
 export default function DetalleUsuario({ seleccion: usuario, accion, navegar, sesiones }) {
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const [rolesAbiertos, setRolesAbiertos] = useState(false);
   const restringido = ["suspendido", "baja"].includes(usuario.estado);
   
-  async function ejecutar(nombre) {
+  async function ejecutar(nombre, datos = usuario) {
     if (ocupado) return;
 
     setError(""); setOcupado(true);
-    try { await accion(nombre, usuario); }
+    try { await accion(nombre, datos); setRolesAbiertos(false); }
     catch (fallo) { setError(fallo.message || "No se pudo completar la operación."); }
     finally { setOcupado(false); }
   }
@@ -33,12 +34,21 @@ export default function DetalleUsuario({ seleccion: usuario, accion, navegar, se
         </Boton>
       
       </div>
-      {!restringido && <div className="perfil-accesos">
+      <div className="perfil-accesos">
+      {!restringido && <>
         <Boton className="sancion-peligro" disabled={ocupado} onClick={() => ejecutar("suspender-usuario")}>Suspender usuario</Boton>
         <Boton className="sancion-peligro" disabled={ocupado} onClick={() => ejecutar("baja-usuario")}>Dar de baja</Boton>
         <Boton disabled={ocupado} onClick={() => accion("ver-pedidos-usuario", usuario)}>Ver pedidos</Boton>
         <Boton disabled={ocupado} onClick={() => accion("ver-reembolsos-usuario", usuario)}>Ver reembolsos</Boton>
-      </div>}
+      </>}
+        <div className="selector-rol" onKeyDown={(e) => { if (e.key === "Escape") setRolesAbiertos(false); }}>
+          <Boton disabled={ocupado} aria-expanded={rolesAbiertos} aria-controls="roles-disponibles" onClick={() => setRolesAbiertos(!rolesAbiertos)}>Cambiar rol ↑</Boton>
+          {rolesAbiertos && <div id="roles-disponibles" className="roles-desplegados" role="group" aria-label="Roles disponibles">
+            {["cliente", "trabajador", "administrador"].map((r) => <Boton key={r} disabled={ocupado || r === usuario.rol}
+              aria-pressed={r === usuario.rol} onClick={() => ejecutar("cambiar-rol-usuario", { registro: usuario.registro, rol: r })}>{r === usuario.rol ? `${r} (actual)` : r}</Boton>)}
+          </div>}
+        </div>
+      </div>
     </div>
     
     {error && <p className="error-formulario" role="alert">{error}</p>}

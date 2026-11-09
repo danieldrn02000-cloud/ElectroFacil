@@ -11,3 +11,12 @@ def notificar_pedidos(db, tipo='actualizado', evento=None, registro=None):
     if evento is not None:
         datos['evento'] = evento
     db.execute(text('SELECT pg_notify(:canal, :mensaje)'), {'canal': CANAL, 'mensaje': json.dumps(datos)})
+
+# Aviso durable + señal transaccional; el mismo bloqueo ordena todos los tipos por commit.
+def registrar_aviso_pedido(db, pedido, tipo):
+    from app.infrastructure.database.models.pedido.avisos_pedido import AvisoPedidoModel
+    db.execute(text('SELECT pg_advisory_xact_lock(-994810)'))
+    aviso = AvisoPedidoModel(pedido_id=pedido.id, tipo=tipo)
+    db.add(aviso)
+    db.flush()
+    notificar_pedidos(db, 'nuevo' if tipo == 'nuevo' else 'actualizado', aviso.id, pedido.registro_usuario)

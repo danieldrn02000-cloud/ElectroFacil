@@ -57,7 +57,7 @@ La revisión `e17c52a940bd`, posterior a `d94ab761c032`, añade `recoleccion_cif
 
 ## Interfaces y alcance
 
-La confirmación muestra método de pago, agenda y alternativas reales de identificación. Los detalles del cliente incorporan QR, código, **Ver producto** y **Cancelar pedido** deshabilitado. Se conservan los plazos actuales de 24/48 horas y los avisos en el sitio; este cambio no añade envío de correos, cancelación manual ni pagos virtuales.
+La confirmación muestra método de pago, agenda y alternativas reales de identificación. Los detalles del cliente incorporan QR, código y **Ver producto**. Posteriormente se habilitaron la cancelación manual y la reprogramación: se describen en [Cancelación, reprogramación y roles](README-cancelacion-reprogramacion-y-roles.md). La cancelación invalida las credenciales; reprogramar conserva los códigos, pero exige preparar de nuevo antes de que autoricen la entrega. No se habilitan pagos virtuales.
 
 ## Pruebas
 

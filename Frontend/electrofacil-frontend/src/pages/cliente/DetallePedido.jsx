@@ -4,6 +4,7 @@ import { Imagen } from "../../componentes/componentes.jsx";
 import { useState } from "react";
 import { useRecoleccionPedido } from "../../hooks/useRecoleccionPedido.js";
 import QrPantallaCompleta from "../../componentes/pedidos/QrPantallaCompleta.jsx";
+import ConfirmarCancelacion from "../../componentes/pedidos/ConfirmarCancelacion.jsx";
 
 export default function DetallePedido({
   seleccion: p,
@@ -13,6 +14,9 @@ export default function DetallePedido({
 }) {
   const todosListos = p.detalles.length > 0 && p.detalles.every((d) => d.listo);
   const [mostrarQr, setMostrarQr] = useState(false);
+  const [cancelando, setCancelando] = useState(false);
+  const editable = ["pendiente", "listo"].includes(p.estado) && !p.entregado_en && !p.cancelado_en;
+  const cancelable = ["pendiente", "listo", "prorroga"].includes(p.estado) && !p.entregado_en && !p.cancelado_en;
   const { recoleccion, errorRecoleccion, cargandoRecoleccion } = useRecoleccionPedido(p, !personal);
   
   return (
@@ -123,9 +127,14 @@ export default function DetallePedido({
           </article>
         ))}
       </div>
-      {!personal && <Boton className="detalle-pedido-cancelar" disabled title="La cancelación de pedidos aún no está disponible">Cancelar pedido</Boton>}
+      {!personal && <div className="pedido-acciones-cliente">
+        <Boton className="pedido-accion-neutra" disabled={!editable || Boolean(p.reprogramado_en)} onClick={() => navegar("Reprogramacion", p)} title={p.reprogramado_en ? "El pedido ya fue reprogramado una vez" : undefined}>Reprogramar pedido</Boton>
+        <Boton className="pedido-accion-neutra" disabled={!editable} onClick={() => navegar("CambioMetodoPago", p)}>Cambiar método de pago</Boton>
+        <Boton className="detalle-pedido-cancelar" disabled={!cancelable} onClick={() => setCancelando(true)}>Cancelar pedido</Boton>
+      </div>}
       <HistorialPedido eventos={p.historial} />
       {mostrarQr && recoleccion && <QrPantallaCompleta qr={recoleccion.qr} pedidoId={p.id} cerrar={() => setMostrarQr(false)} />}
+      {cancelando && <ConfirmarCancelacion confirmar={() => accion("cancelar-pedido", p)} cerrar={() => setCancelando(false)} />}
     </section>
   );
 }

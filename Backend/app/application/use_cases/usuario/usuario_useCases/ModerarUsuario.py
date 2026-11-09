@@ -42,6 +42,13 @@ class ModerarUsuario:
         self.repo.resultado_envio(aviso["id"], enviado, datetime.now(timezone.utc))
         return enviado
 
+    def cambiar_rol(self, registro, rol, actor):
+        if actor.rol != 'administrador': raise PermissionError('Solo un administrador puede cambiar roles.')
+        if rol not in {'cliente', 'trabajador', 'administrador'}: raise ValueError('Selecciona un rol válido.')
+        resultado = self.repo.cambiar_rol(registro, rol, actor, datetime.now(timezone.utc))
+        resultado['mensaje'] = 'Rol actualizado. Las sesiones del usuario se cerraron.' if resultado['cambiado'] else 'El usuario ya tiene ese rol.'
+        return resultado
+
     def tipo_notificacion(self, notificacion_id):
         return self.repo.tipo_notificacion(notificacion_id)
 

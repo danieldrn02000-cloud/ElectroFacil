@@ -1,5 +1,6 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useAvisosPedidos } from "./hooks/useAvisosPedidos.js";
+import { useColaAvisos } from "./hooks/useColaAvisos.js";
 import Boton from "./componentes/Boton.jsx";
 import SideBar from "./componentes/barras/SideBar.jsx";
 import TopBar from "./componentes/barras/TopBar.jsx";
@@ -30,10 +31,13 @@ export default function App({ onAccion }) {
     invalidarSesion,
   } = useSesionAutenticada(ruta, navegarRuta);
   const rol = sesion?.rol ?? "cliente";
-  const avisosPedidos = useAvisosPedidos(sesion);
+  const identidadAvisos = sesion ? `${rol}:${sesion.usuario_registro ?? sesion.registro}` : "publico";
+  const colaAvisos = useColaAvisos(identidadAvisos);
+  const { agregar: agregarAviso, retirarGrupo } = colaAvisos;
+  const avisosPedidos = useAvisosPedidos(sesion, agregarAviso, retirarGrupo);
   const { abrir: abrirAvisosPedidos } = avisosPedidos;
   const navegar = useCallback((destino, ...args) => {
-    if (destino === (rol === "cliente" ? "MisPedidos" : "Pedidos")) abrirAvisosPedidos().catch(() => setMensaje("No se pudo confirmar la lectura de avisos. Intenta abrir Pedidos otra vez."));
+    if (destino === (rol === "cliente" ? "MisPedidos" : "Pedidos")) abrirAvisosPedidos().catch(() => setMensaje({ texto: "No se pudo confirmar la lectura de avisos. Intenta abrir Pedidos otra vez.", id: ++secuenciaAviso.current }));
     navegarRuta(destino, ...args);
   }, [navegarRuta, abrirAvisosPedidos, setMensaje, rol]);
 
@@ -54,12 +58,19 @@ export default function App({ onAccion }) {
   // El usuario autenticado procede del backend.
   // Su estado y restauración están encapsulados en useSesionAutenticada.
   const aviso = (texto, tono) => setMensaje({ texto, tono, id: ++secuenciaAviso.current });
+  useEffect(() => {
+    if (!mensaje) return;
+    agregarAviso({ id: `general:${typeof mensaje === "object" ? mensaje.id : mensaje}`,
+      texto: typeof mensaje === "object" ? mensaje.texto : mensaje, tono: mensaje.tono, clase: "aviso" });
+    setMensaje("");
+  }, [mensaje, agregarAviso, setMensaje]);
 
   // Conecta explícitamente las dependencias del coordinador de acciones.
   const accion = useAccion({
     onAccion, setSesion, setUsuario,
     navegar, aviso, rol, actualizarCarrito: datosPagina.actualizarCarrito,
     actualizarPedidos: datosPagina.actualizarPedidos,
+    actualizarDatos: datosPagina.actualizarDatos,
     actualizarCatalogo: () => {
       estadoCategorias.reintentarCategorias();
       datosPagina.reintentarDatos();
@@ -125,7 +136,7 @@ export default function App({ onAccion }) {
 
             <main className="contenido">
               {datosPagina.errorActualizacion && <div className="actualizacion-pedido-error">
-                <p role="alert" className="error-formulario">No se pudieron actualizar los datos del pedido. Se conserva la última lectura disponible.</p>
+                <p role="alert" className="error-formulario">No se pudieron actualizar los datos. Se conserva la última lectura disponible.</p>
                 <Boton onClick={datosPagina.actualizarPedidos}>Reintentar actualización</Boton>
               </div>}
               {/*Muestra el componente de la pagina seleccionado, le entrega sus propiedades y controla cuando react debe reiniciarlo
@@ -142,11 +153,10 @@ export default function App({ onAccion }) {
         </>
       )}
   
-      {avisosPedidos.mensaje && <div key={`pedidos-${avisosPedidos.avisoId}`} className="aviso-pedidos" role="status"><span>{avisosPedidos.mensaje}</span><Boton aria-label="Cerrar aviso de pedidos" onClick={avisosPedidos.cerrar}>X</Boton></div>}
-      {mensaje && (
-        <div key={typeof mensaje === "object" ? mensaje.id : mensaje} className={`aviso ${typeof mensaje === "object" && mensaje.tono ? `aviso-${mensaje.tono}` : ""}`} role="status">
-          {typeof mensaje === "object" ? mensaje.texto : mensaje}
-          <Boton aria-label="Cerrar aviso" onClick={() => setMensaje("")}>
+      {colaAvisos.actual && (
+        <div key={colaAvisos.actual.id} className={`${colaAvisos.actual.clase} ${colaAvisos.actual.tono ? `aviso-${colaAvisos.actual.tono}` : ""}`} role="status">
+          <span>{colaAvisos.actual.texto}</span>
+          <Boton aria-label={colaAvisos.actual.clase === "aviso-pedidos" ? "Cerrar aviso de pedidos" : "Cerrar aviso"} onClick={colaAvisos.cerrar}>
             ×
           </Boton>
         </div>

@@ -40,6 +40,11 @@ export const obtenerRecoleccion = (pedido, signal) =>
     cache: "no-store",
   });
 
+export const cancelarPedido = (pedido) => peticion(`/pedidos-flujo/${pedido}/cancelar`, { method: "POST" });
+export const reprogramarPedido = (pedido, fecha_programada) => peticion(`/pedidos-flujo/${pedido}/reprogramar`, {
+  method: "POST", body: JSON.stringify({ fecha_programada }),
+});
+
 export const obtenerAvisosPedidos = (cliente = false) =>
   peticion(`/pedidos-flujo/${cliente ? "mis-avisos" : "avisos"}/estado`, {
     cache: "no-store",

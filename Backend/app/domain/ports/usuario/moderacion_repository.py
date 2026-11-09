@@ -7,6 +7,9 @@ class ModeracionRepository(ABC):
     def aplicar(self, registro, accion, motivo, dias, actor, ahora): pass
 
     @abstractmethod
+    def cambiar_rol(self, registro, rol, actor, ahora): pass
+
+    @abstractmethod
     def resultado_envio(self, notificacion_id, enviado, ahora): pass
 
     @abstractmethod

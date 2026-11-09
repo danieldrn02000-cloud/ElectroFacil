@@ -1,4 +1,5 @@
 from uuid import uuid4
+from sqlalchemy import text
 
 from app.domain.ports.usuario.moderacion_repository import ModeracionRepository
 from app.domain.policies.moderacion_usuario import nuevo_estado
@@ -76,6 +77,27 @@ class PostgresModeracionRepository(ModeracionRepository):
         except Exception:
             self.db.rollback()
             raise
+
+    # Cambio de permisos y revocación se confirman juntos; no se envía correo por esta acción.
+    def cambiar_rol(self, registro, rol, actor, ahora):
+        try:
+            # Serializar cambios de rol impide que dos administradores eliminen el último acceso a la vez.
+            self.db.execute(text('SELECT pg_advisory_xact_lock(-994813)'))
+            usuario, _ = self._usuarios_bloqueados(registro, actor)
+            cambiado = usuario.rol != rol
+            if cambiado and usuario.rol == 'administrador' and usuario.estado == 'activo' and rol != 'administrador':
+                administradores = self.db.query(UsuarioModel).filter_by(rol='administrador', estado='activo').count()
+                if administradores <= 1: raise ValueError('Debe permanecer al menos un administrador activo.')
+            revocadas = 0
+            if cambiado:
+                usuario.rol = rol
+                revocadas = self.db.query(SesionUsuarioModel).filter_by(usuario_registro=registro, revocado_en=None).update({'revocado_en': ahora}, synchronize_session=False)
+                self.db.query(RegistroPendienteModel).filter_by(actor_registro=registro, proposito='alta_usuario', consumido_en=None).update(
+                    {'consumido_en': ahora, 'datos': {}, 'codigo_hash': ''}, synchronize_session=False)
+            self.db.commit()
+            return {'registro': registro, 'rol': rol, 'cambiado': cambiado, 'propio': actor.registro == registro, 'sesiones_revocadas': revocadas}
+        except Exception:
+            self.db.rollback(); raise
 
     # Aceptado por el proveedor no equivale a entrega confirmada al buzón.
     def resultado_envio(self, notificacion_id, enviado, ahora):

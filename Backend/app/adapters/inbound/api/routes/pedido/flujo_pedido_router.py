@@ -150,11 +150,14 @@ async def transmitir(websocket:WebSocket, cliente=False):
             else:
                 await websocket.send_json({'tipo': 'resumen' if tipo == 'sincronizar' else tipo,
                     **estado, 'refrescar':True}) #refrescar permite actualizar la pantalla incluso cuando cambió el estado de un pedido sin crearse un nuevo identificador de aviso
-    except PermissionError: await websocket.close(code=1008)
+    except PermissionError:
+        # Cambiar el rol revoca la sesión; el navegador puede haber cerrado ya su extremo.
+        try: await websocket.close(code=1008)
+        except (WebSocketDisconnect, RuntimeError): pass
     except WebSocketDisconnect: pass
 
     except Exception:
         try: await websocket.close(code=1013)
         
-        except RuntimeError: pass
+        except (WebSocketDisconnect, RuntimeError): pass
     finally: escucha.retirar(cola)
