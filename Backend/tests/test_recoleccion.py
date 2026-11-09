@@ -10,17 +10,25 @@ from app.domain.policies.recoleccion_pedido import recoleccion_vigente
 
 # Regresiones de seguridad: identidad, ámbito del pedido y límites temporales.
 class CredencialesTests(unittest.TestCase):
+    #preparación:
     def setUp(self):
+        #construye el servicio con un secreto exclusivo de pruebas
         self.servicio = CredencialesRecoleccionSeguras('secreto-local-de-pruebas-con-mas-de-32-caracteres')
+        #genera crendenciales para el pedido 42 
+        # sustituye temporalmente el generador de codigo para obtener siempre 00007
+        # asi se compruebas ceros iniciales sin depender del azar   
         with patch('app.adapters.outbound.seguridad.credenciales_recoleccion.secrets.randbelow', return_value=7):
             self.datos = self.servicio.generar(42)
+        #recupera su contenido
         self.publico = self.servicio.revelar(self.datos['recoleccion_cifrada'], 42)
 
     def verificar(self, tipo, valor, pedido=42, password_hash=None):
         return self.servicio.verificar(pedido, tipo, valor, self.datos['token_recoleccion_hash'],
             self.datos['codigo_recoleccion_hash'], password_hash)
 
+    #acepta 000007 para su pedido y rechaza otro pedido, formato incompleto o código incorrecto
     def test_codigo_con_ceros_y_ligado_al_pedido(self):
+        
         self.assertEqual(self.publico['codigo'], '000007')
         self.assertTrue(self.verificar('codigo', '000007'))
         self.assertFalse(self.verificar('codigo', '000007', pedido=43))

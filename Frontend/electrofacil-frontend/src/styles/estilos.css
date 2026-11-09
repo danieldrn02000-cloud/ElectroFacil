@@ -183,20 +183,24 @@ label {
   border-radius: 0;
   padding: 12px 5px;
 }
+
 .contenido {
   flex: 1;
   min-width: 0;
   padding: 24px 40px;
 }
+
 .catalogos {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 32px 48px;
   padding: 0 12px;
 }
+
 .catalogos button {
   min-height: 75px;
 }
+
 .productos {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

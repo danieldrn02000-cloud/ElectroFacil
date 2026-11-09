@@ -1,4 +1,5 @@
 # Solo un pedido preparado y dentro del plazo puede autorizar una entrega.
+#corrobora que la recoleccion esté vigente
 def recoleccion_vigente(pedido, ahora):
     preparado = pedido.estado_pedido == 'listo' or (pedido.estado_pedido == 'prorroga' and pedido.listo_en)
     return bool(pedido.fecha_programada and preparado

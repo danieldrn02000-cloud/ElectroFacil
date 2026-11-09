@@ -19,6 +19,7 @@ from app.adapters.outbound.repositories.usuario.postgres_sesiones_usuarios_repos
 
 from app.application.use_cases.pedido.GestionarAvisosCliente import GestionarAvisosCliente
 from app.adapters.outbound.repositories.pedido.postgres_avisos_cliente_repository import PostgresAvisosClienteRepository
+
 from app.adapters.outbound.seguridad.credenciales_recoleccion import CredencialesRecoleccionSeguras
 from app.adapters.outbound.archivos.qr_recoleccion import imagen_qr
 from app.domain.policies.recoleccion_pedido import IntentosRecoleccionExcedidos
@@ -36,6 +37,7 @@ def caso(db=Depends(get_db_sesion)):
 def recoleccion(pedido_id: int, response: Response, actor=Depends(requerir_sesion), uc=Depends(caso)):
     response.headers['Cache-Control'] = 'no-store, private'
     response.headers['Pragma'] = 'no-cache'
+    
     try: datos = ejecutar(lambda: uc.recoleccion(actor, pedido_id))
     except RuntimeError as error:
         raise HTTPException(503, 'No se pudieron recuperar los códigos de recolección. Revisa la configuración del servidor.') from error
