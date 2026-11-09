@@ -11,9 +11,9 @@ import { esAccionUsuarios, useAccionesUsuarios } from "./useAccionesUsuarios.js"
 
 // Dependencias de aplicación: el archivo no accede a variables globales de App.
 export function useAccion({
-  onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo, actualizarCarrito,
+  onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo, actualizarCarrito, actualizarPedidos,
 }) {
-  const gestionarPedidos = useAccionesPedidos({ actualizarCatalogo, aviso, navegar });
+  const gestionarPedidos = useAccionesPedidos({ actualizarPedidos, aviso, navegar });
   const gestionarCarrito = useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso, navegar });
   //crea un objeto segun la funcion de use 
   const gestionarCatalogo = useAccionesCatalogo({ rol, actualizarCatalogo, navegar, aviso });

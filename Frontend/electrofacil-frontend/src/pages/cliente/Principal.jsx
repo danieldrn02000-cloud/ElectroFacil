@@ -4,7 +4,7 @@ import IconoCategoria from "../../componentes/catalogo/IconoCategoria.jsx";
 export default function Principal({ categorias, navegar, rol }) {
     return (
         <>
-        {/* Acceso de gestión exclusivo del personal, separado de la lista desplazable. */}
+        {/* Acceso de gestión exclusivo del personal, separado de las categorías. */}
         {["trabajador", "administrador"].includes(rol) && <div className="catalogo-herramientas">
             <Boton onClick={() => navegar("AnadirCategoria")}>Añadir categoría</Boton>
         </div>}

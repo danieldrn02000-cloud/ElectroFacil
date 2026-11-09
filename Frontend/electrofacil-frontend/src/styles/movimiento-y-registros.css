@@ -1,6 +1,8 @@
 /* Entrada única de dos segundos al montar cada pantalla; después los componentes quedan fijos. */
 .acceso-ilustracion > img { padding: 16px; }
-.acceso > .acceso-ilustracion, .acceso > section { animation: acceso-entrada 2s cubic-bezier(.2, .65, .3, 1) both; }
+.acceso > .acceso-ilustracion, .acceso > section,
+.aviso, .aviso-pedidos, .aviso-disponibilidad, .aviso-intentos, .error-formulario, [role="alert"] { animation: acceso-entrada 2s cubic-bezier(.2, .65, .3, 1) both; }
+span.error-formulario, span[role="alert"] { display: inline-block; }
 @keyframes acceso-entrada {
   from { transform: translateY(36px); }
   to { transform: translateY(0); }
@@ -31,5 +33,6 @@
   .registro-acciones button { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .acceso > .acceso-ilustracion, .acceso > section { animation: none; }
+  .acceso > .acceso-ilustracion, .acceso > section,
+  .aviso, .aviso-pedidos, .aviso-disponibilidad, .aviso-intentos, .error-formulario, [role="alert"] { animation: none; }
 }

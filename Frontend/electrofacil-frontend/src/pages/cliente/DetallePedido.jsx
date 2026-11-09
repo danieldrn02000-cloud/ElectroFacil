@@ -67,6 +67,7 @@ export default function DetallePedido({
               (p.estado === "prorroga" && !p.listo_en)) && (
               <>
                 <Boton
+                  textoCargando="Marcando como listo"
                   disabled={!todosListos}
                   onClick={() => accion("pedido-listo", p)}
                 >
@@ -103,6 +104,7 @@ export default function DetallePedido({
               (p.estado === "pendiente" ||
                 (p.estado === "prorroga" && !p.listo_en)) ? (
               <Boton
+                textoCargando="Marcando como listo"
                 onClick={() =>
                   accion("detalle-listo", { pedido: p, detalle: d })
                 }

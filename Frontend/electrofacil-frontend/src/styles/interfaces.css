@@ -71,8 +71,8 @@
   .panel-cuadricula, .perfil-accesos { grid-template-columns: 1fr; }
 }
 
-/* Lecturas extensas: los filtros y el resumen permanecen fuera del área desplazable. */
-.contenido :is(.lista, .productos, .catalogos, .historial-tarjetas) {
+/* Lecturas extensas: el catálogo de categorías crece con la página; las otras listas desplazan dentro. */
+.contenido :is(.lista, .productos, .historial-tarjetas) {
   max-block-size: 65dvh;
   min-inline-size: 0;
   overflow: auto;

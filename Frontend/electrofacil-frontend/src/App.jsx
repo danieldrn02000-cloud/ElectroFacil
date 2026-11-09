@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { useAvisosPedidos } from "./hooks/useAvisosPedidos.js";
 import Boton from "./componentes/Boton.jsx";
 import SideBar from "./componentes/barras/SideBar.jsx";
@@ -18,6 +18,7 @@ import{
 } from "./app/vistas.js";
 
 export default function App({ onAccion }) {
+  const secuenciaAviso = useRef(0);
 
   // Navegación y estado visual; la sesión real determina el rol tras autenticar.
   const {
@@ -52,12 +53,13 @@ export default function App({ onAccion }) {
 
   // El usuario autenticado procede del backend.
   // Su estado y restauración están encapsulados en useSesionAutenticada.
-  const aviso = (texto, tono) => setMensaje(tono ? { texto, tono } : texto);
+  const aviso = (texto, tono) => setMensaje({ texto, tono, id: ++secuenciaAviso.current });
 
   // Conecta explícitamente las dependencias del coordinador de acciones.
   const accion = useAccion({
     onAccion, setSesion, setUsuario,
     navegar, aviso, rol, actualizarCarrito: datosPagina.actualizarCarrito,
+    actualizarPedidos: datosPagina.actualizarPedidos,
     actualizarCatalogo: () => {
       estadoCategorias.reintentarCategorias();
       datosPagina.reintentarDatos();
@@ -122,6 +124,10 @@ export default function App({ onAccion }) {
             />
 
             <main className="contenido">
+              {datosPagina.errorActualizacion && <div className="actualizacion-pedido-error">
+                <p role="alert" className="error-formulario">No se pudieron actualizar los datos del pedido. Se conserva la última lectura disponible.</p>
+                <Boton onClick={datosPagina.actualizarPedidos}>Reintentar actualización</Boton>
+              </div>}
               {/*Muestra el componente de la pagina seleccionado, le entrega sus propiedades y controla cuando react debe reiniciarlo
               key controla la identidad del componente para react, por ejemplo producto 8 */}
               {datosPagina.cargandoDatos || datosPagina.errorDatos ? (
@@ -136,9 +142,9 @@ export default function App({ onAccion }) {
         </>
       )}
   
-      {avisosPedidos.mensaje && <div className="aviso-pedidos" role="status"><span>{avisosPedidos.mensaje}</span><Boton aria-label="Cerrar aviso de pedidos" onClick={avisosPedidos.cerrar}>X</Boton></div>}
+      {avisosPedidos.mensaje && <div key={`pedidos-${avisosPedidos.avisoId}`} className="aviso-pedidos" role="status"><span>{avisosPedidos.mensaje}</span><Boton aria-label="Cerrar aviso de pedidos" onClick={avisosPedidos.cerrar}>X</Boton></div>}
       {mensaje && (
-        <div className={`aviso ${typeof mensaje === "object" ? `aviso-${mensaje.tono}` : ""}`} role="status">
+        <div key={typeof mensaje === "object" ? mensaje.id : mensaje} className={`aviso ${typeof mensaje === "object" && mensaje.tono ? `aviso-${mensaje.tono}` : ""}`} role="status">
           {typeof mensaje === "object" ? mensaje.texto : mensaje}
           <Boton aria-label="Cerrar aviso" onClick={() => setMensaje("")}>
             ×

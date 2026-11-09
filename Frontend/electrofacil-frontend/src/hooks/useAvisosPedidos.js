@@ -9,6 +9,7 @@ export function useAvisosPedidos(sesion) {
     nuevo: false,
     mensaje: "",
     revision: 0,
+    avisoId: 0,
   });
   const ultimo = useRef(0);
   //verifica identidad
@@ -30,6 +31,7 @@ export function useAvisosPedidos(sesion) {
       const esNuevo = id > ultimo.current;
       ultimo.current = id;
       setEstado((anterior) => ({ identidad, nuevo: dato.hay_nuevos,
+        avisoId: anterior.avisoId + (dato.hay_nuevos && esNuevo ? 1 : 0),
         mensaje: !dato.hay_nuevos ? "" : esNuevo ? (cliente ? "tu pedido ya esta listo!" : dato.tipo === "nuevo" ? "HAY UN NUEVO PEDIDO" : "HAY NUEVOS PEDIDOS") : anterior.identidad === identidad ? anterior.mensaje : "",
         revision: anterior.revision + (esNuevo || dato.refrescar ? 1 : 0) }));
     }
@@ -56,6 +58,7 @@ export function useAvisosPedidos(sesion) {
       mensaje: resultado.hay_nuevos || ultimo.current > hasta ? anterior.mensaje : "" } : anterior);
   }, [identidad, cliente]);
   return { nuevo: estado.identidad === identidad && estado.nuevo,
+    avisoId: estado.avisoId,
     mensaje: estado.identidad === identidad ? estado.mensaje : "", revision: estado.revision,
     abrir, cerrar: () => setEstado((anterior) => ({ ...anterior, mensaje: "" })) };
 }

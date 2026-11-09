@@ -14,6 +14,10 @@ Al iniciar o restablecer LISTEN se solicita una sincronización de los navegador
 
 El frontend incrementa su revisión también para cambios de estado y sincronizaciones, aunque no haya un nuevo ID de aviso. `useDatosPagina` vuelve a consultar las colecciones de Pedidos y detalle/finalización conservando la pantalla y sus filtros. Un empleado que está mirando la lista ve aparecer pedidos y cambios de estado sin recargar.
 
+Las acciones de preparación del personal actualizan los datos del pedido en segundo plano, sin invalidar el detalle ni volver a cargar las categorías. El botón pulsado muestra spinner y **Marcando como listo** hasta completar la escritura y la lectura actualizada. Las consultas se coordinan con WebSocket para que una respuesta antigua no sustituya otra más reciente. Si falla la actualización, se conserva la vista y se ofrece reintentar solo la lectura; la carga inicial mantiene su skeleton y tratamiento de errores.
+
+Los avisos generales, de pedidos, existencias e intentos y los mensajes de error comparten la subida inicial de dos segundos de las pantallas de inicio. Un aviso nuevo reinicia la animación incluso cuando repite el texto; un simple cambio de datos no la reinicia. Se respeta la preferencia de movimiento reducido. En Principal, las categorías crecen con el documento y se recorren con la rueda, sin un área de desplazamiento interior; las demás listas mantienen su comportamiento.
+
 El socket continúa autenticándose con cookie HttpOnly y validando rol, cuenta, revocación, expiración y Origin. Sus latidos no son peticiones HTTP de sondeo de sesión.
 
 ## Revisión automática de plazos

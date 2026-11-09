@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CARGADORES, CONSULTAS_PAGINA } from "../app/consultasPagina.js";
 import { adaptarDatos } from "../adaptadores/datosInterfaz.js";
 
@@ -6,39 +6,75 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null)
   // La identidad y los recursos identifican la respuesta; no reutilizar datos de otro usuario.
   const [resultado, setResultado] = useState(null);
   const [revision, setRevision] = useState(0);
+  const ultimaConsulta = useRef(null);
+  const contextoActual = useRef(null);
   //clave consulta la configuracion, por ejemplo si la pagina es carrito, se consulta carrito e items carrito
   const clave = (CONSULTAS_PAGINA[pagina] ?? []).join(",");
 
   const rutaCatalogo = ["Producto", "Productos", "Categoria"].includes(pagina) ? ruta : null;
   const revisionPedidos = ["Pedidos", "MisPedidos", "DetallePedido", "FinalizarPedido", "PedidoRealizado"].includes(pagina) ? revisionExterna : 0;
-  useEffect(() => {
-    if (!sesion || !clave) return;
-    const controlador = new AbortController();
+  const conservarDetalle = ["DetallePedido", "FinalizarPedido"].includes(pagina) && ["trabajador", "administrador"].includes(sesion?.rol);
+
+  const consultar = useCallback((signal) => {
+    if (!sesion || !clave) return null;
+    const solicitud = { sesion, clave };
+    ultimaConsulta.current = solicitud;
     const recursos = clave.split(",");
 
     // Peticiones independientes en paralelo; todas son GET y conservan sus errores.
-    Promise.all(
+    solicitud.promesa = Promise.all(
       recursos.map(async (recurso) => [
         recurso,
-        await CARGADORES[recurso]({ signal: controlador.signal }),
+        await CARGADORES[recurso]({ signal }),
       ]),
     )
       .then((entradas) => {
-        if (!controlador.signal.aborted)
+        if (!signal?.aborted && ultimaConsulta.current === solicitud)
           setResultado({
             sesion,
             clave,
             revision,
             colecciones: Object.fromEntries(entradas),
             error: null,
+            errorActualizacion: null,
           });
       })
       .catch((error) => {
-        if (!controlador.signal.aborted)
-          setResultado({ sesion, clave, revision, colecciones: {}, error });
+        if (signal?.aborted) return;
+        if (ultimaConsulta.current === solicitud)
+          setResultado((anterior) => conservarDetalle && anterior?.sesion === sesion && anterior.clave === clave && anterior.revision === revision && !anterior.error
+            ? { ...anterior, errorActualizacion: error }
+            : { sesion, clave, revision, colecciones: {}, error });
+        throw error;
       });
-    return () => controlador.abort();
-  }, [sesion, clave, revision, revisionPedidos, rutaCatalogo]);
+    return solicitud;
+  }, [sesion, clave, revision, conservarDetalle]);
+
+  useEffect(() => {
+    const contexto = { sesion, clave };
+    contextoActual.current = contexto;
+    if (!sesion || !clave) return () => { contextoActual.current = null; ultimaConsulta.current = null; };
+    const controlador = new AbortController();
+    consultar(controlador.signal).promesa.catch(() => {}); // El error ya queda en el estado de lectura.
+    return () => {
+      controlador.abort();
+      if (contextoActual.current === contexto) { contextoActual.current = null; ultimaConsulta.current = null; }
+    };
+  }, [sesion, clave, consultar, revisionPedidos, rutaCatalogo]);
+
+  // Refrescar sin invalidar la vista; si llega un evento WebSocket, esperar su lectura más reciente.
+  const actualizarPedidos = useCallback(async () => {
+    // Una escritura iniciada en otra pantalla no puede sustituir la lectura de la pantalla actual.
+    if (contextoActual.current?.sesion !== sesion || contextoActual.current?.clave !== clave) return;
+    let solicitud = consultar();
+    while (solicitud) {
+      try { await solicitud.promesa; }
+      catch (error) { if (ultimaConsulta.current === solicitud) throw error; }
+      const siguiente = ultimaConsulta.current;
+      if (siguiente === solicitud || siguiente?.sesion !== sesion || siguiente?.clave !== clave) break;
+      solicitud = siguiente;
+    }
+  }, [consultar, sesion, clave]);
 
   // Normalizar DTO fuera de las páginas; distinguir carga/error de una lista realmente vacía.
   const actual =
@@ -60,6 +96,8 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null)
     ...proyeccion.datos,
     cargandoDatos: Boolean(sesion && clave && !actual),
     errorDatos: actual?.error ?? proyeccion.error,
+    errorActualizacion: actual?.errorActualizacion,
+    actualizarPedidos,
     
     reintentarDatos: () => setRevision((valor) => valor + 1),
     actualizarCarrito: (carritoActual) => setResultado((anterior) =>
