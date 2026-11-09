@@ -34,14 +34,16 @@ export default function DetallePedido({
           {p.limite_prorroga && <p><b>Límite de prórroga: </b> {p.limite}</p>}
           {p.entregado_en && <p><b>Pedido entregado en: </b> {p.entregado}</p>}
           {p.estado === "cancelado" && p.cancelado_en && (
-            <p><b>Pedido cancelado en: </b>Pedido cancelado en: {p.entregado}</p>
+            <p><b>Pedido cancelado en: </b> {p.entregado}</p>
           )}
         </div>
         <div>
           {!personal && p.fecha_programada && <div className="recoleccion-cliente">
             <Boton className="pedido-ver-qr" disabled={!recoleccion} onClick={() => setMostrarQr(true)}>Ver QR</Boton>
             {cargandoRecoleccion && <p role="status">Cargando código de recolección…</p>}
+            
             {errorRecoleccion && <p role="alert" className="error-formulario">{errorRecoleccion}</p>}
+            
             {recoleccion && <>
               <p><b>Código de recolección:</b> <output className="codigo-recoleccion">{recoleccion.codigo.slice(0, 3)} {recoleccion.codigo.slice(3)}</output></p>
               {!recoleccion.valido && <small>El QR y el código serán válidos cuando el pedido esté listo.</small>}
@@ -50,18 +52,18 @@ export default function DetallePedido({
           <p>
             <b>Estado del pedido: </b>{" "}
             <span className={`estado-pedido estado-${p.estado}`}>
-              {p.estado}
+              {p.estado.toUpperCase()}
             </span>
           </p>
           <p>
-            <b>Estado del pago </b>{" "}
+            <b>Estado del pago </b> {" "}
             <span className={`estado-pedido estado-${p.pago}`}>
               {p.pago === "reembolso pendiente"
-                ? "espera de reembolso"
-                : p.pago}
+                ? "ESPERA DE REEMBOLSO"
+                : p.pago.toUpperCase()}
             </span>
           </p>
-          <p><b>Método de pago: </b> {p.metodo === "virtual" ? "En línea" : p.metodo === "fisico" ? "Pago en mostrador" : p.metodo}</p>
+          <p><b>Método de pago: </b> {p.metodo === "virtual" ? "En línea" : p.metodo === "fisico" ? "PAGO EN MOSTRADOR" : p.metodo}</p>
           {personal &&
             (p.estado === "pendiente" ||
               (p.estado === "prorroga" && !p.listo_en)) && (

@@ -32,7 +32,7 @@ export function useAvisosPedidos(sesion) {
       ultimo.current = id;
       setEstado((anterior) => ({ identidad, nuevo: dato.hay_nuevos,
         avisoId: anterior.avisoId + (dato.hay_nuevos && esNuevo ? 1 : 0),
-        mensaje: !dato.hay_nuevos ? "" : esNuevo ? (cliente ? "tu pedido ya esta listo!" : dato.tipo === "nuevo" ? "HAY UN NUEVO PEDIDO" : "HAY NUEVOS PEDIDOS") : anterior.identidad === identidad ? anterior.mensaje : "",
+        mensaje: !dato.hay_nuevos ? "" : esNuevo ? (cliente ? "TU PEDIDO ESTA LISTO!" : dato.tipo === "nuevo" ? "HAY UN NUEVO PEDIDO" : "HAY NUEVOS PEDIDOS") : anterior.identidad === identidad ? anterior.mensaje : "",
         revision: anterior.revision + (esNuevo || dato.refrescar ? 1 : 0) }));
     }
     obtenerAvisosPedidos(cliente).then((dato) => recibir({ ...dato, tipo: "resumen" })).catch(() => {});

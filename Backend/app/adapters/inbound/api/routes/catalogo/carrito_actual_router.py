@@ -24,7 +24,7 @@ def ejecutar(operacion):
         raise HTTPException(409, {'mensaje': str(error), 'productos': error.productos, 'tono': error.tono}) from error
     except IntentosRecoleccionExcedidos: raise
     except ValueError as error: raise HTTPException(409, str(error)) from error
-    except IntegrityError as error: raise HTTPException(409, 'El carrito o el inventario cambió. Recarga y vuelve a revisar.') from error
+    except IntegrityError as error: raise HTTPException(409, 'Este horario ya tiene demasiados pedidos, elige otro horario') from error
 
 
 @router.get('')

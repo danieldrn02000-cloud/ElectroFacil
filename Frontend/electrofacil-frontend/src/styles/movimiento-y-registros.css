@@ -27,6 +27,7 @@ span.error-formulario, span[role="alert"] { display: inline-block; }
 .lineas-pedido-personal .linea-acciones p { margin: 0; font-weight: 700; }
 .lineas-pedido-personal .linea-acciones button { margin-top: auto; background: var(--menta); color: #000; }
 .pedido-marcar { background: var(--menta); color: #000; }
+
 @media (max-width: 650px) {
   .registro-fechado .registro-contenido { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .registro-contenido > button, .registro-contenido > .registro-acciones { width: 100%; }

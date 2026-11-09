@@ -8,7 +8,7 @@ export function useRecoleccionPedido(pedido, habilitado = true) {
     pedido.fecha_programada &&
     ["pendiente", "listo", "prorroga"].includes(pedido.estado);
   const clave = disponible ? `${pedido.id}:${pedido.estado}` : null;
-  
+
   useEffect(() => {
     if (!clave) return;
     const controlador = new AbortController();

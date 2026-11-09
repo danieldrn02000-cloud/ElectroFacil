@@ -89,6 +89,7 @@ export default function FinalizarPedido({
             />
           </label>
           <Boton
+            className="boton-validar-codigo"
             type="submit"
             disabled={
               bloqueado || !entrega.metodo || entrega.codigo.length !== 6

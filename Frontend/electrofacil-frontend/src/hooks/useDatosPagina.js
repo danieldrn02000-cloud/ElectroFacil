@@ -53,8 +53,10 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null)
   useEffect(() => {
     const contexto = { sesion, clave };
     contextoActual.current = contexto;
+    
     if (!sesion || !clave) return () => { contextoActual.current = null; ultimaConsulta.current = null; };
     const controlador = new AbortController();
+    
     consultar(controlador.signal).promesa.catch(() => {}); // El error ya queda en el estado de lectura.
     return () => {
       controlador.abort();
@@ -66,10 +68,12 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null)
   const actualizarPedidos = useCallback(async () => {
     // Una escritura iniciada en otra pantalla no puede sustituir la lectura de la pantalla actual.
     if (contextoActual.current?.sesion !== sesion || contextoActual.current?.clave !== clave) return;
+    
     let solicitud = consultar();
     while (solicitud) {
       try { await solicitud.promesa; }
       catch (error) { if (ultimaConsulta.current === solicitud) throw error; }
+    
       const siguiente = ultimaConsulta.current;
       if (siguiente === solicitud || siguiente?.sesion !== sesion || siguiente?.clave !== clave) break;
       solicitud = siguiente;

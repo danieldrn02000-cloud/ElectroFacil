@@ -160,6 +160,7 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .aviso-pedidos { position: fixed; bottom: 18px; left: max(16px, 20%); right: 24px; z-index: 900; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #ffe256; padding: 8px 14px; color: #000; box-shadow: 0 2px 10px #0003; }
 .aviso-pedidos button { background: #fff; min-width: 44px; }
 .estado-pedido { font-weight: 700; }
+
 .estado-pedido.estado-pendiente { color: #c25714; }
 .estado-pedido.estado-listo { color: #16806a; }
 .estado-pedido.estado-cancelado, .estado-pedido.estado-rechazado { color: #c92832; }
@@ -197,15 +198,18 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .pedido-realizado .pedido-realizado-acciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .pedido-realizado-acciones button { min-height: 115px; width: 100%; }
 .pedido-realizado-acciones button:last-child { background: var(--menta); }
-.finalizacion-pedido .finalizacion-camara { width: 100%; min-height: 110px; margin: 24px 0; }
+
+.finalizacion-pedido .finalizacion-camara { width: 100%; min-height: 110px; margin: 24px 0;background-color: var(--menta);  }
 .finalizacion-pedido label { display: grid; gap: 12px; color: var(--petroleo); }
 .finalizacion-pedido .dos-columnas input { width: 100%; min-height: 85px; min-width: 0; text-align: center; }
+.finalizacion-pedido .dos-columnas button {background-color: var(--petroleo); color: var(--blanco) }
 .finalizacion-pedido .ayuda-entrega { color: var(--petroleo); font-size: 15px; margin-top: 20px; }
 .pago-finalizacion { border: 1px solid #d4dfdf; padding: 16px; margin-top: 24px; }
 .pago-finalizacion label { display: inline-flex; align-items: center; gap: 10px; margin-right: 24px; }
 .pago-finalizacion input { width: auto; }
+
 .finalizacion-pedido .finalizacion-entregar { width: 100%; min-height: 95px; background: var(--menta); margin-top: 24px; }
-.finalizacion-volver { display: block; margin: 16px auto; }
+.finalizacion-volver { display: block; margin: 16px auto;background-color:#ffe256; }
 .estado-pedido.estado-prorroga { color: #846514; }
 @media(max-width: 700px) { .pedido-realizado .pedido-realizado-acciones { grid-template-columns: 1fr; gap: 16px; } }
 
@@ -252,6 +256,7 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .alternativas-recoleccion form { display: grid; gap: 18px; align-content: start; }
 .alternativas-recoleccion label { display: grid; gap: 12px; }
 .alternativas-recoleccion input { width: 100%; min-width: 0; }
+
 .camara-recoleccion { margin: 20px 0; text-align: center; }
 .camara-recoleccion video { display: block; max-width: 100%; width: min(100%, 640px); aspect-ratio: 4 / 3; background: #172d3a; margin: 0 auto; }
 .qr-pantalla-completa { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 72px 20px 20px; border: 0; background: var(--fondo); }
