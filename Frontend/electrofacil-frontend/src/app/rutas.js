@@ -1,7 +1,7 @@
 // Nombres de páginas y rutas públicas, independientes del estado de autenticación.
 const PAGINAS = [
   "NuevoAbastecimiento",
-  "Reprogramacion", "CambioMetodoPago",
+  "detalle_movimiento", "Reprogramacion", "CambioMetodoPago",
   "CodigoRegistro", "CambiarContrasena", "ReestablecerContrasena", "DetalleNotificacion",
   "MotivoSuspensionBaja",
   "AnadirSugerencia", "AgradecimientoSugerencia", "Sugerencias",
@@ -16,13 +16,13 @@ const POR_NOMBRE = new Map(PAGINAS.map((pagina) => [pagina.toLowerCase(), pagina
 //clasificacion de paginas:
 const PUBLICAS = new Set(["CodigoRegistro", "ReestablecerContrasena", "Bienvenida", "Acceso", "IniciarSesion", "Registro"]);
 const CON_ID = new Set([
-  "Reprogramacion", "CambioMetodoPago",
+  "detalle_movimiento", "Reprogramacion", "CambioMetodoPago",
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso",
   "AnadirCategoria", "AnadirProducto", "FinalizarPedido", "DetalleUsuario", "DetalleNotificacion",
   "MotivoSuspensionBaja",
 ]); //permiten un identificador
 const CON_SELECCION = new Set([
-  "Reprogramacion", "CambioMetodoPago",
+  "detalle_movimiento", "Reprogramacion", "CambioMetodoPago",
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso", "FinalizarPedido", "DetalleUsuario", "DetalleNotificacion",
   "MotivoSuspensionBaja",
 ]); //necesitan un objeto seleccionado para funcionar
@@ -92,6 +92,7 @@ export function crearDireccion(destino, dato = null, busqueda = "") {
 export function resolverSeleccion({ pagina, idSeleccion }, datos = {}) {
   if (idSeleccion === null) return null;
   const colecciones = {
+    detalle_movimiento: datos.movimientos,
     Categoria: datos.categorias,
     AnadirCategoria: datos.categorias,
     Producto: datos.productos,

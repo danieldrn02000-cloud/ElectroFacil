@@ -1,3 +1,4 @@
+import DetalleMovimiento from '../pages/trabajador/detalle_movimiento.jsx';
 import NuevoAbastecimiento from "../pages/trabajador/NuevoAbastecimiento.jsx";
 // importaciones de las paginas
 
@@ -89,6 +90,7 @@ export const vistasTrabajador = {
   DetalleReembolso: tDetalleReembolso,
   FinalizarPedido: tFinalizarPedido,
   Historial: tHistorial,
+  detalle_movimiento: DetalleMovimiento,
   Informes: tInformes,
   Inventario: tInventario,
   Panel: tPanel,

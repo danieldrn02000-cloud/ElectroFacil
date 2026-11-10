@@ -26,9 +26,10 @@ class ReprogramacionTests(unittest.TestCase):
         self.pedido.cancelado_en = self.ahora
         with self.assertRaises(ValueError): validar_reprogramacion(self.pedido, self.ahora)
 
-    def test_no_reprograma_prorroga_ni_ventas_directas(self):
+    def test_reprograma_prorroga_vigente_pero_no_ventas_directas(self):
         self.pedido.estado_pedido = 'prorroga'
-        with self.assertRaises(ValueError): validar_reprogramacion(self.pedido, self.ahora)
+        validar_reprogramacion(self.pedido, self.ahora)
+        with self.assertRaises(ValueError): validar_reprogramacion(self.pedido, self.pedido.limite_prorroga)
         self.pedido.estado_pedido = 'pendiente'
         self.pedido.fecha_programada = None
         with self.assertRaises(ValueError): validar_reprogramacion(self.pedido, self.ahora)

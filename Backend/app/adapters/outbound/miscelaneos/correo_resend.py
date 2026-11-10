@@ -33,6 +33,10 @@ class CorreoResend(CorreoRegistro, CorreoModeracion):
                     f"Si consideras que es un error, envía un correo a {contexto['correo_admin']}.")
         self._enviar(destinatario, asunto, texto, clave, contexto["correo_admin"])
 
+    # Mensajes de pedido sin códigos ni credenciales en el contenido.
+    def enviar_pedido(self, destinatario, asunto, texto, clave):
+        self._enviar(destinatario, asunto, texto, clave)
+
     def _enviar(self, destinatario, asunto, texto, clave, responder_a=None):
         api_key = os.getenv("RESEND_API_KEY")
         remitente = os.getenv("RESEND_FROM_EMAIL")

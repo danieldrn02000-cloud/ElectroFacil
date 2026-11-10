@@ -1,7 +1,9 @@
+import Boton from '../../componentes/Boton.jsx';
+import { nombreEvento, colorEvento } from '../../utils/eventosInventario.js';
 import React, { useState } from "react";
 import { Campo } from "../../componentes/componentes.jsx";
 import { formatearFecha } from "../../utils/formatearFecha.js";
-export default function Historial({ movimientos }) {
+export default function Historial({ movimientos, navegar }) {
 const [evento, setEvento] = useState("");
 const [fecha, setFecha] = useState("");
 const eventos = [...new Set(movimientos.map((m) => m.evento))].sort();
@@ -14,7 +16,7 @@ const visibles = movimientos.filter((m) => (!evento || m.evento === evento) && (
             Evento
             <select aria-label="Evento" value={evento} onChange={(e) => setEvento(e.target.value)}>
                 <option value="">Todos</option>
-                {eventos.map((tipo) => <option key={tipo} value={tipo}>{tipo}</option>)}
+                {eventos.map((tipo) => <option key={tipo} value={tipo}>{nombreEvento(tipo)}</option>)}
             </select>
             </label>
             <Campo
@@ -27,18 +29,10 @@ const visibles = movimientos.filter((m) => (!evento || m.evento === evento) && (
         <div className="lista" tabIndex={0} role="region" aria-label="Movimientos de inventario">
             {visibles
             .map((m) => (
-                <article key={m.id} className="fila">
-                <div className="identificador">#{m.id}</div>
-                <div>
-                    <strong><time dateTime={m.creado_en}>{formatearFecha(m.creado_en)}</time></strong>
-                    <p>Delta físico: {m.fisico}</p>
-                    <p>Delta reservado: {m.reservado}</p>
-                </div>
-                <div>
-                    <p>Id del pedido: {m.pedido}</p>
-                    <p>Cantidad anterior: {m.anterior}</p>
-                    <p>Cantidad actual: {m.actual}</p>
-                </div>
+                <article key={m.id} className="movimiento-resumen">
+                  <h2><time dateTime={m.creado_en}>{formatearFecha(m.creado_en)}</time></h2>
+                  <div className="movimiento-tarjeta"><div><p>ID: #{m.id}</p><strong className={colorEvento(m.evento)}>{nombreEvento(m.evento)}</strong></div>
+                  <Boton className="boton-detalle-movimiento" onClick={() => navegar('detalle_movimiento', m)}>Ver detalles</Boton></div>
                 </article>
             ))}
             {!visibles.length && <p>No hay movimientos para estos filtros.</p>}

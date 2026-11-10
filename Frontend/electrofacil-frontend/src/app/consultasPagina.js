@@ -45,6 +45,7 @@ export const CONSULTAS_PAGINA = {
   NuevoAbastecimiento: ["productos"],
   Carrito: ["carritoActual"],
   Historial: ["movimientos"],
+  detalle_movimiento: ["movimientos"],
   MisPedidos: PEDIDOS,
   Pedidos: PEDIDOS,
   DetallePedido: PEDIDOS,

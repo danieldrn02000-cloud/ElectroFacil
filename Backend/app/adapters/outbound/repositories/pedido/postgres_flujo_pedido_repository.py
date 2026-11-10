@@ -1,3 +1,4 @@
+from app.adapters.outbound.eventos.correos_pedidos import encolar_correo
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from app.domain.policies.disponibilidad_producto import estado_disponibilidad, ProductosNoDisponibles
@@ -154,6 +155,7 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                     p.limite_retiro = fecha + timedelta(hours=24)
                     p.limite_prorroga = fecha + timedelta(hours=48)
                 self._historial(p, actor, 'listo')
+                encolar_correo(self.db, p, p.listo_en)
                 self.db.execute(text('SELECT pg_advisory_xact_lock(-994811)'))
                 self.db.add(m.AvisoPedidoListoModel(pedido_id=p.id, registro_usuario=p.registro_usuario, visto=False))
             return self._confirmar(p)

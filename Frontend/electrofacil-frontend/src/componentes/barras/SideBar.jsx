@@ -17,7 +17,7 @@ export default function SideBar({
   const categoriasVisibles = categorias.filter((c) => c.activa !== false);
   return (
     <aside className={`sidebar ${abierta ? "": "cerrada"} `} aria-label="Catálogo lateral">
-    <div id="contenido-sidebar" hidden = {!abierta}>
+    <div id="contenido-sidebar" inert={!abierta} aria-hidden={!abierta}>
         {/* Solo la lista se desplaza; Mi sesión permanece accesible al pie. */}
         <nav aria-label = "lista de categorías" tabIndex={0}>
           <EstadoCategorias compacto cargandoCategorias={cargandoCategorias} errorCategorias={errorCategorias} reintentarCategorias={reintentarCategorias} />
