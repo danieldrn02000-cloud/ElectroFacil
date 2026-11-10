@@ -15,7 +15,8 @@ export default function DetallePedido({
   const todosListos = p.detalles.length > 0 && p.detalles.every((d) => d.listo);
   const [mostrarQr, setMostrarQr] = useState(false);
   const [cancelando, setCancelando] = useState(false);
-  const editable = ["pendiente", "listo"].includes(p.estado) && !p.entregado_en && !p.cancelado_en;
+  
+  const editable = ["pendiente", "listo", "prorroga"].includes(p.estado) && !p.entregado_en && !p.cancelado_en;
   const cancelable = ["pendiente", "listo", "prorroga"].includes(p.estado) && !p.entregado_en && !p.cancelado_en;
   const { recoleccion, errorRecoleccion, cargandoRecoleccion } = useRecoleccionPedido(p, !personal);
   

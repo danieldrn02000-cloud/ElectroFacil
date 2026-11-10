@@ -30,6 +30,7 @@ export function useAvisosPedidos(sesion, agregarAviso, retirarGrupo) {
       if (id < ultimo.current) return;
       const esNuevo = id > ultimo.current;
       mensajesPedidos(dato, ultimo.current, cliente).forEach(agregarAviso);
+      
       if (cliente && !dato.hay_nuevos) retirarGrupo("pedido-listo");
       ultimo.current = id;
       setEstado((anterior) => ({ identidad, nuevo: dato.hay_nuevos,

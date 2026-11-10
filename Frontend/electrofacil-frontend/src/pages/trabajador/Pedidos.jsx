@@ -99,6 +99,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
             </h2>
             <div className="pedido-tarjeta">
               <div>
+                <p><b>ID: </b>{p.id}</p>
                 <p><b>Total: </b>${p.total.toFixed(2)}</p>
                 <p><b>Fecha de creación del pedido: </b> {p.fechaCompleta}</p>
               </div>

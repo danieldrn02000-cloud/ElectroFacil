@@ -33,6 +33,7 @@ export default function App({ onAccion }) {
   const rol = sesion?.rol ?? "cliente";
   const identidadAvisos = sesion ? `${rol}:${sesion.usuario_registro ?? sesion.registro}` : "publico";
   const colaAvisos = useColaAvisos(identidadAvisos);
+  
   const { agregar: agregarAviso, retirarGrupo } = colaAvisos;
   const avisosPedidos = useAvisosPedidos(sesion, agregarAviso, retirarGrupo);
   const { abrir: abrirAvisosPedidos } = avisosPedidos;
