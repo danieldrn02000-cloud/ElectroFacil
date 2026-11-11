@@ -1,5 +1,6 @@
 // Nombres de páginas y rutas públicas, independientes del estado de autenticación.
 const PAGINAS = [
+  "ProcesandoPago", "falloPago", "CambioMetodoPagoCheckout",
   "NuevoAbastecimiento",
   "detalle_movimiento", "Reprogramacion", "CambioMetodoPago",
   "CodigoRegistro", "CambiarContrasena", "ReestablecerContrasena", "DetalleNotificacion",
@@ -16,6 +17,7 @@ const POR_NOMBRE = new Map(PAGINAS.map((pagina) => [pagina.toLowerCase(), pagina
 //clasificacion de paginas:
 const PUBLICAS = new Set(["CodigoRegistro", "ReestablecerContrasena", "Bienvenida", "Acceso", "IniciarSesion", "Registro"]);
 const CON_ID = new Set([
+  "ProcesandoPago", "falloPago", "CambioMetodoPagoCheckout",
   "detalle_movimiento", "Reprogramacion", "CambioMetodoPago",
   "Categoria", "Producto", "DetallePedido", "PedidoRealizado", "DetalleReembolso",
   "AnadirCategoria", "AnadirProducto", "FinalizarPedido", "DetalleUsuario", "DetalleNotificacion",

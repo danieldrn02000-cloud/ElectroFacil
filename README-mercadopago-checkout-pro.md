@@ -1,0 +1,73 @@
+# Checkout Pro: prueba de pago con Preferences
+
+## Alcance y estado
+
+El carrito permite elegir pago en línea y muestra **Pagar con Mercado Pago**. Al pulsar abre una pestaña dentro del gesto del usuario; cuando el backend devuelve la preferencia la pestaña navega a Mercado Pago y ElectroFacil muestra ProcesandoPago. Si el navegador bloquea ventanas, se muestra un error sin iniciar un cobro. El enlace de la pantalla de espera permite volver a abrir la pasarela.
+
+Antes del pago existe un intento de compra con precio y cantidades calculados en el servidor, reserva de inventario y cupo. No hay pedido comercial todavía. El carrito queda bloqueado contra cambios y ofrece Consultar pago en curso. La confirmación verifica con la API privada el estado aprobado, importe exacto, moneda MXN, receptor y referencia; en modo prueba rechaza pagos reales. Solo entonces crea pedido pendiente, detalles, QR, pago virtual, evento y aviso del trabajador en una misma transacción. El stock físico se descuenta al entregar, sin volver a cobrar al cliente.
+
+Webhooks firmados y consultas desde la pantalla pueden confirmar; ambos comparten la misma operación idempotente. La URL de retorno nunca acredita un cobro. Si el cliente cierra las pestañas, el webhook puede crear el pedido. Si el webhook falla, volver al intento permite consultar el resultado. La pantalla consulta cada cinco segundos mientras esté abierta; no se añadió sondeo general de sesiones.
+
+Un rechazo muestra falloPago con volver al carrito, reintentar y cambiar método. Reintentar reutiliza la preferencia vigente y omite el rechazo anterior mientras espera un nuevo resultado. CambioMetodoPago es informativa y mantiene el cambio deshabilitado, conforme al alcance anterior: **no se cambia automáticamente un intento de pago en curso a efectivo**.
+
+**Límite de esta primera etapa:** las reservas de intentos abandonados, rechazados o sin configuración remota válida se conservan. No se liberan por un timeout del navegador, porque eso podría vender inventario de un pago todavía en proceso. La preferencia expira a los treinta minutos, pero aún no se añadió reconciliación automática ni liberación de esos intentos. Una preferencia vencida no se renueva automáticamente. Antes de producción hay que añadir recuperación/liberación segura y tratamiento de cobros tardíos o duplicados. Esta etapa está orientada a completar una compra de prueba, no a habilitar producción.
+
+Se probaron proveedor simulado y PostgreSQL aislado. **No se realizó un cobro de prueba real**: requiere configurar tu cuenta y completar el checkout. No se modificó tu .env ni tu base externa.
+
+## Variables y arranque
+
+No se añadieron dependencias. Ejemplo sin secretos: `Backend/.env.mercadopago.example`. En tu `.env` privado del backend agrega:
+
+```dotenv
+MP_ACCESS_TOKEN=credencial_privada_del_vendedor_de_prueba
+MP_COLLECTOR_ID=id_numerico_del_vendedor_de_prueba
+MP_WEBHOOK_SECRET=secreto_de_firma_de_webhooks
+MP_TEST_MODE=true
+MP_FRONTEND_URL=https://TU-TUNEL-5173.usw3.devtunnels.ms
+MP_WEBHOOK_URL=https://TU-TUNEL-8000.usw3.devtunnels.ms/checkout/webhook
+```
+
+Conserva DATABASE_URL y REGISTRATION_CODE_SECRET (estable, al menos 32 caracteres). Nunca pongas el Access Token ni el secreto de webhook en variables VITE_. Esta integración redirigida no necesita Public Key en React.
+
+Desde Backend, con el entorno virtual activo:
+
+```powershell
+alembic upgrade head
+python -m uvicorn app.main:app --reload --port 8000 --loop app.infrastructure.bucle_asyncio:crear_bucle
+```
+
+Migración nueva b042c87e032f, posterior a a031b76f921d. Conserva tablas de pago existentes y añade intentos_checkout. El downgrade rechaza eliminar intentos con datos.
+
+Desde Frontend/electrofacil-frontend:
+
+```powershell
+npm run dev -- --host 0.0.0.0
+```
+
+## Pasos en Mercado Pago Developers y VS Code
+
+1. Entra a Mercado Pago Developers y crea o selecciona tu aplicación para México con Checkout Pro. Usa una aplicación y cuentas separadas para pruebas.
+2. En las herramientas de prueba crea vendedor y comprador de México, distintos. Usa las credenciales indicadas por el panel para el vendedor de prueba; MP_COLLECTOR_ID debe ser el ID del receptor de esas credenciales. No uses credenciales de una cuenta distinta. Puedes consultar el ID mediante GET /users/me con el Access Token desde una herramienta local privada; no compartas su valor en el chat.
+3. En VS Code, sección Puertos, redirige 8000 y 5173. Ambos deben ser accesibles por HTTPS. El webhook del 8000 necesita visibilidad pública y no puede exigir iniciar sesión en Microsoft. No hay que usar otro servicio de túneles.
+4. Copia las URLs exactas de VS Code (no construyas sus nombres a mano) en MP_FRONTEND_URL y MP_WEBHOOK_URL. La terminación regional puede ser usw3.devtunnels.ms. Si el túnel cambia, actualiza el panel y el .env y reinicia el backend.
+5. En notificaciones Webhooks de tu aplicación configura la URL HTTPS del backend terminada en /checkout/webhook, selecciona eventos de **Pagos** en el ambiente correspondiente a la prueba y copia su firma secreta a MP_WEBHOOK_SECRET. El endpoint valida x-signature, x-request-id, data.id y antigüedad de cinco minutos; un POST manual sin firma dará 401.
+6. Agrega el origen HTTPS del frontend a CORS_ORIGINS. En el .env del frontend conserva API_PROXY_TARGET=http://127.0.0.1:8000 si Vite y FastAPI corren en el mismo equipo. El navegador debe entrar por la URL pública del frontend; así la cookie de sesión y el retorno usan el mismo origen. Configura también DEV_TUNNEL_HOSTS con el hostname exacto del túnel del frontend, sin https:// ni ruta; Vite lo añade a allowedHosts. Hay un ejemplo en Frontend/electrofacil-frontend/.env.mercadopago.example. Reinicia Vite; no habilites cualquier dominio.
+7. En una sesión de navegador separada de la cuenta vendedora entra a ElectroFacil por el túnel, inicia sesión como cliente, añade productos y elige una franja futura disponible. El entorno debe tener productos, stock y categorías reales de prueba.
+8. Selecciona pago en línea y pulsa Pagar con Mercado Pago. Permite ventanas emergentes. En la pestaña nueva usa el comprador de prueba y los datos de tarjeta y titular que el panel/documentación de México indiquen para un resultado aprobado; no uses una tarjeta real ni credenciales del vendedor. La documentación no pudo consultarse desde este entorno por restricción de red, por eso no se incluyen números de tarjeta o valores de prueba sin verificar.
+9. Completa el checkout. ElectroFacil debe consultar el pago y mostrar PedidoRealizado; la pestaña de Mercado Pago también retorna a ProcesandoPago y puede llegar a la misma confirmación. Debe haber un solo pedido con método virtual, pago finalizado, un registro de pago_virtual con payment ID y un aviso al personal.
+10. Revisa las entregas de Webhooks en el panel. Un evento de pago válido debe obtener 200. Reenviarlo no debe duplicar pedidos ni reservas. Para probar rechazo usa los datos de prueba indicados por Mercado Pago y revisa falloPago; el rechazo no debe crear un pedido.
+
+La etapa termina al verificar una aprobación de prueba real y su conciliación local. Reembolsos automáticos, conciliación de reservas abandonadas y puesta en producción quedan para etapas posteriores.
+
+## Rutas
+
+- POST /checkout/iniciar: cliente autenticado, carrito/revisión/fecha.
+- GET /checkout/{id}: solo propietario; consulta privada del resultado.
+- POST /checkout/{id}/reintentar: solo propietario; reutiliza preferencia vigente.
+- POST /checkout/webhook: público, firma obligatoria; consulta pago por ID en destino fijo.
+
+El pago usa /checkout/preferences y /v1/payments. No se acepta importe, receptor ni estado financiero desde React. El Access Token solo sale hacia api.mercadopago.com. Los errores no reflejan credenciales ni respuestas completas del proveedor.
+
+## Validación local
+
+Pasaron lint, build, pruebas Node y 15 pruebas Python. PostgreSQL temporal verificó migración ida/vuelta, reserva sin pedido, bloqueo de carrito, propiedad, rechazo, reintento, comprobación de importe, aprobación única y rechazo de webhook sin firma. Chromium probó selección del método, cambio de texto, apertura de pestaña, espera, rechazo, reintento y navegación al éxito con proveedor simulado.

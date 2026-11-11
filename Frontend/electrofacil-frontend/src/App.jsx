@@ -99,7 +99,7 @@ export default function App({ onAccion }) {
   const requiereObjeto = requiereSeleccion(pagina) || (["AnadirCategoria", "AnadirProducto"].includes(pagina) && idSeleccion !== null);
   const Vista = (requiereObjeto && !seleccion ? null : vistas[pagina]) ?? PaginaNoDisponible;
   
-  const props = { nuevosPedidos: avisosPedidos.nuevo, rol, navegar, volver, invalidarSesion, accion, seleccion, productos, ...estadoCategorias,
+  const props = { idSeleccion, nuevosPedidos: avisosPedidos.nuevo, rol, navegar, volver, invalidarSesion, accion, seleccion, productos, ...estadoCategorias,
     flujo: ruta.flujo,
     accionUsuario: ruta.accionUsuario,
     pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items, pagos, eventosPago, notificaciones, sesiones,

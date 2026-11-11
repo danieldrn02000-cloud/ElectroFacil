@@ -16,7 +16,7 @@ export default function PedidoRealizado({ seleccion: pedido, navegar }) {
         <h2>DETALLES DE RECOLECCIÓN:</h2>
         <ul>
           <li>
-            Tu método de pago es: <strong>pago en mostrador</strong>.
+            Tu método de pago es: <strong>{pedido.metodo === "virtual" ? "Pago en línea con Mercado Pago" : "Pago en mostrador"}</strong>.
           </li>
           <li>
             Fecha de recolección programada:{" "}

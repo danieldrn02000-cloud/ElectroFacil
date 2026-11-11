@@ -12,6 +12,7 @@ export default function Carrito({
   cambiarCantidad,
   quitar,
   confirmar,
+  navegar,
   mostrador = false,
 }) {
   const [metodo, setMetodo] = useState(mostrador ? "efectivo" : "fisico");
@@ -57,20 +58,25 @@ export default function Carrito({
     e.preventDefault();
     if (!items.length || ocupado || noDisponibles) return;
     if (mostrador) setConfirmando(true);
-    else if (fechaProgramada)
+    else if (fechaProgramada) {
+      const pestaña = metodo === "virtual" ? window.open("about:blank", "_blank") : null;
+      if (pestaña) pestaña.opener = null;
       return modificar(() =>
         confirmar({
+          metodo, pestaña,
           carrito_id: carrito.id,
           revision: carritoRevision,
           fecha_programada: fechaProgramada,
         }),
       );
+    }
   }
   return (
     <div
       className={`carrito-layout ${mostrador ? "carrito-mostrador" : "carrito-cliente"}`}
     >
       <section>
+        {carrito?.checkout_id && <Boton onClick={() => navegar("ProcesandoPago",{id:carrito.checkout_id})}>Consultar pago en curso</Boton>}
         <h1>{mostrador ? "Carrito para pedido en mostrador" : "Carrito"}</h1>
         {error && (
           <p role="alert" className="error-formulario">
@@ -214,7 +220,7 @@ export default function Carrito({
             noDisponibles
           }
         >
-          {mostrador ? "Finalizar pedido" : "Crear pedido"}
+          {mostrador ? "Finalizar pedido" : metodo === "virtual" ? "Pagar con Mercado Pago" : "Crear pedido"}
         </Boton>
       </form>
       {confirmando && (

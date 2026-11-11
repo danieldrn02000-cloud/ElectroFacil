@@ -26,7 +26,7 @@ export default function FinalizarPedido({
       <p>
         Pedido #{pedido.id} · Total: ${pedido.total.toFixed(2)}
       </p>
-      <fieldset className="pago-finalizacion" disabled={bloqueado}>
+      {pedido.metodo === "virtual" ? <p>Pago en línea confirmado. No debes cobrar nuevamente.</p> : <fieldset className="pago-finalizacion" disabled={bloqueado}>
         <legend>
           Selecciona el pago físico recibido antes de identificar al cliente
         </legend>
@@ -42,7 +42,7 @@ export default function FinalizarPedido({
             {m === "efectivo" ? "Efectivo" : "Tarjeta"}
           </label>
         ))}
-      </fieldset>
+      </fieldset>}
       
       <Boton
         className="finalizacion-camara"

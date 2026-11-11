@@ -23,13 +23,15 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
         return usuario #retorna el usuario bloqueado para que la transacción no se cierre antes de tiempo
 
     # Recupera el carrito activo del usuario
-    def _carrito(self, actor, crear=False):
+    def _carrito(self, actor, crear=False, permitir_checkout=False):
         carrito = self.db.query(m.CarritoModel).filter_by(registro_usuario=actor.registro, estado=True).populate_existing().with_for_update().one_or_none()
 
         #si no existe carrito, se crea uno nuevo
         if not carrito and crear:
             carrito = m.CarritoModel(registro_usuario=actor.registro, estado=True)
             self.db.add(carrito); self.db.flush()
+        if carrito and not permitir_checkout and self.db.query(m.IntentoCheckoutModel).filter_by(carrito_id=carrito.id,pedido_id=None).first():
+            raise ValueError("Este carrito tiene un pago en curso. Vuelve a la pantalla de pago.")
         return carrito
 
     def _items(self, carrito):
@@ -60,13 +62,16 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
 
     def _vista(self, carrito):
         items = self._items(carrito)
-        return self._publico(carrito, items, self._productos([i.producto_id for i in items]))
+        resultado=self._publico(carrito, items, self._productos([i.producto_id for i in items]))
+        intento=self.db.query(m.IntentoCheckoutModel).filter_by(carrito_id=carrito.id,pedido_id=None).first() if carrito else None
+        if intento: resultado['carrito']['checkout_id']=intento.id
+        return resultado
 
     # Recupera el carrito activo del usuario, sus articulos, total y revision. No bloquea nada, solo lee.
     def obtener(self, actor):
         try:
             self._usuario(actor)
-            resultado = self._vista(self._carrito(actor))
+            resultado = self._vista(self._carrito(actor, permitir_checkout=True))
             self.db.commit()
             return resultado
         except Exception:

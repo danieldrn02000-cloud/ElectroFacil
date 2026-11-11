@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 
 // Una lectura autoriza una sola solicitud; ninguna credencial se guarda en URL o almacenamiento.
 export function useEntregaPedido(pedido, accion) {
-  const [metodo, setMetodo] = useState("");
+  const [metodo, setMetodo] = useState(pedido.metodo === "virtual" ? "mercadopago" : "");
   const [codigo, setCodigo] = useState("");
   const [password, setPassword] = useState("");
   const [camara, setCamara] = useState(false);

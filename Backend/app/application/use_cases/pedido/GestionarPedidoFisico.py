@@ -15,7 +15,7 @@ class GestionarPedidoFisico:
     
     def entregar(self, actor, pedido_id, metodo, identificacion, credencial):
         autorizar_gestion_catalogo(actor.rol)
-        if metodo not in {'efectivo','tarjeta'}: raise ValueError('Selecciona efectivo o tarjeta.')
+        if metodo not in {'efectivo','tarjeta','mercadopago'}: raise ValueError('Selecciona efectivo o tarjeta.')
         if identificacion not in {'qr', 'codigo', 'password'}: raise ValueError('Selecciona cómo identificar al cliente.')
         return self.repo.entregar(actor, pedido_id, metodo, identificacion, credencial)
 

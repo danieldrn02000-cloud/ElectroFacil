@@ -10,6 +10,6 @@ class PedidoFisicoRequest(BaseModel):
 
 class EntregarPedidoRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    metodo: Literal['efectivo','tarjeta']
+    metodo: Literal['efectivo','tarjeta','mercadopago']
     identificacion: Literal['qr', 'codigo', 'password']
     credencial: SecretStr = Field(min_length=1, max_length=128)

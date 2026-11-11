@@ -1,3 +1,4 @@
+import ProcesandoPago, { FalloPago } from '../pages/cliente/ProcesandoPago.jsx';
 import DetalleMovimiento from '../pages/trabajador/detalle_movimiento.jsx';
 import NuevoAbastecimiento from "../pages/trabajador/NuevoAbastecimiento.jsx";
 // importaciones de las paginas
@@ -56,6 +57,7 @@ import MotivoSuspensionBaja from "../pages/administrador/motivoSuspensionBaja.js
 
 //Objetos de vistas:
 export const vistasCliente = {
+  ProcesandoPago, falloPago: FalloPago, CambioMetodoPagoCheckout: CambioMetodoPago,
   Reprogramacion,
   CambioMetodoPago,
   CodigoRegistro,

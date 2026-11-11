@@ -29,3 +29,5 @@ from .usuario.registro_pendiente_model import RegistroPendienteModel
 from .pedido.avisos_pedido import AvisoPedidoModel, LecturaAvisosPedidoModel
 
 from .pedido.avisos_pedido import AvisoPedidoListoModel
+
+from .pago.intento_checkout import IntentoCheckoutModel

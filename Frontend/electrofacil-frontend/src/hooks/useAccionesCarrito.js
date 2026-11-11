@@ -1,3 +1,4 @@
+import { iniciarCheckout } from '../services/checkout.js';
 import { crearPedidoFisico } from "../services/pedidos.js";
 import * as carrito from "../services/carrito.js";
 
@@ -12,7 +13,18 @@ export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo,
 
       
       try {
-        const pedido = await (rol === "cliente" ? crearPedidoFisico(datos) : carrito.venderMostrador(datos));
+        if (rol === "cliente" && datos.metodo === "virtual") {
+          const {metodo: _metodo, pestaña, ...solicitud} = datos;
+          try {
+            if (!pestaña) throw new Error("Permite ventanas emergentes para abrir Mercado Pago.");
+            const intento = await iniciarCheckout(solicitud);
+            pestaña.location.href = intento.checkout_url;
+            navegar("ProcesandoPago", {id:intento.id});
+            return intento;
+          } catch (error) { pestaña?.close(); throw error; }
+        }
+        const {metodo: _metodo, pestaña: _pestaña, ...fisico} = datos;
+        const pedido = await (rol === "cliente" ? crearPedidoFisico(fisico) : carrito.venderMostrador(datos));
         actualizarCatalogo();
         if (rol === "cliente") navegar("PedidoRealizado", pedido, true);
         aviso(rol === "cliente" ? `Pedido #${pedido.id} creado. Pagarás al recogerlo en tienda.` : `Pedido #${pedido.id} entregado. Total: $${Number(pedido.total).toFixed(2)}.`);

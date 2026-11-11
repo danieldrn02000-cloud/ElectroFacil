@@ -313,3 +313,11 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .detalle-movimiento button {background-color: var(--naranja);width:100%; margin-top:50px;display:inline-block}
 @media(max-width:650px) { .movimiento-columnas { grid-template-columns:1fr; } .movimiento-tarjeta { flex-direction:column; align-items:stretch; } .boton-detalle-movimiento { width:100%; } }
 @media(prefers-reduced-motion:reduce) { .sidebar, .sidebar > #contenido-sidebar { transition:none; } }
+
+/* Resultado del checkout separado de la pasarela externa. */
+.resultado-checkout { padding:8vh 20px; } .espera-checkout { display:flex; gap:30px; align-items:center; }
+.spinner-pago { width:80px; height:80px; flex-shrink:0; border:6px solid #d5e4eb; border-top-color:#438faf; border-radius:50%; animation:giro-pago 1s linear infinite; }
+.acciones-checkout { display:flex; gap:25px; flex-wrap:wrap; margin-top:60px; }.acciones-checkout button { flex:1; }
+@keyframes giro-pago { to { transform:rotate(360deg); } }
+@media(max-width:600px) { .espera-checkout { flex-direction:column; } }
+@media(prefers-reduced-motion:reduce) { .spinner-pago { animation:none; } }

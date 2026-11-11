@@ -71,6 +71,8 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                 return self._confirmar(anterior)
             
             if not carrito.estado: raise ValueError('El carrito ya está cerrado.')
+            if self.db.query(m.IntentoCheckoutModel).filter_by(carrito_id=carrito.id,pedido_id=None).first():
+                raise ValueError('El carrito tiene un pago en curso; consulta su resultado.')
             #revisa los items del carrito
             items = self.carritos._items(carrito)
             if not items: raise ValueError('El carrito está vacío.')
@@ -188,6 +190,9 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
             ahora = datetime.now(timezone.utc)
             
             if not recoleccion_vigente(p, ahora): raise ValueError('Solo se entrega un pedido listo y dentro de su plazo de recolección.')
+            if p.metodo_pago == 'virtual':
+                if p.estado_pago!='finalizado' or metodo!='mercadopago': raise ValueError('El pago en línea no está confirmado.')
+            elif metodo not in METODOS_MOSTRADOR: raise ValueError('Selecciona efectivo o tarjeta.')
             self._identificar(p, identificacion, credencial, ahora)
 
             #corrobora que los productos esten listos
@@ -208,7 +213,7 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
             #registra pago, entrega e historial
             p.estado_pedido='finalizado'; 
             p.estado_pago='finalizado';
-            p.metodo_pago=METODOS_MOSTRADOR[metodo];
+            if p.metodo_pago != 'virtual': p.metodo_pago=METODOS_MOSTRADOR[metodo];
             p.entregado_en=datetime.now(timezone.utc)
             p.token_recoleccion_hash = p.codigo_recoleccion_hash = p.recoleccion_cifrada = None
             p.intentos_recoleccion = 0;

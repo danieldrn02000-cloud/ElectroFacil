@@ -134,3 +134,7 @@ from app.adapters.inbound.api.routes.pedido.flujo_pedido_router import router as
 app.include_router(flujo_pedido_router)
 from app.adapters.inbound.api.routes.pedido.cambios_pedido_router import router as cambios_pedido_router
 app.include_router(cambios_pedido_router)
+
+# Webhook público firmado; el resto de Checkout requiere la sesión del cliente.
+from app.adapters.inbound.api.routes.pago.checkout_router import router as checkout_router
+app.include_router(checkout_router)
