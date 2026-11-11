@@ -100,7 +100,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
             <div className="pedido-tarjeta">
               <div>
                 <p><b>ID: </b>{p.id}</p>
-                <p><b>Total: </b>${p.total.toFixed(2)}</p>
+                <p><b>Usuario: </b>{p.registro_usuario}</p>
                 <p><b>Fecha de creación del pedido: </b> {p.fechaCompleta}</p>
               </div>
               <Boton onClick={() => navegar("DetallePedido", p)}>

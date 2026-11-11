@@ -27,6 +27,7 @@ export default function DetallePedido({
         <div>
           <p><b>Fecha de recolección programada: </b>{p.programada}</p>
           <p><b>Fecha de creación del pedido: </b> {p.fechaCompleta}</p>
+          <p><b>Usuario: </b>{p.registro_usuario}</p>
           {p.listo_en && <p><b>Pedido listo en: </b>{p.listo}</p>}
           {p.limite_retiro && (
             <p>
@@ -36,6 +37,7 @@ export default function DetallePedido({
               })}
             </p>
           )}
+
           {p.limite_prorroga && <p><b>Límite de prórroga: </b> {p.limite}</p>}
           {p.entregado_en && <p><b>Pedido entregado en: </b> {p.entregado}</p>}
           {p.estado === "cancelado" && p.cancelado_en && (
