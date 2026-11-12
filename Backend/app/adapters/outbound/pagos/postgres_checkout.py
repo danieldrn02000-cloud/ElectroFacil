@@ -1,3 +1,4 @@
+from app.adapters.outbound.pagos.diagnostico import fallo
 from app.domain.ports.pago.checkout_repository import CheckoutRepository
 from app.domain.policies.pago_checkout import validar_pago
 import os
@@ -25,9 +26,9 @@ class PostgresCheckout(CheckoutRepository):
         if actor.rol != 'cliente': raise PermissionError('Se requiere una cuenta de cliente.')
         if isinstance(self.mp, MercadoPago):
             for variable in ['MP_ACCESS_TOKEN','MP_COLLECTOR_ID','MP_WEBHOOK_SECRET','REGISTRATION_CODE_SECRET']:
-                if not os.getenv(variable): raise RuntimeError(f'Configura {variable} en el backend.')
+                if not os.getenv(variable): raise fallo('CHECKOUT_CONFIG_MISSING','preparar_checkout','El pago en línea no está disponible por ahora.',detalle=f'Falta {variable}.')
             if not os.getenv('MP_FRONTEND_URL','').startswith('https://') or not os.getenv('MP_WEBHOOK_URL','').startswith('https://'):
-                raise RuntimeError('Configura URLs HTTPS públicas para el retorno y webhook.')
+                raise fallo('CHECKOUT_CONFIG_URLS','preparar_checkout','El pago en línea no está disponible por ahora.',detalle='MP_FRONTEND_URL o MP_WEBHOOK_URL no usan HTTPS.')
         usuario=self.carritos._usuario(actor)
         carrito=self.db.query(m.CarritoModel).filter_by(id=solicitud.carrito_id,registro_usuario=actor.registro,estado=True).with_for_update().one_or_none()
         if not carrito: raise LookupError('Carrito no encontrado.')
@@ -82,7 +83,11 @@ class PostgresCheckout(CheckoutRepository):
         self.db.query(m.UsuarioModel).filter_by(registro=i.registro).with_for_update().one()
         i=self.db.query(m.IntentoCheckoutModel).filter_by(id=i.id).populate_existing().with_for_update().one()
         if i.pedido_id: self.db.rollback();return
-        validar_pago(pago,i.id,i.total,os.getenv('MP_COLLECTOR_ID'),os.getenv('MP_TEST_MODE','true').lower()=='true')
+        try:
+            validar_pago(pago,i.id,i.total,os.getenv('MP_COLLECTOR_ID'),os.getenv('MP_TEST_MODE','true').lower()=='true')
+        except ValueError:
+            raise fallo('MP_PAYMENT_MISMATCH','confirmar_pago','El pago necesita revisión antes de confirmar tu pedido.',
+                detalle='Revisar ambiente, referencia, moneda, receptor e importe del pago; no se creó el pedido.') from None
         estado=pago.get('status')
         if estado!='approved':
             if estado in {'rejected','cancelled'} and str(pago['id'])!=i.rechazo_ignorado: i.estado='fallido'

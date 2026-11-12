@@ -1,28 +1,47 @@
-import json
 import os
-from urllib.request import Request, urlopen
-from urllib.error import HTTPError, URLError
+import mercadopago
+from mercadopago.config import RequestOptions
+from mercadopago.errors.exceptions import MercadoPagoError
+from app.domain.policies.error_checkout import ErrorCheckout
+from app.adapters.outbound.pagos.diagnostico import fallo
 
-# API privada con destino fijo, timeout y errores sin credenciales ni cuerpos del proveedor.
+# SDK oficial: límites explícitos y sin reintentos automáticos de escrituras con resultado incierto.
 class MercadoPago:
-    def solicitar(self, metodo, ruta, datos=None, clave=None):
-        token = os.getenv('MP_ACCESS_TOKEN', '')
-        if not token: raise RuntimeError('Configura MP_ACCESS_TOKEN en el backend.')
-        cabeceras = {'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'}
-        if clave: cabeceras['X-Idempotency-Key'] = clave
-        solicitud = Request('https://api.mercadopago.com'+ruta,
-            data=json.dumps(datos).encode() if datos is not None else None, headers=cabeceras, method=metodo)
+    def __init__(self, sdk=None): self._sdk=sdk
+
+    def _cliente(self):
+        if self._sdk is not None: return self._sdk
+        token=os.getenv('MP_ACCESS_TOKEN','')
+        if not token:
+            raise fallo('MP_CONFIG_TOKEN','configurar_sdk','El pago en línea no está disponible por ahora.',detalle='Falta MP_ACCESS_TOKEN.')
+        return mercadopago.SDK(token,request_options=RequestOptions(connection_timeout=20.0,max_retries=0))
+
+    def _operar(self, operacion, funcion):
+        mensaje=('No pudimos abrir Mercado Pago. Inténtalo nuevamente.' if operacion=='crear_preferencia'
+            else 'No pudimos comprobar tu pago todavía. Volveremos a consultar su resultado.')
         try:
-            with urlopen(solicitud, timeout=20) as respuesta: return json.load(respuesta)
-        except (HTTPError, URLError, TimeoutError) as e:
-            raise RuntimeError('Mercado Pago no respondió correctamente. Reintenta la consulta sin repetir el cobro.') from e
+            resultado=funcion(self._cliente())
+        except ErrorCheckout: raise
+        except MercadoPagoError as e:
+            raise fallo('MP_API_ERROR' if e.status_code else 'MP_CONNECTION_ERROR',operacion,mensaje,
+                estado=e.status_code,cuerpo=e.response,error=e) from None
+        except Exception as e:
+            raise fallo('MP_SDK_EXCEPTION',operacion,mensaje,error=e) from None
+        if not isinstance(resultado,dict) or not isinstance(resultado.get('status'),int):
+            raise fallo('MP_INVALID_RESPONSE',operacion,mensaje)
+        estado=resultado['status'];cuerpo=resultado.get('response')
+        if not 200<=estado<300:
+            raise fallo('MP_API_ERROR',operacion,mensaje,estado=estado,cuerpo=cuerpo)
+        if not isinstance(cuerpo,dict):
+            raise fallo('MP_INVALID_RESPONSE',operacion,mensaje,estado=estado)
+        return cuerpo
 
     def crear(self, intento, correo):
         from datetime import datetime, timedelta, timezone
         base = os.getenv('MP_FRONTEND_URL','').rstrip('/')
         webhook = os.getenv('MP_WEBHOOK_URL','')
         if not base.startswith('https://') or not webhook.startswith('https://'):
-            raise RuntimeError('Configura MP_FRONTEND_URL y MP_WEBHOOK_URL con URLs HTTPS públicas.')
+            raise fallo('MP_CONFIG_URLS','crear_preferencia','El pago en línea no está disponible por ahora.',detalle='MP_FRONTEND_URL y MP_WEBHOOK_URL requieren HTTPS.')
         regreso = f'{base}/ProcesandoPago/{intento.id}'
         datos = {'items': [{'id':str(i['producto_id']), 'title':i['nombre'], 'quantity':i['cantidad'],
             'unit_price':float(i['precio']), 'currency_id':'MXN'} for i in intento.items],
@@ -30,14 +49,19 @@ class MercadoPago:
             'back_urls':{k:regreso for k in ['success','failure','pending']}, 'auto_return':'approved',
             'payment_methods':{'excluded_payment_types':[{'id':'ticket'},{'id':'bank_transfer'}]},
             'expires':True,'expiration_date_to':(datetime.now(timezone.utc)+timedelta(minutes=30)).isoformat()}
-        resultado=self.solicitar('POST','/checkout/preferences',datos,intento.id)
+        opciones=RequestOptions(connection_timeout=20.0,max_retries=0,custom_headers={'x-idempotency-key':intento.id})
+        resultado=self._operar('crear_preferencia',lambda sdk:sdk.preference().create(datos,opciones))
         from urllib.parse import urlparse
         url=urlparse(resultado.get('init_point',''))
         if url.scheme!='https' or not any(url.hostname==d or (url.hostname or '').endswith('.'+d) for d in ['mercadopago.com.mx','mercadopago.com']):
-            raise RuntimeError('Mercado Pago devolvió un enlace de pago inesperado.')
+            raise fallo('MP_INVALID_CHECKOUT_URL','crear_preferencia','No pudimos abrir la página de pago. Inténtalo más tarde.')
         return resultado
 
     def pagos(self, referencia):
-        return self.solicitar('GET','/v1/payments/search?sort=date_created&criteria=desc&external_reference='+referencia)['results']
+        resultado=self._operar('buscar_pagos',lambda sdk:sdk.payment().search({'sort':'date_created','criteria':'desc','external_reference':referencia}))
+        if not isinstance(resultado.get('results'),list):
+            raise fallo('MP_INVALID_SEARCH','buscar_pagos','No pudimos comprobar tu pago todavía. Volveremos a consultar su resultado.')
+        return resultado['results']
 
-    def pago(self, id): return self.solicitar('GET','/v1/payments/'+str(int(id)))
+    def pago(self, id):
+        return self._operar('consultar_pago',lambda sdk:sdk.payment().get(str(int(id))))

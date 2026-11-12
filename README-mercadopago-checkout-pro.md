@@ -16,7 +16,7 @@ Se probaron proveedor simulado y PostgreSQL aislado. **No se realizó un cobro d
 
 ## Variables y arranque
 
-No se añadieron dependencias. Ejemplo sin secretos: `Backend/.env.mercadopago.example`. En tu `.env` privado del backend agrega:
+El backend utiliza el SDK oficial `mercadopago==3.6.0`, declarado en requirements.txt. Con el entorno virtual activo ejecuta `python -m pip install -r requirements.txt` desde Backend. No se instala ningún paquete de Mercado Pago en React. Ejemplo sin secretos: `Backend/.env.mercadopago.example`. En tu `.env` privado del backend agrega:
 
 ```dotenv
 MP_ACCESS_TOKEN=credencial_privada_del_vendedor_de_prueba
@@ -71,3 +71,5 @@ El pago usa /checkout/preferences y /v1/payments. No se acepta importe, receptor
 ## Validación local
 
 Pasaron lint, build, pruebas Node y 15 pruebas Python. PostgreSQL temporal verificó migración ida/vuelta, reserva sin pedido, bloqueo de carrito, propiedad, rechazo, reintento, comprobación de importe, aprobación única y rechazo de webhook sin firma. Chromium probó selección del método, cambio de texto, apertura de pestaña, espera, rechazo, reintento y navegación al éxito con proveedor simulado.
+
+Instalación manual del SDK y lectura de logs: [SDK y diagnósticos](README-sdk-mercadopago-y-diagnosticos.md).

@@ -32,3 +32,5 @@ resend==2.50.1
 websockets>=13,<17
 qrcode==8.2
 cryptography==48.0.1
+
+mercadopago==3.6.0

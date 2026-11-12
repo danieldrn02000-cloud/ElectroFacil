@@ -1,3 +1,5 @@
+from app.domain.policies.error_checkout import ErrorCheckout
+from app.adapters.outbound.pagos.diagnostico import fallo
 from app.domain.policies.pago_checkout import firma_valida
 from app.application.use_cases.pago.GestionarCheckout import GestionarCheckout
 import os
@@ -16,7 +18,12 @@ def ejecutar(db, funcion):
     except LookupError as e: db.rollback();raise HTTPException(404,str(e))
     except PermissionError as e: db.rollback();raise HTTPException(403,str(e))
     except ValueError as e: db.rollback();raise HTTPException(409,str(e))
-    except RuntimeError as e: db.rollback();raise HTTPException(503,str(e))
+    except ErrorCheckout as e:
+        db.rollback();raise HTTPException(503,{'mensaje':str(e),'diagnostico':e.diagnostico})
+    except RuntimeError as e:
+        db.rollback()
+        error=fallo('CHECKOUT_CONFIGURATION','preparar_checkout','El pago en línea no está disponible por ahora. Inténtalo más tarde.',error=e)
+        raise HTTPException(503,{'mensaje':str(error),'diagnostico':error.diagnostico})
 
 @router.post('/iniciar')
 def iniciar(datos:PedidoFisicoRequest,response:Response,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
