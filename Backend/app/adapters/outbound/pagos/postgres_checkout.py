@@ -1,7 +1,8 @@
+from app.adapters.outbound.pagos.diagnostico import discrepancia
 from app.adapters.outbound.pagos.cancelacion_checkout import CancelacionCheckout
 from app.adapters.outbound.pagos.diagnostico import fallo
 from app.domain.ports.pago.checkout_repository import CheckoutRepository
-from app.domain.policies.pago_checkout import validar_pago
+from app.domain.policies.pago_checkout import validar_pago, DiscrepanciaPago
 import os
 from uuid import uuid4
 from decimal import Decimal
@@ -93,10 +94,14 @@ class PostgresCheckout(CancelacionCheckout,CheckoutRepository):
         return {'id':i.id,'estado':i.estado,'checkout_url':i.checkout_url,'pedido_id':i.pedido_id}
 
     #recuperar el resultado, es llamado por la pantalla de espera
-    def consultar(self, actor, id):
+    def consultar(self, actor, id, revisar=False):
         i=self.db.get(m.IntentoCheckoutModel,id)
         if not i or i.registro != actor.registro or actor.rol != 'cliente': raise LookupError('Intento no encontrado.')
-        if i.pedido_id or i.estado in {'cancelado','revision'}: return self.publico(i)
+        if i.pedido_id or i.estado=='cancelado': return self.publico(i)
+        if i.estado=='revision':
+            if not revisar or i.reservas_liberadas_en: return self.publico(i)
+            # Solo una consulta explícita puede retomar un intento pausado tras corregir la causa.
+            i.estado='cancelando' if i.cancelacion_solicitada_en else 'pendiente';self.db.commit()
         if i.estado=='cancelando': return self.reconciliar_cancelacion(i.id)
         #si falta el enlace de checkout, intenta crear y guardar la preferencia
         #esto permite recuperar el cadso donde se guardó el intento local, pero falló la creación remota
@@ -129,9 +134,8 @@ class PostgresCheckout(CancelacionCheckout,CheckoutRepository):
         
         try:
             validar_pago(pago,i.id,i.total,os.getenv('MP_COLLECTOR_ID'),os.getenv('MP_TEST_MODE','true').lower()=='true')
-        except ValueError:
-            raise fallo('MP_PAYMENT_MISMATCH','confirmar_pago','El pago necesita revisión antes de confirmar tu pedido.',
-                detalle='Revisar ambiente, referencia, moneda, receptor e importe del pago; no se creó el pedido.') from None
+        except DiscrepanciaPago as error:
+            raise discrepancia(error) from None
 
         #se obtiene el estado del pago
         estado=pago.get('status')

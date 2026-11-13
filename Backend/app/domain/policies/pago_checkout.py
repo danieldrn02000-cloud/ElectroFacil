@@ -4,13 +4,41 @@ from decimal import Decimal
 #comprueba:
             #el ambiente de prueba si MP_TEST_MODE es true, la referencia del intento
             #la cuenta receptora mediante mp_collector id y el importe exacto 
+class DiscrepanciaPago(ValueError):
+    def __init__(self, diferencias):
+        super().__init__('El pago necesita revisión antes de confirmar tu pedido. No vuelvas a pagar.')
+        self.diferencias=diferencias
+        self.codigo=diferencias[0]['codigo']
+
+
 def validar_pago(pago, referencia, total, receptor, solo_pruebas=True):
+    from decimal import InvalidOperation
+    diferencias=[]
+    def agregar(campo,codigo,esperado,recibido):
+        diferencias.append({'campo':campo,'codigo':codigo,'esperado':esperado,'recibido':recibido})
     if solo_pruebas and pago.get('live_mode') is not False:
-        raise ValueError('Solo se admiten pagos de prueba en esta configuración.')
-    
-    if (pago.get('external_reference')!=referencia or str(pago.get('collector_id'))!=str(receptor)
-        or pago.get('currency_id')!='MXN' or Decimal(str(pago.get('transaction_amount',0)))!=total):
-        raise ValueError('El pago no coincide con el intento de compra.')
+        actual=pago.get('live_mode')
+        agregar('live_mode','MP_LIVE_MODE_MISMATCH',False,actual if type(actual) is bool else None)
+    if pago.get('external_reference')!=referencia:
+        # Mantener solo UUIDs como referencias observadas; no copiar textos arbitrarios del proveedor.
+        from uuid import UUID
+        try: actual=str(UUID(str(pago.get('external_reference'))))
+        except (ValueError,TypeError): actual=None
+        agregar('external_reference','MP_REFERENCE_MISMATCH',str(referencia),actual)
+    if str(pago.get('collector_id'))!=str(receptor):
+        actual=str(pago.get('collector_id',''))
+        esperado=str(receptor or '')
+        agregar('collector_id','MP_COLLECTOR_MISMATCH',esperado if esperado.isdigit() else None,actual if actual.isdigit() else None)
+    if pago.get('currency_id')!='MXN':
+        actual=pago.get('currency_id')
+        agregar('currency_id','MP_CURRENCY_MISMATCH','MXN',actual if isinstance(actual,str) and len(actual)==3 and actual.isalpha() else None)
+    try:
+        importe=Decimal(str(pago.get('transaction_amount')))
+        valido=importe.is_finite() and importe==total
+    except (InvalidOperation,ValueError,TypeError): importe=None;valido=False
+    if not valido:
+        agregar('transaction_amount','MP_AMOUNT_MISMATCH',str(total),str(importe) if importe is not None and importe.is_finite() else None)
+    if diferencias: raise DiscrepanciaPago(diferencias)
 
 # Firma del manifiesto publicado por Mercado Pago; tolerancia acotada para reenvíos inmediatos.
 def firma_valida(id, request_id, signature, secreto, ahora):

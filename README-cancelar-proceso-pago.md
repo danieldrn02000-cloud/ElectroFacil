@@ -38,3 +38,5 @@ Se corrigió además la llamada mal escrita _asegurarb_credenciales por _asegura
 Pruebas con SDK y proveedor simulados: preferencia efectivamente vencida, respuesta incompleta, cancelación seguida de consulta por ID, aprobación previa, liberación repetida, fallo remoto, propiedad y aprobación tardía. Las pruebas transaccionales utilizan SQLite local con una copia del esquema sin restricciones específicas de PostgreSQL; no validan sus bloqueos concurrentes ni reemplazan una prueba de integración contra Mercado Pago real.
 
 Pasaron 30 pruebas Python, lint, build y pruebas Node. Chromium comprobó botón compacto rojo y resultados de cancelación, aprobación y error con endpoints simulados. No se cancelaron cobros reales.
+
+El conciliador pausa en revision los errores permanentes y conserva reservas; una consulta manual puede retomarlos después de corregir la causa. La pantalla limita la espera automática a un minuto sin convertir ese límite en cancelación financiera. Véase [Diagnósticos de confirmación](README-diagnosticos-confirmacion-pago.md).

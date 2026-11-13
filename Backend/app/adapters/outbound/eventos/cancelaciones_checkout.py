@@ -12,7 +12,12 @@ def procesar_cancelaciones():
         db.rollback()
         for id in ids:
             try: PostgresCheckout(db).reconciliar_cancelacion(id)
-            except ErrorCheckout: db.rollback() # El adaptador ya registró un diagnóstico filtrado.
+            except ErrorCheckout as error:
+                db.rollback() # El adaptador ya registró un diagnóstico filtrado.
+                if not error.reintentable:
+                    # No repetir indefinidamente una discrepancia o una configuración inválida.
+                    db.query(m.IntentoCheckoutModel).filter_by(id=id,estado='cancelando').update({'estado':'revision'},synchronize_session=False)
+                    db.commit()
             except Exception:
                 db.rollback();logging.getLogger('electrofacil.checkout').error('No se pudo conciliar cancelación de intento %s; se conservan reservas.',id)
 

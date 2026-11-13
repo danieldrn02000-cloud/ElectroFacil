@@ -1,3 +1,5 @@
+from app.domain.policies.pago_checkout import DiscrepanciaPago
+from app.adapters.outbound.pagos.diagnostico import discrepancia
 from app.domain.policies.error_checkout import ErrorCheckout #para diagnostico de erroes
 from app.adapters.outbound.pagos.diagnostico import fallo #diag fallos
 
@@ -21,13 +23,16 @@ def ejecutar(db, funcion):
 
     except LookupError as e: db.rollback();raise HTTPException(404,str(e))
     except PermissionError as e: db.rollback();raise HTTPException(403,str(e))
+    except DiscrepanciaPago as e:
+        db.rollback();error=discrepancia(e)
+        raise HTTPException(error.http_status,{'mensaje':str(error),'diagnostico':error.diagnostico})
     except ValueError as e: db.rollback();raise HTTPException(409,str(e))
     except ErrorCheckout as e:
-        db.rollback();raise HTTPException(503,{'mensaje':str(e),'diagnostico':e.diagnostico})
+        db.rollback();raise HTTPException(e.http_status,{'mensaje':str(e),'diagnostico':e.diagnostico})
     except RuntimeError as e:
         db.rollback()
         error=fallo('CHECKOUT_CONFIGURATION','preparar_checkout','El pago en línea no está disponible por ahora. Inténtalo más tarde.',error=e)
-        raise HTTPException(503,{'mensaje':str(error),'diagnostico':error.diagnostico})
+        raise HTTPException(error.http_status,{'mensaje':str(error),'diagnostico':error.diagnostico})
 
 @router.post('/iniciar')
 #recibe request, ve que la sesión sea valida
@@ -38,10 +43,10 @@ def iniciar(datos:PedidoFisicoRequest,response:Response,actor=Depends(requerir_s
 
 @router.get('/{id}')
 #busca por id
-def consultar(id:str,response:Response,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
+def consultar(id:str,response:Response,revisar:bool=False,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
     response.headers['Cache-Control']='no-store'
     #envia actor e id
-    return ejecutar(db,lambda:GestionarCheckout(PostgresCheckout(db)).consultar(actor,id))
+    return ejecutar(db,lambda:GestionarCheckout(PostgresCheckout(db)).consultar(actor,id,revisar=revisar))
 
 #para la comunicación con el webhook
 # La firma autentica la notificación; solo la consulta privada determina el estado financiero.

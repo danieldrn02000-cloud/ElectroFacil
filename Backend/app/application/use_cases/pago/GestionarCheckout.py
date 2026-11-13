@@ -8,8 +8,8 @@ class GestionarCheckout:
         if actor.rol != 'cliente': raise PermissionError('Se requiere una cuenta de cliente.')
         return self.repo.iniciar(actor,solicitud)
     
-    def consultar(self, actor, id): 
-        return self.repo.consultar(actor,id)
+    def consultar(self, actor, id, revisar=False):
+        return self.repo.consultar(actor,id,revisar=revisar)
     
     def confirmar(self, pago): 
         return self.repo.confirmar(pago)

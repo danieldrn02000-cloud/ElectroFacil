@@ -88,3 +88,16 @@ class CancelacionTests(unittest.TestCase):
         self.assertEqual(self.i.estado,'revision');self.assertEqual(self.i.payment_id,'777')
         self.assertEqual(self.db.query(m.OrdenPedidoModel).count(),0)
         self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,0)
+
+    def test_worker_pausa_error_permanente_y_consulta_manual_puede_retomar(self):
+        from app.adapters.outbound.eventos.cancelaciones_checkout import procesar_cancelaciones
+        from app.adapters.outbound.pagos.diagnostico import fallo
+        self.repo.cancelar(self.actor,'qa')
+        with self.assertLogs('electrofacil.checkout',level='ERROR'):
+            error=fallo('MP_COLLECTOR_MISMATCH','cancelar_checkout','Revisar pago')
+        with patch('app.adapters.outbound.eventos.cancelaciones_checkout.SessionLocal',return_value=self.db),patch('app.adapters.outbound.eventos.cancelaciones_checkout.PostgresCheckout',return_value=self.repo),patch.object(self.repo,'reconciliar_cancelacion',side_effect=error):
+            procesar_cancelaciones()
+        self.assertEqual(self.db.get(m.IntentoCheckoutModel,'qa').estado,'revision')
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+        self.assertEqual(self.repo.consultar(self.actor,'qa')['estado'],'revision')
+        self.assertEqual(self.repo.consultar(self.actor,'qa',revisar=True)['estado'],'cancelando')

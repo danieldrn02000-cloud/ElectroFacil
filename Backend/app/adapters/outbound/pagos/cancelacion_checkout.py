@@ -1,8 +1,8 @@
 import os
 from datetime import datetime, timezone, timedelta
 from app.infrastructure.database import models as m
-from app.domain.policies.pago_checkout import validar_pago
-from app.adapters.outbound.pagos.diagnostico import fallo
+from app.domain.policies.pago_checkout import validar_pago, DiscrepanciaPago
+from app.adapters.outbound.pagos.diagnostico import fallo, discrepancia
 
 # Cancelación conservadora: cerrar la pasarela, conciliar pagos y recién entonces liberar.
 class CancelacionCheckout:
@@ -27,7 +27,7 @@ class CancelacionCheckout:
             if ahora<inicio+timedelta(seconds=60): return self.publico(i)
         pagos=self.mp.pagos_cancelacion(i.id)
         for pago in pagos:
-            validar_pago(pago,i.id,i.total,os.getenv('MP_COLLECTOR_ID'),os.getenv('MP_TEST_MODE','true').lower()=='true')
+            self._validar_pago_cancelacion(pago,i)
             if pago.get('status')=='approved':
                 self.confirmar(pago)
                 return self.publico(self.db.get(m.IntentoCheckoutModel,id))
@@ -41,7 +41,7 @@ class CancelacionCheckout:
         for pago in pagos:
             if pago.get('status') in {'pending','in_process','authorized'}:
                 pago=self.mp.cancelar_pago(pago['id'],f'cancelar:{i.id}:{pago["id"]}')
-                validar_pago(pago,i.id,i.total,os.getenv('MP_COLLECTOR_ID'),os.getenv('MP_TEST_MODE','true').lower()=='true')
+                self._validar_pago_cancelacion(pago,i)
             if pago.get('status')=='approved':
                 self.confirmar(pago);return self.publico(self.db.get(m.IntentoCheckoutModel,id))
             if pago.get('status') not in {'cancelled','rejected'}:
@@ -49,7 +49,7 @@ class CancelacionCheckout:
         # Segunda lectura completa y consultas por ID; nunca liberar por un timeout o solo por la URL de retorno.
         for pago in self.mp.pagos_cancelacion(i.id):
             pago=self.mp.pago(pago['id'])
-            validar_pago(pago,i.id,i.total,os.getenv('MP_COLLECTOR_ID'),os.getenv('MP_TEST_MODE','true').lower()=='true')
+            self._validar_pago_cancelacion(pago,i)
             if pago.get('status')=='approved':
                 self.confirmar(pago);return self.publico(self.db.get(m.IntentoCheckoutModel,id))
             if pago.get('status') not in {'cancelled','rejected'}:
@@ -68,3 +68,8 @@ class CancelacionCheckout:
         if franja.cupo<=0: raise ValueError('El cupo reservado requiere revisión del personal.')
         franja.cupo-=1;i.estado='cancelado';i.reservas_liberadas_en=ahora;i.checkout_url=None
         self.db.commit();return self.publico(i)
+
+    def _validar_pago_cancelacion(self,pago,intento):
+        try:
+            validar_pago(pago,intento.id,intento.total,os.getenv('MP_COLLECTOR_ID'),os.getenv('MP_TEST_MODE','true').lower()=='true')
+        except DiscrepanciaPago as error: raise discrepancia(error,'cancelar_checkout') from None

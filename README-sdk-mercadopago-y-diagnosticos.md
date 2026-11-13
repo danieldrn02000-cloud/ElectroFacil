@@ -56,10 +56,10 @@ Los detalles financieros no aparecen en la pantalla. La interfaz informa, por ej
 | MP_SDK_EXCEPTION | Fallo inesperado del SDK/transporte; tipo y ubicación en el backend. |
 | MP_INVALID_RESPONSE / MP_INVALID_SEARCH | Respuesta que no cumple la estructura esperada; no confundir con cero pagos. |
 | MP_INVALID_CHECKOUT_URL | Enlace de pasarela ausente o fuera de los dominios HTTPS permitidos. |
-| MP_PAYMENT_MISMATCH | Verificar ambiente de prueba, importe, moneda, referencia y receptor del pago. |
+| MP_LIVE_MODE_MISMATCH / MP_COLLECTOR_MISMATCH / MP_REFERENCE_MISMATCH / MP_CURRENCY_MISMATCH / MP_AMOUNT_MISMATCH | El campo exacto y los valores esperado/recibido aparecen en diferencias. HTTP 409, sin reintento automático. |
 | CHECKOUT_NETWORK_ERROR | El navegador no recibió respuesta: revisar Vite, backend y túnel. |
 
-Ejemplo de lectura: backend HTTP 503 + proveedor HTTP 401 + MP_API_ERROR en buscar_pagos significa que la consulta privada fue rechazada; busca la referencia en el backend y revisa credenciales. El HTTP 503 de tu aplicación no significa que Mercado Pago devolviera también 503.
+Ejemplo de lectura: backend HTTP 502 + proveedor HTTP 401 + MP_API_ERROR en buscar_pagos significa que la consulta privada fue rechazada; busca la referencia en el backend y revisa credenciales. El HTTP 503 de tu aplicación no significa que Mercado Pago devolviera también 503.
 
 No copies archivos .env, tokens ni cabeceras de autenticación al compartir diagnósticos. Los logs seleccionan códigos y nombres de campos en lugar de copiar el mensaje libre de la API, que puede contener datos privados.
 
@@ -68,3 +68,5 @@ No copies archivos .env, tokens ni cabeceras de autenticación al compartir diag
 Se instaló 3.6.0 en el entorno virtual local de pruebas. Pruebas con el SDK real y transporte simulado comprobaron preferencia, clave de idempotencia, timeout, reintentos, búsquedas, HTTP de error sin excepción, excepción de conexión y respuestas inválidas. También se comprobó que valores sensibles de ejemplo no aparezcan en logs. Pruebas Node verificaron el filtrado del diagnóstico y Chromium confirmó consola técnica junto a una interfaz sin información de infraestructura.
 
 No se enviaron solicitudes financieras reales ni se ejecutaron reembolsos. La prueba real de pago sigue requiriendo tus credenciales y cuentas de prueba.
+
+Los diagnósticos financieros por campo, la clasificación HTTP y la espera máxima de un minuto se detallan en [Diagnósticos de confirmación](README-diagnosticos-confirmacion-pago.md). Las discrepancias ya no se agrupan como MP_PAYMENT_MISMATCH ni se reintentan indefinidamente.

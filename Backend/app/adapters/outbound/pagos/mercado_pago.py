@@ -1,3 +1,4 @@
+from requests.exceptions import Timeout, ConnectionError, SSLError
 import os
 import mercadopago
 from mercadopago.config import RequestOptions
@@ -41,6 +42,12 @@ class MercadoPago:
         except MercadoPagoError as e:
             raise fallo('MP_API_ERROR' if e.status_code else 'MP_CONNECTION_ERROR',operacion,mensaje,
                 estado=e.status_code,cuerpo=e.response,error=e) from None
+        except SSLError as e:
+            raise fallo('MP_TLS_ERROR',operacion,mensaje,error=e) from None
+        except Timeout as e:
+            raise fallo('MP_TIMEOUT',operacion,mensaje,error=e) from None
+        except ConnectionError as e:
+            raise fallo('MP_CONNECTION_ERROR',operacion,mensaje,error=e) from None
         except Exception as e:
             raise fallo('MP_SDK_EXCEPTION',operacion,mensaje,error=e) from None
         if not isinstance(resultado,dict) or not isinstance(resultado.get('status'),int):

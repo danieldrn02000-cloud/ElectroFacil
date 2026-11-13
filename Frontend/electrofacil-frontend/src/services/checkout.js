@@ -1,3 +1,4 @@
+import { esFalloTemporalCheckout } from '../utils/reintentoCheckout.js';
 import { peticion } from "./clienteHttp.js";
 import { diagnosticoCheckout } from "../utils/diagnosticoCheckout.js";
 
@@ -11,7 +12,11 @@ async function checkout(operacion, ruta, opciones = {}) {
       "[ElectroFacil][Checkout]",
       diagnosticoCheckout(operacion, error),
     );
-    if (!error.status || error.status >= 500) {
+    error.reintentable=esFalloTemporalCheckout(error);
+    if (!error.reintentable && error.diagnostico) {
+      error.message=operacion==='cancelar' ? 'No pudimos confirmar la cancelación. Tus reservas se conservan y el pago necesita revisión.'
+        : 'El pago necesita revisión antes de confirmar tu pedido. No vuelvas a pagar.';
+    } else if (!error.status || error.status >= 500) {
       error.message =
         operacion === "iniciar"
           ? "No pudimos abrir Mercado Pago. Inténtalo nuevamente."
@@ -30,8 +35,8 @@ export const iniciarCheckout = (datos) =>
     body: JSON.stringify(datos),
   });
 
-export const consultarCheckout = (id, signal) =>
-  checkout("consultar", `/checkout/${encodeURIComponent(id)}`, { signal });
+export const consultarCheckout = (id, signal, revisar=false) =>
+  checkout("consultar", `/checkout/${encodeURIComponent(id)}${revisar ? "?revisar=true" : ""}`, { signal });
 
 export const reintentarCheckout = (id) =>
   checkout("reintentar", `/checkout/${encodeURIComponent(id)}/reintentar`, {
