@@ -74,7 +74,7 @@ class MercadoPago:
             'external_reference':intento.id, 
             'payer':{'email':correo},#informacion del comprador
             'notification_url':webhook, #dirección del webhook
-            'back_urls':{k:regreso for k in ['success','failure','pending']}, 'auto_return':'approved', #direcciones de regreso segun el estado
+            'back_urls':{k:regreso for k in ['success','failure','pending']}, #direcciones de regreso segun el estado
             'payment_methods':{'excluded_payment_types':[{'id':'ticket'},{'id':'bank_transfer'}]}, #excluir pagos con ticket y transferencias
             'expires':True,'expiration_date_to':(datetime.now(timezone.utc)+timedelta(minutes=30)).isoformat()} #limita la viegecia de la preferencia a media hora
 
