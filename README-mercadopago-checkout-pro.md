@@ -2,11 +2,11 @@
 
 ## Alcance y estado
 
-El carrito permite elegir pago en línea y muestra **Pagar con Mercado Pago**. Al pulsar abre una pestaña dentro del gesto del usuario; cuando el backend devuelve la preferencia la pestaña navega a Mercado Pago y ElectroFacil muestra ProcesandoPago. Si el navegador bloquea ventanas, se muestra un error sin iniciar un cobro. El enlace de la pantalla de espera permite volver a abrir la pasarela.
+El carrito permite elegir pago en línea y muestra **Pagar con Mercado Pago**. Al pulsar, el backend crea o recupera la preferencia y el navegador abre Mercado Pago en la misma pestaña. Al regresar desde la pasarela se muestra ProcesandoPago para verificar el resultado. El inicio, el reintento y el enlace de recuperación usan la misma pestaña y no requieren ventanas emergentes.
 
 Antes del pago existe un intento de compra con precio y cantidades calculados en el servidor, reserva de inventario y cupo. No hay pedido comercial todavía. El carrito queda bloqueado contra cambios y ofrece Consultar pago en curso. La confirmación verifica con la API privada el estado aprobado, importe exacto, moneda MXN, receptor y referencia; en modo prueba rechaza pagos reales. Solo entonces crea pedido pendiente, detalles, QR, pago virtual, evento y aviso del trabajador en una misma transacción. El stock físico se descuenta al entregar, sin volver a cobrar al cliente.
 
-Webhooks firmados y consultas desde la pantalla pueden confirmar; ambos comparten la misma operación idempotente. La URL de retorno nunca acredita un cobro. Si el cliente cierra las pestañas, el webhook puede crear el pedido. Si el webhook falla, volver al intento permite consultar el resultado. La pantalla consulta cada cinco segundos mientras esté abierta; no se añadió sondeo general de sesiones.
+Webhooks firmados y consultas desde la pantalla pueden confirmar; ambos comparten la misma operación idempotente. La URL de retorno nunca acredita un cobro. Si el cliente cierra la pestaña, el webhook puede crear el pedido. Si el webhook falla, volver al intento permite consultar el resultado. La pantalla consulta cada cinco segundos mientras esté abierta; no se añadió sondeo general de sesiones.
 
 Un rechazo muestra falloPago con volver al carrito, reintentar y cambiar método. Reintentar reutiliza la preferencia vigente y omite el rechazo anterior mientras espera un nuevo resultado. CambioMetodoPago es informativa y mantiene el cambio deshabilitado, conforme al alcance anterior: **no se cambia automáticamente un intento de pago en curso a efectivo**.
 
@@ -53,8 +53,8 @@ npm run dev -- --host 0.0.0.0
 5. En notificaciones Webhooks de tu aplicación configura la URL HTTPS del backend terminada en /checkout/webhook, selecciona eventos de **Pagos** en el ambiente correspondiente a la prueba y copia su firma secreta a MP_WEBHOOK_SECRET. El endpoint valida x-signature, x-request-id, data.id y antigüedad de cinco minutos; un POST manual sin firma dará 401.
 6. Agrega el origen HTTPS del frontend a CORS_ORIGINS. En el .env del frontend conserva API_PROXY_TARGET=http://127.0.0.1:8000 si Vite y FastAPI corren en el mismo equipo. El navegador debe entrar por la URL pública del frontend; así la cookie de sesión y el retorno usan el mismo origen. Configura también DEV_TUNNEL_HOSTS con el hostname exacto del túnel del frontend, sin https:// ni ruta; Vite lo añade a allowedHosts. Hay un ejemplo en Frontend/electrofacil-frontend/.env.mercadopago.example. Reinicia Vite; no habilites cualquier dominio.
 7. En una sesión de navegador separada de la cuenta vendedora entra a ElectroFacil por el túnel, inicia sesión como cliente, añade productos y elige una franja futura disponible. El entorno debe tener productos, stock y categorías reales de prueba.
-8. Selecciona pago en línea y pulsa Pagar con Mercado Pago. Permite ventanas emergentes. En la pestaña nueva usa el comprador de prueba y los datos de tarjeta y titular que el panel/documentación de México indiquen para un resultado aprobado; no uses una tarjeta real ni credenciales del vendedor. La documentación no pudo consultarse desde este entorno por restricción de red, por eso no se incluyen números de tarjeta o valores de prueba sin verificar.
-9. Completa el checkout. ElectroFacil debe consultar el pago y mostrar PedidoRealizado; la pestaña de Mercado Pago también retorna a ProcesandoPago y puede llegar a la misma confirmación. Debe haber un solo pedido con método virtual, pago finalizado, un registro de pago_virtual con payment ID y un aviso al personal.
+8. Selecciona pago en línea y pulsa Pagar con Mercado Pago. En la misma pestaña usa el comprador de prueba y los datos de tarjeta y titular que el panel/documentación de México indiquen para un resultado aprobado; no uses una tarjeta real ni credenciales del vendedor. La documentación no pudo consultarse desde este entorno por restricción de red, por eso no se incluyen números de tarjeta o valores de prueba sin verificar.
+9. Completa el checkout. ElectroFacil debe consultar el pago y mostrar PedidoRealizado; Mercado Pago retorna a ProcesandoPago en la misma pestaña para verificar el resultado. Debe haber un solo pedido con método virtual, pago finalizado, un registro de pago_virtual con payment ID y un aviso al personal.
 10. Revisa las entregas de Webhooks en el panel. Un evento de pago válido debe obtener 200. Reenviarlo no debe duplicar pedidos ni reservas. Para probar rechazo usa los datos de prueba indicados por Mercado Pago y revisa falloPago; el rechazo no debe crear un pedido.
 
 La etapa termina al verificar una aprobación de prueba real y su conciliación local. Reembolsos automáticos, conciliación de reservas abandonadas y puesta en producción quedan para etapas posteriores.
@@ -70,6 +70,10 @@ El pago usa /checkout/preferences y /v1/payments. No se acepta importe, receptor
 
 ## Validación local
 
-Pasaron lint, build, pruebas Node y 15 pruebas Python. PostgreSQL temporal verificó migración ida/vuelta, reserva sin pedido, bloqueo de carrito, propiedad, rechazo, reintento, comprobación de importe, aprobación única y rechazo de webhook sin firma. Chromium probó selección del método, cambio de texto, apertura de pestaña, espera, rechazo, reintento y navegación al éxito con proveedor simulado.
+Pasaron lint, build, pruebas Node y 15 pruebas Python. PostgreSQL temporal verificó migración ida/vuelta, reserva sin pedido, bloqueo de carrito, propiedad, rechazo, reintento, comprobación de importe, aprobación única y rechazo de webhook sin firma. Chromium probó selección del método, cambio de texto, navegación de pago, espera, rechazo, reintento y navegación al éxito con proveedor simulado.
 
 Instalación manual del SDK y lectura de logs: [SDK y diagnósticos](README-sdk-mercadopago-y-diagnosticos.md).
+
+El retorno de Mercado Pago conserva la comprobación financiera del backend. La pantalla de espera ya no se mantiene abierta simultáneamente a la pasarela: aparece al regresar o al consultar el intento guardado. Se conserva esa ruta en el historial antes de salir para permitir su recuperación con Atrás.
+
+Validación del cambio de navegación: Chromium comprobó inicio, reintento y enlace de recuperación con pasarela simulada, manteniendo una sola pestaña y el payload de carrito esperado. Lint, build y pruebas Node pasaron.

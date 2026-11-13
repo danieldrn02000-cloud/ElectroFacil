@@ -64,14 +64,12 @@ export default function ProcesandoPago({ idSeleccion, navegar }) {
         </h1>
       </div>
       <p>
-        Completa el pago en la pestaña de Mercado Pago. Cerrar esa pestaña no
+        Estamos comprobando el resultado con Mercado Pago. Salir de esta página no
         confirma ni cancela el cobro.
       </p>
       {checkout?.checkout_url && (
         <a
           href={checkout.checkout_url}
-          target="_blank"
-          rel="noopener noreferrer"
         >
           Abrir Mercado Pago
         </a>
@@ -87,30 +85,22 @@ export default function ProcesandoPago({ idSeleccion, navegar }) {
 export function FalloPago({ idSeleccion, navegar }) {
   const [error, setError] = useState("");
   
-  //funcion para reintentar, nos vamos a otra pestaña
+  // Reabrir la pasarela en esta misma pestaña.
   async function reintentar() {
-    const pestaña = window.open("about:blank", "_blank");
-    if (pestaña) pestaña.opener = null;
     
     try {
       //obtenemos intento de reintentar checkout, le mandamos idSeleccion
       const intento = await reintentarCheckout(idSeleccion);
     
-      //si obtenemos respuesta exitosa y pedido_id existe, cerramos la pestaña y nos vamos a pedido Realizado #id
+      // Si el pago ya se confirmó, mostrar el pedido existente.
       if (intento.pedido_id) {
-        pestaña?.close();
         navegar("PedidoRealizado", { id: intento.pedido_id });
         return;
       }
-      //si no puede abrir la pestaña, solicita abrirlas
-      if (!pestaña)
-        throw new Error("Permite ventanas emergentes para abrir Mercado Pago.");
-      
-      //nos vamos a intento.checkout_url
-      pestaña.location.href = intento.checkout_url;
-      navegar("ProcesandoPago", { id: idSeleccion });
+      // Conservar la ruta de recuperación y salir hacia Mercado Pago.
+      navegar("ProcesandoPago", { id: idSeleccion }, true);
+      window.location.assign(intento.checkout_url);
     } catch (e) {
-      pestaña?.close();
       setError(e.message);
     }
   }
