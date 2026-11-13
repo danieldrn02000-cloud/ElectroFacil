@@ -11,3 +11,6 @@ class CheckoutRepository(ABC):
 
     @abstractmethod
     def cancelar(self, actor, id): ...
+
+    @abstractmethod
+    def abandonar(self, actor, id): ...

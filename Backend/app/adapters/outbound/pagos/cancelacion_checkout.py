@@ -54,6 +54,10 @@ class CancelacionCheckout:
                 self.confirmar(pago);return self.publico(self.db.get(m.IntentoCheckoutModel,id))
             if pago.get('status') not in {'cancelled','rejected'}:
                 raise fallo('MP_CANCEL_UNCERTAIN','cancelar_checkout','La cancelación sigue pendiente de confirmación. Tus reservas se conservan.')
+        return self._liberar_checkout(i,ahora)
+
+    def _liberar_checkout(self,i,ahora):
+        # Compartido con el abandono sin pagos; el llamador mantiene usuario e intento bloqueados.
         cantidades={}
         for x in i.items: cantidades[x['producto_id']]=cantidades.get(x['producto_id'],0)+x['cantidad']
         productos=self.carritos._productos(list(cantidades),bloquear=True)
@@ -73,3 +77,23 @@ class CancelacionCheckout:
         try:
             validar_pago(pago,intento.id,intento.total,os.getenv('MP_COLLECTOR_ID'),os.getenv('MP_TEST_MODE','true').lower()=='true')
         except DiscrepanciaPago as error: raise discrepancia(error,'cancelar_checkout') from None
+
+    def abandonar(self,actor,id):
+        self.carritos._usuario(actor)
+        i=self.db.query(m.IntentoCheckoutModel).filter_by(id=id,registro=actor.registro).with_for_update().one_or_none()
+        if not i or actor.rol!='cliente': raise LookupError('Intento no encontrado.')
+        if i.pedido_id or i.estado in {'cancelado','cancelando','revision'}: return self.publico(i)
+        pagos=self.mp.pagos_cancelacion(i.id)
+        if pagos:
+            self.confirmar(next((p for p in pagos if p.get('status')=='approved'),pagos[0]))
+            return self.publico(self.db.get(m.IntentoCheckoutModel,id))
+        if not i.preference_id:
+            raise fallo('MP_CANCEL_UNKNOWN_PREFERENCE','abandonar_checkout','No pudimos comprobar el intento de pago. Tus reservas se conservan.')
+        self.mp.expirar_preferencia(i.preference_id,i.id)
+        # No basta con una búsqueda vacía antes de cerrar la pasarela: comprobar otra vez.
+        pagos=self.mp.pagos_cancelacion(i.id)
+        if pagos:
+            self.confirmar(next((p for p in pagos if p.get('status')=='approved'),pagos[0]))
+            return self.publico(self.db.get(m.IntentoCheckoutModel,id))
+        i.cancelacion_solicitada_en=datetime.now(timezone.utc)
+        return self._liberar_checkout(i,datetime.now(timezone.utc))

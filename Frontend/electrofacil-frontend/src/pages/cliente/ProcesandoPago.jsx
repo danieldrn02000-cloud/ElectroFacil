@@ -1,3 +1,4 @@
+import { leerRetornoPasarela, registrarSalidaPasarela } from '../../services/retornoPasarela.js';
 import { esFalloTemporalCheckout } from '../../utils/reintentoCheckout.js';
 import { useEffect, useState, useRef } from "react";
 import {
@@ -9,7 +10,7 @@ import Boton from "../../componentes/Boton.jsx";
 
 // La URL de retorno solo identifica el intento: nunca acredita el pago.
 //recibe id de seleccion y navegar
-export default function ProcesandoPago({ idSeleccion, navegar }) {
+export default function ProcesandoPago({ idSeleccion, navegar, accion }) {
   const [error, setError] = useState("");
   const [checkout, setCheckout] = useState(null);
   const [errorCancelacion,setErrorCancelacion] = useState('');
@@ -19,6 +20,8 @@ export default function ProcesandoPago({ idSeleccion, navegar }) {
   const [revision, setRevision] = useState(0);
   const [pausa,setPausa] = useState(null);
   const detenerActual=useRef(null);
+  const accionActual=useRef(accion);
+  useEffect(()=>{accionActual.current=accion;},[accion]);
   useEffect(() => {
     const controlador = new AbortController();
     const version = consultaVersion.current;
@@ -35,8 +38,11 @@ export default function ProcesandoPago({ idSeleccion, navegar }) {
     async function consultar() {
       try {
         // La respuesta actual puede confirmar el pedido, nunca una respuesta vieja de otra consulta.
+        const retorno=primeraConsulta && leerRetornoPasarela()===idSeleccion;
         const revisar=revision>0 && primeraConsulta;primeraConsulta=false;
-        const resultado=await consultarCheckout(idSeleccion,controlador.signal,revisar);
+        const resultado=retorno
+          ? await accionActual.current('retomar-checkout',{id:idSeleccion,desde:'ProcesandoPago'})
+          : await consultarCheckout(idSeleccion,controlador.signal,revisar);
         if(controlador.signal.aborted || version!==consultaVersion.current)return;
         if(cancelacion.current && !['cancelando','cancelado','revision'].includes(resultado.estado) && !resultado.pedido_id)return;
         setCheckout(resultado);setError('');
@@ -91,6 +97,7 @@ export default function ProcesandoPago({ idSeleccion, navegar }) {
       {!pausa && checkout?.checkout_url && !['cancelando','revision'].includes(checkout.estado) && (
         <a
           href={checkout.checkout_url}
+          onClick={()=>registrarSalidaPasarela(idSeleccion)}
         >
           Abrir Mercado Pago
         </a>
@@ -126,7 +133,8 @@ export function FalloPago({ idSeleccion, navegar }) {
         return;
       }
       // Conservar la ruta de recuperación y salir hacia Mercado Pago.
-      navegar("ProcesandoPago", { id: idSeleccion }, true);
+      registrarSalidaPasarela(intento.id);
+      navegar('Carrito',null,true);
       window.location.assign(intento.checkout_url);
     } catch (e) {
       setError(e.message);

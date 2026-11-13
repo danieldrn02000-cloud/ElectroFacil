@@ -1,0 +1,17 @@
+# Regresar de Mercado Pago sin pagar
+
+Al volver a ElectroFacil desde la pasarela, se intenta resolver el abandono solo si ese navegador registró previamente la salida al checkout. La marca está en sessionStorage y distingue documento nuevo de una página restaurada con BFCache. La apertura de Mercado Pago no dispara la cancelación. Una consulta normal de un intento mientras el cliente todavía está pagando tampoco activa esta operación.
+
+El endpoint POST /checkout/{id}/abandonar comprueba sesión y propiedad y bloquea usuario/intento. Hace una búsqueda completa de pagos. Si no encuentra ninguno, vence la preferencia mediante SDK, verifica su vencimiento y vuelve a buscar pagos. Si ambas búsquedas están vacías y la preferencia quedó cerrada, libera inmediatamente stock reservado y cupo, registra el movimiento y marca el intento cancelado. No aplica la espera fija de sesenta segundos del botón de cancelación manual: solo tarda lo que respondan el proveedor y el servidor.
+
+El carrito mantiene los productos. La respuesta incluye su lectura actualizada sin checkout_id: desaparece Consultar pago en curso y se permite cambiar cantidades o crear otro pedido físico/virtual. El intento cancelado se conserva para auditoría; no se borra ni vuelve a bloquear el carrito.
+
+Si encuentra un pago aprobado, confirma y muestra el pedido. Si encuentra un pago pendiente/en proceso o cualquier otro pago registrado, conserva su seguimiento y sus reservas; no utiliza esta vía rápida. Un pago que aparece entre las dos búsquedas también conserva las reservas. Una respuesta incompleta, error de conexión o falta de confirmación del vencimiento no equivale a cero pagos.
+
+La operación es idempotente: repetir el regreso no libera dos veces stock ni cupo. Reutiliza la liberación de la cancelación existente. Se conserva además la protección ante aprobaciones tardías posterior a una liberación: se registran para revisión manual, sin crear pedidos sin stock ni reembolsos automáticos. La búsqueda y expiración remotas no son una transacción atómica con PostgreSQL; no se promete que los tiempos de propagación del proveedor desaparezcan.
+
+El historial previo a salir ahora conserva Carrito. Atrás devuelve al carrito y un evento pageshow comprueba el regreso incluso con BFCache. El retorno configurado por Mercado Pago a ProcesandoPago también resuelve esta marca; si no hubo pagos, vuelve al carrito. Los reintentos y el enlace Abrir Mercado Pago registran una nueva salida. Una marca por documento impide que un render inmediato al salir se interprete como regreso. Las solicitudes concurrentes de React StrictMode se coordinan para evitar POST duplicados en la misma pestaña.
+
+No se añadieron dependencias, migraciones ni variables de entorno. No se modificó .env ni se contactó Mercado Pago real durante las pruebas.
+
+Validación: 43 pruebas Python, incluidas liberación inmediata, repetición, propietario ajeno, error remoto, aparición de pago en la segunda búsqueda, pago pendiente/aprobado y creación real del pedido físico después del abandono en la base local SQLite de pruebas. SQLite no comprueba bloqueos concurrentes de PostgreSQL. Chromium con proveedor simulado comprobó navegación a Mercado Pago sin cancelación anticipada, Atrás, desaparición del botón de pago en curso, creación posterior de pedido físico, seguimiento de pagos registrados y React StrictMode sin duplicación del abandono. Lint, build y pruebas Node completan la verificación.

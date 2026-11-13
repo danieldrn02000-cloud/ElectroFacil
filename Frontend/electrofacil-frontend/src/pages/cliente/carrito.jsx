@@ -1,5 +1,6 @@
+import { leerRetornoPasarela } from '../../services/retornoPasarela.js';
 import Boton from "../../componentes/Boton.jsx";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Imagen } from "../../componentes/componentes.jsx";
 import HorarioRecoleccion from "../../componentes/HorarioRecoleccion.jsx";
 import ConfirmarEntrega from "../../componentes/ConfirmarEntrega.jsx";
@@ -13,6 +14,7 @@ export default function Carrito({
   quitar,
   confirmar,
   navegar,
+  accion,
   mostrador = false,
 }) {
   const [metodo, setMetodo] = useState(mostrador ? "efectivo" : "fisico");
@@ -21,6 +23,24 @@ export default function Carrito({
   const [ocupado, setOcupado] = useState(false);
   const bloqueo = useRef(false);
   const [error, setError] = useState("");
+  const [verificandoRetorno,setVerificandoRetorno]=useState(()=>!mostrador && Boolean(leerRetornoPasarela()));
+  const accionActual=useRef(accion);
+  useEffect(()=>{accionActual.current=accion;},[accion]);
+  useEffect(()=>{
+    if(mostrador)return;
+    let activo=true,enCurso=false;
+    async function revisar(){
+      const id=leerRetornoPasarela();
+      if(!activo || !id || enCurso)return;
+      enCurso=true;setVerificandoRetorno(true);
+      try{await accionActual.current('retomar-checkout',{id,desde:'Carrito'});}
+      catch(e){if(activo)setError(e.message);}
+      finally{enCurso=false;if(activo)setVerificandoRetorno(false);}
+    }
+    // pageshow cubre Atrás con BFCache; la llamada inicial cubre la recarga del documento.
+    queueMicrotask(revisar);window.addEventListener('pageshow',revisar);
+    return()=>{activo=false;window.removeEventListener('pageshow',revisar);};
+  },[mostrador]);
   const total =
     items.reduce(
       (suma, i) => suma + Math.round(i.precio * 100) * i.cantidad,
@@ -56,7 +76,7 @@ export default function Carrito({
   
   function enviar(e) {
     e.preventDefault();
-    if (!items.length || ocupado || noDisponibles) return;
+    if (!items.length || ocupado || verificandoRetorno || noDisponibles) return;
     if (mostrador) setConfirmando(true);
     else if (fechaProgramada) {
       return modificar(() =>
@@ -74,7 +94,8 @@ export default function Carrito({
       className={`carrito-layout ${mostrador ? "carrito-mostrador" : "carrito-cliente"}`}
     >
       <section>
-        {carrito?.checkout_id && <Boton onClick={() => navegar("ProcesandoPago",{id:carrito.checkout_id})}>Consultar pago en curso</Boton>}
+        {verificandoRetorno && <p role="status">Comprobando tu regreso de Mercado Pago…</p>}
+        {!verificandoRetorno && carrito?.checkout_id && <Boton onClick={() => navegar("ProcesandoPago",{id:carrito.checkout_id})}>Consultar pago en curso</Boton>}
         <h1>{mostrador ? "Carrito para pedido en mostrador" : "Carrito"}</h1>
         {error && (
           <p role="alert" className="error-formulario">
@@ -115,7 +136,7 @@ export default function Carrito({
                     type="button"
                     aria-label={`Aumentar ${item.nombre}`}
                     disabled={
-                      ocupado ||
+                      ocupado || verificandoRetorno ||
                       confirmando ||
                       item.cantidad >= item.producto.stock_disponible ||
                       !item.producto.activo ||
@@ -129,7 +150,7 @@ export default function Carrito({
                   <Boton
                     type="button"
                     aria-label={`Disminuir ${item.nombre}`}
-                    disabled={ocupado || confirmando || item.cantidad <= 1}
+                    disabled={ocupado || verificandoRetorno || confirmando || item.cantidad <= 1}
                     onClick={() =>
                       modificar(() => cambiarCantidad(item.id, -1))
                     }
@@ -163,7 +184,7 @@ export default function Carrito({
               </div>
               <Boton
                 type="button"
-                disabled={ocupado || confirmando}
+                disabled={ocupado || verificandoRetorno || confirmando}
                 onClick={() => modificar(() => quitar(item.id))}
               >
                 Quitar
@@ -181,7 +202,7 @@ export default function Carrito({
           </p>
           <fieldset
             className="metodos-carrito"
-            disabled={ocupado || confirmando}
+            disabled={ocupado || verificandoRetorno || confirmando}
           >
             <legend>Método de pago:</legend>
             {(mostrador
@@ -213,7 +234,7 @@ export default function Carrito({
           disabled={
             (!mostrador && !fechaProgramada) ||
             !items.length ||
-            ocupado ||
+            ocupado || verificandoRetorno ||
             confirmando ||
             noDisponibles
           }

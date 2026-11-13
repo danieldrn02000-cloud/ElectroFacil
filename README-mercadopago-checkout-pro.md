@@ -10,7 +10,7 @@ Webhooks firmados y consultas desde la pantalla pueden confirmar; ambos comparte
 
 Un rechazo muestra falloPago con volver al carrito, reintentar y cambiar método. Reintentar reutiliza la preferencia vigente y omite el rechazo anterior mientras espera un nuevo resultado. CambioMetodoPago es informativa y mantiene el cambio deshabilitado, conforme al alcance anterior: **no se cambia automáticamente un intento de pago en curso a efectivo**.
 
-**Cancelación manual:** ProcesandoPago permite solicitar la cancelación y liberar reservas cuando se verifica el resultado con el proveedor. Reglas, migración y límites en [Cancelar el proceso de pago](README-cancelar-proceso-pago.md). Las reservas de intentos simplemente abandonados no se liberan automáticamente; se necesita solicitar la cancelación o conciliarlas. Un resultado remoto incierto mantiene la reserva. La preferencia expira a los treinta minutos y una preferencia vencida no se renueva automáticamente. Los cobros aprobados tardíos que aparezcan después de una liberación se registran para revisión manual.
+**Cancelación manual:** ProcesandoPago permite solicitar la cancelación y liberar reservas cuando se verifica el resultado con el proveedor. Reglas, migración y límites en [Cancelar el proceso de pago](README-cancelar-proceso-pago.md). Al regresar de la pasarela sin pagos registrados, se cierra la preferencia y se libera la reserva sin espera fija, tras comprobarlo con el proveedor. Véase [Regreso sin pagar](README-regreso-sin-pagar.md). Cerrar el sitio sin regresar no dispara por sí solo esta operación. Un resultado remoto incierto mantiene la reserva. La preferencia expira a los treinta minutos y una preferencia vencida no se renueva automáticamente. Los cobros aprobados tardíos que aparezcan después de una liberación se registran para revisión manual.
 
 Se probaron proveedor simulado y PostgreSQL aislado. **No se realizó un cobro de prueba real**: requiere configurar tu cuenta y completar el checkout. No se modificó tu .env ni tu base externa.
 
@@ -74,6 +74,6 @@ Pasaron lint, build, pruebas Node y 15 pruebas Python. PostgreSQL temporal verif
 
 Instalación manual del SDK y lectura de logs: [SDK y diagnósticos](README-sdk-mercadopago-y-diagnosticos.md).
 
-El retorno de Mercado Pago conserva la comprobación financiera del backend. La pantalla de espera ya no se mantiene abierta simultáneamente a la pasarela: aparece al regresar o al consultar el intento guardado. Se conserva esa ruta en el historial antes de salir para permitir su recuperación con Atrás.
+El retorno de Mercado Pago conserva la comprobación financiera del backend. La pantalla de espera ya no se mantiene abierta simultáneamente a la pasarela: aparece al regresar o al consultar el intento guardado. Se conserva Carrito en el historial antes de salir: Atrás comprueba si hubo pagos y, si no los hubo, recupera el carrito sin proceso de pago activo.
 
 Validación del cambio de navegación: Chromium comprobó inicio, reintento y enlace de recuperación con pasarela simulada, manteniendo una sola pestaña y el payload de carrito esperado. Lint, build y pruebas Node pasaron.

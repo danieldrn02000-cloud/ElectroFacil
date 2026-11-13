@@ -40,3 +40,5 @@ Pruebas con SDK y proveedor simulados: preferencia efectivamente vencida, respue
 Pasaron 30 pruebas Python, lint, build y pruebas Node. Chromium comprobó botón compacto rojo y resultados de cancelación, aprobación y error con endpoints simulados. No se cancelaron cobros reales.
 
 El conciliador pausa en revision los errores permanentes y conserva reservas; una consulta manual puede retomarlos después de corregir la causa. La pantalla limita la espera automática a un minuto sin convertir ese límite en cancelación financiera. Véase [Diagnósticos de confirmación](README-diagnosticos-confirmacion-pago.md).
+
+El regreso sin ningún pago registrado tiene una vía específica sin la espera fija de sesenta segundos: [Regreso sin pagar](README-regreso-sin-pagar.md). La cancelación manual de operaciones registradas conserva su comprobación diferida.

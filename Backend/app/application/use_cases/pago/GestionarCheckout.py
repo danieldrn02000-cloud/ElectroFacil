@@ -17,3 +17,7 @@ class GestionarCheckout:
     def cancelar(self, actor, id):
         if actor.rol != 'cliente': raise PermissionError('Se requiere una cuenta de cliente.')
         return self.repo.cancelar(actor,id)
+
+    def abandonar(self, actor, id):
+        if actor.rol != 'cliente': raise PermissionError('Se requiere una cuenta de cliente.')
+        return self.repo.abandonar(actor,id)

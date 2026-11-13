@@ -95,3 +95,14 @@ def reintentar(id:str,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
 def cancelar(id:str,response:Response,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
     response.headers['Cache-Control']='no-store'
     return ejecutar(db,lambda:GestionarCheckout(PostgresCheckout(db)).cancelar(actor,id))
+
+
+@router.post('/{id}/abandonar')
+def abandonar(id:str,response:Response,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
+    response.headers['Cache-Control']='no-store'
+    def operacion():
+        repo=PostgresCheckout(db)
+        resultado=GestionarCheckout(repo).abandonar(actor,id)
+        if resultado['estado']=='cancelado': resultado['carrito']=repo.carritos.obtener(actor)
+        return resultado
+    return ejecutar(db,operacion)

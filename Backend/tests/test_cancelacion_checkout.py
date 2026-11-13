@@ -101,3 +101,73 @@ class CancelacionTests(unittest.TestCase):
         self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
         self.assertEqual(self.repo.consultar(self.actor,'qa')['estado'],'revision')
         self.assertEqual(self.repo.consultar(self.actor,'qa',revisar=True)['estado'],'cancelando')
+
+    def test_abandono_sin_pagos_libera_sin_esperar_y_no_bloquea_carrito(self):
+        respuesta=self.repo.abandonar(self.actor,'qa')
+        self.assertEqual(respuesta['estado'],'cancelado')
+        self.repo.abandonar(self.actor,'qa')
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,0)
+        self.assertEqual(self.db.get(m.FranjaRecoleccionModel,1).cupo,0)
+        vista=self.repo.carritos.obtener(self.actor)
+        self.assertNotIn('checkout_id',vista['carrito'])
+        self.repo.carritos.agregar(self.actor,1,1)
+        self.assertEqual(self.db.get(m.ItemCarritoModel,1).cantidad,3)
+        self.assertEqual(self.db.query(m.MovimientoInventarioModel).count(),1)
+
+    def test_abandono_no_cancela_pagos_registrados(self):
+        for estado in ['pending','in_process','rejected']:
+            self.mp.pagos=[self.pago(estado)]
+            respuesta=self.repo.abandonar(self.actor,'qa')
+            self.assertNotEqual(respuesta['estado'],'cancelado')
+            self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+            self.assertEqual(self.mp.expiraciones,0)
+
+    @patch('app.adapters.outbound.pagos.postgres_checkout.registrar_aviso_pedido')
+    def test_abandono_con_pago_aprobado_confirma_pedido(self,aviso):
+        self.mp.pagos=[self.pago('approved')]
+        resultado=self.repo.abandonar(self.actor,'qa')
+        self.assertIsNotNone(resultado['pedido_id'])
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+
+    def test_pago_que_aparece_al_cerrar_no_libera_reservas(self):
+        with patch.object(self.mp,'pagos_cancelacion',side_effect=[[],[self.pago('pending')]]):
+            respuesta=self.repo.abandonar(self.actor,'qa')
+        self.assertEqual(respuesta['estado'],'pendiente')
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+        self.assertEqual(self.db.get(m.FranjaRecoleccionModel,1).cupo,1)
+
+    def test_abandono_con_fallo_de_expiracion_conserva_stock_y_cupo(self):
+        self.mp.falla=True
+        with self.assertRaises(RuntimeError):self.repo.abandonar(self.actor,'qa')
+        self.db.rollback()
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+        self.assertEqual(self.db.get(m.FranjaRecoleccionModel,1).cupo,1)
+
+    @patch('app.adapters.outbound.repositories.pedido.postgres_flujo_pedido_repository.registrar_aviso_pedido')
+    def test_puede_crear_pedido_fisico_despues_de_abandonar(self,aviso):
+        from app.adapters.outbound.repositories.pedido.postgres_flujo_pedido_repository import PostgresFlujoPedidoRepository
+        from app.adapters.outbound.seguridad.credenciales_recoleccion import CredencialesRecoleccionSeguras
+        from zoneinfo import ZoneInfo
+        from datetime import time
+        self.repo.abandonar(self.actor,'qa')
+        self.db.connection().connection.create_function('pg_advisory_xact_lock',1,lambda x:0)
+        zona=ZoneInfo('America/Mexico_City');dia=datetime.now(zona).date()+timedelta(days=1)
+        while dia.weekday()>4:dia+=timedelta(days=1)
+        fecha=datetime.combine(dia,time(10),tzinfo=zona)
+        vista=self.repo.carritos.obtener(self.actor)
+        repo=PostgresFlujoPedidoRepository(self.db,CredencialesRecoleccionSeguras(os.environ['REGISTRATION_CODE_SECRET']))
+        nuevo=repo.crear(self.actor,1,vista['revision'],fecha)
+        self.assertIsNotNone(nuevo['id'])
+        self.assertEqual(self.db.get(m.OrdenPedidoModel,nuevo['id']).metodo_pago,'fisico')
+
+    def test_abandono_no_permite_otro_propietario(self):
+        with self.assertRaises(LookupError):self.repo.abandonar(SimpleNamespace(registro=124,rol='cliente'),'qa')
+        self.assertEqual(self.mp.expiraciones,0)
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+
+    def test_segunda_consulta_fallida_no_se_interpreta_como_cero_pagos(self):
+        with patch.object(self.mp,'pagos_cancelacion',side_effect=[[],RuntimeError('Sin conexión')]):
+            with self.assertRaises(RuntimeError):self.repo.abandonar(self.actor,'qa')
+        self.db.rollback()
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+        self.assertEqual(self.db.get(m.FranjaRecoleccionModel,1).cupo,1)

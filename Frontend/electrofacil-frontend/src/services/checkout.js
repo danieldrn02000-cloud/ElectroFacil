@@ -44,3 +44,5 @@ export const reintentarCheckout = (id) =>
   });
 
 export const cancelarCheckout = (id) => checkout('cancelar',`/checkout/${encodeURIComponent(id)}/cancelar`,{method:'POST'});
+
+export const abandonarCheckout = (id) => checkout('abandonar',`/checkout/${encodeURIComponent(id)}/abandonar`,{method:'POST'});

@@ -1,14 +1,22 @@
+import { registrarSalidaPasarela, resolverRetornoPasarela } from '../services/retornoPasarela.js';
 import { iniciarCheckout } from '../services/checkout.js';
 import { crearPedidoFisico } from "../services/pedidos.js";
 import * as carrito from "../services/carrito.js";
 
-const ACCIONES = new Set(["anadir-carrito", "anadir-pedido-fisico", "añadir-pedido-fisico", "cambiar-cantidad", "quitar-carrito", "confirmar-pedido"]);
+const ACCIONES = new Set(["retomar-checkout","anadir-carrito", "anadir-pedido-fisico", "añadir-pedido-fisico", "cambiar-cantidad", "quitar-carrito", "confirmar-pedido"]);
 export const esAccionCarrito = (nombre) => ACCIONES.has(nombre);
 
 // Coordinación de escrituras: actualizar la lectura sin perder el formulario del carrito.
 export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso, navegar }) {
   return async function gestionar(nombre, datos) {
 
+    if(nombre==='retomar-checkout') {
+      const resultado=await resolverRetornoPasarela(datos.id);
+      if(resultado.carrito)actualizarCarrito(resultado.carrito);
+      if(resultado.pedido_id)navegar('PedidoRealizado',{id:resultado.pedido_id},true);
+      else if(datos.desde==='Carrito' && resultado.estado!=='cancelado')navegar('ProcesandoPago',{id:resultado.id},true);
+      return resultado;
+    }
     if (nombre === "confirmar-pedido") {
       try {
         //si el usuario es cliente y su metodo es virutal
@@ -16,9 +24,13 @@ export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo,
           // El método es local; el backend recibe solo los datos del carrito.
           const {metodo: _metodo, ...solicitud} = datos;
           const intento = await iniciarCheckout(solicitud);
-          // Guardar la ruta de consulta antes de salir permite recuperar el intento al volver atrás.
-          navegar("ProcesandoPago", {id:intento.id}, true);
-          if (!['cancelando','revision'].includes(intento.estado)) window.location.assign(intento.checkout_url);
+          // Conservar el carrito antes de salir permite resolver el regreso sin pagos.
+          if (['cancelando','revision'].includes(intento.estado))navegar('ProcesandoPago',{id:intento.id},true);
+          else {
+            registrarSalidaPasarela(intento.id);
+            navegar('Carrito',null,true);
+            window.location.assign(intento.checkout_url);
+          }
           return intento;
         }
 
