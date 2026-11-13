@@ -30,7 +30,7 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
         if not carrito and crear:
             carrito = m.CarritoModel(registro_usuario=actor.registro, estado=True)
             self.db.add(carrito); self.db.flush()
-        if carrito and not permitir_checkout and self.db.query(m.IntentoCheckoutModel).filter_by(carrito_id=carrito.id,pedido_id=None).first():
+        if carrito and not permitir_checkout and self.db.query(m.IntentoCheckoutModel).filter_by(carrito_id=carrito.id,pedido_id=None).filter(m.IntentoCheckoutModel.estado!='cancelado').first():
             raise ValueError("Este carrito tiene un pago en curso. Vuelve a la pantalla de pago.")
         return carrito
 
@@ -63,7 +63,7 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
     def _vista(self, carrito):
         items = self._items(carrito)
         resultado=self._publico(carrito, items, self._productos([i.producto_id for i in items]))
-        intento=self.db.query(m.IntentoCheckoutModel).filter_by(carrito_id=carrito.id,pedido_id=None).first() if carrito else None
+        intento=self.db.query(m.IntentoCheckoutModel).filter_by(carrito_id=carrito.id,pedido_id=None).filter(m.IntentoCheckoutModel.estado!='cancelado').first() if carrito else None
         if intento: resultado['carrito']['checkout_id']=intento.id
         return resultado
 

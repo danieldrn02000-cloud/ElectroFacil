@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   consultarCheckout,
   reintentarCheckout,
+  cancelarCheckout,
 } from "../../services/checkout.js";
 import Boton from "../../componentes/Boton.jsx";
 
@@ -10,8 +11,14 @@ import Boton from "../../componentes/Boton.jsx";
 export default function ProcesandoPago({ idSeleccion, navegar }) {
   const [error, setError] = useState("");
   const [checkout, setCheckout] = useState(null);
+  const [errorCancelacion,setErrorCancelacion] = useState('');
+  const cancelacion = useRef(false);
+  const consultaVersion = useRef(0);
+  const [cancelando, setCancelando] = useState(false);
+  const [revision, setRevision] = useState(0);
   useEffect(() => {
     const controlador = new AbortController();
+    const version = consultaVersion.current;
     let timer;
 
     async function consultar() {
@@ -22,8 +29,9 @@ export default function ProcesandoPago({ idSeleccion, navegar }) {
           controlador.signal,
         );
         //si se salio de la pagina regresar
-        if (controlador.signal.aborted) return;
+        if (controlador.signal.aborted || version !== consultaVersion.current) return;
         
+        if (cancelacion.current && !['cancelando','cancelado','revision'].includes(resultado.estado) && !resultado.pedido_id) return;
         setCheckout(resultado);
         setError("");
         //si hubo respuesta exitosa nos vamos a pedido realizado
@@ -31,6 +39,8 @@ export default function ProcesandoPago({ idSeleccion, navegar }) {
           navegar("PedidoRealizado", { id: resultado.pedido_id }, true);
           return;
         }
+        if (resultado.estado === 'cancelado') { navegar('Carrito', null, true); return; }
+        if (resultado.estado === 'revision') { setError('Se recibió un pago que requiere revisión del personal. No vuelvas a pagar.'); return; }
         //si no fue exitosa nos vamos a la pagina de fallo de pago
         if (resultado.estado === "fallido") {
           navegar("falloPago", { id: idSeleccion }, true);
@@ -38,7 +48,7 @@ export default function ProcesandoPago({ idSeleccion, navegar }) {
         }
         //atrapamos errores del srevidor
       } catch (e) {
-        if (controlador.signal.aborted) return;
+        if (controlador.signal.aborted || version !== consultaVersion.current) return;
         setError(e.message);
       }
       //consultamos cada 5 segundos
@@ -51,14 +61,27 @@ export default function ProcesandoPago({ idSeleccion, navegar }) {
       controlador.abort();
       clearTimeout(timer);
     };
-  }, [idSeleccion, navegar]);
-  
+  }, [idSeleccion, navegar, revision]);
+
+  async function cancelar() {
+    if (cancelando) return;
+    consultaVersion.current += 1;
+    cancelacion.current = true; setCancelando(true); setError(''); setErrorCancelacion('');
+    try {
+      const resultado = await cancelarCheckout(idSeleccion);
+      setCheckout(resultado);
+      if (resultado.pedido_id) { navegar('PedidoRealizado', {id: resultado.pedido_id}, true); return; }
+      if (resultado.estado === 'cancelado') { navegar('Carrito', null, true); return; }
+    } catch (e) { setErrorCancelacion(e.message); }
+    finally { cancelacion.current = false; setCancelando(false); setRevision((r) => r + 1); }
+  }
+
   return (
     <section className="resultado-checkout">
       <div className="espera-checkout" role="status">
         <span className="spinner-pago" aria-hidden="true" />
         <h1>
-          Esperando el resultado de tu pago
+          {checkout?.estado === 'cancelando' ? 'Confirmando la cancelación de tu pago' : 'Esperando el resultado de tu pago'}
           <br />
           Por favor espera un momento…
         </h1>
@@ -67,15 +90,19 @@ export default function ProcesandoPago({ idSeleccion, navegar }) {
         Estamos comprobando el resultado con Mercado Pago. Salir de esta página no
         confirma ni cancela el cobro.
       </p>
-      {checkout?.checkout_url && (
+      {checkout?.estado === 'cancelando' && <p>Estamos cerrando el intento y comprobando que no haya un cobro aprobado. Puede tardar al menos un minuto; las reservas se liberarán al confirmar la cancelación.</p>}
+      {checkout?.checkout_url && !['cancelando','revision'].includes(checkout.estado) && (
         <a
           href={checkout.checkout_url}
         >
           Abrir Mercado Pago
         </a>
       )}
-      {error && (
-        <p role="alert">{error} Se volverá a consultar el resultado.</p>
+      <Boton type="button" className="checkout-cancelar" onClick={cancelar}
+        disabled={cancelando || ['cancelando','revision'].includes(checkout?.estado)} cargando={cancelando}
+        textoCargando="Cancelando…">Cancelar proceso de pago</Boton>
+      {(errorCancelacion || error) && (
+        <p role="alert">{errorCancelacion || error} {checkout?.estado !== "revision" && "Se volverá a consultar el resultado."}</p>
       )}
     </section>
   );

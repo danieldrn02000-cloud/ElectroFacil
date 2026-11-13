@@ -76,6 +76,8 @@ def reintentar(id:str,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
         from app.infrastructure.database import models as m
         db.query(m.UsuarioModel).filter_by(registro=actor.registro).with_for_update().one()
         intento=db.query(m.IntentoCheckoutModel).filter_by(id=id,registro=actor.registro).with_for_update().one()
+        if intento.pedido_id: return repo.publico(intento)
+        if intento.estado in {'cancelando','cancelado','revision'}: raise ValueError('Este intento no permite reintentar el pago.')
         pagos=repo.mp.pagos(id)
         
         intento.rechazo_ignorado=str(pagos[0]['id']) if pagos else None
@@ -83,3 +85,8 @@ def reintentar(id:str,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
         db.commit()
         return repo.publico(intento)
     return ejecutar(db,operacion)
+
+@router.post('/{id}/cancelar')
+def cancelar(id:str,response:Response,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
+    response.headers['Cache-Control']='no-store'
+    return ejecutar(db,lambda:GestionarCheckout(PostgresCheckout(db)).cancelar(actor,id))

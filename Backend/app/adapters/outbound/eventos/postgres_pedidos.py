@@ -1,3 +1,4 @@
+from app.adapters.outbound.eventos.cancelaciones_checkout import ciclo_cancelaciones
 from app.adapters.outbound.eventos.correos_pedidos import ciclo_correos
 import asyncio
 import contextlib
@@ -120,7 +121,7 @@ async def reloj_vencimientos(ahora=None, dormir=asyncio.sleep, revisar=None):
 async def ciclo_avisos(app):
     app.state.avisos_pedidos = EscuchaPedidos()
     #inicia las dos tareas
-    tareas = [asyncio.create_task(ciclo_correos()), asyncio.create_task(app.state.avisos_pedidos.ejecutar()), asyncio.create_task(reloj_vencimientos())]
+    tareas = [asyncio.create_task(ciclo_cancelaciones()), asyncio.create_task(ciclo_correos()), asyncio.create_task(app.state.avisos_pedidos.ejecutar()), asyncio.create_task(reloj_vencimientos())]
 
     try: yield
     #al cerrar fastapi cancela ambas tareas

@@ -18,7 +18,7 @@ export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo,
           const intento = await iniciarCheckout(solicitud);
           // Guardar la ruta de consulta antes de salir permite recuperar el intento al volver atrás.
           navegar("ProcesandoPago", {id:intento.id}, true);
-          window.location.assign(intento.checkout_url);
+          if (!['cancelando','revision'].includes(intento.estado)) window.location.assign(intento.checkout_url);
           return intento;
         }
 

@@ -1,3 +1,4 @@
+from app.adapters.outbound.pagos.cancelacion_checkout import CancelacionCheckout
 from app.adapters.outbound.pagos.diagnostico import fallo
 from app.domain.ports.pago.checkout_repository import CheckoutRepository
 from app.domain.policies.pago_checkout import validar_pago
@@ -19,7 +20,7 @@ from app.adapters.outbound.eventos.postgres_notificaciones import registrar_avis
 from app.adapters.outbound.pagos.mercado_pago import MercadoPago
 
 # Pedido y pago se confirman en una transacción; la reserva existe antes del pedido comercial.
-class PostgresCheckout(CheckoutRepository):
+class PostgresCheckout(CancelacionCheckout,CheckoutRepository):
     #recibe sesión de sqlAlchemy, proveedor de pagos opcional y el repositorio que recupera y bloque usuarios, carritos y productos
     def __init__(self, db, proveedor=None): self.db=db; self.mp=proveedor or MercadoPago(); self.carritos=PostgresCarritoActualRepository(db)
 
@@ -42,7 +43,7 @@ class PostgresCheckout(CheckoutRepository):
         if not carrito: raise LookupError('Carrito no encontrado.') 
 
         #se busca si el carrito tienn un intento de checkout    
-        intento=self.db.query(m.IntentoCheckoutModel).filter_by(carrito_id=carrito.id).one_or_none()
+        intento=self.db.query(m.IntentoCheckoutModel).filter_by(carrito_id=carrito.id).filter(m.IntentoCheckoutModel.estado!='cancelado').one_or_none()
         #si existe el intento, lo reutiliza, si no prepara uno nuevo
         if not intento:
             #recupera los articulos y bloquea los productos
@@ -79,6 +80,7 @@ class PostgresCheckout(CheckoutRepository):
                 clave_operacion=f'checkout:{intento.id}:{p.id}'))
             self.db.commit()
  
+        if intento.estado in {'cancelando','revision'}: return self.publico(intento)
         if not intento.checkout_url:
             # Clave estable: una respuesta perdida no crea un intento local diferente.
             resultado=self.mp.crear(intento,usuario.correo)
@@ -94,7 +96,8 @@ class PostgresCheckout(CheckoutRepository):
     def consultar(self, actor, id):
         i=self.db.get(m.IntentoCheckoutModel,id)
         if not i or i.registro != actor.registro or actor.rol != 'cliente': raise LookupError('Intento no encontrado.')
-        if i.pedido_id: return self.publico(i)
+        if i.pedido_id or i.estado in {'cancelado','revision'}: return self.publico(i)
+        if i.estado=='cancelando': return self.reconciliar_cancelacion(i.id)
         #si falta el enlace de checkout, intenta crear y guardar la preferencia
         #esto permite recuperar el cadso donde se guardó el intento local, pero falló la creación remota
         if not i.checkout_url:
@@ -134,11 +137,17 @@ class PostgresCheckout(CheckoutRepository):
         estado=pago.get('status')
         #si el pago todavia no está aprobado
         if estado!='approved': 
+            if i.estado in {'cancelando','cancelado','revision'}: self.db.commit();return
             #rejected y canceled a menor que corresponda al rechazo ignorado de un reintento, se consideran como fallo
             #rechazo ignrado permite que, al reintentar, el rechazo viejo no mande inmediatamente al cliente otra vez a fallo pago
             if estado in {'rejected','cancelled'} and str(pago['id'])!=i.rechazo_ignorado: i.estado='fallido'
             elif estado not in {'rejected','cancelled'}: i.estado='pendiente' #los demas como pendiente
             self.db.commit();return
+
+        if i.reservas_liberadas_en:
+            i.estado='revision';i.payment_id=str(pago['id']);self.db.commit()
+            fallo('MP_LATE_APPROVAL','confirmar_pago','Un pago recibido después de cancelar requiere revisión del personal.')
+            return
 
         #cuando el pedido está aprobado bloquea los productos y el carrito
         productos=self.carritos._productos([x['producto_id'] for x in i.items],bloquear=True)
@@ -152,7 +161,7 @@ class PostgresCheckout(CheckoutRepository):
         
         
         repo=PostgresFlujoPedidoRepository(self.db,CredencialesRecoleccionSeguras(os.environ['REGISTRATION_CODE_SECRET']))
-        repo._asegurarb_credenciales(pedido)
+        repo._asegurar_credenciales(pedido)
         for x in i.items:
             p,_=productos[x['producto_id']]
             if p.stock_reservado<x['cantidad']: raise ValueError('Reserva pagada inconsistente.')

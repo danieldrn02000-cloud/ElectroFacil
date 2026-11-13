@@ -13,3 +13,7 @@ class GestionarCheckout:
     
     def confirmar(self, pago): 
         return self.repo.confirmar(pago)
+
+    def cancelar(self, actor, id):
+        if actor.rol != 'cliente': raise PermissionError('Se requiere una cuenta de cliente.')
+        return self.repo.cancelar(actor,id)

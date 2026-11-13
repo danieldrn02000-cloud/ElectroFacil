@@ -71,7 +71,7 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                 return self._confirmar(anterior)
             
             if not carrito.estado: raise ValueError('El carrito ya está cerrado.')
-            if self.db.query(m.IntentoCheckoutModel).filter_by(carrito_id=carrito.id,pedido_id=None).first():
+            if self.db.query(m.IntentoCheckoutModel).filter_by(carrito_id=carrito.id,pedido_id=None).filter(m.IntentoCheckoutModel.estado!='cancelado').first():
                 raise ValueError('El carrito tiene un pago en curso; consulta su resultado.')
             #revisa los items del carrito
             items = self.carritos._items(carrito)

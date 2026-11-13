@@ -57,3 +57,22 @@ class SDKTests(unittest.TestCase):
         with self.assertLogs('electrofacil.checkout',level='ERROR'):
             with self.assertRaises(ErrorCheckout) as capturado:self.adaptador.pagos('intento')
         self.assertEqual(capturado.exception.diagnostico['codigo'],'MP_INVALID_SEARCH')
+
+    def test_cerrar_preferencia_exige_confirmacion_remota(self):
+        from datetime import datetime,timedelta,timezone
+        self.http.put.return_value={'status':200,'response':{'id':'pref'}}
+        self.http.get.return_value={'status':200,'response':{'external_reference':'intento','expires':True,'expiration_date_to':(datetime.now(timezone.utc)-timedelta(seconds=5)).isoformat()}}
+        self.adaptador.expirar_preferencia('pref','intento')
+        self.assertTrue(self.http.put.call_args.kwargs['url'].endswith('/checkout/preferences/pref'))
+        self.http.get.return_value={'status':200,'response':{'external_reference':'intento','expires':False,'expiration_date_to':None}}
+        with self.assertLogs('electrofacil.checkout',level='ERROR'),self.assertRaises(ErrorCheckout):self.adaptador.expirar_preferencia('pref','intento')
+
+    def test_cancelar_pago_verifica_estado_por_id(self):
+        self.http.put.return_value={'status':200,'response':{'status':'cancelled'}}
+        self.http.get.return_value={'status':200,'response':{'id':42,'status':'cancelled'}}
+        self.assertEqual(self.adaptador.cancelar_pago(42,'cancelar-qa')['status'],'cancelled')
+        self.assertEqual(self.http.put.call_args.kwargs['headers']['x-idempotency-key'],'cancelar-qa')
+
+    def test_paginacion_incompleta_no_autoriza_cancelar(self):
+        self.http.get.return_value={'status':200,'response':{'results':[],'paging':{'total':1}}}
+        with self.assertLogs('electrofacil.checkout',level='ERROR'),self.assertRaises(ErrorCheckout):self.adaptador.pagos_cancelacion('intento')

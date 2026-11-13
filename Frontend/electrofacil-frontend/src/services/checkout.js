@@ -15,6 +15,8 @@ async function checkout(operacion, ruta, opciones = {}) {
       error.message =
         operacion === "iniciar"
           ? "No pudimos abrir Mercado Pago. Inténtalo nuevamente."
+          : operacion === "cancelar"
+            ? "No pudimos confirmar la cancelación todavía. Tus reservas se conservan."
           : operacion === "reintentar"
             ? "No pudimos reabrir el pago. Vuelve a intentarlo en un momento."
             : "No pudimos comprobar tu pago todavía. Volveremos a consultar su resultado.";
@@ -35,3 +37,5 @@ export const reintentarCheckout = (id) =>
   checkout("reintentar", `/checkout/${encodeURIComponent(id)}/reintentar`, {
     method: "POST",
   });
+
+export const cancelarCheckout = (id) => checkout('cancelar',`/checkout/${encodeURIComponent(id)}/cancelar`,{method:'POST'});

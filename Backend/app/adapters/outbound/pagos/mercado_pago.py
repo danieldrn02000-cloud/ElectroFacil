@@ -103,3 +103,35 @@ class MercadoPago:
     #consulta un pago concreto segun id
     def pago(self, id):
         return self._operar('consultar_pago',lambda sdk:sdk.payment().get(str(int(id))))
+
+    # Recorrer todos los pagos: una primera página incompleta no autoriza liberar reservas.
+    def pagos_cancelacion(self, referencia):
+        pagos=[]
+        while True:
+            respuesta=self._operar('buscar_pagos_cancelacion',lambda sdk:sdk.payment().search(
+                {'external_reference':referencia,'sort':'date_created','criteria':'desc','limit':50,'offset':len(pagos)}))
+            filas=respuesta.get('results');total=respuesta.get('paging',{}).get('total')
+            if not isinstance(filas,list) or not isinstance(total,int) or (not filas and len(pagos)<total):
+                raise fallo('MP_INCOMPLETE_PAYMENTS','cancelar_checkout','No pudimos confirmar la cancelación. Las reservas se conservan.')
+            pagos.extend(filas)
+            if len(pagos)>=total: return pagos
+
+    def expirar_preferencia(self, id, referencia):
+        from datetime import datetime, timedelta, timezone
+        ahora=datetime.now(timezone.utc)
+        self._operar('expirar_preferencia',lambda sdk:sdk.preference().update(str(id),
+            {'expires':True,'expiration_date_to':(ahora-timedelta(seconds=1)).isoformat()}))
+        resultado=self._operar('verificar_preferencia',lambda sdk:sdk.preference().get(str(id)))
+        try:
+            valor=resultado.get('expiration_date_to')
+            if not isinstance(valor,str): raise ValueError('Fecha de vencimiento ausente.')
+            fecha=datetime.fromisoformat(valor.replace('Z','+00:00'))
+            valida=resultado.get('expires') is True and fecha.tzinfo and fecha<=ahora and resultado.get('external_reference')==referencia
+        except (KeyError,ValueError,TypeError): valida=False
+        if not valida:
+            raise fallo('MP_PREFERENCE_NOT_EXPIRED','cancelar_checkout','No pudimos impedir nuevos pagos. Las reservas se conservan.')
+
+    def cancelar_pago(self,id,clave):
+        opciones=RequestOptions(connection_timeout=20.0,max_retries=0,custom_headers={'x-idempotency-key':clave})
+        self._operar('cancelar_pago',lambda sdk:sdk.payment().update(str(id),{'status':'cancelled'},opciones))
+        return self.pago(id)
