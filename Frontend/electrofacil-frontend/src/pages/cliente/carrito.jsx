@@ -59,7 +59,8 @@ export default function Carrito({
     if (!items.length || ocupado || noDisponibles) return;
     if (mostrador) setConfirmando(true);
     else if (fechaProgramada) {
-      const pestaña = metodo === "virtual" ? window.open("about:blank", "_blank") : null;
+      const pestaña = metodo === "virtual" ? window.open("about:blank", "_blank") : null; //abre en pestaña aparte
+      
       if (pestaña) pestaña.opener = null;
       return modificar(() =>
         confirmar({

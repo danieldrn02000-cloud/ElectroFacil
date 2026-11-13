@@ -10,22 +10,29 @@ export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo,
   return async function gestionar(nombre, datos) {
 
     if (nombre === "confirmar-pedido") {
-
-      
       try {
+        //si el usuario es cliente y su metodo es virutal
         if (rol === "cliente" && datos.metodo === "virtual") {
+          //se obtienen metodo, pestaña y solicitud
           const {metodo: _metodo, pestaña, ...solicitud} = datos;
+          
           try {
             if (!pestaña) throw new Error("Permite ventanas emergentes para abrir Mercado Pago.");
+            //se inicia un intento de inciar checkout
             const intento = await iniciarCheckout(solicitud);
+            //nos vamos a pestaña aparte y navegamos a procesando pago
             pestaña.location.href = intento.checkout_url;
             navegar("ProcesandoPago", {id:intento.id});
             return intento;
+            //atrapamos erroers
           } catch (error) { pestaña?.close(); throw error; }
         }
+
         const {metodo: _metodo, pestaña: _pestaña, ...fisico} = datos;
+        //segun el rol es el tipo de pedido
         const pedido = await (rol === "cliente" ? crearPedidoFisico(fisico) : carrito.venderMostrador(datos));
         actualizarCatalogo();
+        
         if (rol === "cliente") navegar("PedidoRealizado", pedido, true);
         aviso(rol === "cliente" ? `Pedido #${pedido.id} creado. Pagarás al recogerlo en tienda.` : `Pedido #${pedido.id} entregado. Total: $${Number(pedido.total).toFixed(2)}.`);
         return pedido;
