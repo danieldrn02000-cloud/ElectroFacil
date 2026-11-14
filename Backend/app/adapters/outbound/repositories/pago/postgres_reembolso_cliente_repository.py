@@ -13,10 +13,12 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
 
     # Usuario → pedido → solicitud: el pedido serializa operaciones concurrentes.
     def _usuario(self, actor):
+        #obtención y validación de usuario
         usuario = PostgresCarritoActualRepository(self.db)._usuario(actor)
         if usuario.rol != 'cliente':
             raise PermissionError('Se requiere una cuenta de cliente.')
 
+    #obtención y validación de pedido, with for update bloquea filas y se consigue maximo uno o niguno
     def _pedido(self, actor, pedido_id):
         pedido = (
             self.db.query(m.OrdenPedidoModel)
@@ -27,6 +29,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
             raise LookupError('Pedido no encontrado.')
         return pedido
 
+    #formato de respuesta 
     def _publico(self, solicitud):
         return {
             'id': solicitud.id, 'pedido_id': solicitud.pedido_id,
@@ -51,16 +54,21 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
                     pedido.estado_pedido not in {'finalizado', 'mostrador'} or
                     pedido.estado_pago != 'finalizado'):
                 raise ValueError('Solo puedes solicitar reembolso de un pedido entregado y pagado.')
+            
             detalle = self.db.query(m.DetallePedidoModel).filter_by(
                 id=detalle_id, orden_pedido_id=pedido.id, activo=True,
             ).one_or_none()
+            
             if not detalle:
                 raise LookupError('El producto no pertenece a este pedido.')
             producto = self.db.get(m.ProductoModel, detalle.producto_id)
+            
             if not producto:
                 raise LookupError('Producto no encontrado.')
+            
             if self.db.query(m.CategoriaSinGarantiaModel).filter_by(categoria_id=producto.categoria_id).first():
                 raise ValueError('La categoría de este producto no tiene garantía.')
+            
             if (self.db.query(m.ReembolsoModel).filter_by(detalle_pedido_id=detalle.id)
                     .filter(m.ReembolsoModel.estado_solicitud.in_(['pendiente', 'aprobado'])).first()):
                 raise ValueError('Este producto ya tiene una solicitud pendiente o aprobada.')
@@ -71,16 +79,19 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
                 pago = self.db.query(m.PagoVirtualModel).filter_by(pedido_id=pedido.id, status='approved').one_or_none()
                 if not pago:
                     raise ValueError('El pago en línea requiere revisión del personal.')
+            
             importe = detalle.precio_unitario * detalle.cantidad
             comprometido = (
                 self.db.query(func.coalesce(func.sum(m.ReembolsoModel.importe), 0))
                 .filter_by(pedido_id=pedido.id)
                 .filter(m.ReembolsoModel.estado_solicitud.in_(['pendiente', 'aprobado'])).scalar()
             )
+            
             if importe > pedido.total - comprometido:
                 raise ValueError('El importe supera el saldo disponible para solicitudes de este pedido.')
             if importe <= 0:
                 raise ValueError('Este producto no tiene un importe reembolsable.')
+            
             solicitud = m.ReembolsoModel(
                 pago_id=pago.id if pago else None, pedido_id=pedido.id,
                 detalle_pedido_id=detalle.id, importe=importe, motivo=motivo,
@@ -89,6 +100,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
             )
             self.db.add(solicitud)
             self.db.flush()
+
             resultado = self._publico(solicitud)
             self.db.commit()
             return resultado
@@ -105,17 +117,23 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
                 .filter(m.ReembolsoModel.id == solicitud_id, m.OrdenPedidoModel.registro_usuario == actor.registro)
                 .one_or_none()
             )
+            
             if not solicitud:
                 raise LookupError('Solicitud no encontrada.')
             self._pedido(actor, solicitud.pedido_id)
+            
             solicitud = (self.db.query(m.ReembolsoModel).filter_by(id=solicitud_id)
                          .populate_existing().with_for_update().one())
+            
             if solicitud.estado_solicitud == 'cancelado':
                 return self._publico(solicitud)
+           
             if solicitud.estado_solicitud != 'pendiente':
                 raise ValueError('Solo puedes cancelar solicitudes pendientes.')
+            
             solicitud.estado_solicitud = 'cancelado'
             solicitud.cancelado_en = datetime.now(timezone.utc)
+           
             resultado = self._publico(solicitud)
             self.db.commit()
             return resultado

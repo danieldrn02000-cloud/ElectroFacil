@@ -9,6 +9,7 @@ class GestionarReembolsoCliente:
     def solicitar(self, actor, pedido_id, detalle_id, motivo, clave):
         if actor.rol != 'cliente':
             raise PermissionError('Solo el cliente propietario puede solicitar un reembolso.')
+        
         motivo = motivo.strip()
         if not 10 <= len(motivo) <= 2000:
             raise ValueError('Escribe un motivo de entre 10 y 2000 caracteres.')
@@ -17,4 +18,5 @@ class GestionarReembolsoCliente:
     def cancelar(self, actor, solicitud_id):
         if actor.rol != 'cliente':
             raise PermissionError('Solo el cliente propietario puede cancelar su solicitud.')
+        
         return self.repo.cancelar(actor, solicitud_id)
