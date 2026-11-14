@@ -1,26 +1,81 @@
-import { esAccionReembolsos, useAccionesReembolsos } from './useAccionesReembolsos.js';
+import {
+  esAccionReembolsos,
+  useAccionesReembolsos,
+} from "./useAccionesReembolsos.js"; //reembolso
 import { esAccionPedidos, useAccionesPedidos } from "./useAccionesPedidos.js";
 import { esAccionCarrito, useAccionesCarrito } from "./useAccionesCarrito.js";
 import { cerrarMiSesion, iniciarSesion } from "../services/sesiones.js";
 import { registrarCliente, confirmarRegistro } from "../services/usuarios.js";
 import { confirmarSesion } from "../services/eventosSesion.js";
-import { esAccionCatalogo, useAccionesCatalogo } from "./useAccionesCatalogo.js";
-import { solicitarAltaUsuario, confirmarAltaUsuario, solicitarRecuperacion, verificarRecuperacion,
-  cambiarPassword, restablecerPassword, cancelarRecuperacion } from "../services/cuentas.js";
+import {
+  esAccionCatalogo,
+  useAccionesCatalogo,
+} from "./useAccionesCatalogo.js";
+import {
+  solicitarAltaUsuario,
+  confirmarAltaUsuario,
+  solicitarRecuperacion,
+  verificarRecuperacion,
+  cambiarPassword,
+  restablecerPassword,
+  cancelarRecuperacion,
+} from "../services/cuentas.js";
 import { reintentarNotificacion } from "../services/miscelaneos.js";
-import { esAccionUsuarios, useAccionesUsuarios } from "./useAccionesUsuarios.js";
+import {
+  esAccionUsuarios,
+  useAccionesUsuarios,
+} from "./useAccionesUsuarios.js";
 
 // Dependencias de aplicación: el archivo no accede a variables globales de App.
 export function useAccion({
-  onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo, actualizarCarrito, actualizarPedidos, actualizarDatos,
+  onAccion,
+  setSesion,
+  setUsuario,
+  navegar,
+  aviso,
+  rol,
+  actualizarCatalogo,
+  actualizarCarrito,
+  actualizarPedidos,
+  actualizarDatos,
 }) {
-  const gestionarReembolsos=useAccionesReembolsos({navegar,actualizarDatos,aviso});
-  const gestionarPedidos = useAccionesPedidos({ actualizarPedidos, aviso, navegar });
-  const gestionarCarrito = useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso, navegar });
-  //crea un objeto segun la funcion de use 
-  const gestionarCatalogo = useAccionesCatalogo({ rol, actualizarCatalogo, navegar, aviso });
-  const gestionarUsuarios = useAccionesUsuarios({ rol, actualizarCatalogo, actualizarDatos, navegar, aviso,
-    cerrarIdentidad: () => { setSesion(null); setUsuario(null); navegar("IniciarSesion", null, true); } });
+  const gestionarReembolsos = useAccionesReembolsos({
+    navegar,
+    actualizarDatos,
+    aviso,
+  }); //reebolsos
+  const gestionarPedidos = useAccionesPedidos({
+    actualizarPedidos,
+    aviso,
+    navegar,
+  });
+  const gestionarCarrito = useAccionesCarrito({
+    rol,
+    actualizarCarrito,
+    actualizarCatalogo,
+    aviso,
+    navegar,
+  });
+
+  //crea un objeto segun la funcion de use
+  const gestionarCatalogo = useAccionesCatalogo({
+    rol,
+    actualizarCatalogo,
+    navegar,
+    aviso,
+  });
+  const gestionarUsuarios = useAccionesUsuarios({
+    rol,
+    actualizarCatalogo,
+    actualizarDatos,
+    navegar,
+    aviso,
+    cerrarIdentidad: () => {
+      setSesion(null);
+      setUsuario(null);
+      navegar("IniciarSesion", null, true);
+    },
+  });
   // Finalización común para login explícito y login posterior al registro.
   function finalizarAutenticacion(resultado, perfil = {}, destino) {
     confirmarSesion();
@@ -32,7 +87,11 @@ export function useAccion({
       apellidos: perfil.apellidos ?? "",
       correo: perfil.correo ?? "",
     });
-    navegar(destino ?? (resultado.rol === "cliente" ? "Principal" : "Panel"), null, true);
+    navegar(
+      destino ?? (resultado.rol === "cliente" ? "Principal" : "Panel"),
+      null,
+      true,
+    );
     return resultado;
   }
 
@@ -47,13 +106,30 @@ export function useAccion({
       try {
         await onAccion(nombre, datos);
       } catch (error) {
-        if (esAccionReembolsos(nombre) || esAccionPedidos(nombre) || esAccionCarrito(nombre) || esAccionUsuarios(nombre) || ["registrar", "confirmar-registro", "iniciar-sesion", "guardar-usuario", "recuperar-contrasena", "guardar-contrasena", "restablecer-contrasena", "reintentar-notificacion"].includes(nombre) || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
+        if (
+          esAccionReembolsos(nombre) ||
+          esAccionPedidos(nombre) ||
+          esAccionCarrito(nombre) ||
+          esAccionUsuarios(nombre) ||
+          [
+            "registrar",
+            "confirmar-registro",
+            "iniciar-sesion",
+            "guardar-usuario",
+            "recuperar-contrasena",
+            "guardar-contrasena",
+            "restablecer-contrasena",
+            "reintentar-notificacion",
+          ].includes(nombre) ||
+          (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))
+        )
+          throw error;
         aviso("No se pudo completar la operación");
       }
       return;
     }
 
-    if (esAccionReembolsos(nombre)) return gestionarReembolsos(nombre,datos);
+    if (esAccionReembolsos(nombre)) return gestionarReembolsos(nombre, datos); //reembolso
     if (esAccionPedidos(nombre)) return gestionarPedidos(nombre, datos);
     if (esAccionCarrito(nombre)) return gestionarCarrito(nombre, datos);
     if (esAccionUsuarios(nombre)) return gestionarUsuarios(nombre, datos);
@@ -61,8 +137,9 @@ export function useAccion({
     // si es accion de catalogo llama a gestionar catalogo y cacha errores
     if (esAccionCatalogo(nombre)) {
       //envia nombre y datos
-      try { return await gestionarCatalogo(nombre, datos); }
-      catch (error) {
+      try {
+        return await gestionarCatalogo(nombre, datos);
+      } catch (error) {
         if (nombre.startsWith("guardar-")) throw error;
         aviso(error.message || "No se pudo completar la operación.");
         return;
@@ -114,7 +191,7 @@ export function useAccion({
       case "cambiar-contrasena":
         navegar("CambiarContrasena");
         break;
-        
+
       case "guardar-contrasena": {
         const resultado = await cambiarPassword(datos);
         navegar("MiSesion", null, true);

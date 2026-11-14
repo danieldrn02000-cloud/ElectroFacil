@@ -337,6 +337,7 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .reembolso-amarillo {background:#ffe15b!important;color:#000!important;border:2px solid #000;}
 .reembolso-cancelar {background:#e02730!important;color:#fff!important;}
 .reembolso-estado {text-transform:capitalize;}.reembolso-estado.reembolso-pendiente {color:#a54d00;}.reembolso-estado.reembolso-aprobado {color:#16775f;}.reembolso-estado.reembolso-denegado {color:#c32630;}.reembolso-estado.reembolso-cancelado {color:#6b536d;}
+
 .detalle-reembolso .resumen-operacion {background:transparent;color:var(--petroleo);border:0;padding:0;margin-bottom:24px;}
 .detalle-reembolso .resumen-operacion>div {min-width:0;overflow-wrap:anywhere;}
 .detalle-reembolso .acciones {flex-wrap:wrap;}.detalle-reembolso .acciones button {min-width:0;overflow-wrap:anywhere;}
@@ -344,8 +345,10 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .solicitar-reembolso p,.solicitud-realizada li,.detalle-reembolso p {font-size:1.25rem;line-height:1.5;}
 .solicitar-reembolso a {text-decoration:underline;color:#006a88;}.reembolso-iniciar {display:block;width:min(100%,600px);margin:24px auto;}
 .confirmar-solicitud-reembolso {width:min(950px,94vw);max-height:90dvh;overflow:auto;padding:30px;background:#f5f8f7;border:2px solid #000;}
-.confirmar-solicitud-reembolso::backdrop {background:#0008;}.confirmar-solicitud-reembolso h1,.confirmar-solicitud-reembolso h2 {text-align:center;}
+.confirmar-solicitud-reembolso::backdrop {background:#0008;}
+.confirmar-solicitud-reembolso h1,.confirmar-solicitud-reembolso h2 {text-align:center;}
 .confirmar-solicitud-reembolso textarea {display:block;width:100%;min-height:180px;margin:12px 0;box-sizing:border-box;}.confirmar-solicitud-reembolso form button {width:100%;}.confirmar-solicitud-reembolso>.reembolso-cancelar {display:block;width:60%;margin:22px auto 0;}
+
 .categoria-sin-garantia {margin:24px 0;font-size:1.25rem;}
 .categoria-sin-garantia strong {color:inherit;}
 @media(max-width:650px){.reembolso-producto-cliente,.reembolso-tarjeta{flex-wrap:wrap;}.reembolso-fecha-estado{font-size:1.1rem;}.confirmar-solicitud-reembolso{padding:15px;}}
