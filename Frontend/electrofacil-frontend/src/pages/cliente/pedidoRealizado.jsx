@@ -13,8 +13,8 @@ export default function PedidoRealizado({ seleccion: pedido, navegar }) {
     <section className="pedido-realizado">
       <h1>¡Felicitaciones, tu pedido fue realizado con éxito!</h1>
       <div className="pedido-realizado-texto">
-        <h2>DETALLES DE RECOLECCIÓN:</h2>
         <ul>
+        <h2><strong>DETALLES DE RECOLECCIÓN:</strong></h2>
           <li>
             Tu método de pago es: <strong>{pedido.metodo === "virtual" ? "Pago en línea con Mercado Pago" : "Pago en mostrador"}</strong>.
           </li>
@@ -23,13 +23,11 @@ export default function PedidoRealizado({ seleccion: pedido, navegar }) {
             <strong>{pedido.programada}</strong>.
           </li>
           <li>
-            Muestra tu <strong>código QR</strong> cuando tu pedido esté listo
-            para que podamos entregarte tus productos.
+            Muestra tu <strong>código QR</strong> en tienda para entregarte tu pedido.
           </li>
-          <li>Recibirás un aviso en el sitio cuando tu pedido esté listo.</li>
+          <li>Recibirás un <strong>correo</strong> cuando tu pedido esté listo.</li>
           <li>
-            Tendrás 24 horas de retiro y otras 24 horas de prórroga, contadas
-            desde la programación o la preparación, lo que ocurra después.
+            Tienes hasta <strong>dos dias habiles</strong> para recoger tu pedido.
           </li>
           <li>
             Si el QR no funciona, proporciona el{" "}
