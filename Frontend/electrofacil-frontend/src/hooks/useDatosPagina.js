@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CARGADORES, CONSULTAS_PAGINA } from "../app/consultasPagina.js";
 import { adaptarDatos } from "../adaptadores/datosInterfaz.js";
 
-export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null) {
+export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null, revisionReembolsos = 0) {
   // La identidad y los recursos identifican la respuesta; no reutilizar datos de otro usuario.
   const [resultado, setResultado] = useState(null);
   const [revision, setRevision] = useState(0);
@@ -13,7 +13,8 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null)
 
   const rutaCatalogo = ["Producto", "Productos", "Categoria"].includes(pagina) ? ruta : null;
   const revisionPedidos = ["Pedidos", "MisPedidos", "DetallePedido", "FinalizarPedido", "PedidoRealizado", "Reprogramacion", "CambioMetodoPago"].includes(pagina) ? revisionExterna : 0;
-  const conservarDetalle = ["solicitarReembolso", "DetalleReembolso", "solicitudRealizada", "DetallePedido", "FinalizarPedido", "Reprogramacion", "CambioMetodoPago", "DetalleUsuario"].includes(pagina);
+  const revisionSolicitudes = ['Reembolsos', 'DetalleReembolso', 'CategoriasSinGarantia'].includes(pagina) ? revisionReembolsos : 0;
+  const conservarDetalle = ['Reembolsos', 'CategoriasSinGarantia', "solicitarReembolso", "DetalleReembolso", "solicitudRealizada", "DetallePedido", "FinalizarPedido", "Reprogramacion", "CambioMetodoPago", "DetalleUsuario"].includes(pagina);
 
   const consultar = useCallback((signal) => {
     if (!sesion || !clave) return null;
@@ -62,7 +63,7 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null)
       controlador.abort();
       if (contextoActual.current === contexto) { contextoActual.current = null; ultimaConsulta.current = null; }
     };
-  }, [sesion, clave, consultar, revisionPedidos, rutaCatalogo]);
+  }, [sesion, clave, consultar, revisionPedidos, revisionSolicitudes, rutaCatalogo]);
 
   // Refrescar sin invalidar la vista; si llega un evento WebSocket, esperar su lectura más reciente.
   const actualizarPedidos = useCallback(async () => {

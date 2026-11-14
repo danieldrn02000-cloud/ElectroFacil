@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from datetime import datetime,timezone
 from uuid import uuid4
 from decimal import Decimal
@@ -14,6 +15,11 @@ from pydantic import ValidationError
 # Transacciones SQLite aisladas sin proveedor financiero; no simulan bloqueos de PostgreSQL.
 class ReembolsoClienteTests(unittest.TestCase):
     def setUp(self):
+        # PostgreSQL entrega la señal transaccional; SQLite verifica las reglas sin pg_notify.
+        for ruta in ['registrar_aviso_reembolso', 'notificar_reembolsos']:
+            parche = patch('app.adapters.outbound.repositories.pago.postgres_reembolso_cliente_repository.' + ruta)
+            parche.start()
+            self.addCleanup(parche.stop)
         fixture.CancelacionTests.setUp(self)
         self.db.add(m.OrdenPedidoModel(id=1,registro_usuario=123,metodo_pago='pago fisico con tarjeta',total=24,estado_pedido='mostrador',estado_pago='finalizado',entregado_en=datetime.now(timezone.utc),clave_idempotencia='venta-qa'))
         self.db.flush();self.db.add(m.DetallePedidoModel(id=1,orden_pedido_id=1,producto_id=1,cantidad=2,precio_unitario=12,nombre_producto='Producto histórico QA',activo=True,listo=True));self.db.commit()

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useAvisosPedidos } from "./hooks/useAvisosPedidos.js";
+import { useAvisosReembolsos } from './hooks/useAvisosReembolsos.js';
 import { useColaAvisos } from "./hooks/useColaAvisos.js";
 import Boton from "./componentes/Boton.jsx";
 import SideBar from "./componentes/barras/SideBar.jsx";
@@ -51,7 +52,9 @@ export default function App({ onAccion }) {
 
   const { agregar: agregarAviso, retirarGrupo } = colaAvisos;
   const avisosPedidos = useAvisosPedidos(sesion, agregarAviso, retirarGrupo);
+  const avisosReembolsos = useAvisosReembolsos(sesion, agregarAviso, retirarGrupo);
   const { abrir: abrirAvisosPedidos } = avisosPedidos;
+  const { abrir: abrirAvisosReembolsos } = avisosReembolsos;
   const navegar = useCallback(
     (destino, ...args) => {
       if (destino === (rol === "cliente" ? "MisPedidos" : "Pedidos"))
@@ -62,9 +65,15 @@ export default function App({ onAccion }) {
             id: ++secuenciaAviso.current,
           }),
         );
+      if (destino === 'Reembolsos' && rol !== 'cliente') {
+        abrirAvisosReembolsos().catch(() => setMensaje({
+          texto: 'No se pudo confirmar la lectura de avisos de reembolso.',
+          id: ++secuenciaAviso.current,
+        }));
+      }
       navegarRuta(destino, ...args);
     },
-    [navegarRuta, abrirAvisosPedidos, setMensaje, rol],
+    [navegarRuta, abrirAvisosPedidos, abrirAvisosReembolsos, setMensaje, rol],
   );
 
   // Mostrar contenido público mientras se recupera la identidad, sin bloquear la aplicación.
@@ -79,6 +88,7 @@ export default function App({ onAccion }) {
     pagina,
     avisosPedidos.revision,
     ruta,
+    avisosReembolsos.revision,
   );
   const {
     categoriasSinGarantia,
@@ -284,9 +294,11 @@ export default function App({ onAccion }) {
           <span>{colaAvisos.actual.texto}</span>
           <Boton
             aria-label={
-              colaAvisos.actual.clase === "aviso-pedidos"
-                ? "Cerrar aviso de pedidos"
-                : "Cerrar aviso"
+              colaAvisos.actual.grupo === 'reembolsos'
+                ? 'Cerrar aviso de reembolsos'
+                : colaAvisos.actual.clase === "aviso-pedidos"
+                  ? "Cerrar aviso de pedidos"
+                  : "Cerrar aviso"
             }
             onClick={colaAvisos.cerrar}
           >

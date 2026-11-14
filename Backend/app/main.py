@@ -143,3 +143,6 @@ app.include_router(checkout_router)
 
 from app.adapters.inbound.api.routes.pago.reembolso_cliente_router import router as reembolso_cliente_router
 app.include_router(reembolso_cliente_router)
+
+from app.adapters.inbound.api.routes.pago.reembolso_personal_router import router as reembolso_personal_router
+app.include_router(reembolso_personal_router)

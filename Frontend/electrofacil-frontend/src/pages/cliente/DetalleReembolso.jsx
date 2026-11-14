@@ -18,6 +18,7 @@ export default function DetalleReembolso({
           <p>ID del pedido: {r.pedido_id ?? "—"}</p>
           {r.reembolsado_en && <p>Reembolsado en: {r.reembolsado}</p>}
           <p>Motivo: {r.motivo}</p>
+          {r.estado === 'denegado' && r.observacion_revision && <p>Motivo del rechazo: {r.observacion_revision}</p>}
         </div>
         
         <div>
@@ -50,6 +51,7 @@ export default function DetalleReembolso({
             Devolución prevista:{" "}
             {r.metodo_devolucion === "en_linea" ? "En línea" : "En efectivo"}
           </p>
+          {r.estado === 'aprobado' && r.metodo_devolucion === 'en_linea' && !r.reembolsado_en && <p>Tu solicitud fue aprobada. La devolución en línea está pendiente; todavía no se ha devuelto dinero.</p>}
         </div>
       </div>
       

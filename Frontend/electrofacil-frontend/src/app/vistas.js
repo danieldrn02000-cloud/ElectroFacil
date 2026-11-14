@@ -38,6 +38,7 @@ import tPanel from "../pages/trabajador/Panel.jsx";
 import tPedidos from "../pages/trabajador/Pedidos.jsx";
 import tProducto from "../pages/trabajador/Producto.jsx";
 import tReembolsos from "../pages/trabajador/Reembolsos.jsx";
+import tCategoriasSinGarantia from '../pages/trabajador/CategoriasSinGarantia.jsx';
 import tCarrito from "../pages/trabajador/carrito.jsx";
 
 import aPanel from "../pages/administrador/Panel.jsx";
@@ -88,6 +89,7 @@ export const vistasCliente = {
 };
 
 export const vistasTrabajador = {
+  CategoriasSinGarantia: tCategoriasSinGarantia,
   NuevoAbastecimiento,
   AnadirCategoria: tAnadirCategoria,
   AnadirProducto: tAnadirProducto,

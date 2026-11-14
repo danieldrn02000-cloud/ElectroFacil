@@ -81,7 +81,7 @@ def vistos(request:LecturaRequest,actor=Depends(requerir_personal),db=Depends(ge
     return GestionarAvisosPedidos(PostgresAvisosPedidoRepository(db)).reconocer(actor,request.hasta_evento)
 
 # Autenticación de solo lectura para sockets: comprueba revocación y expiración sin inventar actividad.
-def estado_socket(token, cliente=False):
+def estado_socket(token, cliente=False, reembolsos=False):
     #comprueba que el token corresponda a una sesión vigente
     #que la cuenta esté activa
     with SessionLocal() as db:
@@ -92,7 +92,11 @@ def estado_socket(token, cliente=False):
             raise PermissionError('Sesión no válida.')
         
         #comrpueba que el rol sea cliente o personal, segun la conexion solicitada
-        estado = (GestionarAvisosCliente(PostgresAvisosClienteRepository(db)) if cliente else GestionarAvisosPedidos(PostgresAvisosPedidoRepository(db))).estado(usuario)
+        if reembolsos:
+            from app.adapters.outbound.repositories.pago.postgres_avisos_reembolso_repository import PostgresAvisosReembolsoRepository
+            estado = GestionarAvisosPedidos(PostgresAvisosReembolsoRepository(db)).estado(usuario)
+        else:
+            estado = (GestionarAvisosCliente(PostgresAvisosClienteRepository(db)) if cliente else GestionarAvisosPedidos(PostgresAvisosPedidoRepository(db))).estado(usuario)
         return {**estado, "registro": usuario.registro}
 
 @router.get('/mis-avisos/estado')
@@ -112,7 +116,7 @@ async def avisos_cliente(websocket:WebSocket):
     await transmitir(websocket, cliente=True)
 
 #transimitir concentra la comunicacion websocket. Los dos endpoints anteriores la llaman, distinguiendo con cliente=true
-async def transmitir(websocket:WebSocket, cliente=False):
+async def transmitir(websocket:WebSocket, cliente=False, reembolsos=False):
     # Configuración de Origin para sockets; el middleware CORS no cubre WebSockets.
     origen=websocket.headers.get('origin')
     permitidos={o.strip().rstrip('/') for o in os.getenv('CORS_ORIGINS','').split(',') if o.strip()}
@@ -124,7 +128,7 @@ async def transmitir(websocket:WebSocket, cliente=False):
     # Comprobar sesión de usuario y obtener estado inicial. Se hace en un hilo separado para no bloquear el bucle de eventos.
     token=websocket.cookies.get('sesion') #obtiene cookie 
     
-    try: identidad = await asyncio.to_thread(estado_socket,token,cliente) # valida identifdad
+    try: identidad = await asyncio.to_thread(estado_socket,token,cliente,reembolsos) # valida identifdad
     except PermissionError:
         await websocket.close(code=1008); return
     await websocket.accept()
@@ -135,15 +139,18 @@ async def transmitir(websocket:WebSocket, cliente=False):
     try:
         #envia un resumen inicial
         # Registrar la cola antes de la instantánea evita pérdidas durante la conexión.
-        await websocket.send_json({'tipo':'resumen', **await asyncio.to_thread(estado_socket,token,cliente), 'refrescar':True})
+        await websocket.send_json({'tipo':'resumen', **await asyncio.to_thread(estado_socket,token,cliente,reembolsos), 'refrescar':True})
         while True:
             try: dato = await asyncio.wait_for(cola.get(), timeout=15)
             except asyncio.TimeoutError: dato = {'tipo':'latido'}
 
+            # Los módulos comparten LISTEN, pero cada socket conserva su estado y cursor propios.
+            if dato['tipo'] not in {'latido','sincronizar'} and (dato.get('recurso') == 'reembolsos') != reembolsos: continue
+
             #filtro para clientes, en donde un cliente solo procesa las señales dirigidas a su cuenta
             if cliente and dato['tipo'] not in {'latido','sincronizar'} and dato.get('registro') != identidad['registro']: continue
 
-            estado = await asyncio.to_thread(estado_socket,token,cliente)
+            estado = await asyncio.to_thread(estado_socket,token,cliente,reembolsos)
             tipo = dato['tipo']
             
             if tipo == 'latido': await websocket.send_json({'tipo':'latido'})

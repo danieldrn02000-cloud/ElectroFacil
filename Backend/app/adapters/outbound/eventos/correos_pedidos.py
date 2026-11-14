@@ -6,6 +6,7 @@ from app.infrastructure.database.database import SessionLocal
 from app.infrastructure.database import models as m
 from app.domain.policies.correos_pedido import avisos_correo
 from app.adapters.outbound.miscelaneos.correo_resend import CorreoResend
+from app.adapters.outbound.eventos.correos_reembolsos import procesar_correos_reembolsos
 
 # Outbox existente: clave por pedido, preparación y recordatorio. El envío no bloquea la petición HTTP.
 def encolar_correo(db, p, ahora):
@@ -66,6 +67,8 @@ def procesar_correos():
 
 async def ciclo_correos():
     while True:
-        try: await asyncio.to_thread(procesar_correos)
-        except Exception: logging.getLogger(__name__).warning('No se pudieron procesar correos de pedidos; se reintentará.')
+        # Un fallo de recordatorios no impide enviar las decisiones de reembolso.
+        for proceso in (procesar_correos, procesar_correos_reembolsos):
+            try: await asyncio.to_thread(proceso)
+            except Exception: logging.getLogger(__name__).warning('No se pudo ejecutar %s; se reintentará.', proceso.__name__)
         await asyncio.sleep(60)

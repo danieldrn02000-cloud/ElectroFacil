@@ -5,6 +5,7 @@ from sqlalchemy import func
 from app.domain.ports.pago.reembolso_cliente_repository import ReembolsoClienteRepository
 from app.infrastructure.database import models as m
 from app.adapters.outbound.repositories.catalogo.postgres_carrito_actual_repository import PostgresCarritoActualRepository
+from app.adapters.outbound.eventos.reembolsos import registrar_aviso_reembolso, notificar_reembolsos
 
 
 class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
@@ -65,6 +66,8 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
             
             if not producto:
                 raise LookupError('Producto no encontrado.')
+            # La configuración usa este mismo bloqueo para serializar altas/bajas de exclusiones.
+            self.db.query(m.CategoriaModel).filter_by(id=producto.categoria_id).with_for_update().one()
             
             if self.db.query(m.CategoriaSinGarantiaModel).filter_by(categoria_id=producto.categoria_id).first():
                 raise ValueError('La categoría de este producto no tiene garantía.')
@@ -100,6 +103,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
             )
             self.db.add(solicitud)
             self.db.flush()
+            registrar_aviso_reembolso(self.db, solicitud)
 
             resultado = self._publico(solicitud)
             self.db.commit()
@@ -133,6 +137,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
             
             solicitud.estado_solicitud = 'cancelado'
             solicitud.cancelado_en = datetime.now(timezone.utc)
+            notificar_reembolsos(self.db)
            
             resultado = self._publico(solicitud)
             self.db.commit()

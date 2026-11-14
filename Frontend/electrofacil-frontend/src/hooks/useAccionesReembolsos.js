@@ -2,10 +2,11 @@ import {
   solicitarReembolso,
   cancelarReembolso,
 } from "../services/reembolsosCliente.js"; //importa consultas al back
+import { decidirReembolso, agregarCategoriaSinGarantia, eliminarCategoriaSinGarantia } from '../services/reembolsosPersonal.js';
 
 //verifica que sea una accion de reembolso
 export const esAccionReembolsos = (nombre) =>
-  ["solicitar-reembolso", "cancelar-reembolso-cliente"].includes(nombre);
+  ['solicitar-reembolso', 'cancelar-reembolso-cliente', 'decidir-reembolso', 'agregar-categoria-sin-garantia', 'eliminar-categoria-sin-garantia'].includes(nombre);
 
 // Actualizar las proyecciones antes de mostrar la confirmación o terminar la cancelación.
 export function useAccionesReembolsos({ navegar, actualizarDatos, aviso }) {
@@ -26,15 +27,20 @@ export function useAccionesReembolsos({ navegar, actualizarDatos, aviso }) {
       return resultado;
     }
 
-    const resultado = await cancelarReembolso(datos.id);
+    let resultado;
+    if (nombre === 'decidir-reembolso') resultado = await decidirReembolso(datos);
+    else if (nombre === 'agregar-categoria-sin-garantia') resultado = await agregarCategoriaSinGarantia(datos.categoria_id);
+    else if (nombre === 'eliminar-categoria-sin-garantia') resultado = await eliminarCategoriaSinGarantia(datos.id);
+    else resultado = await cancelarReembolso(datos.id);
     try {
       await actualizarDatos();
     } catch {
       throw new Error(
-        "La solicitud se canceló, pero no se pudo actualizar la vista. Reintenta la actualización de datos.",
+        'El cambio se guardó, pero no se pudo actualizar la vista. Reintenta la actualización de datos.',
       );
     }
-    aviso("Solicitud de reembolso cancelada.");
+    if (nombre === 'decidir-reembolso') aviso(resultado.estado_solicitud === 'denegado' ? 'Solicitud denegada. Se enviará el motivo por correo.' : resultado.reembolsado_en ? 'Solicitud aprobada y devolución en efectivo registrada.' : 'Solicitud aprobada. La devolución en línea queda pendiente.');
+    else aviso(nombre === 'cancelar-reembolso-cliente' ? 'Solicitud de reembolso cancelada.' : 'Lista de categorías sin garantía actualizada.');
     return resultado;
   };
 }

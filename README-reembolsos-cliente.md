@@ -1,6 +1,6 @@
 # Solicitudes de reembolso del cliente
 
-El cliente puede solicitar una revisión por un producto defectuoso de un pedido **entregado y pagado**. Se reutiliza `reembolso`: crear una solicitud no devuelve dinero, no modifica el pago y no mueve inventario. La aprobación/denegación por personal, el correo de decisión y la ejecución de devoluciones se implementarán en la siguiente etapa; no se conecta ningún servicio de reembolso de Mercado Pago.
+El cliente puede solicitar una revisión por un producto defectuoso de un pedido **entregado y pagado**. Se reutiliza `reembolso`: crear una solicitud no devuelve dinero, no modifica el pago y no mueve inventario. La aprobación/denegación por personal, los correos y el registro de devoluciones en efectivo están descritos en [Reembolsos del personal](README-reembolsos-personal.md); no se conecta ningún servicio de reembolso de Mercado Pago.
 
 ## Instalación y migración
 
@@ -15,7 +15,7 @@ alembic upgrade head
 
 La migración `d264ea9054ab` crea `categorias_sin_garantia` con `id`, `nombre` y `categoria_id` (FK única a `categorias.id`). Añade a `reembolso` el pedido, la línea del pedido, el medio previsto de devolución y las fechas de cancelación/reembolso. `pago_id` admite nulo para pagos físicos: no se genera un pago virtual artificial.
 
-La tabla de categorías sin garantía comienza vacía. No se deducen exclusiones de los nombres del catálogo. Hasta implementar su administración, puedes registrar categorías desde una herramienta de PostgreSQL, usando un ID real de tu catálogo, por ejemplo:
+La tabla de categorías sin garantía comienza vacía. No se deducen exclusiones de los nombres del catálogo. El personal puede administrar las exclusiones desde `/CategoriasSinGarantia`. También puedes registrarlas desde una herramienta de PostgreSQL, usando un ID real de tu catálogo, por ejemplo:
 
 ```sql
 -- Sustituye 123 por la categoría que decidas excluir.
@@ -45,7 +45,7 @@ La migración conserva el estado anterior en `estado_legacy`: `solicitado` pasa 
 
 Las solicitudes antiguas sin producto individual se muestran como históricas, sin atribuirlas a todos los artículos del pedido. La reversión de la migración se bloquea si existen solicitudes/exclusiones nuevas, para evitar borrarlas por accidente.
 
-El CRUD antiguo `/reembolso` queda de lectura para personal y sin escrituras: sus acciones anteriores permitían proporcionar importe, identidad del revisor y estado sin las nuevas validaciones. El cliente consulta exclusivamente sus solicitudes mediante `/lecturas/reembolsos`; crea y cancela con `POST /mis-reembolsos` y `POST /mis-reembolsos/{id}/cancelar`. Los valores del filtro existente del personal se actualizan a los cuatro estados para mantener la compatibilidad; no se añadieron acciones de decisión al personal.
+El CRUD antiguo `/reembolso` queda de lectura para personal y sin escrituras: sus acciones anteriores permitían proporcionar importe, identidad del revisor y estado sin las nuevas validaciones. El cliente consulta exclusivamente sus solicitudes mediante `/lecturas/reembolsos`; crea y cancela con `POST /mis-reembolsos` y `POST /mis-reembolsos/{id}/cancelar`. El personal decide mediante `/reembolsos-personal/{id}/decision`, con permisos, motivo de rechazo y confirmación explícita del efectivo; consulta [el módulo del personal](README-reembolsos-personal.md).
 
 ## Validación
 

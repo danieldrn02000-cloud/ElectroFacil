@@ -37,6 +37,10 @@ class CorreoResend(CorreoRegistro, CorreoModeracion):
     def enviar_pedido(self, destinatario, asunto, texto, clave):
         self._enviar(destinatario, asunto, texto, clave)
 
+    # Una decisión puede reintentarse sin volver a aprobar ni registrar otro efectivo.
+    def enviar_reembolso(self, destinatario, asunto, texto, clave):
+        self._enviar(destinatario, asunto, texto, clave)
+
     def _enviar(self, destinatario, asunto, texto, clave, responder_a=None):
         api_key = os.getenv("RESEND_API_KEY")
         remitente = os.getenv("RESEND_FROM_EMAIL")

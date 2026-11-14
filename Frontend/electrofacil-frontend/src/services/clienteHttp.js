@@ -60,3 +60,10 @@ export function urlSocketPedidos(cliente = false) {
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   return url.href;
 }
+
+// Comparte el proxy y la autenticación HttpOnly, con cursor independiente al de pedidos.
+export function urlSocketReembolsos() {
+  const url = new URL(`${API_URL}/reembolsos-personal/avisos/ws`, window.location.href);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  return url.href;
+}

@@ -352,3 +352,24 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .categoria-sin-garantia {margin:24px 0;font-size:1.25rem;}
 .categoria-sin-garantia strong {color:inherit;}
 @media(max-width:650px){.reembolso-producto-cliente,.reembolso-tarjeta{flex-wrap:wrap;}.reembolso-fecha-estado{font-size:1.1rem;}.confirmar-solicitud-reembolso{padding:15px;}}
+
+/* Revisión del personal: filtros compactos y controles sin ocultar el estado financiero. */
+.reembolsos-filtros {display:flex;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:28px;}
+.reembolsos-filtros h1 {margin-right:auto;}.reembolsos-filtros label {display:grid;gap:10px;min-width:145px;}
+.reembolsos-filtros input,.reembolsos-filtros select {width:100%;}
+.reembolsos-filtros select {background:#fff;}.reembolsos-filtros option {background:#fff;}
+.reembolso-decisiones {display:flex;gap:24px;margin:24px 0;flex-wrap:wrap;}
+.reembolso-decisiones button {flex:1;min-width:180px;}
+.reembolso-decisiones>button:first-child:not(.reembolso-amarillo) {background:var(--menta);}
+.categoria-sin-garantia-personal {display:flex;align-items:center;justify-content:space-between;gap:20px;}
+.categoria-sin-garantia-personal button {min-width:150px;}
+.agregar-exclusion {display:flex;gap:20px;align-items:end;flex-wrap:wrap;margin:24px 0;}
+.agregar-exclusion label {display:grid;gap:10px;flex:1;min-width:200px;}
+.decision-reembolso .confirmacion-efectivo {display:flex;gap:14px;align-items:center;margin:24px 0;}
+.confirmacion-efectivo input {width:24px;height:24px;flex:0 0 24px;}
+@media(max-width:700px) {
+ .reembolsos-filtros>* {max-width:100%;}.reembolsos-filtros label {min-width:0;flex:1 1 150px;}
+ .reembolso-decisiones {gap:12px;}.reembolso-decisiones button {min-width:0;flex-basis:100%;}
+ .categoria-sin-garantia-personal {flex-wrap:wrap;}.categoria-sin-garantia-personal button {min-width:0;max-width:100%;}
+ .agregar-exclusion label {min-width:0;flex-basis:100%;}
+}

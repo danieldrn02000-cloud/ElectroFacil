@@ -153,6 +153,7 @@ export function adaptarDatos(datos) {
       estado: r.estado_solicitud,
       total: Number(r.importe),
       pedido_id: pedido?.id,
+      registro_usuario: pedido?.registro_usuario,
       detalles: pedido?.detalles.filter(d=>d.id===r.detalle_pedido_id) ?? [],
       estadoPedido: pedido?.estado,
       metodo: pedido?.metodo,
