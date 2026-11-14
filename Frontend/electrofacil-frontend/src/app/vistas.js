@@ -1,3 +1,6 @@
+import SolicitarReembolso from '../pages/cliente/solicitarReembolso.jsx';
+import SolicitudRealizada from '../pages/cliente/solicitudRealizada.jsx';
+import CategoriasSinGarantia from '../pages/cliente/CategoriasSinGarantia.jsx';
 import ProcesandoPago, { FalloPago } from '../pages/cliente/ProcesandoPago.jsx';
 import DetalleMovimiento from '../pages/trabajador/detalle_movimiento.jsx';
 import NuevoAbastecimiento from "../pages/trabajador/NuevoAbastecimiento.jsx";
@@ -57,6 +60,7 @@ import MotivoSuspensionBaja from "../pages/administrador/motivoSuspensionBaja.js
 
 //Objetos de vistas:
 export const vistasCliente = {
+  solicitarReembolso: SolicitarReembolso, solicitudRealizada: SolicitudRealizada, CategoriasSinGarantia,
   ProcesandoPago, falloPago: FalloPago, CambioMetodoPagoCheckout: CambioMetodoPago,
   Reprogramacion,
   CambioMetodoPago,

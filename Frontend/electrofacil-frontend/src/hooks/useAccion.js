@@ -1,3 +1,4 @@
+import { esAccionReembolsos, useAccionesReembolsos } from './useAccionesReembolsos.js';
 import { esAccionPedidos, useAccionesPedidos } from "./useAccionesPedidos.js";
 import { esAccionCarrito, useAccionesCarrito } from "./useAccionesCarrito.js";
 import { cerrarMiSesion, iniciarSesion } from "../services/sesiones.js";
@@ -13,6 +14,7 @@ import { esAccionUsuarios, useAccionesUsuarios } from "./useAccionesUsuarios.js"
 export function useAccion({
   onAccion, setSesion, setUsuario, navegar, aviso, rol, actualizarCatalogo, actualizarCarrito, actualizarPedidos, actualizarDatos,
 }) {
+  const gestionarReembolsos=useAccionesReembolsos({navegar,actualizarDatos,aviso});
   const gestionarPedidos = useAccionesPedidos({ actualizarPedidos, aviso, navegar });
   const gestionarCarrito = useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo, aviso, navegar });
   //crea un objeto segun la funcion de use 
@@ -45,12 +47,13 @@ export function useAccion({
       try {
         await onAccion(nombre, datos);
       } catch (error) {
-        if (esAccionPedidos(nombre) || esAccionCarrito(nombre) || esAccionUsuarios(nombre) || ["registrar", "confirmar-registro", "iniciar-sesion", "guardar-usuario", "recuperar-contrasena", "guardar-contrasena", "restablecer-contrasena", "reintentar-notificacion"].includes(nombre) || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
+        if (esAccionReembolsos(nombre) || esAccionPedidos(nombre) || esAccionCarrito(nombre) || esAccionUsuarios(nombre) || ["registrar", "confirmar-registro", "iniciar-sesion", "guardar-usuario", "recuperar-contrasena", "guardar-contrasena", "restablecer-contrasena", "reintentar-notificacion"].includes(nombre) || (esAccionCatalogo(nombre) && nombre.startsWith("guardar-"))) throw error;
         aviso("No se pudo completar la operación");
       }
       return;
     }
 
+    if (esAccionReembolsos(nombre)) return gestionarReembolsos(nombre,datos);
     if (esAccionPedidos(nombre)) return gestionarPedidos(nombre, datos);
     if (esAccionCarrito(nombre)) return gestionarCarrito(nombre, datos);
     if (esAccionUsuarios(nombre)) return gestionarUsuarios(nombre, datos);

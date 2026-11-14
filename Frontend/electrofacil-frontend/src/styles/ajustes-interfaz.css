@@ -325,3 +325,27 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 /* Cancelar el intento de pago: acción compacta, separada de los enlaces de la pasarela. */
 .resultado-checkout .checkout-cancelar { display:block; width:fit-content; max-width:100%; min-height:40px; margin-top:18px; padding:8px 14px; font-size:14px; background:#c62828; color:#fff; border:2px solid #9b1c1c; }
 .resultado-checkout .checkout-cancelar:hover:not(:disabled) { background:#a91f1f; }
+
+/* Solicitudes del cliente: los colores expresan la decisión, no la ejecución de un pago. */
+.reembolso-fecha-estado {display:flex;justify-content:space-between;gap:20px;font-size:1.4rem;margin:24px 8px 5px;}
+.reembolso-tarjeta,.reembolso-producto-cliente,.categoria-sin-garantia {background:var(--petroleo);color:#fff;border:3px solid #cbd8dc;border-radius:5px;padding:18px;}
+.reembolso-tarjeta,.reembolso-producto-cliente {display:flex;align-items:center;gap:24px;justify-content:space-between;margin-bottom:22px;}
+.reembolso-producto-cliente > div:not(.imagen) {flex:1;min-width:0;overflow-wrap:anywhere;}
+.reembolso-producto-cliente > .imagen {flex:0 1 125px;width:125px;max-width:100%;height:125px;object-fit:contain;background:#fff;color:#000;}
+.reembolso-producto-cliente :is(p,strong,b),.reembolso-tarjeta p {color:inherit;}
+.reembolso-producto-cliente button,.reembolso-tarjeta button {max-width:100%;min-width:0;overflow-wrap:anywhere;}
+.reembolso-amarillo {background:#ffe15b!important;color:#000!important;border:2px solid #000;}
+.reembolso-cancelar {background:#e02730!important;color:#fff!important;}
+.reembolso-estado {text-transform:capitalize;}.reembolso-estado.reembolso-pendiente {color:#a54d00;}.reembolso-estado.reembolso-aprobado {color:#16775f;}.reembolso-estado.reembolso-denegado {color:#c32630;}.reembolso-estado.reembolso-cancelado {color:#6b536d;}
+.detalle-reembolso .resumen-operacion {background:transparent;color:var(--petroleo);border:0;padding:0;margin-bottom:24px;}
+.detalle-reembolso .resumen-operacion>div {min-width:0;overflow-wrap:anywhere;}
+.detalle-reembolso .acciones {flex-wrap:wrap;}.detalle-reembolso .acciones button {min-width:0;overflow-wrap:anywhere;}
+.detalle-reembolso,.solicitar-reembolso,.solicitud-realizada {min-width:0;overflow-wrap:anywhere;}
+.solicitar-reembolso p,.solicitud-realizada li,.detalle-reembolso p {font-size:1.25rem;line-height:1.5;}
+.solicitar-reembolso a {text-decoration:underline;color:#006a88;}.reembolso-iniciar {display:block;width:min(100%,600px);margin:24px auto;}
+.confirmar-solicitud-reembolso {width:min(950px,94vw);max-height:90dvh;overflow:auto;padding:30px;background:#f5f8f7;border:2px solid #000;}
+.confirmar-solicitud-reembolso::backdrop {background:#0008;}.confirmar-solicitud-reembolso h1,.confirmar-solicitud-reembolso h2 {text-align:center;}
+.confirmar-solicitud-reembolso textarea {display:block;width:100%;min-height:180px;margin:12px 0;box-sizing:border-box;}.confirmar-solicitud-reembolso form button {width:100%;}.confirmar-solicitud-reembolso>.reembolso-cancelar {display:block;width:60%;margin:22px auto 0;}
+.categoria-sin-garantia {margin:24px 0;font-size:1.25rem;}
+.categoria-sin-garantia strong {color:inherit;}
+@media(max-width:650px){.reembolso-producto-cliente,.reembolso-tarjeta{flex-wrap:wrap;}.reembolso-fecha-estado{font-size:1.1rem;}.confirmar-solicitud-reembolso{padding:15px;}}

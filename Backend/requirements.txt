@@ -34,3 +34,5 @@ qrcode==8.2
 cryptography==48.0.1
 
 mercadopago==3.6.0
+
+pydantic-settings==2.16.3

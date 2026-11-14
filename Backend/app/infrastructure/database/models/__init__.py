@@ -31,3 +31,5 @@ from .pedido.avisos_pedido import AvisoPedidoModel, LecturaAvisosPedidoModel
 from .pedido.avisos_pedido import AvisoPedidoListoModel
 
 from .pago.intento_checkout import IntentoCheckoutModel
+
+from .catalogo.categoria_sin_garantia import CategoriaSinGarantiaModel

@@ -1,3 +1,4 @@
+import { listarLectura } from '../services/lecturas.js';
 //reune las exportaciones de ese archivo bajo un alias
 import { obtenerCarritoActual } from "../services/carrito.js";
 import * as catalogo from "../services/catalogo.js";
@@ -9,6 +10,7 @@ import * as miscelaneos from "../services/miscelaneos.js";
 //La funcion de este archivo es indicar que datos necesita cada página y que función permite obtenerlos
 // Relaciona cada recurso con su función
 export const CARGADORES = {
+  categoriasSinGarantia:(opciones)=>listarLectura('categorias_sin_garantia',opciones),
   productos: catalogo.obtenerProductos,
   carritoActual: obtenerCarritoActual,
   movimientos: catalogo.obtenerMovimientos,
@@ -62,6 +64,9 @@ export const CONSULTAS_PAGINA = {
   Notificaciones: ["notificaciones"],
   DetalleNotificacion: ["notificaciones"],
   Informes: ["informes"],
+  solicitarReembolso: REEMBOLSOS,
+  solicitudRealizada: REEMBOLSOS,
+  CategoriasSinGarantia: ["categoriasSinGarantia"],
   MisReembolsos: REEMBOLSOS,
   Reembolsos: REEMBOLSOS,
   DetalleReembolso: REEMBOLSOS,

@@ -145,7 +145,7 @@ export function adaptarDatos(datos) {
 
   const reembolsos = (datos.reembolsos ?? []).map((r) => {
     const pago = porPago.get(r.pago_id);
-    const pedido = porPedido.get(pago?.pedido_id);
+    const pedido = porPedido.get(r.pedido_id ?? pago?.pedido_id);
     return {
       ...r,
       fecha: fechaFiltro(r.creado_en),
@@ -153,12 +153,12 @@ export function adaptarDatos(datos) {
       estado: r.estado_solicitud,
       total: Number(r.importe),
       pedido_id: pedido?.id,
-      detalles: [],
+      detalles: pedido?.detalles.filter(d=>d.id===r.detalle_pedido_id) ?? [],
       estadoPedido: pedido?.estado,
       metodo: pedido?.metodo,
       pago: pedido?.pago,
       aprobado: r.revisado_por_id,
-      reembolsado: formatearFecha(r.creado_en_mp),
+      reembolsado: formatearFecha(r.reembolsado_en ?? r.creado_en_mp),
     };
   });
   
@@ -170,6 +170,7 @@ export function adaptarDatos(datos) {
     url: i.archivo,
   }));
   return {
+    categoriasSinGarantia: datos.categoriasSinGarantia ?? [],
     productos,
     pedidos,
     detalles,

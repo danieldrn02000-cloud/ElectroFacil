@@ -49,7 +49,7 @@ export default function App({ onAccion }) {
   const estadoCategorias = useCategorias(sesion);
   const { categorias, cargandoCategorias, errorCategorias } = estadoCategorias;
   const datosPagina = useDatosPagina(sesion, pagina, avisosPedidos.revision, ruta);
-  const { productos, pedidos, reembolsos, usuarios, movimientos, items, pagos, eventosPago, notificaciones, informes, sesiones, carrito, carritoRevision } = datosPagina;
+  const { categoriasSinGarantia, productos, pedidos, reembolsos, usuarios, movimientos, items, pagos, eventosPago, notificaciones, informes, sesiones, carrito, carritoRevision } = datosPagina;
   const seleccion = resolverSeleccion({ pagina, idSeleccion }, { categorias, productos, pedidos, reembolsos, usuarios, notificaciones, movimientos });
   
   // La ruta y los datos actuales determinan el resaltado, también al recargar o volver atrás.
@@ -102,7 +102,7 @@ export default function App({ onAccion }) {
   const props = { idSeleccion, nuevosPedidos: avisosPedidos.nuevo, rol, navegar, volver, invalidarSesion, accion, seleccion, productos, ...estadoCategorias,
     flujo: ruta.flujo,
     accionUsuario: ruta.accionUsuario,
-    pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items, pagos, eventosPago, notificaciones, sesiones,
+    categoriasSinGarantia, pedidos, reembolsos, usuario, usuarios, movimientos, informes, busqueda, items, pagos, eventosPago, notificaciones, sesiones,
     carrito, carritoRevision, cambiarCantidad, quitar, confirmar: confirmarPedido,
   };
 

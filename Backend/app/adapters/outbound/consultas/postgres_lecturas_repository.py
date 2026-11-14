@@ -3,6 +3,7 @@ from app.infrastructure.database import models as m
 
 # Mapa cerrado de modelos; ningún nombre de tabla o columna se toma del cliente.
 MODELOS = {
+    "categorias_sin_garantia": m.CategoriaSinGarantiaModel,
     "productos": m.ProductoModel, "carritos": m.CarritoModel, "items": m.ItemCarritoModel,
     "pedidos": m.OrdenPedidoModel, "detalles": m.DetallePedidoModel,
     "historial_pedidos": m.HistorialPedidoModel, "pagos": m.PagoVirtualModel,
@@ -52,7 +53,7 @@ class PostgresLecturasRepository(LecturasRepository):
             consulta = consulta.join(m.OrdenPedidoModel, modelo.pedido_id == m.OrdenPedidoModel.id).filter(m.OrdenPedidoModel.registro_usuario == registro)
         
         elif recurso == "reembolsos" and cliente:
-            consulta = consulta.join(m.PagoVirtualModel, modelo.pago_id == m.PagoVirtualModel.id).join(m.OrdenPedidoModel, m.PagoVirtualModel.pedido_id == m.OrdenPedidoModel.id).filter(m.OrdenPedidoModel.registro_usuario == registro)
+            consulta = consulta.join(m.OrdenPedidoModel, modelo.pedido_id == m.OrdenPedidoModel.id).filter(m.OrdenPedidoModel.registro_usuario == registro)
         
         elif recurso == "sesiones" and rol != "administrador":
             consulta = consulta.filter(modelo.usuario_registro == registro)
@@ -60,6 +61,8 @@ class PostgresLecturasRepository(LecturasRepository):
         elif recurso == "notificaciones" and cliente:
             consulta = consulta.filter(modelo.usuario_registro == registro)
         
+        if recurso=='detalles':
+            consulta=consulta.outerjoin(m.ProductoModel,modelo.producto_id==m.ProductoModel.id).outerjoin(m.CategoriaSinGarantiaModel,m.ProductoModel.categoria_id==m.CategoriaSinGarantiaModel.categoria_id).add_columns(m.ProductoModel.categoria_id,m.CategoriaSinGarantiaModel.id)
         # Ordenar antes de paginar mantiene la cronología entre páginas; el ID desempata fechas iguales.
         if recurso in {"movimientos", "reembolsos", "eventos_pago"}:
             fecha = modelo.registrado_en if recurso == "eventos_pago" else modelo.creado_en
@@ -69,6 +72,7 @@ class PostgresLecturasRepository(LecturasRepository):
             consulta = consulta.order_by(orden)
         filas = consulta.offset(desplazamiento).limit(limite).all()
         
+        if recurso=='detalles':return [{**publico(d),'categoria_id':categoria,'sin_garantia':exclusion is not None} for d,categoria,exclusion in filas]
         if recurso == "items":
             return [{**publico(item), "producto": publico(producto)} for item, producto in filas]
         return [publico(fila) for fila in filas]

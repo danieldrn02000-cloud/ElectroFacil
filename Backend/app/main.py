@@ -32,6 +32,7 @@ from app.adapters.inbound.api.routes.miscelaneos.sugerencias_router import route
 from app.adapters.inbound.api.dependencias.sesion import requerir_sesion
 from app.adapters.inbound.api.dependencias.sesion import requerir_personal
 from app.adapters.inbound.api.dependencias.flujo_carrito import solo_lectura_legacy
+from app.adapters.inbound.api.dependencias.reembolsos import solo_lectura_reembolsos_legacy
 
 from app.infrastructure.archivos import CARPETA_ICONOS, RUTA_ICONOS
 
@@ -99,7 +100,8 @@ app.include_router(historial_pedido_router, dependencies=[Depends(requerir_perso
 #modulo de pagos:
 app.include_router(pago_virtual_router, dependencies=[Depends(requerir_sesion)])
 app.include_router(evento_pago_router, dependencies=[Depends(requerir_sesion)])
-app.include_router(reembolso_router, dependencies=[Depends(requerir_sesion)])
+# Las solicitudes del cliente usan un caso de uso propio: el CRUD no puede aprobarlas ni filtrarlas por pago virtual.
+app.include_router(reembolso_router, dependencies=[Depends(requerir_personal), Depends(solo_lectura_reembolsos_legacy)])
 
 #miscelaneos
 app.include_router(notificaciones_router, dependencies=[Depends(requerir_sesion)])
@@ -138,3 +140,6 @@ app.include_router(cambios_pedido_router)
 # Webhook público firmado; el resto de Checkout requiere la sesión del cliente.
 from app.adapters.inbound.api.routes.pago.checkout_router import router as checkout_router
 app.include_router(checkout_router)
+
+from app.adapters.inbound.api.routes.pago.reembolso_cliente_router import router as reembolso_cliente_router
+app.include_router(reembolso_cliente_router)

@@ -13,7 +13,7 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null)
 
   const rutaCatalogo = ["Producto", "Productos", "Categoria"].includes(pagina) ? ruta : null;
   const revisionPedidos = ["Pedidos", "MisPedidos", "DetallePedido", "FinalizarPedido", "PedidoRealizado", "Reprogramacion", "CambioMetodoPago"].includes(pagina) ? revisionExterna : 0;
-  const conservarDetalle = ["DetallePedido", "FinalizarPedido", "Reprogramacion", "CambioMetodoPago", "DetalleUsuario"].includes(pagina);
+  const conservarDetalle = ["solicitarReembolso", "DetalleReembolso", "solicitudRealizada", "DetallePedido", "FinalizarPedido", "Reprogramacion", "CambioMetodoPago", "DetalleUsuario"].includes(pagina);
 
   const consultar = useCallback((signal) => {
     if (!sesion || !clave) return null;

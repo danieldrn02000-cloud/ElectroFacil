@@ -29,3 +29,19 @@ test('rechaza identificadores en los historiales y tolera enlaces mal codificado
         assert.equal(leerRuta().pagina, 'NoEncontrada');
     }
 });
+
+// Las páginas del flujo de reembolsos deben recuperar el pedido o la solicitud al recargar.
+test('rutas de solicitudes resuelven su colección correcta y admiten enlaces directos', () => {
+    const pedido = { id: 3 };
+    const reembolso = { id: 8, pedido_id: 3 };
+    for (const [pagina, dato] of [['solicitarReembolso', pedido], ['solicitudRealizada', reembolso], ['DetalleReembolso', reembolso]]) {
+        globalThis.window = { location: { pathname: crearDireccion(pagina, dato).url, search: '' } };
+        const ruta = leerRuta();
+        assert.equal(requiereSeleccion(ruta.pagina), true);
+        assert.equal(resolverSeleccion(ruta, { pedidos: [pedido], reembolsos: [reembolso] }), dato);
+        assert.equal(resolverSeleccion(ruta, {}), null);
+    }
+    globalThis.window = { location: { pathname: '/CategoriasSinGarantia', search: '' } };
+    assert.equal(leerRuta().pagina, 'CategoriasSinGarantia');
+    assert.equal(requiereSeleccion(leerRuta().pagina), false);
+});
