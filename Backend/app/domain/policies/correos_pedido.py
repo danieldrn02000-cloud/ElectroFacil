@@ -16,7 +16,7 @@ def avisos_correo(p, ahora):
     
     opciones = [
         ('listo', p.listo_en, '¡Tu pedido está listo!', f'Recuerda traer tu código QR o tu código de recolección. Tu fecha límite para recogerlo es el {fecha}. ¡Te esperamos!'),
-        ('hora', p.listo_en + timedelta(hours=1), 'Recordatorio: ¡Tu pedido te está esperando!', f'Tu límite de recolección es el {retiro} (hora de Ciudad de México).'),
+        ('hora', p.listo_en + timedelta(hours=1), 'Recordatorio: ¡Tu pedido te está esperando!', f'Tu límite de recolección es el {retiro}'),
         ('prorroga', max(p.listo_en + timedelta(hours=24), p.limite_retiro), 'Recordatorio: ¡Tu pedido está en tiempo de prórroga!', f'Tienes hasta el {fecha} para recoger tu pedido, antes de ser cancelado automáticamente.'),
         ('final', p.limite_prorroga - timedelta(hours=2), '¡Faltan dos horas para que tu pedido se cancele!', '¡Pasa a recoger tu pedido antes de que se cancele automáticamente! ¡Apúrate!'),
     ]

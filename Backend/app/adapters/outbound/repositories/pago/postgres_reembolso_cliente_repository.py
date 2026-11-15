@@ -21,6 +21,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
 
     #obtención y validación de pedido, with for update bloquea filas y se consigue maximo uno o niguno
     def _pedido(self, actor, pedido_id):
+        #obtención de pedido, se filtra por id  y registro, y se bloquean
         pedido = (
             self.db.query(m.OrdenPedidoModel)
             .filter_by(id=pedido_id, registro_usuario=actor.registro)
@@ -38,12 +39,14 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
             'importe': str(solicitud.importe),
         }
 
+    #solictar reembolso
     def solicitar(self, actor, pedido_id, detalle_id, motivo, clave):
         try:
+            #obtiene usuario y pedido
             self._usuario(actor)
             pedido = self._pedido(actor, pedido_id)
 
-            # Un reintento idéntico recupera la solicitud, aunque su estado ya cambió.
+            #Obtiene reembolso anterior
             anterior = self.db.query(m.ReembolsoModel).filter_by(clave_idempotencia=clave).one_or_none()
             if anterior:
                 if (anterior.pedido_id != pedido.id or
@@ -55,23 +58,29 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
                     pedido.estado_pedido not in {'finalizado', 'mostrador'} or
                     pedido.estado_pago != 'finalizado'):
                 raise ValueError('Solo puedes solicitar reembolso de un pedido entregado y pagado.')
-            
+
+            #busca el producto a reembolsar y se comprueba que el pedido pertenezca al pedido
             detalle = self.db.query(m.DetallePedidoModel).filter_by(
                 id=detalle_id, orden_pedido_id=pedido.id, activo=True,
             ).one_or_none()
-            
+
             if not detalle:
                 raise LookupError('El producto no pertenece a este pedido.')
+
+            #obtiene producto
             producto = self.db.get(m.ProductoModel, detalle.producto_id)
-            
             if not producto:
                 raise LookupError('Producto no encontrado.')
+
+            # Se obtiene la categoria del producto
             # La configuración usa este mismo bloqueo para serializar altas/bajas de exclusiones.
             self.db.query(m.CategoriaModel).filter_by(id=producto.categoria_id).with_for_update().one()
-            
+
+            #Se comprueba que la categoria no pertenezca al listado de exclusión
             if self.db.query(m.CategoriaSinGarantiaModel).filter_by(categoria_id=producto.categoria_id).first():
                 raise ValueError('La categoría de este producto no tiene garantía.')
-            
+
+            #comprueba reembolso
             if (self.db.query(m.ReembolsoModel).filter_by(detalle_pedido_id=detalle.id)
                     .filter(m.ReembolsoModel.estado_solicitud.in_(['pendiente', 'aprobado'])).first()):
                 raise ValueError('Este producto ya tiene una solicitud pendiente o aprobada.')
@@ -84,23 +93,28 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
                     raise ValueError('El pago en línea requiere revisión del personal.')
             
             importe = detalle.precio_unitario * detalle.cantidad
+            #se calcula el importe comprometido a reembolsar
             comprometido = (
                 self.db.query(func.coalesce(func.sum(m.ReembolsoModel.importe), 0))
                 .filter_by(pedido_id=pedido.id)
                 .filter(m.ReembolsoModel.estado_solicitud.in_(['pendiente', 'aprobado'])).scalar()
             )
-            
+
+            #compraciones de importe
             if importe > pedido.total - comprometido:
                 raise ValueError('El importe supera el saldo disponible para solicitudes de este pedido.')
             if importe <= 0:
                 raise ValueError('Este producto no tiene un importe reembolsable.')
-            
+
+            #se configuran pago_id, detalle_pedido_id, estado_solicitud y metodo de devolucion
             solicitud = m.ReembolsoModel(
                 pago_id=pago.id if pago else None, pedido_id=pedido.id,
                 detalle_pedido_id=detalle.id, importe=importe, motivo=motivo,
                 estado_solicitud='pendiente', clave_idempotencia=clave,
                 metodo_devolucion='en_linea' if pago else 'efectivo',
             )
+
+            #se añada a la lista de tareas, se ejecuta de manera no permanente y se registra un aviso de reembolso
             self.db.add(solicitud)
             self.db.flush()
             registrar_aviso_reembolso(self.db, solicitud)
@@ -114,6 +128,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
 
     def cancelar(self, actor, solicitud_id):
         try:
+            #se busca usuario y solicitud
             self._usuario(actor)
             solicitud = (
                 self.db.query(m.ReembolsoModel)
@@ -125,7 +140,8 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
             if not solicitud:
                 raise LookupError('Solicitud no encontrada.')
             self._pedido(actor, solicitud.pedido_id)
-            
+
+            #se busca solicitud y se bloquea el registro de reembolso
             solicitud = (self.db.query(m.ReembolsoModel).filter_by(id=solicitud_id)
                          .populate_existing().with_for_update().one())
             
@@ -134,7 +150,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
            
             if solicitud.estado_solicitud != 'pendiente':
                 raise ValueError('Solo puedes cancelar solicitudes pendientes.')
-            
+
             solicitud.estado_solicitud = 'cancelado'
             solicitud.cancelado_en = datetime.now(timezone.utc)
             notificar_reembolsos(self.db)

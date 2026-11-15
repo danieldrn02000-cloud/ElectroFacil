@@ -20,6 +20,7 @@ export default function ListaReembolsos({ reembolsos = [], navegar, personal = f
         </div>
       </article>
     ))}
+    
     {!reembolsos.length && <p>No hay solicitudes de reembolso.</p>}
   </>;
 }

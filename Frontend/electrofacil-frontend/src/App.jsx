@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useAvisosPedidos } from "./hooks/useAvisosPedidos.js";
-import { useAvisosReembolsos } from './hooks/useAvisosReembolsos.js';
+import { useAvisosReembolsos } from './hooks/useAvisosReembolsos.js'; //avisos de reembolso
 import { useColaAvisos } from "./hooks/useColaAvisos.js";
 import Boton from "./componentes/Boton.jsx";
 import SideBar from "./componentes/barras/SideBar.jsx";
@@ -52,9 +52,9 @@ export default function App({ onAccion }) {
 
   const { agregar: agregarAviso, retirarGrupo } = colaAvisos;
   const avisosPedidos = useAvisosPedidos(sesion, agregarAviso, retirarGrupo);
-  const avisosReembolsos = useAvisosReembolsos(sesion, agregarAviso, retirarGrupo);
+  const avisosReembolsos = useAvisosReembolsos(sesion, agregarAviso, retirarGrupo); //avisos de reembolso
   const { abrir: abrirAvisosPedidos } = avisosPedidos;
-  const { abrir: abrirAvisosReembolsos } = avisosReembolsos;
+  const { abrir: abrirAvisosReembolsos } = avisosReembolsos; //avisos reembolso
   const navegar = useCallback(
     (destino, ...args) => {
       if (destino === (rol === "cliente" ? "MisPedidos" : "Pedidos"))
@@ -65,7 +65,8 @@ export default function App({ onAccion }) {
             id: ++secuenciaAviso.current,
           }),
         );
-      if (destino === 'Reembolsos' && rol !== 'cliente') {
+      
+        if (destino === 'Reembolsos' && rol !== 'cliente') {
         abrirAvisosReembolsos().catch(() => setMensaje({
           texto: 'No se pudo confirmar la lectura de avisos de reembolso.',
           id: ++secuenciaAviso.current,

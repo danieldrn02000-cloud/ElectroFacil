@@ -9,11 +9,14 @@ class GestionarReembolsoPersonal:
 
     def decidir(self, actor, solicitud_id, decision, motivo='', efectivo_entregado=False):
         autorizar_gestion_catalogo(actor.rol)
+        
         if decision not in {'aprobado', 'denegado'}:
             raise ValueError('Selecciona aprobar o denegar la solicitud.')
         motivo = motivo.strip()
+        
         if len(motivo) > 2000 or (decision == 'denegado' and len(motivo) < 10):
             raise ValueError('Escribe un motivo de rechazo de entre 10 y 2000 caracteres.')
+        
         if decision == 'denegado' and efectivo_entregado:
             raise ValueError('Una solicitud denegada no registra devolución de efectivo.')
         return self.repo.decidir(actor, solicitud_id, decision, motivo, efectivo_entregado)

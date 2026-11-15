@@ -10,32 +10,39 @@ logger = logging.getLogger(__name__)
 # La decisión y su contenido son definitivos; la clave del proveedor evita repetir el correo.
 def procesar_correos_reembolsos(crear_sesion=SessionLocal, correo=None):
     correo = correo or CorreoResend()
+
     with crear_sesion() as db:
         ids = [fila[0] for fila in db.query(m.NotificacionModel.id).filter(
             m.NotificacionModel.tipo == 'reembolso_decision',
             m.NotificacionModel.estado.in_(['pendiente', 'fallido']),
             m.NotificacionModel.intentos < 5).order_by(m.NotificacionModel.id).limit(100).all()]
         db.rollback()
+    
         for notificacion_id in ids:
             try:
                 aviso = (db.query(m.NotificacionModel).filter_by(id=notificacion_id)
                          .populate_existing().with_for_update(skip_locked=True).one_or_none())
+                # se permiten hasta 5 intentos de envio, y si no se hace el rollback
                 if not aviso or aviso.estado == 'enviado' or aviso.intentos >= 5:
                     db.rollback()
                     continue
+    
                 ahora = datetime.now(timezone.utc)
                 aviso.intentos += 1
                 aviso.ultimo_intento_en = ahora
+                
                 try:
                     correo.enviar_reembolso(aviso.destinatario, aviso.contexto['asunto'], aviso.contexto['texto'], aviso.clave_evento)
                     aviso.estado = 'enviado'
                     aviso.enviado_en = ahora
                     aviso.error = None
+                
                 except Exception as error:
                     aviso.estado = 'fallido'
                     aviso.error = f'El proveedor no aceptó el correo ({type(error).__name__}).'
                     logger.warning('Correo de reembolso: notificación=%s intento=%s error=%s', aviso.id, aviso.intentos, type(error).__name__)
                 db.commit()
+            
             except Exception as error:
                 db.rollback()
                 logger.warning('No se pudo procesar la notificación de reembolso %s: %s', notificacion_id, type(error).__name__)
