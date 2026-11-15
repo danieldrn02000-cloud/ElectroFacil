@@ -17,7 +17,11 @@ class DecisionRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     decision: Literal['aprobado', 'denegado']
     motivo: str = Field(default='', max_length=2000)
-    efectivo_entregado: bool = Field(default=False, strict=True)
+
+
+class FinalizarRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    codigo: str = Field(strict=True, pattern=r'^[0-9]{6}$')
 
 
 class CategoriaRequest(BaseModel):
@@ -32,7 +36,13 @@ def caso(db=Depends(get_db_sesion)):
 @router.post('/{solicitud_id}/decision')
 def decidir(solicitud_id: int, datos: DecisionRequest, response: Response, actor=Depends(requerir_personal), uc=Depends(caso)):
     response.headers['Cache-Control'] = 'no-store'
-    return ejecutar(lambda: uc.decidir(actor, solicitud_id, datos.decision, datos.motivo, datos.efectivo_entregado))
+    return ejecutar(lambda: uc.decidir(actor, solicitud_id, datos.decision, datos.motivo))
+
+
+@router.post('/{solicitud_id}/finalizar')
+def finalizar(solicitud_id: int, datos: FinalizarRequest, response: Response, actor=Depends(requerir_personal), uc=Depends(caso)):
+    response.headers['Cache-Control'] = 'no-store'
+    return ejecutar(lambda: uc.finalizar(actor, solicitud_id, datos.codigo))
 
 
 @router.post('/categorias-sin-garantia', status_code=201)

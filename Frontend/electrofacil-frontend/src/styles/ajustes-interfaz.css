@@ -367,8 +367,6 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .agregar-exclusion {display:flex;gap:20px;align-items:end;flex-wrap:wrap;margin:24px 0;}
 .agregar-exclusion label {display:grid;gap:10px;flex:1;min-width:200px;}
 
-.decision-reembolso .confirmacion-efectivo {display:flex;gap:14px;align-items:center;margin:24px 0;}
-.confirmacion-efectivo input {width:24px;height:24px;flex:0 0 24px;}
 
 @media(max-width:700px) {
  .reembolsos-filtros>* {max-width:100%;}.reembolsos-filtros label {min-width:0;flex:1 1 150px;}
@@ -376,3 +374,11 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
  .categoria-sin-garantia-personal {flex-wrap:wrap;}.categoria-sin-garantia-personal button {min-width:0;max-width:100%;}
  .agregar-exclusion label {min-width:0;flex-basis:100%;}
 }
+
+/* Aprobar y finalizar son etapas diferentes; el código mantiene visibles sus seis dígitos. */
+.codigo-reembolso {font-weight:700;letter-spacing:.12em;white-space:nowrap;}
+.finalizar-reembolso {display:grid;gap:14px;margin:0 0 22px;}
+.finalizar-reembolso label {display:grid;gap:10px;}
+.finalizar-reembolso input {width:100%;min-width:0;box-sizing:border-box;}
+.finalizar-reembolso button {width:100%;background:var(--menta);}
+.detalle-reembolso .finalizar-reembolso p {font-size:1rem;margin:0;}

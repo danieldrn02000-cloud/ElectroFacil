@@ -4,6 +4,7 @@ import { Imagen } from "../../componentes/componentes.jsx";
 import { etiquetaReembolso } from "../../utils/estadosReembolso.js";
 import { formatearFecha } from "../../utils/formatearFecha.js";
 import DecisionSolicitud from "../../componentes/reembolsos/DecisionSolicitud.jsx";
+import FinalizarReembolso from '../../componentes/reembolsos/FinalizarReembolso.jsx';
 
 // El personal puede resolver solo una solicitud pendiente; los demás estados son de consulta.
 export default function DetalleReembolso({ seleccion: r, navegar, accion }) {
@@ -33,6 +34,9 @@ export default function DetalleReembolso({ seleccion: r, navegar, accion }) {
           {r.reembolsado_en && <p>Reembolsado en: {r.reembolsado}</p>}
         </div>
         <div>
+          {r.estado === 'aprobado' && r.metodo_devolucion === 'efectivo' && !r.finalizado && (
+            <FinalizarReembolso solicitud={r} accion={accion} />
+          )}
           <p>
             Producto:{" "}
             {r.detalles[0]?.nombre ??
@@ -45,13 +49,15 @@ export default function DetalleReembolso({ seleccion: r, navegar, accion }) {
             </strong>
           </p>
           <p>Total a reembolsar: ${r.total.toFixed(2)}</p>
+          {r.codigo && <p>Código de reembolso: <output className="codigo-reembolso">{r.codigo.slice(0, 3)} {r.codigo.slice(3)}</output></p>}
+          {r.estado === 'aprobado' && <p>Devolución: <strong>{r.finalizado ? 'Finalizada' : 'Pendiente'}</strong></p>}
           <p>
             Medio de devolución:{" "}
             {r.metodo_devolucion === "en_linea" ? "En línea" : "En efectivo"}
           </p>
           {r.estado === "aprobado" &&
             r.metodo_devolucion === "en_linea" &&
-            !r.reembolsado_en && (
+            !r.finalizado && (
               <p>
                 Devolución en línea pendiente de implementación. Todavía no se
                 ha devuelto dinero.

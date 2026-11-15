@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Boton from "../Boton.jsx";
 
-// El registro en efectivo exige confirmar la entrega física; en línea no ejecuta dinero.
+// Aprobar genera la autorización; el efectivo se registra después al validar el código.
 export default function DecisionSolicitud({
   solicitud,
   decision,
@@ -10,8 +10,7 @@ export default function DecisionSolicitud({
 }) {
   const dialogo = useRef(null),
     bloqueo = useRef(false);
-  const [motivo, setMotivo] = useState(""),
-    [entregado, setEntregado] = useState(false);
+  const [motivo, setMotivo] = useState("");
   const [enviando, setEnviando] = useState(false),
     [error, setError] = useState("");
   const denegar = decision === "denegado";
@@ -35,7 +34,6 @@ export default function DecisionSolicitud({
         id: solicitud.id,
         decision,
         motivo: motivo.trim(),
-        efectivo_entregado: efectivo && entregado,
       });
       cerrar();
     } catch (e) {
@@ -76,22 +74,11 @@ export default function DecisionSolicitud({
             />
           </label>
         ) : efectivo ? (
-          <>
-            <p>
-              Entrega al cliente ${solicitud.total.toFixed(2)} MXN en efectivo
-              antes de confirmar.
-            </p>
-            <label className="confirmacion-efectivo">
-              <input
-                type="checkbox"
-                required
-                checked={entregado}
-                disabled={enviando}
-                onChange={(e) => setEntregado(e.target.checked)}
-              />
-              Confirmo que entregué el dinero en efectivo al cliente.
-            </label>
-          </>
+          <p>
+            Se aprobará la solicitud por ${solicitud.total.toFixed(2)} MXN y se
+            enviará al cliente su código de seis dígitos para cobrar en mostrador.
+            La entrega del efectivo se registrará al finalizar con ese código.
+          </p>
         ) : (
           <p>
             Se aprobará la solicitud. La devolución en línea con Mercado Pago se
@@ -110,16 +97,11 @@ export default function DecisionSolicitud({
           cargando={enviando}
           disabled={
             enviando ||
-            (denegar && motivo.trim().length < 10) ||
-            (efectivo && !entregado)
+            (denegar && motivo.trim().length < 10)
           }
         >
           
-          {denegar
-            ? "Continuar"
-            : efectivo
-              ? "Aprobar y registrar devolución en efectivo"
-              : "Aprobar solicitud"}
+          {denegar ? "Continuar" : "Aprobar solicitud"}
         </Boton>
       </form>
       <Boton

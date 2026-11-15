@@ -13,7 +13,9 @@ from app.adapters.outbound.repositories.pago.postgres_avisos_reembolso_repositor
 from app.application.use_cases.pago.GestionarReembolsoPersonal import GestionarReembolsoPersonal
 from app.application.use_cases.pago.GestionarReembolsoCliente import GestionarReembolsoCliente
 from app.adapters.outbound.eventos.correos_reembolsos import procesar_correos_reembolsos
-from app.adapters.inbound.api.routes.pago.reembolso_personal_router import DecisionRequest
+from app.adapters.inbound.api.routes.pago.reembolso_personal_router import DecisionRequest, FinalizarRequest
+from app.adapters.outbound.consultas.postgres_lecturas_repository import PostgresLecturasRepository
+from app.domain.policies.codigo_reembolso import generar_codigo_reembolso
 
 # SQLite y proveedor ficticio: no se simulan los bloqueos de PostgreSQL ni se envían correos reales.
 class ReembolsoPersonalTests(unittest.TestCase):
@@ -30,22 +32,25 @@ class ReembolsoPersonalTests(unittest.TestCase):
         parche=patch('app.adapters.outbound.repositories.pago.postgres_reembolso_personal_repository.notificar_reembolsos')
         self.senal=parche.start();self.addCleanup(parche.stop)
     def tearDown(self):fixture.CancelacionTests.tearDown(self)
-    def aprobar(self):return self.uc.decidir(self.staff,1,'aprobado',efectivo_entregado=True)
+    def aprobar(self):return self.uc.decidir(self.staff,1,'aprobado')
 
-    def test_efectivo_exige_confirmacion_y_registra_fecha_revisor_y_correo(self):
-        with self.assertRaises(ValueError):self.uc.decidir(self.staff,1,'aprobado')
+    def test_aprobar_no_entrega_efectivo_y_encola_su_codigo(self):
         self.aprobar();r=self.db.get(m.ReembolsoModel,1)
         self.assertEqual((r.estado_solicitud,r.revisado_por_id),('aprobado',125))
-        self.assertIsNotNone(r.reembolsado_en);self.assertIsNotNone(r.revisado_en)
+        self.assertIsNone(r.reembolsado_en);self.assertIsNotNone(r.revisado_en)
+        self.assertFalse(r.finalizado);self.assertRegex(r.codigo,r'^[0-9]{6}$')
         self.assertEqual(self.db.query(m.NotificacionModel).count(),1)
-        self.assertIn('efectivo',self.db.query(m.NotificacionModel).one().contexto['texto'])
+        texto=self.db.query(m.NotificacionModel).one().contexto['texto']
+        self.assertIn('efectivo',texto);self.assertIn('mostrador',texto);self.assertIn(r.codigo,texto)
         self.assertEqual(self.db.get(m.ProductoModel,1).stock_fisico,100)
         self.senal.assert_called_once()
 
     def test_reintento_no_repite_efectivo_correo_ni_revision(self):
-        self.aprobar();fecha=self.db.get(m.ReembolsoModel,1).reembolsado_en
+        self.aprobar();r=self.db.get(m.ReembolsoModel,1);codigo=r.codigo;revision=r.revisado_en
         self.aprobar()
-        self.assertEqual(self.db.get(m.ReembolsoModel,1).reembolsado_en,fecha)
+        r=self.db.get(m.ReembolsoModel,1)
+        self.assertEqual(r.codigo,codigo);self.assertEqual(r.revisado_en,revision)
+        self.assertIsNone(r.reembolsado_en);self.assertFalse(r.finalizado)
         self.assertEqual(self.db.query(m.NotificacionModel).count(),1);self.senal.assert_called_once()
 
     def test_denegacion_guarda_motivo_y_no_devuelve_dinero(self):
@@ -70,17 +75,18 @@ class ReembolsoPersonalTests(unittest.TestCase):
         self.assertEqual(self.db.query(m.NotificacionModel).count(),0)
 
     def test_cliente_no_decide_ni_configura_y_el_rol_se_revalida(self):
-        with self.assertRaises(PermissionError):self.uc.decidir(self.actor,1,'aprobado',efectivo_entregado=True)
+        with self.assertRaises(PermissionError):self.uc.decidir(self.actor,1,'aprobado')
         with self.assertRaises(PermissionError):self.uc.agregar_categoria(self.actor,1)
         with self.assertRaises(PermissionError):self.uc.eliminar_categoria(self.actor,1)
-        with self.assertRaises(PermissionError):self.uc.decidir(SimpleNamespace(registro=123,rol='trabajador'),1,'aprobado',efectivo_entregado=True)
+        with self.assertRaises(PermissionError):self.uc.decidir(SimpleNamespace(registro=123,rol='trabajador'),1,'aprobado')
 
     def test_linea_no_registra_reembolso_ni_se_convierte_a_efectivo(self):
         self.db.get(m.ReembolsoModel,1).metodo_devolucion='en_linea'
         self.db.get(m.OrdenPedidoModel,1).metodo_pago='virtual';self.db.commit()
-        with self.assertRaises(ValueError):self.aprobar()
-        self.uc.decidir(self.staff,1,'aprobado')
+        self.aprobar()
+        with self.assertRaises(ValueError):self.uc.finalizar(self.staff,1,self.db.get(m.ReembolsoModel,1).codigo)
         self.assertIsNone(self.db.get(m.ReembolsoModel,1).reembolsado_en)
+        self.assertFalse(self.db.get(m.ReembolsoModel,1).finalizado)
         self.assertIn('todavía no se ha devuelto dinero',self.db.query(m.NotificacionModel).one().contexto['texto'])
         self.assertIsNone(self.db.get(m.ReembolsoModel,1).mercadopago_refund_id)
 
@@ -127,10 +133,12 @@ class ReembolsoPersonalTests(unittest.TestCase):
 
     def test_reintento_correo_fallido_no_repite_decision(self):
         self.aprobar()
+        codigo=self.db.get(m.ReembolsoModel,1).codigo
         class Correo:
-            def __init__(self):self.claves=[];self.fallar=True
+            def __init__(self):self.claves=[];self.textos=[];self.fallar=True
             def enviar_reembolso(self,destinatario,asunto,texto,clave):
                 self.claves.append(clave)
+                self.textos.append(texto)
                 if self.fallar:raise ConnectionError('Proveedor de prueba')
         correo=Correo();fabrica=lambda:Session(self.engine)
         procesar_correos_reembolsos(fabrica,correo);self.db.expire_all()
@@ -138,6 +146,7 @@ class ReembolsoPersonalTests(unittest.TestCase):
         correo.fallar=False;procesar_correos_reembolsos(fabrica,correo);procesar_correos_reembolsos(fabrica,correo);self.db.expire_all()
         n=self.db.query(m.NotificacionModel).one();self.assertEqual((n.estado,n.intentos),('enviado',2))
         self.assertEqual(correo.claves,['reembolso-decision:1','reembolso-decision:1'])
+        self.assertEqual(correo.textos[0],correo.textos[1]);self.assertIn(codigo,correo.textos[1])
 
     def test_no_mas_de_cinco_intentos_de_correo(self):
         self.aprobar()
@@ -147,8 +156,86 @@ class ReembolsoPersonalTests(unittest.TestCase):
         self.db.expire_all();self.assertEqual(self.db.query(m.NotificacionModel).one().intentos,5)
 
     def test_formulario_no_admite_importe_revisor_o_booleano_ambiguo(self):
-        for extra in [{'importe':1},{'revisado_por_id':999},{'efectivo_entregado':'true'}]:
+        for extra in [{'importe':1},{'revisado_por_id':999},{'efectivo_entregado':True},{'finalizado':True},{'codigo':'000000'}]:
             with self.assertRaises(ValidationError):DecisionRequest(decision='aprobado',**extra)
+
+    def test_finalizar_valida_codigo_y_no_repite_entrega_fecha_ni_correo(self):
+        with patch('app.domain.policies.codigo_reembolso.secrets.randbelow',return_value=7):self.aprobar()
+        r=self.db.get(m.ReembolsoModel,1);self.assertEqual(r.codigo,'000007')
+        revisor=r.revisado_por_id;revision=r.revisado_en
+        resultado=self.uc.finalizar(self.staff,1,'000007')
+        self.assertTrue(resultado['finalizado']);self.assertIsNotNone(resultado['reembolsado_en'])
+        fecha=resultado['reembolsado_en']
+        repetido=self.uc.finalizar(self.staff,1,'000007')
+        # SQLite descarta el huso al leer; el instante debe conservar hasta sus microsegundos.
+        self.assertEqual(repetido['reembolsado_en'].replace(tzinfo=timezone.utc),fecha.replace(tzinfo=timezone.utc))
+        r=self.db.get(m.ReembolsoModel,1)
+        self.assertEqual((r.revisado_por_id,r.revisado_en),(revisor,revision))
+        self.assertEqual(self.db.query(m.NotificacionModel).count(),1)
+        self.assertEqual(self.senal.call_count,2)
+
+    def test_aprobar_verifica_el_pago_original_del_pedido(self):
+        r=self.db.get(m.ReembolsoModel,1);r.metodo_devolucion='en_linea'
+        self.db.get(m.OrdenPedidoModel,1).metodo_pago='pago fisico con tarjeta';self.db.commit()
+        self.aprobar()
+        self.assertEqual(r.metodo_devolucion,'efectivo')
+        self.assertFalse(r.finalizado);self.assertIsNone(r.reembolsado_en)
+        self.uc.finalizar(self.staff,1,r.codigo)
+        self.assertTrue(self.db.get(m.ReembolsoModel,1).finalizado)
+
+    def test_codigo_incorrecto_no_finaliza_y_esta_asociado_a_la_solicitud(self):
+        with patch('app.domain.policies.codigo_reembolso.secrets.randbelow',return_value=0):self.aprobar()
+        with self.assertRaises(ValueError):self.uc.finalizar(self.staff,1,'000001')
+        r=self.db.get(m.ReembolsoModel,1)
+        self.assertFalse(r.finalizado);self.assertIsNone(r.reembolsado_en)
+        self.senal.assert_called_once()
+
+    def test_finalizar_requiere_personal_vigente_y_aprobacion(self):
+        with self.assertRaises(ValueError):self.uc.finalizar(self.staff,1,'000000')
+        self.aprobar();codigo=self.db.get(m.ReembolsoModel,1).codigo
+        with self.assertRaises(PermissionError):self.uc.finalizar(self.actor,1,codigo)
+        with self.assertRaises(PermissionError):self.uc.finalizar(SimpleNamespace(registro=123,rol='trabajador'),1,codigo)
+        self.db.get(m.UsuarioModel,125).estado='baja';self.db.commit()
+        with self.assertRaises(PermissionError):self.uc.finalizar(self.staff,1,codigo)
+
+    def test_rollback_finalizacion_no_registra_efectivo(self):
+        self.aprobar();codigo=self.db.get(m.ReembolsoModel,1).codigo
+        self.senal.side_effect=RuntimeError('Fallo de señal de prueba')
+        with self.assertRaises(RuntimeError):self.uc.finalizar(self.staff,1,codigo)
+        r=self.db.get(m.ReembolsoModel,1)
+        self.assertFalse(r.finalizado);self.assertIsNone(r.reembolsado_en)
+
+    def test_codigo_no_se_crea_al_solicitar_ni_al_denegar(self):
+        r=self.db.get(m.ReembolsoModel,1)
+        self.assertIsNone(r.codigo);self.assertFalse(r.finalizado)
+        self.uc.decidir(self.staff,1,'denegado','El artículo no cumple las condiciones.')
+        self.assertIsNone(r.codigo);self.assertFalse(r.finalizado)
+
+    def test_codigo_visible_solo_para_propietario_y_personal(self):
+        self.aprobar();lecturas=PostgresLecturasRepository(self.db)
+        cliente=lecturas.listar('reembolsos',123,'cliente',100,0)
+        personal=lecturas.listar('reembolsos',125,'trabajador',100,0)
+        self.assertEqual(cliente[0]['codigo'],personal[0]['codigo'])
+        self.assertFalse(cliente[0]['finalizado'])
+        self.assertEqual(lecturas.listar('reembolsos',124,'cliente',100,0),[])
+
+    def test_codigos_de_seis_digitos_y_ceros_iniciales(self):
+        for valor,esperado in [(0,'000000'),(7,'000007'),(999999,'999999')]:
+            with patch('app.domain.policies.codigo_reembolso.secrets.randbelow',return_value=valor):
+                self.assertEqual(generar_codigo_reembolso(),esperado)
+        for codigo in [123456,True,None,'12345','1234567','１２３４５６','ABC123']:
+            with self.assertRaises(ValueError):self.uc.finalizar(self.staff,1,codigo)
+            with self.assertRaises(ValidationError):FinalizarRequest(codigo=codigo)
+        for extra in [{'importe':1},{'finalizado':True},{'reembolsado_en':'2026-11-15T10:00:00Z'}]:
+            with self.assertRaises(ValidationError):FinalizarRequest(codigo='000007',**extra)
+
+    def test_devolucion_historica_terminada_no_se_reabre_al_reaprobar(self):
+        r=self.db.get(m.ReembolsoModel,1);r.estado_solicitud='aprobado'
+        r.finalizado=True;r.reembolsado_en=datetime.now(timezone.utc);self.db.commit()
+        fecha=r.reembolsado_en
+        self.aprobar()
+        self.assertTrue(r.finalizado);self.assertEqual(r.reembolsado_en,fecha)
+        self.assertIsNone(r.codigo);self.assertEqual(self.db.query(m.NotificacionModel).count(),0)
 
 # El transporte autentica la sesión de nuevo y no mezcla el recurso de los sockets.
 class TransporteReembolsoTests(unittest.IsolatedAsyncioTestCase):

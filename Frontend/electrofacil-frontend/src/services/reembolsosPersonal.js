@@ -7,6 +7,12 @@ export const decidirReembolso = ({ id, ...datos }) =>
     body: JSON.stringify(datos),
   });
 
+// El importe no se envía: se registra una sola vez la devolución de la solicitud aprobada.
+export const finalizarReembolso = ({ id, codigo }) =>
+  peticion(`/reembolsos-personal/${encodeURIComponent(id)}/finalizar`, {
+    method: 'POST', body: JSON.stringify({ codigo }),
+  });
+
 export const agregarCategoriaSinGarantia = (categoria_id) =>
   peticion("/reembolsos-personal/categorias-sin-garantia", {
     method: "POST",

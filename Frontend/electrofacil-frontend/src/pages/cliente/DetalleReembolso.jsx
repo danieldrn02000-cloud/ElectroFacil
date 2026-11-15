@@ -47,11 +47,14 @@ export default function DetalleReembolso({
             </strong>
           </p>
           <p>Total a reembolsar: ${r.total.toFixed(2)}</p>
+          {r.codigo && <p>Código de reembolso: <output className="codigo-reembolso">{r.codigo.slice(0, 3)} {r.codigo.slice(3)}</output></p>}
+          {r.estado === 'aprobado' && <p>Devolución: <strong>{r.finalizado ? 'Finalizada' : 'Pendiente'}</strong></p>}
+          {r.estado === 'aprobado' && r.metodo_devolucion === 'efectivo' && !r.finalizado && <p>Pasa a mostrador y muestra tu código de reembolso para recibir el dinero en efectivo.</p>}
           <p>
             Devolución prevista:{" "}
             {r.metodo_devolucion === "en_linea" ? "En línea" : "En efectivo"}
           </p>
-          {r.estado === 'aprobado' && r.metodo_devolucion === 'en_linea' && !r.reembolsado_en && <p>Tu solicitud fue aprobada. La devolución en línea está pendiente; todavía no se ha devuelto dinero.</p>}
+          {r.estado === 'aprobado' && r.metodo_devolucion === 'en_linea' && !r.finalizado && <p>Tu solicitud fue aprobada. La devolución en línea está pendiente; todavía no se ha devuelto dinero.</p>}
         </div>
       </div>
       

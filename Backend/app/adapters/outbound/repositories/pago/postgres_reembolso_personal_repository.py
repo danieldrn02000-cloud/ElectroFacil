@@ -1,9 +1,11 @@
 from datetime import datetime, timezone
+from secrets import compare_digest
 
 from app.infrastructure.database import models as m
 from app.domain.ports.pago.reembolso_personal_repository import ReembolsoPersonalRepository
 from app.domain.policies.correo_reembolso import contenido_correo_reembolso
 from app.domain.policies.permisos_catalogo import autorizar_gestion_catalogo
+from app.domain.policies.codigo_reembolso import generar_codigo_reembolso
 from app.adapters.outbound.repositories.catalogo.postgres_carrito_actual_repository import PostgresCarritoActualRepository
 from app.adapters.outbound.eventos.reembolsos import notificar_reembolsos
 
@@ -21,9 +23,10 @@ class PostgresReembolsoPersonalRepository(ReembolsoPersonalRepository):
     def _publico(self, r):
         #formato de devolución al frontend
         return {'id': r.id, 'estado_solicitud': r.estado_solicitud,
-                'metodo_devolucion': r.metodo_devolucion, 'reembolsado_en': r.reembolsado_en}
+                'metodo_devolucion': r.metodo_devolucion, 'reembolsado_en': r.reembolsado_en,
+                'finalizado': r.finalizado, 'codigo': r.codigo}
 
-    def decidir(self, actor, solicitud_id, decision, motivo, efectivo_entregado):
+    def decidir(self, actor, solicitud_id, decision, motivo):
         try:
             #se  busca al personal y la solicitud de reembolso
             self._personal(actor)
@@ -53,15 +56,12 @@ class PostgresReembolsoPersonalRepository(ReembolsoPersonalRepository):
             if not pedido.entregado_en or pedido.cancelado_en or pedido.estado_pago != 'finalizado':
                 raise ValueError('El pedido debe estar entregado y pagado para revisar esta solicitud.')
             
-            if r.metodo_devolucion not in {'efectivo', 'en_linea'}:
-                raise ValueError('Revisa el método de devolución de la solicitud histórica.')
-            
             if decision == 'aprobado':
-                if r.metodo_devolucion == 'efectivo' and not efectivo_entregado:
-                    raise ValueError('Confirma que entregaste el importe en efectivo al cliente.')
-                
-                if r.metodo_devolucion == 'en_linea' and efectivo_entregado:
-                    raise ValueError('El pago en línea no se puede devolver en efectivo desde este flujo.')
+                if pedido.metodo_pago not in {'virtual', 'fisico', 'pago fisico con tarjeta', 'pago fisico con efectivo'}:
+                    raise ValueError('Revisa el método de pago del pedido original.')
+                r.metodo_devolucion = 'en_linea' if pedido.metodo_pago == 'virtual' else 'efectivo'
+                # El código es estable en reintentos y conserva ceros a la izquierda.
+                r.codigo = generar_codigo_reembolso()
             
             ahora = datetime.now(timezone.utc)
 
@@ -71,8 +71,8 @@ class PostgresReembolsoPersonalRepository(ReembolsoPersonalRepository):
             r.revisado_en = ahora
             r.observacion_revision = motivo or None
             
-            if decision == 'aprobado' and r.metodo_devolucion == 'efectivo':
-                r.reembolsado_en = ahora
+            # Aprobar no confirma entrega física ni ejecuta una devolución en línea.
+            r.finalizado = False
             
             # Decisión y correo se confirman juntos. El SDK se ejecuta fuera de esta petición.
             usuario = self.db.get(m.UsuarioModel, pedido.registro_usuario)
@@ -86,6 +86,37 @@ class PostgresReembolsoPersonalRepository(ReembolsoPersonalRepository):
                 estado='pendiente', intentos=0))
             
             notificar_reembolsos(self.db)
+            resultado = self._publico(r)
+            self.db.commit()
+            return resultado
+        except Exception:
+            self.db.rollback()
+            raise
+
+    def finalizar(self, actor, solicitud_id, codigo):
+        try:
+            self._personal(actor)
+            r = self.db.get(m.ReembolsoModel, solicitud_id)
+            if not r:
+                raise LookupError('Solicitud no encontrada.')
+            # Mismo orden de bloqueo que aprobar/cancelar: pedido → solicitud.
+            pedido = (self.db.query(m.OrdenPedidoModel).filter_by(id=r.pedido_id)
+                      .populate_existing().with_for_update().one_or_none())
+            if not pedido:
+                raise ValueError('La solicitud requiere revisar su pedido antes de finalizar.')
+            r = self.db.query(m.ReembolsoModel).filter_by(id=solicitud_id).populate_existing().with_for_update().one()
+            if r.estado_solicitud != 'aprobado':
+                raise ValueError('Solo puedes finalizar un reembolso aprobado.')
+            if r.metodo_devolucion != 'efectivo' or pedido.metodo_pago not in {'fisico', 'pago fisico con tarjeta', 'pago fisico con efectivo'}:
+                raise ValueError('La devolución en línea todavía no está habilitada.')
+            if not r.codigo or not compare_digest(r.codigo, codigo):
+                raise ValueError('El código de reembolso no es correcto.')
+            if not r.finalizado:
+                if not pedido.entregado_en or pedido.cancelado_en or pedido.estado_pago != 'finalizado':
+                    raise ValueError('El pedido debe estar entregado y pagado para finalizar el reembolso.')
+                r.finalizado = True
+                r.reembolsado_en = datetime.now(timezone.utc)
+                notificar_reembolsos(self.db)
             resultado = self._publico(r)
             self.db.commit()
             return resultado
