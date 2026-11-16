@@ -1,0 +1,80 @@
+.historial-tarjetas { display: grid; gap: 18px; }
+
+/* Lecturas extensas: el catálogo de categorías crece con la página; las otras listas desplazan dentro. */
+.contenido .historial-tarjetas {
+  max-block-size: 65dvh;
+  min-inline-size: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  align-content: start;
+  padding-inline-end: 8px;
+  scrollbar-color: #697782 #edf0f2;
+}
+
+.notificaciones-lista .tarjeta-registro { background: #edf2f2; }
+
+.movimiento-tarjeta { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:20px; background:var(--petroleo); color:white; border-radius:5px; }
+.movimiento-tarjeta p{color:var(--blanco)}
+.movimiento-resumen h2 { margin:2px 0 8px; }
+.boton-detalle-movimiento { background:#ffe15b; color:#000; border:2px solid #000; width:40%; }
+.evento-rojo { color:#ff8585; }
+.evento-naranja { color:#ffae64; }
+.evento-verde { color:#60d2b3; }
+
+.detalle-movimiento .evento-rojo { color:#b51420; }
+.detalle-movimiento .evento-naranja { color:#994500; }
+.detalle-movimiento .evento-verde { color:#126b55; }
+.movimiento-columnas { display:grid; grid-template-columns:1fr 1fr; gap:40px; font-size:1.25rem; }
+.movimiento-columnas h2 { margin-top:36px;font-size:25px }
+.detalle-movimiento button {background-color: var(--naranja);width:100%; margin-top:50px;display:inline-block}
+@media(max-width:650px) { .movimiento-columnas { grid-template-columns:1fr; } .movimiento-tarjeta { flex-direction:column; align-items:stretch; } .boton-detalle-movimiento { width:100%; } }
+
+/* Listados: encabezado de fecha claro y contenido/acciones dentro de la tarjeta petróleo. */
+.registro-fechado { min-width: 0; flex: 0 0 auto; }
+.registro-fecha { margin: 0 0 10px; font-size: clamp(19px, 2.2vw, 28px); font-weight: 700; line-height: 1.4; color: var(--petroleo); }
+.registro-fecha time { color: inherit; }
+.registro-fechado .registro-contenido { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, auto); gap: 20px; padding: 18px; min-height: 120px; align-items: start; }
+.registro-contenido > .datos-ficha { background: transparent; border: 0 !important; padding: 0; }
+.registro-contenido > button, .registro-contenido > .registro-acciones { align-self: end; justify-self: end; }
+.registro-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.registro-contenido > button { width: auto; }
+.registro-contenido > div { min-width: 0; }
+
+@media (max-width: 650px) {
+  .registro-fechado .registro-contenido { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .registro-contenido > button, .registro-contenido > .registro-acciones { width: 100%; }
+  .registro-acciones button { flex: 1; }
+}
+
+/* Historial: destinatario fuera de la tarjeta; fecha, estado y tipo dentro del petróleo. */
+.notificaciones-pagina { max-width: 1200px; }
+.notificaciones-pagina h1 { color: var(--petroleo); font-size: clamp(28px, 3vw, 38px); }
+.notificaciones-filtros { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 20px; margin: 12px 0 20px; }
+.notificaciones-filtros .campo { width: 220px; }
+.notificaciones-filtros .campo > span { font-size: 14px; }
+.notificaciones-lista { display: grid; gap: 24px; }
+.notificacion-registro { min-width: 0; }
+.notificacion-registro h2, .notificacion-destinatario { margin: 0 0 16px; color: var(--petroleo); font-size: clamp(21px, 2vw, 28px); font-weight: 700; overflow-wrap: anywhere; }
+.notificacion-registro h2 span { color: inherit; }
+.notificaciones-pagina .notificacion-tarjeta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 36%); align-items: end; gap: 24px; padding: 20px; border: 3px solid var(--gris) !important; background: var(--petroleo); color: #fff; }
+.notificacion-tarjeta p { margin: 0 0 6px; font-size: 18px; overflow-wrap: anywhere; }
+.notificacion-tarjeta p:last-child { margin-bottom: 0; }
+.notificaciones-pagina .notificacion-accion { width: 100%; min-height: 50px; background: #ffe259; color: var(--petroleo); border-radius: 0; font-weight: normal; }
+
+/* Los colores se limitan al estado; todos conservan su etiqueta de texto. */
+.notificacion-tarjeta .estado-notificacion[data-estado="enviado"] { color: #b8f86f; font-weight: 700; }
+.notificacion-tarjeta .estado-notificacion[data-estado="pendiente"] { color: #ffe259; font-weight: 700; }
+.notificacion-tarjeta .estado-notificacion[data-estado="fallido"] { color: #ff8a8a; font-weight: 700; }
+.notificacion-detalle { min-height: 250px; }
+.notificacion-datos { margin: 0; min-width: 0; }
+.notificacion-datos > div { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; }
+.notificacion-datos dt, .notificacion-datos dd { color: #fff; margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.notificacion-datos dt { font-weight: 700; }
+.notificacion-datos .notificacion-error { margin-top: 24px; }
+
+@media (max-width: 700px) {
+  .notificaciones-filtros { justify-content: stretch; gap: 12px; }
+  .notificaciones-filtros .campo { flex: 1 1 180px; width: auto; }
+  .notificaciones-pagina .notificacion-tarjeta { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
+}

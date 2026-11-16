@@ -1,0 +1,194 @@
+.carrito-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.9fr);
+  gap: 24px;
+  align-items: start;
+}
+.carrito-fila {
+  border: 3px solid #000;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: 125px minmax(0, 1fr) 115px;
+  align-items: center;
+  gap: 20px;
+  min-height: 145px;
+}
+.carrito-fila .imagen {
+  border: 2px solid #000;
+  min-height: 125px;
+}
+.carrito-fila p {
+  font-size: 20px;
+}
+.carrito-cantidad {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.carrito-cantidad button {
+  border-radius: 50%;
+  padding: 0;
+  width: 34px;
+  height: 34px;
+}
+.carrito-resumen .recuadro {
+  border-radius: 16px;
+  min-height: 150px;
+}
+.carrito-resumen .recuadro p {
+  font-size: 20px;
+}
+.carrito-resumen h1 {
+  margin-bottom: 18px;
+}
+.carrito-resumen input[type="radio"] {
+  width: auto;
+  accent-color: #000;
+}
+.metodos {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0;
+}
+.metodos label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 2px solid #000;
+  border-radius: 20px;
+  padding: 5px 12px;
+  flex: 1;
+  cursor: pointer;
+}
+.fecha-carrito {
+  display: block;
+}
+.fecha-carrito input {
+  border: 0;
+  border-radius: 20px;
+  background: var(--gris);
+  margin: 8px 0;
+}
+.hora-carrito {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+.hora-carrito label {
+  flex: 1;
+}
+.hora-carrito input {
+  border: 0;
+  background: var(--gris);
+  border-radius: 20px;
+  text-align: center;
+}
+.metodo-fijo {
+  background: var(--gris);
+  border-radius: 20px;
+  text-align: center;
+}
+.continuar-carrito {
+  display: block;
+  margin-top: 24px;
+  border: 2px solid #000;
+  border-radius: 0;
+  width: 100%;
+  min-height: 65px;
+}
+@media (max-width: 1050px) {
+  .carrito-layout {
+    grid-template-columns: 1fr;
+  }
+  .carrito-resumen {
+    max-width: 470px;
+  }
+}
+@media (max-width: 650px) {
+  .carrito-fila {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .carrito-fila > .imagen {
+    min-height: 85px;
+  }
+  .carrito-fila > button {
+    grid-column: 2;
+  }
+}
+
+/* Mantener el desbordamiento dentro de las listas, también con el resumen en móvil. */
+.carrito-layout > *, .carrito-datos { min-width: 0; }
+@media (max-width: 1050px) {
+  .carrito-layout { grid-template-columns: minmax(0, 1fr); }
+  .metodos { flex-wrap: wrap; }
+}
+.carrito-resumen {
+  border: var(--borde) solid var(--petroleo) !important;
+}
+.metodos button[aria-pressed="true"] { background: #ddf0e9; }
+/* Secciones de datos: el petróleo de la sidebar contrasta con la página clara. */
+.carrito-fila, .carrito-resumen, .carrito-resumen .recuadro {
+  background: var(--petroleo);
+  color: #fff;
+  border: var(--borde) solid var(--petroleo);
+}
+.carrito-fila
+:is(p, span, strong, small, dt, dd, h1, h2, h3, time, output), .carrito-resumen
+:is(p, span, strong, small, dt, dd, h1, h2, h3, time, output) { color: inherit; }
+
+/* Controles e imágenes conservan su propia superficie; no heredan texto blanco sobre blanco. */
+.carrito-fila button, .carrito-resumen button, .carrito-fila :is(input, select, textarea), .carrito-resumen :is(input, select, textarea) { color: #000; }
+.carrito-resumen label { color: #fff; }
+.carrito-fila button :is(span, strong), .carrito-resumen button :is(span, strong) { color: inherit; }
+.carrito-fila { border: var(--borde) solid var(--petroleo); border-radius: 6px; padding: 16px; }
+
+/* Carrito: controles cuadrados, filas oscuras y resumen blanco con textos oscuros. */
+.carrito-cantidad button { border-radius: 0; width: 36px; height: 36px; min-height: 36px; }
+.carrito-resumen, .carrito-resumen .recuadro { background: #fff; color: #000; }
+.carrito-resumen :is(h1, p, label, span, strong) { color: #000; }
+.carrito-resumen { border: 0 !important; }
+.carrito-resumen .recuadro { border-radius: 6px; }
+.carrito-resumen .metodos label { border-radius: 0; border: var(--borde) solid var(--petroleo); }
+.carrito-resumen .fecha-carrito input, .carrito-resumen .hora-carrito input { border-radius: 0; background: #fff; }
+.carrito-fila > button[data-destructivo="true"] { background: var(--rojo-accion); color: #fff; }
+
+/* Carrito: filas claras y resumen alineado con la referencia del mostrador. */
+.carrito-layout .carrito-resumen { background: transparent; }
+.carrito-layout h1 { color: var(--negro); font-size: clamp(25px, 2.5vw, 36px); line-height: 1.2; margin: 0 0 22px; }
+.carrito-layout .lista { gap: 24px; }
+.carrito-layout .carrito-fila { background: var(--petroleo); color: var(--blanco); border: 3px solid #d4dfdf !important; border-radius: 6px; grid-template-columns: 100px minmax(0, 1fr) auto; gap: 16px; }
+.carrito-layout .carrito-fila p { color: var(--blanco); overflow-wrap: anywhere; }
+.carrito-layout .carrito-fila .imagen { width: 100px; min-height: 120px; border: 1px solid #d4dfdf; border-radius: 6px; }
+.carrito-layout .carrito-cantidad button { border: 1px solid #d4dfdf; border-radius: 6px; background: var(--blanco); color: var(--petroleo); }
+.carrito-layout .carrito-fila > button { padding: 12px 18px; }
+.carrito-layout .carrito-resumen .recuadro { border: 4px solid #000 !important; border-radius: 6px; color: var(--petroleo); background: var(--naranja); }
+.carrito-layout .carrito-resumen :is(p, label, span, strong, legend) { color: var(--negro); font-size: 20px}
+.carrito-layout .carrito-resumen :is(h1) { text-align: center;color: var(--negro); }
+.carrito-layout .carrito-total { margin: 0 0 8px; }
+
+.metodos-carrito { border: 0; padding: 0; margin: 0; min-width: 0; }
+.metodos-carrito label { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.metodos-carrito input { accent-color: var(--verde-contraste); }
+.carrito-layout .horario-recoleccion p, .carrito-layout .carrito-proximamente { font-size: 15px; line-height: 1.5; }
+.carrito-layout .continuar-carrito { border: 0; border-radius: 6px; background: var(--menta); color: #000; font-size:25px }
+.carrito-layout .continuar-carrito:disabled { background: #d4dfdf; color: #3d5058; }
+
+/* Confirmación de entrega: foco contenido por dialog y fondo atenuado. */
+.confirmar-entrega { width: min(900px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box; border: 2px solid #000; padding: clamp(20px, 4vw, 40px); background: #f5f9f8; color: #000; text-align: center; }
+.confirmar-entrega::backdrop { background: #142d3bcc; }
+.confirmar-entrega h1 { color: #000; font-size: clamp(25px, 3.5vw, 42px); margin: 0 0 12px; }
+.confirmar-entrega .entrega-total { font-size: 26px; font-weight: 700; margin-bottom: 32px; }
+.confirmar-entrega button { min-height: 54px; border: 3px solid #000; border-radius: 0; font-size: 18px; font-weight: 700; }
+.confirmar-entrega .entrega-confirmar { background: var(--menta); color: #000; width: 100%; }
+.confirmar-entrega .entrega-cancelar { display: block; width: min(100%, 540px); margin: 0 auto 20px; background: #ff3034 !important; color: #fff !important; }
+@media (max-width: 1100px) {
+  .carrito-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .carrito-layout .carrito-fila { grid-template-columns: 75px minmax(0, 1fr); gap: 12px; }
+  .carrito-layout .carrito-fila .imagen { width: 75px; min-height: 100px; }
+  .carrito-layout .carrito-fila > button { grid-column: 1 / -1; width: 100%; }
+  .carrito-layout .carrito-fila p { font-size: 17px; }
+}

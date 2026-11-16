@@ -1,0 +1,119 @@
+.botones-sesion {
+  max-width: 800px;
+  margin-top: 28px;
+  row-gap: 34px;
+}
+.perfil-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) minmax(180px, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+.perfil-principal { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.perfil-principal > .datos-ficha { border: 2px solid #000; padding: 22px; flex: 1; }
+.perfil-accesos { display: grid; grid-template-rows: repeat(4, 1fr); gap: 16px; }
+.perfil-accesos button, .perfil-cerrar { width: 100%; min-height: 60px; }
+.datos-dos-columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+.alta-usuario { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); gap: 24px; align-items: start; }
+.alta-usuario .formulario { gap: 16px; }
+.alta-usuario-acciones { display: grid; gap: 24px; }
+.alta-usuario-acciones > button { min-height: 60px; }
+
+@media (max-width: 1000px) {
+  .perfil-layout { grid-template-columns: minmax(0, 1fr) 180px; gap: 18px; }
+}
+@media (max-width: 650px) {
+  .perfil-layout, .alta-usuario, .datos-dos-columnas { grid-template-columns: 1fr; }
+  .perfil-accesos { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; gap: 12px; }
+  .perfil-principal > .datos-ficha { padding: 16px; }
+}
+@media (max-width: 400px) {
+  .perfil-accesos { grid-template-columns: 1fr; }
+}
+.sesiones-lista:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
+.perfil-principal .datos-ficha { background: var(--suave); }
+.perfil-accesos { gap: 16px; grid-template-rows: none; align-content: start; }
+.perfil-accesos button { min-height: 64px; }
+.perfil-cerrar { background: #f5e4de; }
+.alta-usuario button[type="submit"] { background: var(--menta); }
+/* Secciones de datos: el petróleo de la sidebar contrasta con la página clara. */
+.perfil-principal .datos-ficha {
+  background: var(--petroleo);
+  color: #fff;
+  border: var(--borde) solid var(--petroleo);
+}
+.perfil-accesos button { background: var(--petroleo); color: #fff; }
+.perfil-accesos button[data-tono="peligro"] { color: #000; background: #f5e4de; }
+.perfil-accesos button:disabled { color: #000; background: #d4dfdf; }
+.perfil-cerrar { color: #000; background: #f5e4de; }
+
+/* El foco, la pulsación y la espera también deben contrastar en los botones oscuros. */
+.perfil-accesos button:active:not(:disabled) { color: #000; }
+
+/* Perfil del cliente y administración: acciones de consulta alternadas y bajas diferenciadas. */
+.perfil-accesos button:nth-child(even) { background: var(--verde-contraste); color: #fff; }
+.perfil-accesos button:nth-child(odd) { background: var(--petroleo); color: #fff; }
+.perfil-administracion .perfil-accesos button[data-tono="peligro"] { background: #f5e4de; color: #92242c; }
+.perfil-pagina button.perfil-cerrar { background: var(--rojo-accion); color: #fff; }
+.perfil-administracion button.perfil-cerrar { background: #f5e4de; color: #92242c; }
+.perfil-accesos button:disabled { background: #d4dfdf; color: #000; }
+
+/* Los estados transitorios mantienen contraste sobre el color de espera/pulsación. */
+.perfil-cerrar:active:not(:disabled) { color: #000; }
+
+/* El selector se abre por encima del botón y conserva los controles administrativos existentes. */
+.selector-rol { position: relative; width: 100%; }
+.selector-rol > button { width: 100%; background: var(--petroleo); color: #fff; }
+.roles-desplegados { position: absolute; bottom: calc(100% + 8px); right: 0; width: max(100%, 200px); z-index: 10; display: grid; gap: 4px; padding: 8px; background: #fff; border: 2px solid #000; box-shadow: 0 6px 20px #0003; }
+.roles-desplegados button { width: 100%; min-height: 44px; text-transform: capitalize; background: #fff; }
+/* Cambio y recuperación: mismos ejes, separaciones y controles que las referencias. */
+.password-pagina { width: 100%; padding: 16px; }
+.password-panel { width: min(100%, 520px); margin: 0 auto; }
+.password-panel h1 { color: var(--petroleo); text-align: center; font-size: clamp(28px, 3vw, 38px); margin-bottom: 16px; }
+.password-formulario { gap: 12px; }
+.password-formulario .campo > span { font-size: 18px; }
+.password-formulario input { min-height: 54px; border-radius: 0; font-size: 19px; }
+.password-formulario p { margin: 0; line-height: 1.5; }
+.password-formulario button[type="submit"] { min-height: 64px; margin-top: 22px; background: var(--menta); color: var(--petroleo); border: 0 !important; }
+.password-panel .password-cancelar { display: block; width: 62%; min-height: 56px; margin: 28px auto 0; background: #d93636; color: #fff; border: 0 !important; }
+.password-recuperacion { min-height: 100svh; padding-top: 28px; background: var(--fondo); }
+
+@media (max-width: 700px) {
+  .password-pagina { padding: 12px 0; }
+  .password-recuperacion { padding: 28px 20px; }
+  .password-panel .password-cancelar { width: 75%; }
+}
+/* Solo administración: sanciones rojas, anulación amarilla y estado legible en la ficha. */
+.perfil-administracion .perfil-accesos button.sancion-peligro, .perfil-administracion button.sancion-cerrar { background: #ff3030; color: #fff; min-height: 72px; font-size: 20px; font-weight: 700; }
+.perfil-administracion button.sancion-anular { background: #ffe259; color: #000; min-height: 64px; font-size: 20px; }
+.perfil-administracion .estado-usuario[data-estado="activo"] { color: #c9ff57; }
+.perfil-administracion .estado-usuario[data-estado="suspendido"] { color: #ffe259; }
+.perfil-administracion .estado-usuario[data-estado="baja"] { color: #ff7777; }
+.perfil-administracion .estado-usuario { font-weight: 700; }
+
+/* Motivo: encabezado, periodo/advertencia y cancelación, área de texto y continuación. */
+.motivo-sancion { max-width: 1200px; margin: 0 auto; }
+.motivo-sancion h1 { margin-bottom: 24px; text-align: center; font-size: clamp(24px, 2.4vw, 32px); }
+.motivo-sancion form { display: grid; gap: 8px; }
+.motivo-sancion-opciones { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+.periodo-suspension { display: grid; gap: 12px; font-size: 20px; }
+.periodo-suspension select { width: 96px; min-height: 48px; margin-right: 14px; }
+.motivo-sancion .cancelar-sancion { min-width: 200px; min-height: 64px; background: #ff3030 !important; color: #fff; font-size: 20px; font-weight: 700; }
+.advertencia-baja { display: flex; align-items: center; gap: 16px; max-width: 700px; }
+.advertencia-baja img { width: 58px; height: 58px; flex: 0 0 58px; }
+.advertencia-baja p { font-size: 20px; line-height: 1.5; margin: 0; }
+.motivo-sancion-campo { display: grid; gap: 4px; }
+.motivo-sancion-campo > span { display: block; padding: 12px; background: #fff; color: var(--petroleo); border: 2px solid var(--petroleo); text-align: center; font-size: 18px; font-weight: 700; }
+.motivo-sancion-campo textarea { width: 100%; min-height: 230px; resize: vertical; background: var(--suave); border: 3px solid var(--gris) !important; border-radius: 0; }
+.motivo-sancion .continuar-sancion { width: 100%; min-height: 68px; background: #269c84; color: #fff; font-size: 20px; border-radius: 0; }
+@media (max-width: 700px) {
+  .motivo-sancion-opciones { flex-direction: column; align-items: stretch; gap: 16px; }
+  .motivo-sancion .cancelar-sancion { align-self: flex-end; min-width: 160px; }
+  .periodo-suspension, .advertencia-baja p { font-size: 18px; }
+  .motivo-sancion h1 { overflow-wrap: anywhere; }
+  .motivo-sancion-campo textarea { min-height: 200px; }
+}

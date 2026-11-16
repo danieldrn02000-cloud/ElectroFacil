@@ -36,3 +36,24 @@
   .sugerencias-paginacion { gap: 8px; }
   .sugerencias-paginacion button { padding-inline: 12px; }
 }
+.sugerencia-opinion {
+  border: var(--borde) solid var(--petroleo) !important;
+}
+.sugerencia-enviar, .sugerencia-agradecimiento button { background: var(--menta); }
+.sugerencia-opinion { background: #fff; border-radius: 6px; }
+
+.sugerencia-formulario .encabezado button { background: #f5e4de; }
+.sugerencia-opinion { background: #fff; }
+.sugerencia-ver-mas { background: #edf2f2; padding: 6px 12px; margin-top: 8px; }
+/* Secciones de datos: el petróleo de la sidebar contrasta con la página clara. */
+.sugerencia-opinion {
+  background: var(--petroleo);
+  color: #fff;
+  border: var(--borde) solid var(--petroleo);
+}
+.sugerencia-opinion
+:is(p, span, strong, small, dt, dd, h1, h2, h3, time, output) { color: inherit; }
+
+/* Controles e imágenes conservan su propia superficie; no heredan texto blanco sobre blanco. */
+.sugerencia-opinion button { color: #000; }
+.sugerencia-ver-mas { color: #000; background: #fff; }

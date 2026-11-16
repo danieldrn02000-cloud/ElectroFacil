@@ -12,10 +12,7 @@
 body {
   margin: 0;
 }
-button,
-input,
-select,
-textarea {
+button, input, select, textarea {
   font: inherit;
   color: inherit;
 }
@@ -30,16 +27,11 @@ button:disabled {
   cursor: default;
   opacity: 0.55;
 }
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 3px solid #000;
   outline-offset: 3px;
 }
-input,
-select,
-textarea {
+input, select, textarea {
   width: 100%;
   min-width: 0;
   background: #fff;
@@ -65,7 +57,7 @@ p {
 }
 ul{
   margin:10px 0;
-  
+
 }
 
 label {
@@ -189,33 +181,6 @@ label {
   min-width: 0;
   padding: 24px 40px;
 }
-
-.catalogos {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px 48px;
-  padding: 0 12px;
-}
-
-.catalogos button {
-  min-height: 75px;
-}
-
-.productos {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px 32px;
-}
-.tarjeta {
-  border-radius: 0;
-  padding: 22px 24px 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.tarjeta span {
-  display: block;
-}
 .imagen {
   background: #fff;
   display: flex;
@@ -227,10 +192,6 @@ label {
   object-fit: contain;
   padding: 12px;
 }
-.tarjeta .imagen {
-  height: 160px;
-  margin-bottom: 8px;
-}
 .imagen.grande {
   background: var(--gris);
   min-height: 320px;
@@ -241,9 +202,6 @@ label {
   grid-template-columns: 1fr 1fr;
   gap: 38px;
   align-items: start;
-}
-.producto {
-  margin-top: 28px;
 }
 .recuadro {
   border: 3px solid #000;
@@ -275,8 +233,7 @@ label {
   padding: 7px;
   align-items: center;
 }
-.fila > .imagen,
-.identificador {
+.fila > .imagen, .identificador {
   border: 2px solid #000;
   border-radius: 0;
   min-height: 110px;
@@ -332,14 +289,6 @@ label {
 .formulario > button {
   min-height: 58px;
 }
-.categoria-form {
-  max-width: 440px;
-}
-.botones-sesion {
-  max-width: 800px;
-  margin-top: 28px;
-  row-gap: 34px;
-}
 .pdf {
   width: 100%;
   height: 400px;
@@ -349,47 +298,6 @@ label {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.acceso {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 44px;
-  padding: 6vh 5vw;
-  align-items: stretch;
-}
-.acceso > .imagen {
-  font-size: 30px;
-  min-height: 80vh;
-}
-.acceso > section {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  position: relative;
-  padding: 18px;
-}
-.acceso .formulario input {
-  min-height: 64px;
-  border-radius: 22px;
-  text-align: center;
-}
-.acceso .registro {
-  gap: 18px;
-}
-.acceso .registro input {
-  min-height: 40px;
-  border-radius: 0;
-  padding: 8px;
-}
-.enlace {
-  background: #fff;
-  padding: 10px;
-}
-.siguiente {
-  align-self: flex-end;
-  margin-top: auto;
-  border-radius: 0;
 }
 .aviso {
   position: fixed;
@@ -424,13 +332,6 @@ label {
   .contenido {
     padding: 24px;
   }
-  .productos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .catalogos {
-    gap: 15px;
-    grid-template-columns: repeat(2, 1fr);
-  }
   .dos-columnas {
     gap: 18px;
   }
@@ -444,24 +345,11 @@ label {
   .encabezado {
     flex-wrap: wrap;
   }
-  .acceso {
-    gap: 18px;
-    padding: 24px;
-  }
-  .acceso > .imagen {
-    font-size: 20px;
-  }
   .acciones {
     flex-wrap: wrap;
   }
 }
 @media (max-width: 520px) {
-  .acceso {
-    grid-template-columns: 1fr;
-  }
-  .acceso > .imagen {
-    min-height: 160px;
-  }
   .dos-columnas {
     grid-template-columns: 1fr;
   }
@@ -471,167 +359,88 @@ label {
   .contenido {
     padding: 20px;
   }
-  .productos {
-    grid-template-columns: 1fr;
-  }
   h1 {
     font-size: 24px;
   }
 }
-.carrito-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.9fr);
-  gap: 24px;
-  align-items: start;
+
+.error-formulario {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #a32222;
+  border-radius: 8px;
+  color: #8b1616;
+  background: #fff5f5;
+  overflow-wrap: anywhere;
 }
-.carrito-fila {
-  border: 3px solid #000;
-  padding: 8px;
-  display: grid;
-  grid-template-columns: 125px minmax(0, 1fr) 115px;
-  align-items: center;
-  gap: 20px;
-  min-height: 145px;
+.aviso-intentos {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #8b6300;
+  border-radius: 8px;
+  background: #fff8df;
+  color: #674900;
+  line-height: 1.5;
 }
-.carrito-fila .imagen {
-  border: 2px solid #000;
-  min-height: 125px;
-}
-.carrito-fila p {
-  font-size: 20px;
-}
-.carrito-cantidad {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.carrito-cantidad button {
-  border-radius: 50%;
-  padding: 0;
-  width: 34px;
-  height: 34px;
-}
-.carrito-resumen .recuadro {
-  border-radius: 16px;
-  min-height: 150px;
-}
-.carrito-resumen .recuadro p {
-  font-size: 20px;
-}
-.carrito-resumen h1 {
-  margin-bottom: 18px;
-}
-.carrito-resumen input[type="radio"] {
-  width: auto;
-  accent-color: #000;
-}
-.metodos {
-  display: flex;
-  gap: 12px;
-  margin: 10px 0;
-}
-.metodos label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  border: 2px solid #000;
-  border-radius: 20px;
-  padding: 5px 12px;
-  flex: 1;
-  cursor: pointer;
-}
-.fecha-carrito {
-  display: block;
-}
-.fecha-carrito input {
-  border: 0;
-  border-radius: 20px;
-  background: var(--gris);
-  margin: 8px 0;
-}
-.hora-carrito {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-}
-.hora-carrito label {
-  flex: 1;
-}
-.hora-carrito input {
-  border: 0;
-  background: var(--gris);
-  border-radius: 20px;
-  text-align: center;
-}
-.metodo-fijo {
-  background: var(--gris);
-  border-radius: 20px;
-  text-align: center;
-}
-.continuar-carrito {
-  display: block;
-  margin-top: 24px;
-  border: 2px solid #000;
-  border-radius: 0;
+/* Distribución del contenido del PDF; las barras conservan sus estilos. */
+.interfaz {
   width: 100%;
-  min-height: 65px;
+  min-width: 0;
 }
-.pedido-realizado {
-  max-width: 1000px;
-  margin: 12px auto;
-}
-.pedido-realizado h1 {
-  font-size: 40px;
-  text-align: center;
-  max-width: 820px;
-  margin: 0 auto 20px;
-}
-.pedido-realizado li {
-  font-size: 24px;
-  line-height: 1.45;
-}
-.pedido-realizado-acciones {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 36px;
-  margin-top: 40px;
-}
-.pedido-realizado-acciones button {
-  min-height: 120px;
-}
-@media (max-width: 1050px) {
-  .carrito-layout {
-    grid-template-columns: 1fr;
-  }
-  .carrito-resumen {
-    max-width: 470px;
-  }
-  .pedido-realizado-acciones {
-    gap: 12px;
-  }
+.interfaz h1 { margin-bottom: 20px; }
+.datos-ficha { margin: 0; display: grid; gap: 12px; }
+.datos-ficha > div { display: flex; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+.datos-ficha dt { font-weight: bold; }
+.datos-ficha dt::after { content: ':'; }
+.datos-ficha dd { margin: 0; overflow-wrap: anywhere; }
+.filtros-operaciones { flex-wrap: wrap; gap: 16px; align-items: end; }
+.filtros-operaciones h1 { margin: 0 auto 0 0; }
+.filtros-operaciones label { flex: 1 1 145px; max-width: 220px; }
+.filtros-operaciones label > select { margin-top: 6px; }
+.filtros-operaciones input, .filtros-operaciones select { min-height: 46px; }
+
+.operaciones-lista { margin-top: 18px; }
+.operaciones-lista .fila { padding: 16px; gap: 18px; border-width: 2px; }
+.operaciones-lista .fila > div:last-child button { width: 100%; margin-top: 12px; }
+.operaciones-lista .identificador { min-height: 88px; }
+.operaciones-lista .fila .acciones { flex-wrap: wrap; }
+.operaciones-lista .fila .acciones button { margin-top: 0; width: auto; }
+.resumen-operacion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; border: 2px solid #000; padding: 18px; }
+.tarjeta-registro { border: 2px solid #000; padding: 20px; display: grid; gap: 18px; }
+.tarjeta-registro > button { justify-self: end; min-width: 210px; }
+.estado-lista { margin: 0; padding: 22px; border: 2px solid var(--gris); border-radius: 12px; text-align: center; }
+
+@media (max-width: 1000px) {
+  .operaciones-lista .fila { grid-template-columns: 90px minmax(0, 1fr); }
+  .operaciones-lista .fila > div:last-child { grid-column: 2; }
 }
 @media (max-width: 650px) {
-  .carrito-fila {
-    grid-template-columns: 80px minmax(0, 1fr);
-    gap: 10px;
-  }
-  .carrito-fila > .imagen {
-    min-height: 85px;
-  }
-  .carrito-fila > button {
-    grid-column: 2;
-  }
-  .pedido-realizado h1 {
-    font-size: 28px;
-  }
-  .pedido-realizado li {
-    font-size: 17px;
-  }
-  .pedido-realizado-acciones {
-    grid-template-columns: 1fr;
-  }
-  .pedido-realizado-acciones button {
-    min-height: 65px;
-  }
+  .resumen-operacion { grid-template-columns: 1fr; }
+  .tarjeta-registro { padding: 16px; }
+  .filtros-operaciones h1 { flex-basis: 100%; }
+  .filtros-operaciones label { max-width: none; }
+  .tarjeta-registro > button { width: 100%; min-width: 0; }
+  .operaciones-lista .fila { grid-template-columns: 1fr; }
+  .operaciones-lista .fila > div:last-child { grid-column: auto; }
+  .operaciones-lista .identificador { min-height: 48px; }
 }
+
+/* Lecturas extensas: el catálogo de categorías crece con la página; las otras listas desplazan dentro. */
+.contenido .lista {
+  max-block-size: 65dvh;
+  min-inline-size: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  align-content: start;
+  padding-inline-end: 8px;
+  scrollbar-color: #697782 #edf0f2;
+}
+.contenido [role="region"]:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
+/* Mantener el desbordamiento dentro de las listas, también con el resumen en móvil. */
+.contenido { min-width: 0; }
+button:disabled { opacity: 1; background: #d4dfdf; color: #000; cursor: not-allowed; }

@@ -1,0 +1,169 @@
+.pedido-realizado {
+  max-width: 1000px;
+  margin: 12px auto;
+}
+.pedido-realizado h1 {
+  font-size: 40px;
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto 20px;
+}
+.pedido-realizado li {
+  font-size: 24px;
+  line-height: 1.45;
+}
+.pedido-realizado-acciones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 36px;
+  margin-top: 40px;
+}
+.pedido-realizado-acciones button {
+  min-height: 120px;
+}
+@media (max-width: 1050px) {
+  .pedido-realizado-acciones {
+    gap: 12px;
+  }
+}
+@media (max-width: 650px) {
+  .pedido-realizado h1 {
+    font-size: 28px;
+  }
+  .pedido-realizado li {
+    font-size: 17px;
+  }
+  .pedido-realizado-acciones {
+    grid-template-columns: 1fr;
+  }
+  .pedido-realizado-acciones button {
+    min-height: 65px;
+  }
+}
+
+.pedido-realizado-acciones button:last-child { background: var(--menta); }
+
+/* Resumen del personal sobre el fondo claro; renglones con imagen blanca y acción menta. */
+.pedido-resumen-personal { gap: 24px; margin-bottom: 24px; }
+.pedido-resumen-personal > div { min-width: 0; }
+.pedido-resumen-personal + .lista .fila { align-items: center; }
+.pedido-resumen-personal + .lista .fila > div:last-child { text-align: right; }
+.pedido-resumen-personal + .lista .fila > div:last-child button { background: var(--menta); color: #000; }
+
+.horario-recoleccion { border: 0; padding: 0; margin: 0; min-width: 0; }
+.horario-recoleccion { margin-top: 24px; }
+.horario-recoleccion legend { font-weight: 700; }
+.horario-recoleccion label { display: grid; gap: 8px; margin: 14px 0; }
+.horario-recoleccion select { width: 100%; min-width: 0; }
+.estado-pedido { font-weight: 700; }
+
+.estado-pedido.estado-pendiente { color: #c25714; }
+.estado-pedido.estado-listo { color: #16806a; }
+.estado-pedido.estado-cancelado, .estado-pedido.estado-rechazado { color: #c92832; }
+.estado-pedido.estado-mostrador { color: #55629f; }
+.estado-pedido.estado-prorroga { color: #846514; }
+.estado-pedido.estado-finalizado { color: var(--petroleo); }
+
+.pedidos-filtros { display: grid; grid-template-columns: 1fr repeat(3, minmax(0, 1fr)); gap: 22px; align-items: end; margin-bottom: 24px; }
+.pedidos-filtros label { display: grid; gap: 10px; }
+.pedidos-filtros :is(input, select) { width: 100%; min-width: 0; }
+.pedidos-pagina .lista { gap: 24px; }
+.pedido-listado h2 { margin: 0 0 8px; font-size: clamp(19px, 2vw, 27px); }
+.pedido-tarjeta { background: var(--petroleo); border: 3px solid #d4dfdf; border-radius: 6px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.pedido-tarjeta p { color: #fff; font-size: 21px; margin: 4px 0; }
+.pedido-tarjeta button { background: #ffe256; color: #000; flex-shrink: 0; }
+.detalle-pedido-flujo { color: var(--petroleo); }
+.detalle-pedido-flujo p { font-size: clamp(18px, 2vw, 24px); line-height: 1.4; }
+.detalle-pedido-flujo small { display: block; margin-top: 8px; }
+.pedido-producto { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 12px; border: 3px solid #d4dfdf; border-radius: 6px; background: var(--petroleo); }
+.pedido-producto p, .pedido-producto > span { color: #fff; }
+.pedido-producto .imagen { width: 130px; min-height: 130px; background: #fff; }
+.pedido-producto .producto-listo { color: #c0ff72; font-size: 22px; }
+
+@media(max-width: 900px) { .pedidos-filtros { grid-template-columns: 1fr 1fr; } .pedido-producto { grid-template-columns: 85px minmax(0, 1fr); gap: 12px; } .pedido-producto .imagen { width: 85px; min-height: 100px; } .pedido-producto > :last-child { grid-column: 1 / -1; } }
+@media(max-width: 600px) { .pedidos-filtros { grid-template-columns: 1fr; } .pedido-tarjeta { flex-direction: column; align-items: stretch; } }
+
+.pedidos-pagina h1, .detalle-pedido-flujo h1, .detalle-pedido-flujo > .dos-columnas p { color: var(--petroleo); }
+.detalle-pedido-flujo .pedido-resumen-personal button, .pedido-producto button { background: var(--menta); }
+.detalle-pedido-flujo .pedido-resumen-personal button:disabled { background: #d4dfdf; }
+
+/* Confirmación del cliente y finalización del personal: medidas de las referencias. */
+.pedido-realizado h1, .finalizacion-pedido h1 { color: var(--petroleo); font-size: clamp(28px, 3vw, 38px); }
+.pedido-realizado .pedido-realizado-texto { margin: clamp(32px, 6vw, 80px) 0; }
+.pedido-realizado-texto p { color: var(--petroleo); font-size: clamp(18px, 2vw, 24px); line-height: 1.5; }
+.pedido-realizado .pedido-realizado-acciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.pedido-realizado-acciones button { min-height: 115px; width: 100%; }
+.pedido-realizado-acciones button:last-child { background: var(--menta); }
+
+.finalizacion-pedido .finalizacion-camara { width: 100%; min-height: 110px; margin: 24px 0;background-color: var(--menta);  }
+.finalizacion-pedido label { display: grid; gap: 12px; color: var(--petroleo); }
+.finalizacion-pedido .dos-columnas input { width: 100%; min-height: 85px; min-width: 0; text-align: center; }
+.finalizacion-pedido .dos-columnas button {background-color: var(--petroleo); color: var(--blanco) }
+.finalizacion-pedido .ayuda-entrega { color: var(--petroleo); font-size: 15px; margin-top: 20px; }
+.pago-finalizacion { border: 1px solid #d4dfdf; padding: 16px; margin-top: 24px; }
+.pago-finalizacion label { display: inline-flex; align-items: center; gap: 10px; margin-right: 24px; }
+.pago-finalizacion input { width: auto; }
+
+.finalizacion-pedido .finalizacion-entregar { width: 100%; min-height: 95px; background: var(--menta); margin-top: 24px; }
+.finalizacion-volver { display: block; margin: 16px auto;background-color:#ffe256; }
+.estado-pedido.estado-prorroga { color: #846514; }
+@media(max-width: 700px) { .pedido-realizado .pedido-realizado-acciones { grid-template-columns: 1fr; gap: 16px; } }
+
+.estado-pedido.estado-reembolso { color: #c92832; }
+
+/* Recolección del cliente y lector del personal. */
+.pedido-realizado .pedido-realizado-texto { margin: 28px 0 36px; }
+.pedido-realizado-texto h2 { font-size: 20px; margin: 0 0 20px; }
+.pedido-realizado-texto ul { padding-left: 24px; line-height: 1.55; }
+.pedido-realizado-texto li { color: var(--petroleo); font-size: clamp(18px, 2vw, 22px); }
+.pedido-realizado-texto strong { color: inherit; }
+.recoleccion-cliente { margin-bottom: 20px; }
+.pedido-ver-qr { width: 100%; background: var(--petroleo); color: #fff; margin-bottom: 14px; }
+.detalle-pedido-flujo .pedido-resumen-personal .pedido-ver-qr { background: var(--petroleo); color: #fff; }
+.codigo-recoleccion { font-size: 1.25em; font-weight: 700; letter-spacing: .12em; white-space: nowrap; }
+.pedido-producto .pedido-ver-producto { background: #ffe256; color: #172d3a; min-width: 160px; }
+.detalle-pedido-cancelar { display: block; width: min(100%, 380px); margin: 24px auto; }
+.detalle-pedido-cancelar:disabled { background: #ff3037; color: #fff; }
+.alternativas-recoleccion form { display: grid; gap: 18px; align-content: start; }
+.alternativas-recoleccion label { display: grid; gap: 12px; }
+.alternativas-recoleccion input { width: 100%; min-width: 0; }
+
+.camara-recoleccion { margin: 20px 0; text-align: center; }
+.camara-recoleccion video { display: block; max-width: 100%; width: min(100%, 640px); aspect-ratio: 4 / 3; background: #172d3a; margin: 0 auto; }
+.qr-pantalla-completa { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 72px 20px 20px; border: 0; background: var(--fondo); }
+.qr-pantalla-completa[open] { display: flex; justify-content: center; align-items: center; }
+.qr-pantalla-completa::backdrop { background: var(--fondo); }
+.qr-pantalla-completa img { width: min(88vw, calc(100dvh - 110px)); height: min(88vw, calc(100dvh - 110px)); object-fit: contain; background: #fff; }
+.qr-pantalla-completa .qr-cerrar { position: absolute; top: 18px; right: 18px; width: 80px; background: #ff3037; color: #fff; }
+
+/* Acciones de agenda y cancelación del cliente. */
+.pedido-acciones-cliente { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 18px; margin: 20px 0; }
+.pedido-acciones-cliente > button { flex: 1 1 220px; margin: 0; width: auto; }
+.pedido-acciones-cliente .pedido-accion-neutra { background: #fff; color: var(--petroleo); }
+.pedido-acciones-cliente .detalle-pedido-cancelar:not(:disabled) { background: #ff3037; color: #fff; }
+.pedido-acciones-cliente .detalle-pedido-cancelar:disabled { background: #d4dfdf; color: #000; }
+.confirmar-cancelacion { width: min(1000px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: clamp(20px, 3vw, 36px); background: var(--fondo); border: 2px solid #000; text-align: center; }
+.confirmar-cancelacion::backdrop { background: #0007; }
+.confirmar-cancelacion h1 { font-size: clamp(26px, 3.6vw, 44px); margin: 0 0 12px; }
+.confirmar-cancelacion h1 span { color: #ff3037; }
+.confirmar-cancelacion > p { font-size: clamp(18px, 2.2vw, 26px); font-weight: 700; }
+.confirmar-cancelacion button { min-height: 54px; margin-top: 26px; }
+.confirmar-cancelacion .cancelacion-regresar { width: 100%; background: var(--menta); }
+.confirmar-cancelacion .cancelacion-confirmar { width: min(100%, 560px); background: #ff3037; color: #fff; }
+.reprogramacion-pagina, .cambio-pago-pagina { color: var(--petroleo); }
+.reprogramacion-pagina > p, .cambio-pago-pagina > p { color: inherit; font-size: clamp(18px, 2.1vw, 24px); }
+.reprogramacion-pagina h1, .cambio-pago-pagina h1 { color: var(--petroleo); font-size: clamp(28px, 3.5vw, 38px); }
+.reprogramacion-pagina form > button, .cambio-pago-pagina .cambio-pago-pendiente { width: 100%; min-height: 76px; margin: 28px 0; }
+.reprogramacion-pagina form > button { background: var(--menta); }
+.agenda-reprogramacion { border: 0; padding: 0; min-width: 0; }
+.agenda-reprogramacion .horario-recoleccion { max-width: none; }
+.cambio-pago-pagina .cambio-pago-pendiente:disabled { background: var(--petroleo); color: #fff; }
+@media(max-width: 700px) { .pedido-acciones-cliente { flex-direction: column; } .pedido-acciones-cliente > button { flex-basis: auto; } }
+
+/* Personal: subtotal alineado a la derecha y acción al extremo inferior del renglón. */
+.lineas-pedido-personal .fila { min-height: 150px; align-items: stretch; }
+.lineas-pedido-personal .imagen { align-self: center; }
+.lineas-pedido-personal .linea-acciones { display: flex; flex-direction: column; align-self: stretch; align-items: flex-end; justify-content: space-between; gap: 12px; text-align: right; }
+.lineas-pedido-personal .linea-acciones p { margin: 0; font-weight: 700; }
+.lineas-pedido-personal .linea-acciones button { margin-top: auto; background: var(--menta); color: #000; }
+.pedido-marcar { background: var(--menta); color: #000; }

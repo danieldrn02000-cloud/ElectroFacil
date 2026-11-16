@@ -1,0 +1,11 @@
+/* Resultado del checkout separado de la pasarela externa. */
+.resultado-checkout { padding:8vh 20px; }
+.espera-checkout { display:flex; gap:30px; align-items:center; }
+.spinner-pago { width:80px; height:80px; flex-shrink:0; border:6px solid #d5e4eb; border-top-color:#438faf; border-radius:50%; animation:giro-pago 1s linear infinite; }
+@keyframes giro-pago { to { transform:rotate(360deg); } }
+@media(max-width:600px) { .espera-checkout { flex-direction:column; } }
+@media(prefers-reduced-motion:reduce) { .spinner-pago { animation:none; } }
+
+/* Cancelar el intento de pago: acción compacta, separada de los enlaces de la pasarela. */
+.resultado-checkout .checkout-cancelar { display:block; width:fit-content; max-width:100%; min-height:40px; margin-top:18px; padding:8px 14px; font-size:14px; background:#c62828; color:#fff; border:2px solid #9b1c1c; }
+.resultado-checkout .checkout-cancelar:hover:not(:disabled) { background:#a91f1f; }

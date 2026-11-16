@@ -1,0 +1,74 @@
+.motivo-rechazo { width: min(620px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; border: 2px solid #000; padding: 28px; }
+.motivo-rechazo::backdrop { background: rgb(0 0 0 / 40%); }
+.motivo-rechazo h2 { margin: 0 0 20px; font-size: 22px; font-weight: bold; }
+.motivo-rechazo textarea { margin-top: 8px; }
+.motivo-rechazo {
+  border: var(--borde) solid var(--petroleo) !important;
+}
+
+/* Solicitudes del cliente: los colores expresan la decisión, no la ejecución de un pago. */
+.reembolso-fecha-estado {display:flex;justify-content:space-between;gap:20px;font-size:1.4rem;margin:24px 8px 5px;}
+.reembolso-tarjeta, .reembolso-producto-cliente, .categoria-sin-garantia {background:var(--petroleo);color:#fff;border:3px solid #cbd8dc;border-radius:5px;padding:18px;}
+.reembolso-tarjeta, .reembolso-producto-cliente {display:flex;align-items:center;gap:24px;justify-content:space-between;margin-bottom:22px;}
+.reembolso-producto-cliente > div:not(.imagen) {flex:1;min-width:0;overflow-wrap:anywhere;}
+.reembolso-producto-cliente > .imagen {flex:0 1 125px;width:125px;max-width:100%;height:125px;object-fit:contain;background:#fff;color:#000;}
+.reembolso-producto-cliente :is(p,strong,b), .reembolso-tarjeta p {color:inherit;}
+.reembolso-producto-cliente button, .reembolso-tarjeta button {max-width:100%;min-width:0;overflow-wrap:anywhere;}
+.reembolso-amarillo {background:#ffe15b!important;color:#000!important;border:2px solid #000;}
+.reembolso-cancelar {background:#e02730!important;color:#fff!important;}
+.reembolso-estado {text-transform:capitalize;}
+.reembolso-estado.reembolso-pendiente {color:#a54d00;}
+.reembolso-estado.reembolso-aprobado {color:#16775f;}
+.reembolso-estado.reembolso-denegado {color:#c32630;}
+.reembolso-estado.reembolso-cancelado {color:#6b536d;}
+
+.detalle-reembolso .resumen-operacion {background:transparent;color:var(--petroleo);border:0;padding:0;margin-bottom:24px;}
+.detalle-reembolso .resumen-operacion>div {min-width:0;overflow-wrap:anywhere;}
+.detalle-reembolso .acciones {flex-wrap:wrap;}
+.detalle-reembolso .acciones button {min-width:0;overflow-wrap:anywhere;}
+.detalle-reembolso, .solicitar-reembolso, .solicitud-realizada {min-width:0;overflow-wrap:anywhere;}
+.solicitar-reembolso p, .solicitud-realizada li, .detalle-reembolso p {font-size:1.25rem;line-height:1.5;}
+.solicitar-reembolso a {text-decoration:underline;color:#006a88;}
+.reembolso-iniciar {display:block;width:min(100%,600px);margin:24px auto;}
+.confirmar-solicitud-reembolso {width:min(950px,94vw);max-height:90dvh;overflow:auto;padding:30px;background:#f5f8f7;border:2px solid #000;}
+.confirmar-solicitud-reembolso::backdrop {background:#0008;}
+.confirmar-solicitud-reembolso h1, .confirmar-solicitud-reembolso h2 {text-align:center;}
+.confirmar-solicitud-reembolso textarea {display:block;width:100%;min-height:180px;margin:12px 0;box-sizing:border-box;}
+.confirmar-solicitud-reembolso form button {width:100%;}
+.confirmar-solicitud-reembolso>.reembolso-cancelar {display:block;width:60%;margin:22px auto 0;}
+
+.categoria-sin-garantia {margin:24px 0;font-size:1.25rem;}
+.categoria-sin-garantia strong {color:inherit;}
+@media(max-width:650px){.reembolso-producto-cliente, .reembolso-tarjeta{flex-wrap:wrap;}.reembolso-fecha-estado{font-size:1.1rem;}.confirmar-solicitud-reembolso{padding:15px;}}
+
+/* Revisión del personal: filtros compactos y controles sin ocultar el estado financiero. */
+.reembolsos-filtros {display:flex;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:28px;}
+.reembolsos-filtros h1 {margin-right:auto;}
+.reembolsos-filtros label {display:grid;gap:10px;min-width:145px;}
+.reembolsos-filtros input, .reembolsos-filtros select {width:100%;}
+.reembolsos-filtros select {background:#fff;}
+.reembolsos-filtros option {background:#fff;}
+.reembolso-decisiones {display:flex;gap:24px;margin:24px 0;flex-wrap:wrap;}
+.reembolso-decisiones button {flex:1;min-width:180px;}
+.reembolso-decisiones>button:first-child:not(.reembolso-amarillo) {background:var(--menta);}
+
+.categoria-sin-garantia-personal {display:flex;align-items:center;justify-content:space-between;gap:20px;}
+.categoria-sin-garantia-personal button {min-width:150px;}
+.agregar-exclusion {display:flex;gap:20px;align-items:end;flex-wrap:wrap;margin:24px 0;}
+.agregar-exclusion label {display:grid;gap:10px;flex:1;min-width:200px;}
+
+
+@media(max-width:700px) {
+ .reembolsos-filtros>* {max-width:100%;}.reembolsos-filtros label {min-width:0;flex:1 1 150px;}
+ .reembolso-decisiones {gap:12px;}.reembolso-decisiones button {min-width:0;flex-basis:100%;}
+ .categoria-sin-garantia-personal {flex-wrap:wrap;}.categoria-sin-garantia-personal button {min-width:0;max-width:100%;}
+ .agregar-exclusion label {min-width:0;flex-basis:100%;}
+}
+
+/* Aprobar y finalizar son etapas diferentes; el código mantiene visibles sus seis dígitos. */
+.codigo-reembolso {font-weight:700;letter-spacing:.12em;white-space:nowrap;}
+.finalizar-reembolso {display:grid;gap:14px;margin:0 0 22px;}
+.finalizar-reembolso label {display:grid;gap:10px;}
+.finalizar-reembolso input {width:100%;min-width:0;box-sizing:border-box;}
+.finalizar-reembolso button {width:100%;background:var(--menta);}
+.detalle-reembolso .finalizar-reembolso p {font-size:1rem;margin:0;}

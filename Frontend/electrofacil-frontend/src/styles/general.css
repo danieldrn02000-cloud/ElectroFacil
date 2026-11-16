@@ -1,0 +1,207 @@
+.encabezado { flex-wrap: wrap; }
+.encabezado h1 { margin-right: auto; overflow-wrap: anywhere; }
+/* Paleta del PDF. Texto negro y contraste sobre superficies claras; un único grosor. */
+:root {
+  --petroleo: #223f50;
+  --menta: #50ae94;
+  --verde: #50c878;
+  --fondo: #f7faf9;
+  --suave: #edf2f2;
+  --gris: #d4dfdf;
+  --naranja: #efbb59;
+  --blanco: #fff;
+  --borde: 2px;
+  --negro: #000;
+  color: #000;
+  background: var(--fondo);
+}
+body { background: var(--fondo); color: #000; }
+button, input, select, textarea, a, h1, h2, h3, p, label, small, output, dt, dd, span, strong, time { color: #000; }
+button { font-weight: 700; background: #fff; border-radius: 6px; min-height: 44px; }
+button, input, select, textarea, .topbar, .sidebar, .busqueda, .recuadro, .datos-ficha, .fila, .tarjeta-registro, .resumen, .error-formulario, .aviso-intentos, .campo-moneda {
+  border: var(--borde) solid var(--petroleo) !important;
+}
+strong{
+  color: #287e69;
+}
+
+input, select, textarea { background: #fff; border-radius: 4px; min-height: 44px; text-align: left; direction: ltr; }
+input::placeholder, textarea::placeholder { color: #000; opacity: 1; }
+button[data-tono="peligro"] { background: #f5e4de; }
+button[data-tono="principal"] { background: var(--menta); }
+button:active:not(:disabled) { background: #f8ebcf !important; }
+button[data-pendiente="true"], button[aria-busy="true"], form[aria-busy="true"] button[type="submit"] {
+  background: #f8ebcf !important; color: #000 !important; cursor: wait;
+}
+:is(button, input, select, textarea, a):focus-visible { outline: 3px solid var(--petroleo); outline-offset: 3px; }
+.error-formulario { color: #f9f9f9; background: #c94240; }
+.aviso-intentos { color: #000; background: #f8ebcf; }
+.aviso { color: #000; background: var(--menta); border: var(--borde) solid var(--negro); font-size:20px ; text-align: center;}
+
+/* Estructura compacta: sin alturas artificiales para repartir contenido. */
+.topbar { height: auto; min-height: 88px; padding: 12px 16px; gap: 16px; background: #fff; }
+.topbar > button { min-height: 56px; border-radius: 6px; }
+.topbar > button:first-child { background: #ddf0e9; }
+.topbar > button:last-child { background: #dce6ed; }
+
+.busqueda { gap: 12px; border-radius: 6px; padding: 8px; background: var(--suave); }
+.busqueda input { border: var(--borde) solid var(--petroleo) !important; }
+.buscar { background: var(--menta); font-size: 16px; padding: 10px 16px; }
+.estructura { min-height: calc(100dvh - 88px); }
+.sidebar { background: var(--petroleo); height: calc(100dvh - 88px); flex-basis: 250px; }
+.sidebar nav { gap: 8px; padding: 10px; scrollbar-color: #50ae94 #223f50; }
+.sidebar .categoria-sidebar { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 4px; background: #ddf0e9; text-align: left; }
+.sidebar .sesion { background: #d4dfdf; border-radius: 0; min-height: 52px; }
+.sidebar nav > p { color: #000; background: #ddf0e9; padding: 8px; }
+.alternar { background: #ddf0e9; padding: 10px 5px; border-radius: 0; }
+
+.contenido { padding: 24px clamp(16px, 3vw, 40px); background: var(--fondo); }
+h1 { font-size: clamp(40px, 2.8vw, 36px); font-weight: 700; }
+
+.encabezado { gap: 16px; margin-bottom: 20px; }
+.icono-vacio { display: inline-block; border: var(--borde) solid var(--petroleo); border-radius: 4px; background: #ddf0e9; }
+.contenido > .menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 0; }
+.contenido > .menu button { min-height: 100px; background: #f8ebcf; }
+.contenido > .menu button:first-child, .contenido > .menu button:last-child { background: var(--menta); }
+.fila, .tarjeta-registro { background: #fff; border-radius: 6px; gap: 16px; padding: 16px; }
+.datos-ficha, .recuadro, .resumen-operacion { background: #fff; border-radius: 6px; }
+.formulario { gap: 16px; }
+
+@media (max-width: 1000px) {
+  .topbar { flex-wrap: wrap; gap: 10px; }
+  .topbar .busqueda { order: 4; flex: 1 0 100%; }
+  .sidebar { flex-basis: 160px; height: calc(100dvh - 160px); }
+}
+@media (max-width: 700px) {
+  .sidebar { flex-basis: 124px; }
+  .sidebar .categoria-sidebar { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .contenido { padding: 20px 16px; }
+  .contenido > .menu { grid-template-columns: minmax(0, 1fr); }
+}
+/* Bloques neutros con dimensiones reales, sin números, imágenes ni texto ficticio. */
+.skeleton-pagina { width: 100%; min-width: 0; }
+.skeleton-bloque { height: 20px; background: #d4dfdf; border-radius: 4px; animation: skeleton-pulso 1.6s ease-in-out infinite; }
+.skeleton-titulo { height: 34px; width: min(65%, 420px); margin-bottom: 24px; }
+.skeleton-corta { width: 65%; }
+.skeleton-menu { height: 48px; margin-bottom: 10px; }
+.skeleton-categorias { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.skeleton-categoria { height: 88px; }
+.skeleton-tarjetas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.skeleton-tarjeta, .skeleton-panel, .skeleton-fila { display: grid; gap: 16px; padding: 16px; border: 2px solid var(--petroleo); border-radius: 6px; background: #fff; }
+.skeleton-foto { height: 160px; }
+.skeleton-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.skeleton-perfil { grid-template-columns: minmax(0, 1fr) 200px; }
+.skeleton-panel { align-content: start; min-width: 0; }
+.skeleton-panel > .skeleton-bloque { height: 40px; }
+.skeleton-panel > .skeleton-imagen { height: 324px; }
+.skeleton-accion { height: 60px; margin-top: 24px; }
+.skeleton-filas { display: grid; gap: 20px; }
+.skeleton-fila { min-height: 120px; }
+.skeleton-compacto { padding: 0; }
+.sidebar .skeleton-bloque { background: #ddf0e9; }
+
+/* El spinner ocupa siempre el lado izquierdo del texto y no se anuncia dos veces. */
+button[aria-busy="true"] { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.spinner-boton { display: inline-block; width: 18px; height: 18px; flex: 0 0 18px; border: 2px solid currentColor; border-left-color: transparent; border-radius: 50%; animation: spinner-giro .8s linear infinite; }
+@keyframes spinner-giro { to { transform: rotate(360deg); } }
+@keyframes skeleton-pulso { 50% { opacity: .5; } }
+@media (max-width: 1000px) {
+  .skeleton-tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .skeleton-categorias, .skeleton-columnas { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bloque, .spinner-boton { animation: none; }
+}
+/* Secciones de datos: el petróleo de la sidebar contrasta con la página clara. */
+.fila, .tarjeta-registro, .datos-ficha, .resumen-operacion {
+  background: var(--petroleo);
+  color: #fff;
+  border: var(--borde) solid var(--petroleo);
+}
+.fila
+:is(p, span, strong, small, dt, dd, h1, h2, h3, time, output), .tarjeta-registro
+:is(p, span, strong, small, dt, dd, h1, h2, h3, time, output), .datos-ficha
+:is(p, span, strong, small, dt, dd, h1, h2, h3, time, output), .resumen-operacion
+:is(p, span, strong, small, dt, dd, h1, h2, h3, time, output) { color: inherit; }
+.fila > .identificador:not(button) { color: #000000; background: #f8f8f8; }
+
+/* Controles e imágenes conservan su propia superficie; no heredan texto blanco sobre blanco. */
+.fila button, .tarjeta-registro button, .datos-ficha button, .resumen-operacion button, .fila :is(input, select, textarea), .tarjeta-registro :is(input, select, textarea) { color: #000; }
+.fila button :is(span, strong), .tarjeta-registro button :is(span, strong) { color: inherit; }
+.imagen { background: #fff; color: #000; border: var(--borde) solid var(--petroleo); border-radius: 4px; }
+.sidebar .categoria-sidebar { background: var(--petroleo); color: #fff; padding: 6px; }
+.sidebar .categoria-sidebar > span:last-child { color: #fff; }
+.sidebar .categoria-icono-marco { display: grid; place-items: center; background: #fff; padding: 4px; border: var(--borde) solid var(--petroleo); border-radius: 4px; }
+.sidebar .categoria-sidebar:active:not(:disabled), .sidebar .categoria-sidebar:active:not(:disabled) > span:last-child { color: #000; }
+button[aria-busy="true"] { color: #000; }
+
+/* Skeletons con la misma base de las tarjetas que sustituirán. */
+.skeleton-tarjeta, .skeleton-fila, .skeleton-panel { background: var(--petroleo); }
+.skeleton-categoria { display: flex; gap: 16px; align-items: center; background: var(--petroleo); border: var(--borde) solid var(--petroleo); border-radius: 6px; padding: 12px; }
+.skeleton-categoria > .skeleton-icono { flex: 0 0 40px; height: 40px; background: #fff; }
+.skeleton-categoria > .skeleton-bloque:last-child { width: 65%; }
+/* Marca de texto y color alternado. Verde oscuro para mantener legible el texto blanco. */
+:root { --verde-contraste: #287e69; --rojo-accion: #c92a32; }
+/* Conservar las medidas del texto anterior y centrar el icono sin alterar la topbar. */
+.topbar .boton-carrito-topbar { position: relative; }
+.boton-carrito-topbar .carrito-medida { visibility: hidden; }
+.icono-carrito-topbar { position: absolute; width: 32px; height: 32px; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+
+/* Categoría activa: contraste claro que no depende de hover ni del último clic. */
+.sidebar .categoria-sidebar.categoria-seleccionada { background: #d7ede5; color: var(--petroleo); }
+.sidebar .categoria-sidebar.categoria-seleccionada > span:last-child { color: var(--petroleo); }
+.topbar .marca-electrofacil { flex: 0 0 150px; font-size: 20px; font-weight: 700; color: var(--petroleo); white-space: nowrap; }
+.marca-electrofacil > span { color: #16846f; }
+.topbar > button { background: var(--petroleo); color: #fff; }
+.topbar > button:first-of-type { background: #fff; color: #000; }
+.topbar > button:last-child { background: var(--petroleo); color: #fff; }
+.topbar > button.topbar-panel { background: var(--petroleo); color: #fff; }
+.topbar > button:active:not(:disabled) { color: #000; }
+button[data-destructivo="true"] { background: var(--rojo-accion) !important; color: #fff !important; }
+
+/* Los estados transitorios mantienen contraste sobre el color de espera/pulsación. */
+button[aria-busy="true"], button[data-destructivo="true"]:active:not(:disabled) { color: #000; }
+button[data-destructivo="true"][aria-busy="true"], button[data-destructivo="true"]:active:not(:disabled) { background: #f8ebcf !important; color: #000 !important; }
+button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #d4dfdf !important; color: #000 !important; }
+
+/* Skeletons del catálogo respetan la alternancia del contenido final. */
+.skeleton-categoria:nth-child(even), .skeleton-tarjeta:nth-child(even) { background: var(--verde-contraste); }
+@media (max-width: 700px) {
+  .topbar .marca-electrofacil { flex-basis: auto; margin-right: auto; }
+}
+.aviso-pedidos { position: fixed; bottom: 18px; left: max(16px, 20%); right: 24px; z-index: 900; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #ffe256; padding: 8px 14px; color: #000; box-shadow: 0 2px 10px #0003; }
+.aviso-pedidos button { background: #fff; min-width: 44px; }
+@media(max-width: 600px) { .aviso-pedidos { left: 12px; right: 12px; } }
+
+/* Pedido preparado: indicador propio del cliente, con contraste sobre la toolbar blanca. */
+.topbar > button.mis-pedidos-listos { color: #b85b00; font-weight: 700; }
+
+.aviso-disponibilidad { display: flex; align-items: center; gap: 16px; padding: 14px 18px; margin: 24px 0; border-radius: 4px; }
+.aviso-disponibilidad p { flex: 1; margin: 0; color: inherit !important; font-size: 18px; line-height: 1.5; }
+.aviso-disponibilidad button { flex-shrink: 0; background: #fff; }
+.aviso-amarillo, .aviso.aviso-advertencia { background: #ffe256; color: var(--negro); }
+
+.aviso-rojo, .aviso.aviso-peligro { background: #bb2532; color: #fff; }
+
+/* Marco común para avisos generales, de pedidos, de stock y de intentos de acceso. */
+.aviso, .aviso-pedidos, .aviso-disponibilidad, .aviso-intentos { border: 2px solid #000 !important; }
+
+/* Apertura y cierre continuos; inert evita enfocar enlaces ocultos durante la transición. */
+.sidebar { transition: flex-basis 900ms ease, width 900ms ease, border-width 900ms ease; }
+.sidebar > #contenido-sidebar { overflow: hidden; transition: opacity 700ms ease, transform 900ms ease, visibility 900ms; }
+.sidebar.cerrada > #contenido-sidebar { opacity: 0; transform: translateX(-30px); visibility: hidden; }
+@media(prefers-reduced-motion:reduce) { .sidebar, .sidebar > #contenido-sidebar { transition:none; } }
+.acciones-checkout { display:flex; gap:25px; flex-wrap:wrap; margin-top:60px; }
+.acciones-checkout button { flex:1; }
+.aviso, .aviso-pedidos, .aviso-disponibilidad, .aviso-intentos, .error-formulario, [role="alert"] { animation: acceso-entrada 2s cubic-bezier(.2, .65, .3, 1) both; }
+span.error-formulario, span[role="alert"] { display: inline-block; }
+@keyframes acceso-entrada {
+  from { transform: translateY(36px); }
+  to { transform: translateY(0); }
+}
+.skeleton-fecha { width: 55%; height: 26px; margin-bottom: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .aviso, .aviso-pedidos, .aviso-disponibilidad, .aviso-intentos, .error-formulario, [role="alert"] { animation: none; }
+}
