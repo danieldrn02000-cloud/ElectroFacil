@@ -107,7 +107,7 @@ export function ListaOperaciones({
                     {personal && <p>ID: #{p.id}</p>}
                     <p>Productos: {(p.detalles ?? []).map((d) => d.nombre).join(", ")}</p>
                 <p>
-                    {reembolso ? "Total a reembolsar" : "Total"}: ${p.total}
+                    {reembolso ? "Total a reembolsar" : "Total"}: ${p.total.toFixed(2)}
                 </p>
                     <p>Estado {reembolso ? "del reembolso" : "del pedido"}: <strong>{p.estado}</strong></p>
                 </div>
@@ -140,7 +140,7 @@ export function Lineas({ detalles, textoAccion, accion, className = "" }) {
                 <p>Cantidad: {d.cantidad}</p>
             </div>
             <div className="linea-acciones">
-                <p>Subtotal: ${d.subtotal}</p>
+                <p>Subtotal: ${d.subtotal.toFixed(2)}</p>
                 {textoAccion && <Boton onClick={() => accion(d, i)}>
                     {typeof textoAccion === "function" ? textoAccion(i) : textoAccion}
                 </Boton>}

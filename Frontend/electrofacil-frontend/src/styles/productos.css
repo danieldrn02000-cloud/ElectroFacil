@@ -50,16 +50,7 @@
 }
 
 /* Lecturas extensas: el catálogo de categorías crece con la página; las otras listas desplazan dentro. */
-.contenido .productos {
-  max-block-size: 65dvh;
-  min-inline-size: 0;
-  overflow: auto;
-  scrollbar-gutter: stable;
-  overscroll-behavior: contain;
-  align-content: start;
-  padding-inline-end: 8px;
-  scrollbar-color: #697782 #edf0f2;
-}
+
 /* Gestión del catálogo: controles separados de las listas con desplazamiento. */
 .gestion-catalogo { margin-top: 32px; }
 .gestion-catalogo > .campo { max-width: 240px; margin-bottom: 20px; }

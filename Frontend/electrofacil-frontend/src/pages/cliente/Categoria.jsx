@@ -49,7 +49,7 @@ export default function Categoria({
                 <Imagen src={p.imagen} />
                 <span>{p.nombre}</span>
                 <span> <strong className={`estado-producto estado-producto-${p.estado}`}>{p.estado}</strong></span>
-                <span>${p.precio}</span>
+                <span>${p.precio.toFixed(2)}</span>
             </Boton>
         ))}
         </div>

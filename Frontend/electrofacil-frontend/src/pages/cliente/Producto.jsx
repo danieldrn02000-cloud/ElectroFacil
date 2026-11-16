@@ -20,7 +20,7 @@ export default function Producto({
                 <div>
                     {/*informacion detallada del producto */}
                     <div className="recuadro producto-info">
-                        <p><strong>Precio:</strong> ${p.precio}</p>
+                        <p><strong>Precio:</strong> ${p.precio.toFixed(2)}</p>
                         {valor && valor !== "—" && <p><strong>Valor:</strong> {valor}</p>}
                         <p><strong>Descripción:</strong> {p.descripcion}</p>
                         <p><strong>Stock disponible:</strong> {p.stock}</p>

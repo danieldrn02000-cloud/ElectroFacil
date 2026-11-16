@@ -54,6 +54,7 @@ export async function guardarProducto({
     valor,
   };
   if (id != null) datos.activo = activo;
+  
   let producto = await peticion(
     id == null ? "/productos/" : `/productos/${id}`,
     {

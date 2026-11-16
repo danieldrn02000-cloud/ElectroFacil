@@ -34,13 +34,16 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
             #obtiene usuario por carrito y verifica que su rol sea cliente
             usuario = self.carritos._usuario(actor) 
             if usuario.rol != 'cliente': raise PermissionError('Solo el propietario puede consultar sus códigos.')
+            
             #obtiene pedido y si no lo encuentra lo indica
             pedido = self.db.query(m.OrdenPedidoModel).filter_by(id=pedido_id, registro_usuario=usuario.registro).populate_existing().with_for_update().one_or_none()
             if not pedido: raise LookupError('Pedido no encontrado.')
+            
             #obtiene fecha y verifica que exista una fecha programada y que el estado del pedido no este cancelado o entregado
             ahora = datetime.now(timezone.utc)
             if not pedido.fecha_programada or pedido.estado_pedido not in {'pendiente', 'listo', 'prorroga'} or pedido.entregado_en or pedido.cancelado_en:
                 raise ValueError('Los códigos de este pedido ya no están disponibles.')
+            
             #verifica que el plazo aun exista
             if pedido.limite_prorroga and ahora >= pedido.limite_prorroga:
                 raise ValueError('El plazo de recolección ya venció.')
@@ -154,8 +157,9 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                 # Conservar el plazo del flujo existente: desde la programación o la preparación, lo que ocurra después.
                 if p.estado_pedido != 'prorroga':
                     fecha = max(p.listo_en, p.fecha_programada)
-                    p.limite_retiro = fecha + timedelta(hours=24)
-                    p.limite_prorroga = fecha + timedelta(hours=48)
+                    p.limite_retiro = fecha + timedelta(days=1)
+                    p.limite_prorroga = fecha + timedelta(days=2)
+
                 self._historial(p, actor, 'listo')
                 encolar_correo(self.db, p, p.listo_en)
                 self.db.execute(text('SELECT pg_advisory_xact_lock(-994811)'))
