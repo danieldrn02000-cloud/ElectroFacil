@@ -1,4 +1,6 @@
 from app.adapters.outbound.eventos.correos_pedidos import encolar_correo
+from app.domain.policies.plazos_recoleccion import limites_recoleccion
+from app.adapters.outbound.pagos.pago_pedido_existente import verificar_sin_pago_en_curso
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from app.domain.policies.disponibilidad_producto import estado_disponibilidad, ProductosNoDisponibles
@@ -157,8 +159,7 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
                 # Conservar el plazo del flujo existente: desde la programación o la preparación, lo que ocurra después.
                 if p.estado_pedido != 'prorroga':
                     fecha = max(p.listo_en, p.fecha_programada)
-                    p.limite_retiro = fecha + timedelta(days=1)
-                    p.limite_prorroga = fecha + timedelta(days=2)
+                    p.limite_retiro, p.limite_prorroga = limites_recoleccion(fecha)
 
                 self._historial(p, actor, 'listo')
                 encolar_correo(self.db, p, p.listo_en)
@@ -191,6 +192,7 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
     def entregar(self, actor, pedido_id, metodo, identificacion, credencial):
         try:
             p = self._pedido(actor, pedido_id)
+            verificar_sin_pago_en_curso(self.db, p)
             ahora = datetime.now(timezone.utc)
             
             if not recoleccion_vigente(p, ahora): raise ValueError('Solo se entrega un pedido listo y dentro de su plazo de recolección.')

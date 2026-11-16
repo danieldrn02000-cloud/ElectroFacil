@@ -1,6 +1,7 @@
 from app.domain.entities.pedido.orden_pedido import OrdenPedido as Entidad
 from app.domain.ports.pedido.orden_pedido_repository import OrdenPedidoRepository as Repository
-from datetime import datetime, timedelta
+from datetime import datetime
+from app.domain.policies.plazos_recoleccion import limites_recoleccion
 from zoneinfo import ZoneInfo
 
 class Actualizar:
@@ -42,12 +43,8 @@ class Actualizar:
         if nuevo == 'listo' and actual.estado_pedido != 'listo':
             if actual.listo_en is None:
                 datos['listo_en'] = ahora
-                retiro = ahora + timedelta(days=1)
-                while retiro.weekday() >= 5:
-                    retiro += timedelta(days=1)
-                prorroga = retiro + timedelta(days=1)
-                while prorroga.weekday() >= 5:
-                    prorroga += timedelta(days=1)
+                programada = getattr(actual, 'fecha_programada', None)
+                retiro, prorroga = limites_recoleccion(max(ahora, programada) if programada else ahora)
                 datos['limite_retiro'] = retiro
                 datos['limite_prorroga'] = prorroga
 

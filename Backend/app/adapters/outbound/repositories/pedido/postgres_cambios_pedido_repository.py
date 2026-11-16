@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from app.adapters.outbound.pagos.pago_pedido_existente import verificar_sin_pago_en_curso
 from sqlalchemy import text
 
 from app.domain.ports.pedido.cambios_pedido_repository import CambiosPedidoRepository
@@ -46,6 +47,7 @@ class PostgresCambiosPedidoRepository(CambiosPedidoRepository):
             #se obtiene pedido y se verifica
             pedido = self._propio(actor, pedido_id)
             if pedido.estado_pedido == 'cancelado': return self._confirmar(pedido)
+            verificar_sin_pago_en_curso(self.db, pedido)
             if pedido.estado_pedido not in {'pendiente', 'listo', 'prorroga'} or pedido.entregado_en or not pedido.fecha_programada:
                 raise ValueError('No puedes cancelar un pedido que ya fue entregado.')
 
@@ -72,6 +74,7 @@ class PostgresCambiosPedidoRepository(CambiosPedidoRepository):
         try:
             pedido = self._propio(actor, pedido_id)
             ahora = datetime.now(timezone.utc)
+            verificar_sin_pago_en_curso(self.db, pedido)
             
             validar_reprogramacion(pedido, ahora)
             if pedido.reprogramado_en:

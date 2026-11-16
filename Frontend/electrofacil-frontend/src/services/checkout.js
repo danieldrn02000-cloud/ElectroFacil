@@ -46,3 +46,7 @@ export const reintentarCheckout = (id) =>
 export const cancelarCheckout = (id) => checkout('cancelar',`/checkout/${encodeURIComponent(id)}/cancelar`,{method:'POST'});
 
 export const abandonarCheckout = (id) => checkout('abandonar',`/checkout/${encodeURIComponent(id)}/abandonar`,{method:'POST'});
+
+export const iniciarPagoPedido = (id) => checkout('iniciar', `/checkout/pedido/${encodeURIComponent(id)}/iniciar`, {method:'POST'});
+export const cambiarPagoMostrador = (id) => checkout('cambiar', `/checkout/${encodeURIComponent(id)}/mostrador`, {method:'POST'});
+export const consultarPagoPedido = (id, signal) => checkout('consultar', `/checkout/pedido/${encodeURIComponent(id)}/actual`, {signal});

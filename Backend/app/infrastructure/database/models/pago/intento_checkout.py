@@ -18,6 +18,8 @@ class IntentoCheckoutModel(Base):
     payment_id: Mapped[str | None] = mapped_column(String(100), unique=True)
     rechazo_ignorado: Mapped[str | None] = mapped_column(String(100))
     pedido_id: Mapped[int | None] = mapped_column(ForeignKey('ordenes_pedido.id'))
+    # Pedido existente cuyo método cambiará solo cuando se confirme el cobro.
+    pedido_objetivo_id: Mapped[int | None] = mapped_column(ForeignKey('ordenes_pedido.id'), index=True)
     cancelacion_solicitada_en: Mapped[object | None] = mapped_column(DateTime(timezone=True), nullable=True)
     reservas_liberadas_en: Mapped[object | None] = mapped_column(DateTime(timezone=True), nullable=True)
     creado_en: Mapped[object] = mapped_column(DateTime(timezone=True), server_default=func.now())

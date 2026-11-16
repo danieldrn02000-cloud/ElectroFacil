@@ -1,5 +1,5 @@
 from datetime import timedelta
-from zoneinfo import ZoneInfo
+from app.domain.policies.formato_fecha import formatear_fecha
 
 # Cada preparación tiene su propia secuencia; los plazos reales prevalecen sobre textos genéricos.
 def avisos_correo(p, ahora):
@@ -11,8 +11,8 @@ def avisos_correo(p, ahora):
         return []
 
     #formateo de fehcas
-    fecha = p.limite_prorroga.astimezone(ZoneInfo('America/Mexico_City')).strftime('%d/%m/%Y %H:%M')
-    retiro = p.limite_retiro.astimezone(ZoneInfo('America/Mexico_City')).strftime('%d/%m/%Y %H:%M')
+    fecha = formatear_fecha(p.limite_prorroga)
+    retiro = formatear_fecha(p.limite_retiro)
     
     opciones = [
         ('listo', p.listo_en, '¡Tu pedido está listo!', f'Recuerda traer tu código QR o tu código de recolección. Tu fecha límite para recogerlo es el {fecha}. ¡Te esperamos!'),

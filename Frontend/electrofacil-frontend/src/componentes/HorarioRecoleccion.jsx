@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatearFechaCalendario } from '../utils/formatearFecha.js';
 import Boton from "./Boton.jsx";
 import { useHorariosRecoleccion } from "../hooks/useHorariosRecoleccion.js";
 
@@ -33,7 +34,7 @@ export default function HorarioRecoleccion({ onChange }) {
       <label>Fecha de recolección
         <select onFocus={revisarHorarios} aria-label="Fecha de recolección" value={fechaActual} onChange={(e) => { setReloj(Date.now()); setFecha(e.target.value); setHora(""); }}>
           <option value="">Elige una fecha</option>
-          {fechas.map((f) => <option key={f.fecha} value={f.fecha}>{f.fecha.split("-").reverse().join("/")}</option>)}
+          {fechas.map((f) => <option key={f.fecha} value={f.fecha}>{formatearFechaCalendario(f.fecha)}</option>)}
         </select>
       </label>
       

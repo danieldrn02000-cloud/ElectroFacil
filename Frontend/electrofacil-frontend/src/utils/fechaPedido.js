@@ -1,3 +1,4 @@
+import { formatearFecha } from './formatearFecha.js';
 // Todas las franjas se filtran en la misma zona usada por el backend.
 export function partesFechaPedido(valor) {
   if (!valor) return { fecha: "", hora: "" };
@@ -18,11 +19,5 @@ export function partesFechaPedido(valor) {
 }
 
 export function formatearFechaPedido(valor) {
-  return valor
-    ? new Intl.DateTimeFormat("es-MX", {
-        timeZone: "America/Mexico_City",
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(new Date(valor))
-    : "No disponible";
+  return formatearFecha(valor);
 }

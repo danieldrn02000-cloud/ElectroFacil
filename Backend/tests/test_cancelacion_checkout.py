@@ -171,3 +171,115 @@ class CancelacionTests(unittest.TestCase):
         self.db.rollback()
         self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
         self.assertEqual(self.db.get(m.FranjaRecoleccionModel,1).cupo,1)
+
+    def preparar_pedido_existente(self):
+        # La reserva de la fixture pasa a pertenecer a un pedido físico ya creado.
+        self.i.estado='cancelado'; self.i.reservas_liberadas_en=datetime.now(timezone.utc)
+        pedido=m.OrdenPedidoModel(registro_usuario=123,carrito_id=1,franja_id=1,
+            fecha_programada=datetime.now(timezone.utc)+timedelta(days=1),total=Decimal('24'),
+            metodo_pago='fisico',estado_pedido='pendiente',estado_pago='pendiente',clave_idempotencia='fisico-qa')
+        self.db.add(pedido);self.db.flush()
+        self.db.add(m.DetallePedidoModel(orden_pedido_id=pedido.id,producto_id=1,cantidad=2,
+            precio_unitario=Decimal('12'),nombre_producto='QA',activo=True,listo=False))
+        self.db.get(m.CarritoModel,1).estado=False
+        self.db.commit()
+        with patch.object(self.mp,'crear',create=True,return_value={'id':'pref2','init_point':'https://www.mercadopago.com.mx/qa2'}):
+            intento=self.repo.iniciar_pedido(self.actor,pedido.id)
+        return pedido,self.db.get(m.IntentoCheckoutModel,intento['id'])
+
+    def test_iniciar_pago_existente_no_cambia_metodo_ni_duplica_reservas(self):
+        pedido,intento=self.preparar_pedido_existente()
+        self.assertEqual(pedido.metodo_pago,'fisico')
+        self.assertEqual(pedido.estado_pago,'pendiente')
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+        self.assertEqual(self.db.get(m.FranjaRecoleccionModel,1).cupo,1)
+        self.assertEqual(self.repo.iniciar_pedido(self.actor,pedido.id)['id'],intento.id)
+        self.assertEqual(self.db.query(m.MovimientoInventarioModel).count(),0)
+
+    @patch('app.adapters.outbound.pagos.pago_pedido_existente.notificar_pedidos')
+    def test_pago_aprobado_cambia_pedido_existente_una_sola_vez(self,notificar):
+        pedido,intento=self.preparar_pedido_existente()
+        pago={**self.pago('approved'),'external_reference':intento.id}
+        self.repo.confirmar(pago);self.repo.confirmar(pago)
+        self.db.refresh(pedido)
+        self.assertEqual((pedido.metodo_pago,pedido.estado_pago),('virtual','finalizado'))
+        self.assertEqual(self.db.query(m.OrdenPedidoModel).count(),1)
+        self.assertEqual(self.db.query(m.PagoVirtualModel).count(),1)
+        self.assertEqual(self.db.query(m.EventoPagoModel).count(),1)
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+        self.assertEqual(self.db.get(m.FranjaRecoleccionModel,1).cupo,1)
+
+    def test_pago_rechazado_conserva_metodo_y_puede_volver_a_mostrador(self):
+        pedido,intento=self.preparar_pedido_existente()
+        pago={**self.pago('rejected'),'external_reference':intento.id}
+        self.mp.pagos=[pago];self.repo.confirmar(pago)
+        self.assertEqual(self.repo.publico(intento)['estado'],'fallido')
+        resultado=self.repo.cambiar_a_mostrador(self.actor,intento.id)
+        self.assertEqual(resultado['pedido_mostrador_id'],pedido.id)
+        self.assertEqual(pedido.metodo_pago,'fisico')
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+        self.assertEqual(self.db.get(m.FranjaRecoleccionModel,1).cupo,1)
+
+    def test_abandonar_pago_existente_sin_cobro_conserva_pedido(self):
+        pedido,intento=self.preparar_pedido_existente()
+        resultado=self.repo.abandonar(self.actor,intento.id)
+        self.assertEqual(resultado['estado'],'cancelado')
+        self.assertEqual(pedido.metodo_pago,'fisico')
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+        self.assertEqual(self.db.get(m.FranjaRecoleccionModel,1).cupo,1)
+
+    def test_no_cambia_a_mostrador_si_pago_sigue_pendiente(self):
+        pedido,intento=self.preparar_pedido_existente()
+        self.mp.pagos=[{**self.pago('pending'),'external_reference':intento.id}]
+        resultado=self.repo.cambiar_a_mostrador(self.actor,intento.id)
+        self.assertNotIn('pedido_mostrador_id',resultado)
+        self.assertEqual(pedido.metodo_pago,'fisico')
+        from app.adapters.outbound.pagos.pago_pedido_existente import verificar_sin_pago_en_curso
+        with self.assertRaises(ValueError):verificar_sin_pago_en_curso(self.db,pedido)
+
+    def test_no_inicia_pago_ajeno_o_pedido_ya_pagado(self):
+        pedido,intento=self.preparar_pedido_existente()
+        with self.assertRaises(LookupError):self.repo.iniciar_pedido(SimpleNamespace(registro=124,rol='cliente'),pedido.id)
+        self.db.rollback()
+        pedido.metodo_pago='virtual';pedido.estado_pago='finalizado';self.db.commit()
+        with self.assertRaises(ValueError):self.repo.iniciar_pedido(self.actor,pedido.id)
+
+    def test_aprobacion_despues_de_cancelar_intento_existente_requiere_revision(self):
+        pedido,intento=self.preparar_pedido_existente()
+        self.repo.abandonar(self.actor,intento.id)
+        with self.assertLogs('electrofacil.checkout',level='ERROR'):
+            self.repo.confirmar({**self.pago('approved'),'external_reference':intento.id})
+        self.assertEqual(self.db.get(m.IntentoCheckoutModel,intento.id).estado,'revision')
+        self.assertEqual(pedido.metodo_pago,'fisico')
+        self.assertEqual(self.db.query(m.PagoVirtualModel).count(),0)
+
+    @patch('app.adapters.outbound.repositories.pedido.postgres_flujo_pedido_repository.registrar_aviso_pedido')
+    def test_rechazo_checkout_inicial_permite_crear_pedido_mostrador(self,aviso):
+        from app.domain.policies.horarios_recoleccion import ZONA
+        from datetime import time
+        dia=datetime.now(ZONA).date()+timedelta(days=1)
+        while dia.weekday()>4:dia+=timedelta(days=1)
+        fecha=datetime.combine(dia,time(10),tzinfo=ZONA)
+        self.i.fecha_programada=fecha;self.db.commit()
+        self.mp.pagos=[self.pago('rejected')]
+        self.db.connection().connection.create_function('pg_advisory_xact_lock',1,lambda x:0)
+        # SQLite pierde tzinfo al leer TIMESTAMP; PostgreSQL conserva el offset.
+        from app.domain.policies.pedido_programado import validar_fecha
+        with patch('app.adapters.outbound.repositories.pedido.postgres_flujo_pedido_repository.validar_fecha',return_value=validar_fecha(fecha)):
+            resultado=self.repo.cambiar_a_mostrador(self.actor,'qa')
+        pedido=self.db.get(m.OrdenPedidoModel,resultado['pedido_mostrador_id'])
+        self.assertEqual((pedido.metodo_pago,pedido.estado_pago),('fisico','pendiente'))
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+        self.assertEqual(self.db.query(m.PagoVirtualModel).count(),0)
+        self.assertEqual(self.db.query(m.OrdenPedidoModel).count(),1)
+        # Repetir la solicitud no crea otro pedido ni libera su reserva.
+        self.assertEqual(self.repo.cambiar_a_mostrador(self.actor,'qa')['pedido_mostrador_id'],pedido.id)
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
+
+    @patch('app.adapters.outbound.pagos.postgres_checkout.registrar_aviso_pedido')
+    def test_no_convierte_a_mostrador_si_pago_inicial_ya_fue_aprobado(self,aviso):
+        self.mp.pagos=[self.pago('approved')]
+        resultado=self.repo.cambiar_a_mostrador(self.actor,'qa')
+        self.assertIsNotNone(resultado['pedido_id'])
+        self.assertNotIn('pedido_mostrador_id',resultado)
+        self.assertEqual(self.db.get(m.OrdenPedidoModel,resultado['pedido_id']).metodo_pago,'virtual')

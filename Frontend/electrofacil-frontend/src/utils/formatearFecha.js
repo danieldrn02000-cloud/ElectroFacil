@@ -1,4 +1,10 @@
-// Fechas ISO del backend, presentadas según la zona horaria del navegador.
+const DIAS = { Mon: 'lun.', Tue: 'mar.', Wed: 'mie.', Thu: 'jue.', Fri: 'vie.', Sat: 'sab.', Sun: 'dom.' };
+
+export function diaSemana(fecha, timeZone) {
+  return DIAS[new Intl.DateTimeFormat('en-US', { weekday: 'short', ...(timeZone ? { timeZone } : {}) }).format(fecha)];
+}
+
+// Fechas ISO del backend, presentadas en la zona de la tienda.
 export function formatearFecha(valor) {
   if (!valor) return "No disponible";
 
@@ -11,15 +17,17 @@ export function formatearFecha(valor) {
   
   //Intl.DateTimeFormat es la herramienta nativa para presentar fechas segun su idioma y unas opciones:
   //"es-MX": formato en español de mexico
-  return new Intl.DateTimeFormat("es-MX", {
+  return `${diaSemana(fecha, 'America/Mexico_City')} ${new Intl.DateTimeFormat("es-MX", {
+    timeZone: 'America/Mexico_City',
     dateStyle: "medium", //fecha de extensión intermedia
     timeStyle: "short", //hora corta, normalemente sin segundso
-  }).format(fecha); //devuelve el texto formateado como fecha.
+  }).format(fecha)}`;
 }
 
 // PostgreSQL DATE no representa un instante UTC; conservar su día al mostrarlo en México.
 export function formatearFechaCalendario(valor) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(valor ?? "")) return "No disponible";
   const [anio, mes, dia] = valor.split("-").map(Number);
-  return new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(new Date(anio, mes - 1, dia));
+  const fecha = new Date(anio, mes - 1, dia);
+  return `${diaSemana(fecha)} ${new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(fecha)}`;
 }

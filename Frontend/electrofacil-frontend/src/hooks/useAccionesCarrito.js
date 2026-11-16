@@ -13,7 +13,8 @@ export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo,
     if(nombre==='retomar-checkout') {
       const resultado=await resolverRetornoPasarela(datos.id);
       if(resultado.carrito)actualizarCarrito(resultado.carrito);
-      if(resultado.pedido_id)navegar('PedidoRealizado',{id:resultado.pedido_id},true);
+      if(resultado.pedido_id)navegar(resultado.pedido_objetivo_id ? 'DetallePedido' : 'PedidoRealizado',{id:resultado.pedido_id},true);
+      else if(resultado.estado==='cancelado' && resultado.pedido_objetivo_id)navegar('DetallePedido',{id:resultado.pedido_objetivo_id},true);
       else if(datos.desde==='Carrito' && resultado.estado!=='cancelado')navegar('ProcesandoPago',{id:resultado.id},true);
       return resultado;
     }

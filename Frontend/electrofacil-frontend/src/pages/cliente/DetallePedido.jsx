@@ -1,4 +1,5 @@
 import Boton from "../../componentes/Boton.jsx";
+import { formatearFechaPedido } from '../../utils/fechaPedido.js';
 import HistorialPedido from "../../componentes/HistorialPedido.jsx";
 import { Imagen } from "../../componentes/componentes.jsx";
 import { useState } from "react";
@@ -32,9 +33,7 @@ export default function DetallePedido({
           {p.limite_retiro && (
             <p>
               <b>Limite de retiro: </b>{" "}
-              {new Date(p.limite_retiro).toLocaleString("es-MX", {
-                timeZone: "America/Mexico_City",
-              })}
+              {formatearFechaPedido(p.limite_retiro)}
             </p>
           )}
 
@@ -133,7 +132,7 @@ export default function DetallePedido({
       {!personal && p.entregado_en && ["finalizado","mostrador"].includes(p.estado) && <Boton className="reembolso-amarillo" onClick={()=>navegar("solicitarReembolso",p)}>Solicitar reembolso</Boton>}
       {!personal && !p.entregado_en && <div className="pedido-acciones-cliente">
         <Boton className="pedido-accion-neutra" disabled={!editable || Boolean(p.reprogramado_en)} onClick={() => navegar("Reprogramacion", p)} title={p.reprogramado_en ? "El pedido ya fue reprogramado una vez" : undefined}>Reprogramar pedido</Boton>
-        <Boton className="pedido-accion-neutra" disabled={!editable} onClick={() => navegar("CambioMetodoPago", p)}>Cambiar método de pago</Boton>
+        {!(p.metodo === 'virtual' && p.pago === 'finalizado') && <Boton className="pedido-accion-neutra" disabled={!['pendiente','listo'].includes(p.estado)} onClick={() => navegar("CambioMetodoPago", p)}>Cambiar método de pago</Boton>}
         <Boton className="detalle-pedido-cancelar" disabled={!cancelable} onClick={() => setCancelando(true)}>Cancelar pedido</Boton>
       </div>}
       <HistorialPedido eventos={p.historial} />

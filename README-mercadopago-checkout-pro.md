@@ -77,3 +77,21 @@ Instalación manual del SDK y lectura de logs: [SDK y diagnósticos](README-sdk-
 El retorno de Mercado Pago conserva la comprobación financiera del backend. La pantalla de espera ya no se mantiene abierta simultáneamente a la pasarela: aparece al regresar o al consultar el intento guardado. Se conserva Carrito en el historial antes de salir: Atrás comprueba si hubo pagos y, si no los hubo, recupera el carrito sin proceso de pago activo.
 
 Validación del cambio de navegación: Chromium comprobó inicio, reintento y enlace de recuperación con pasarela simulada, manteniendo una sola pestaña y el payload de carrito esperado. Lint, build y pruebas Node pasaron.
+
+## Pago en línea de pedidos creados en mostrador
+
+Antes de arrancar el backend con estos cambios, aplica la migración desde `Backend` con el entorno virtual activado:
+
+```bash
+alembic upgrade head
+```
+
+La revisión `f593be2087ad` agrega `intentos_checkout.pedido_objetivo_id` para distinguir un intento de compra nuevo del pago de un pedido existente. No requiere nuevas variables de entorno de Mercado Pago.
+
+- En un pedido pendiente o listo, el cliente puede entrar en **Cambiar método de pago** y abrir Mercado Pago en la misma pestaña.
+- El pedido conserva `metodo_pago=fisico` y su reserva de inventario y horario mientras el cobro no esté aprobado. La confirmación privada de Mercado Pago cambia el mismo pedido a `virtual` y el pago a `finalizado`, sin crear otro pedido.
+- Si falla el cobro, se puede conservar el pago en mostrador. Primero se cierra el intento y se comprueba que no haya pagos aprobados o pendientes. Si existe un pago pendiente o una respuesta incierta, hay que consultar o cancelar ese intento antes de cobrar en mostrador.
+- Si el checkout inicial fue rechazado, **Cambiar método de pago → Cambiar a pago en mostrador** permite crear el pedido físico después de la misma comprobación. Se verifican otra vez el carrito, sus precios, las existencias y el horario; si cambiaron, hay que volver al carrito para confirmar el resumen actualizado.
+- Un pedido pagado en línea no muestra el botón de cambio de método. Los intentos existentes sin resolver impiden entregar, cancelar o reprogramar ese pedido hasta conciliar el pago.
+
+Los límites de retiro y prórroga se calculan al marcar listo el pedido: un día hábil para retiro y otro para prórroga, desde la fecha de preparación o la programada, la que ocurra después. Se conserva la hora de Ciudad de México y se omiten sábados y domingos. Un viernes a las 17:00 produce lunes a las 17:00 y martes a las 17:00. Las fechas mostradas incluyen el día abreviado, también al seleccionar una fecha de recolección en el carrito.

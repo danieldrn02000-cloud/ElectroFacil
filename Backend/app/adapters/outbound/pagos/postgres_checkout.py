@@ -1,5 +1,6 @@
 from app.adapters.outbound.pagos.diagnostico import discrepancia
 from app.adapters.outbound.pagos.cancelacion_checkout import CancelacionCheckout
+from app.adapters.outbound.pagos.pago_pedido_existente import PagoPedidoExistente
 from app.adapters.outbound.pagos.diagnostico import fallo
 from app.domain.ports.pago.checkout_repository import CheckoutRepository
 from app.domain.policies.pago_checkout import validar_pago, DiscrepanciaPago
@@ -21,7 +22,7 @@ from app.adapters.outbound.eventos.postgres_notificaciones import registrar_avis
 from app.adapters.outbound.pagos.mercado_pago import MercadoPago
 
 # Pedido y pago se confirman en una transacción; la reserva existe antes del pedido comercial.
-class PostgresCheckout(CancelacionCheckout,CheckoutRepository):
+class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepository):
     #recibe sesión de sqlAlchemy, proveedor de pagos opcional y el repositorio que recupera y bloque usuarios, carritos y productos
     def __init__(self, db, proveedor=None): self.db=db; self.mp=proveedor or MercadoPago(); self.carritos=PostgresCarritoActualRepository(db)
 
@@ -91,7 +92,8 @@ class PostgresCheckout(CancelacionCheckout,CheckoutRepository):
 
     #limita la respuesta al front
     def publico(self,i):
-        return {'id':i.id,'estado':i.estado,'checkout_url':i.checkout_url,'pedido_id':i.pedido_id}
+        return {'id':i.id,'estado':i.estado,'checkout_url':i.checkout_url,'pedido_id':i.pedido_id,
+                'pedido_objetivo_id':i.pedido_objetivo_id}
 
     #recuperar el resultado, es llamado por la pantalla de espera
     def consultar(self, actor, id, revisar=False):
@@ -153,6 +155,10 @@ class PostgresCheckout(CancelacionCheckout,CheckoutRepository):
             fallo('MP_LATE_APPROVAL','confirmar_pago','Un pago recibido después de cancelar requiere revisión del personal.')
             return
 
+        if i.pedido_objetivo_id:
+            self._confirmar_pedido_existente(i, pago)
+            return
+
         #cuando el pedido está aprobado bloquea los productos y el carrito
         productos=self.carritos._productos([x['producto_id'] for x in i.items],bloquear=True)
         carrito=self.db.query(m.CarritoModel).filter_by(id=i.carrito_id).with_for_update().one()
@@ -173,10 +179,13 @@ class PostgresCheckout(CancelacionCheckout,CheckoutRepository):
 
         for item in self.carritos._items(carrito): item.activo=False
         carrito.estado=False;i.pedido_id=pedido.id;i.payment_id=str(pago['id']);i.estado='aprobado'
+        self._registrar_pago(pedido,i,pago)
+        repo._historial(pedido,SimpleNamespace(registro=i.registro),'creado')
+        registrar_aviso_pedido(self.db,pedido,'nuevo');self.db.commit()
+
+    def _registrar_pago(self,pedido,i,pago):
         pv=m.PagoVirtualModel(pedido_id=pedido.id,importe=i.total,external_reference=i.id,mercadopago_payment_id=str(pago['id']),mercadopago_preference_id=i.preference_id,
             status='approved',status_detail=pago.get('status_detail'),moneda='MXN',aprobado_en=datetime.now(timezone.utc),metodo_pago_id=pago.get('payment_method_id'),tipo_pago_id=pago.get('payment_type_id'))
 
         self.db.add(pv);self.db.flush()
         self.db.add(m.EventoPagoModel(pago_id=pv.id,accion='pago_aprobado',status='approved',status_detail=pago.get('status_detail')))
-        repo._historial(pedido,SimpleNamespace(registro=i.registro),'creado')
-        registrar_aviso_pedido(self.db,pedido,'nuevo');self.db.commit()

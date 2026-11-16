@@ -46,8 +46,8 @@ export default function ProcesandoPago({ idSeleccion, navegar, accion }) {
         if(controlador.signal.aborted || version!==consultaVersion.current)return;
         if(cancelacion.current && !['cancelando','cancelado','revision'].includes(resultado.estado) && !resultado.pedido_id)return;
         setCheckout(resultado);setError('');
-        if(resultado.pedido_id){clearTimeout(limite);navegar('PedidoRealizado',{id:resultado.pedido_id},true);return;}
-        if(resultado.estado==='cancelado'){clearTimeout(limite);navegar('Carrito',null,true);return;}
+        if(resultado.pedido_id){clearTimeout(limite);navegar(resultado.pedido_objetivo_id ? 'DetallePedido' : 'PedidoRealizado',{id:resultado.pedido_id},true);return;}
+        if(resultado.estado==='cancelado'){clearTimeout(limite);navegar(resultado.pedido_objetivo_id ? 'DetallePedido' : 'Carrito',resultado.pedido_objetivo_id ? {id:resultado.pedido_objetivo_id} : null,true);return;}
         if(resultado.estado==='revision'){
           detener('permanente');setError('El pago requiere revisión del personal antes de confirmar tu pedido. No vuelvas a pagar.');return;
         }
@@ -73,8 +73,8 @@ export default function ProcesandoPago({ idSeleccion, navegar, accion }) {
     try {
       const resultado = await cancelarCheckout(idSeleccion);
       setCheckout(resultado);
-      if (resultado.pedido_id) { navegar('PedidoRealizado', {id: resultado.pedido_id}, true); return; }
-      if (resultado.estado === 'cancelado') { navegar('Carrito', null, true); return; }
+      if (resultado.pedido_id) { navegar(resultado.pedido_objetivo_id ? 'DetallePedido' : 'PedidoRealizado', {id: resultado.pedido_id}, true); return; }
+      if (resultado.estado === 'cancelado') { navegar(resultado.pedido_objetivo_id ? 'DetallePedido' : 'Carrito', resultado.pedido_objetivo_id ? {id:resultado.pedido_objetivo_id} : null, true); return; }
     } catch (e) { setErrorCancelacion(e.message); if(!esFalloTemporalCheckout(e)){continuar=false;setPausa('permanente');} }
     finally { cancelacion.current = false; setCancelando(false); if(continuar){setPausa(null);setRevision((r) => r + 1);} }
   }
@@ -129,7 +129,7 @@ export function FalloPago({ idSeleccion, navegar }) {
     
       // Si el pago ya se confirmó, mostrar el pedido existente.
       if (intento.pedido_id) {
-        navegar("PedidoRealizado", { id: intento.pedido_id });
+        navegar(intento.pedido_objetivo_id ? 'DetallePedido' : "PedidoRealizado", { id: intento.pedido_id });
         return;
       }
       // Conservar la ruta de recuperación y salir hacia Mercado Pago.

@@ -48,6 +48,28 @@ def consultar(id:str,response:Response,revisar:bool=False,actor=Depends(requerir
     #envia actor e id
     return ejecutar(db,lambda:GestionarCheckout(PostgresCheckout(db)).consultar(actor,id,revisar=revisar))
 
+@router.post('/pedido/{pedido_id}/iniciar')
+def iniciar_pago_pedido(pedido_id:int,response:Response,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
+    response.headers['Cache-Control']='no-store'
+    return ejecutar(db,lambda:PostgresCheckout(db).iniciar_pedido(actor,pedido_id))
+
+@router.get('/pedido/{pedido_id}/actual')
+def pago_actual_pedido(pedido_id:int,response:Response,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
+    response.headers['Cache-Control']='no-store'
+    def operacion():
+        from app.infrastructure.database import models as m
+        if actor.rol != 'cliente': raise PermissionError('Se requiere una cuenta de cliente.')
+        pedido=db.query(m.OrdenPedidoModel).filter_by(id=pedido_id,registro_usuario=actor.registro).one_or_none()
+        if not pedido: raise LookupError('Pedido no encontrado.')
+        intento=db.query(m.IntentoCheckoutModel).filter_by(pedido_objetivo_id=pedido_id,pedido_id=None).filter(m.IntentoCheckoutModel.estado!='cancelado').one_or_none()
+        return PostgresCheckout(db).publico(intento) if intento else None
+    return ejecutar(db,operacion)
+
+@router.post('/{id}/mostrador')
+def cambiar_a_mostrador(id:str,response:Response,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
+    response.headers['Cache-Control']='no-store'
+    return ejecutar(db,lambda:PostgresCheckout(db).cambiar_a_mostrador(actor,id))
+
 #para la comunicación con el webhook
 # La firma autentica la notificación; solo la consulta privada determina el estado financiero.
 @router.post('/webhook')
