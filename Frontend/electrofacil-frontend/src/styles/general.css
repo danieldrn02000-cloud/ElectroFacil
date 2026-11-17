@@ -173,6 +173,8 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 }
 .aviso-pedidos { position: fixed; bottom: 18px; left: max(16px, 20%); right: 24px; z-index: 900; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #ffe256; padding: 8px 14px; color: #000; box-shadow: 0 2px 10px #0003; }
 .aviso-pedidos button { background: #fff; min-width: 44px; }
+.aviso-pedidos > span { color: inherit; }
+.aviso-pedidos.aviso-exito { background: #197146; color: #fff; }
 @media(max-width: 600px) { .aviso-pedidos { left: 12px; right: 12px; } }
 
 /* Pedido preparado: indicador propio del cliente, con contraste sobre la toolbar blanca. */
@@ -183,7 +185,7 @@ button[data-destructivo="true"]:disabled:not([aria-busy="true"]) { background: #
 .aviso-disponibilidad button { flex-shrink: 0; background: #fff; }
 .aviso-amarillo, .aviso.aviso-advertencia { background: #ffe256; color: var(--negro); }
 
-.aviso-rojo, .aviso.aviso-peligro { background: #bb2532; color: #fff; }
+.aviso-rojo, .aviso.aviso-peligro, .aviso-pedidos.aviso-peligro { background: #bb2532; color: #fff; }
 
 /* Marco común para avisos generales, de pedidos, de stock y de intentos de acceso. */
 .aviso, .aviso-pedidos, .aviso-disponibilidad, .aviso-intentos { border: 2px solid #000 !important; }

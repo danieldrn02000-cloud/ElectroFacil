@@ -11,6 +11,7 @@ export function mensajesReembolsos(dato, desde) {
       id: `reembolso-evento:${a.id}`,
       grupo: "reembolsos",
       clase: "aviso-pedidos",
+      tono: "peligro",
       texto: `HAY UNA NUEVA SOLICITUD DE REEMBOLSO #${a.reembolso_id}`,
     }));
 }

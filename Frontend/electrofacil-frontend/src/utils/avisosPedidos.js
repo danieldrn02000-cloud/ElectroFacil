@@ -14,6 +14,7 @@ export function mensajesPedidos(dato, desde, cliente) {
             texto: "TU PEDIDO ESTA LISTO!",
             clase: "aviso-pedidos",
             grupo: "pedido-listo",
+            tono: "exito",
           },
         ]
       : [];

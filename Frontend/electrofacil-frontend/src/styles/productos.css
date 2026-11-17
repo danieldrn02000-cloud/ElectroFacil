@@ -142,7 +142,8 @@
 .catalogos button:nth-child(6n) { background: #f8ebcf; }
 
 .productos { gap: 20px; }
-.productos .tarjeta { background: #fff; padding: 16px; border-radius: 6px; gap: 6px; text-align: left; align-items: stretch; }
+.productos .tarjeta { background: #fff; padding: 16px; border-radius: 6px; gap: 6px; text-align: center; align-items: stretch; }
+.productos .tarjeta > .producto-nombre { font-size: calc(1em + 2px); }
 .productos .tarjeta .imagen { margin-bottom: 8px; border: var(--borde) solid var(--petroleo); border-radius: 4px; }
 .producto { gap: 24px; }
 .producto-info { min-height: 360px; background: #fff; border-radius: 6px; }
