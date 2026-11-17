@@ -115,14 +115,18 @@ class MercadoPago:
     def pagos_cancelacion(self, referencia):
         pagos=[]
         while True:
+            #se busca la respuesta 
             respuesta=self._operar('buscar_pagos_cancelacion',lambda sdk:sdk.payment().search(
                 {'external_reference':referencia,'sort':'date_created','criteria':'desc','limit':50,'offset':len(pagos)}))
+            
             filas=respuesta.get('results');total=respuesta.get('paging',{}).get('total')
             if not isinstance(filas,list) or not isinstance(total,int) or (not filas and len(pagos)<total):
                 raise fallo('MP_INCOMPLETE_PAYMENTS','cancelar_checkout','No pudimos confirmar la cancelación. Las reservas se conservan.')
+            
             pagos.extend(filas)
             if len(pagos)>=total: return pagos
 
+    # 
     def expirar_preferencia(self, id, referencia):
         from datetime import datetime, timedelta, timezone
         ahora=datetime.now(timezone.utc)

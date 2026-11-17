@@ -144,12 +144,14 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
         #si el pago todavia no está aprobado
         if estado!='approved': 
             if i.estado in {'cancelando','cancelado','revision'}: self.db.commit();return
+
             #rejected y canceled a menor que corresponda al rechazo ignorado de un reintento, se consideran como fallo
             #rechazo ignrado permite que, al reintentar, el rechazo viejo no mande inmediatamente al cliente otra vez a fallo pago
             if estado in {'rejected','cancelled'} and str(pago['id'])!=i.rechazo_ignorado: i.estado='fallido'
             elif estado not in {'rejected','cancelled'}: i.estado='pendiente' #los demas como pendiente
             self.db.commit();return
 
+        #verificacion de reservas libreadas
         if i.reservas_liberadas_en:
             i.estado='revision';i.payment_id=str(pago['id']);self.db.commit()
             fallo('MP_LATE_APPROVAL','confirmar_pago','Un pago recibido después de cancelar requiere revisión del personal.')

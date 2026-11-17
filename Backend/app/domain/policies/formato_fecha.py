@@ -1,6 +1,6 @@
 from zoneinfo import ZoneInfo
 
-DIAS = ('lun.', 'mar.', 'mie.', 'jue.', 'vie.', 'sab.', 'dom.')
+DIAS = ('Lun.', 'Mar.', 'Mie.', 'Jue.', 'Vie.', 'Sab.', 'Dom.')
 
 
 def formatear_fecha(fecha):

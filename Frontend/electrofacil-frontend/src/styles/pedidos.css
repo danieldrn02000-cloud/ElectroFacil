@@ -150,13 +150,17 @@
 .confirmar-cancelacion button { min-height: 54px; margin-top: 26px; }
 .confirmar-cancelacion .cancelacion-regresar { width: 100%; background: var(--menta); }
 .confirmar-cancelacion .cancelacion-confirmar { width: min(100%, 560px); background: #ff3037; color: #fff; }
+
 .reprogramacion-pagina, .cambio-pago-pagina { color: var(--petroleo); }
 .reprogramacion-pagina > p, .cambio-pago-pagina > p { color: inherit; font-size: clamp(18px, 2.1vw, 24px); }
 .reprogramacion-pagina h1, .cambio-pago-pagina h1 { color: var(--petroleo); font-size: clamp(28px, 3.5vw, 38px); }
 .reprogramacion-pagina form > button, .cambio-pago-pagina .cambio-pago-pendiente { width: 100%; min-height: 76px; margin: 28px 0; }
 .reprogramacion-pagina form > button { background: var(--menta); }
+.reprogramacion-pagina button { background: var(--); }
+
 .agenda-reprogramacion { border: 0; padding: 0; min-width: 0; }
 .agenda-reprogramacion .horario-recoleccion { max-width: none; }
+.agenda-reprogramacion .horario-recoleccion button { background-color: var(--naranja); }
 .cambio-pago-pagina .cambio-pago-pendiente:disabled { background: var(--petroleo); color: #fff; }
 @media(max-width: 700px) { .pedido-acciones-cliente { flex-direction: column; } .pedido-acciones-cliente > button { flex-basis: auto; } }
 

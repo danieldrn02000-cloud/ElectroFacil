@@ -1,4 +1,4 @@
-const DIAS = { Mon: 'lun.', Tue: 'mar.', Wed: 'mie.', Thu: 'jue.', Fri: 'vie.', Sat: 'sab.', Sun: 'dom.' };
+const DIAS = { Mon: 'Lun.', Tue: 'Mar.', Wed: 'Mie.', Thu: 'Jue.', Fri: 'Vie.', Sat: 'Sab.', Sun: 'Dom.' };
 
 export function diaSemana(fecha, timeZone) {
   return DIAS[new Intl.DateTimeFormat('en-US', { weekday: 'short', ...(timeZone ? { timeZone } : {}) }).format(fecha)];
@@ -29,5 +29,6 @@ export function formatearFechaCalendario(valor) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(valor ?? "")) return "No disponible";
   const [anio, mes, dia] = valor.split("-").map(Number);
   const fecha = new Date(anio, mes - 1, dia);
+  
   return `${diaSemana(fecha)} ${new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(fecha)}`;
 }

@@ -50,6 +50,7 @@ export default function Reprogramacion({
           className="agenda-reprogramacion"
         >
           <HorarioRecoleccion onChange={setFecha} />
+        
         </fieldset>
         {error && (
           <p role="alert" className="error-formulario">
@@ -59,6 +60,7 @@ export default function Reprogramacion({
         {!permitido && (
           <p role="status">Este pedido ya no permite reprogramación.</p>
         )}
+        
         <Boton
           type="submit"
           cargando={enviando}
