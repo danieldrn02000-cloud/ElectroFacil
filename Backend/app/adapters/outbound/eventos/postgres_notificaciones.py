@@ -19,5 +19,9 @@ def registrar_aviso_pedido(db, pedido, tipo):
     db.execute(text('SELECT pg_advisory_xact_lock(-994810)'))
     aviso = AvisoPedidoModel(pedido_id=pedido.id, tipo=tipo)
     db.add(aviso)
+    if tipo == 'cancelado':
+        from app.infrastructure.database.models.pedido.avisos_pedido import AvisoPedidoListoModel
+        db.execute(text('SELECT pg_advisory_xact_lock(-994811)'))
+        db.add(AvisoPedidoListoModel(pedido_id=pedido.id, registro_usuario=pedido.registro_usuario, tipo='cancelado', visto=False))
     db.flush()
     notificar_pedidos(db, 'nuevo' if tipo == 'nuevo' else 'actualizado', aviso.id, pedido.registro_usuario)

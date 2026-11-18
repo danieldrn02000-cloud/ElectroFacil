@@ -1,5 +1,6 @@
 from app.domain.ports.lecturas_repository import LecturasRepository
 from app.infrastructure.database import models as m
+from sqlalchemy import or_, select
 
 # Mapa cerrado de modelos; ningún nombre de tabla o columna se toma del cliente.
 MODELOS = {
@@ -50,7 +51,9 @@ class PostgresLecturasRepository(LecturasRepository):
             consulta = consulta.join(m.OrdenPedidoModel, modelo.orden_pedido_id == m.OrdenPedidoModel.id).filter(m.OrdenPedidoModel.registro_usuario == registro)
         
         elif recurso == "pagos" and cliente:
-            consulta = consulta.join(m.OrdenPedidoModel, modelo.pedido_id == m.OrdenPedidoModel.id).filter(m.OrdenPedidoModel.registro_usuario == registro)
+            consulta = consulta.filter(or_(
+                modelo.pedido_id.in_(select(m.OrdenPedidoModel.id).where(m.OrdenPedidoModel.registro_usuario==registro)),
+                modelo.external_reference.in_(select(m.IntentoCheckoutModel.id).where(m.IntentoCheckoutModel.registro==registro))))
         
         elif recurso == "reembolsos" and cliente:
             consulta = consulta.join(m.OrdenPedidoModel, modelo.pedido_id == m.OrdenPedidoModel.id).filter(m.OrdenPedidoModel.registro_usuario == registro)

@@ -3,6 +3,7 @@ from datetime import datetime, timezone, timedelta
 from app.infrastructure.database import models as m
 from app.domain.policies.pago_checkout import validar_pago, DiscrepanciaPago
 from app.adapters.outbound.pagos.diagnostico import fallo, discrepancia
+from app.adapters.outbound.pagos.historial_checkout import registrar_pago
 
 # Cancelación conservadora: cerrar la pasarela, conciliar pagos y recién entonces liberar.
 class CancelacionCheckout:
@@ -32,9 +33,9 @@ class CancelacionCheckout:
         pagos=self.mp.pagos_cancelacion(i.id)
         for pago in pagos:
             self._validar_pago_cancelacion(pago,i)
-            if pago.get('status')=='approved':
-                self.confirmar(pago)
-                return self.publico(self.db.get(m.IntentoCheckoutModel,id))
+        if any(pago.get('status')=='approved' for pago in pagos):
+            self._confirmar_pagos(pagos)
+            return self.publico(self.db.get(m.IntentoCheckoutModel,id))
         
         if not i.preference_id:
             raise fallo('MP_CANCEL_UNKNOWN_PREFERENCE','cancelar_checkout','No pudimos confirmar la cancelación. Conservamos tus reservas mientras se revisa el intento.')
@@ -95,6 +96,7 @@ class CancelacionCheckout:
         try:
             validar_pago(pago,intento.id,intento.total,os.getenv('MP_COLLECTOR_ID'),os.getenv('MP_TEST_MODE','true').lower()=='true')
         except DiscrepanciaPago as error: raise discrepancia(error,'cancelar_checkout') from None
+        registrar_pago(self.db,intento,pago)
 
     def abandonar(self,actor,id,permitir_rechazados=False):
         #obtienen usuario y obtienen su intento de checkout y verifica
@@ -107,7 +109,7 @@ class CancelacionCheckout:
         pagos=self.mp.pagos_cancelacion(i.id)
         terminales = permitir_rechazados and all(p.get('status') in {'rejected','cancelled'} for p in pagos)
         if pagos and not terminales:
-            self.confirmar(next((p for p in pagos if p.get('status')=='approved'),pagos[0]))
+            self._confirmar_pagos(pagos)
             return self.publico(self.db.get(m.IntentoCheckoutModel,id))
         
         for pago in pagos: self._validar_pago_cancelacion(pago,i)
@@ -120,7 +122,7 @@ class CancelacionCheckout:
         terminales = permitir_rechazados and all(p.get('status') in {'rejected','cancelled'} for p in pagos)
         
         if pagos and not terminales:
-            self.confirmar(next((p for p in pagos if p.get('status')=='approved'),pagos[0]))
+            self._confirmar_pagos(pagos)
             return self.publico(self.db.get(m.IntentoCheckoutModel,id))
         
         for pago in pagos: self._validar_pago_cancelacion(pago,i)

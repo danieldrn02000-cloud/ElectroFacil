@@ -95,3 +95,11 @@ La revisión `f593be2087ad` agrega `intentos_checkout.pedido_objetivo_id` para d
 - Un pedido pagado en línea no muestra el botón de cambio de método. Los intentos existentes sin resolver impiden entregar, cancelar o reprogramar ese pedido hasta conciliar el pago.
 
 Los límites de retiro y prórroga se calculan al marcar listo el pedido: un día hábil para retiro y otro para prórroga, desde la fecha de preparación o la programada, la que ocurra después. Se conserva la hora de Ciudad de México y se omiten sábados y domingos. Un viernes a las 17:00 produce lunes a las 17:00 y martes a las 17:00. Las fechas mostradas incluyen el día abreviado, también al seleccionar una fecha de recolección en el carrito.
+
+## Historial de intentos y correo de pago aprobado
+
+Aplica la revisión `f6a218c905de` con `alembic upgrade head` desde `Backend` antes de iniciar el servidor. Se permite guardar pagos rechazados sin crear un pedido, y los eventos pueden pertenecer a un intento de checkout antes de que Mercado Pago registre un pago.
+
+El historial registra el inicio local, los pagos pendientes, rechazados, cancelados y aprobados observados mediante consultas o webhooks. Cada ID de pago se conserva por separado y las consultas repetidas no duplican su mismo estado y detalle. Los rechazos anteriores permanecen visibles cuando otro intento finalmente se aprueba. Los registros nuevos no reconstruyen automáticamente eventos anteriores que nunca llegaron al sistema.
+
+Un pago aprobado encola un correo con el importe en MXN y la suma de las unidades solicitadas, tanto en compras nuevas como al pagar un pedido existente. El envío usa `RESEND_API_KEY` y `RESEND_FROM_EMAIL`, ya utilizados por los otros correos. El proceso existente de correos lo recoge cada minuto y permite hasta cinco intentos con la misma clave de envío; un fallo de correo no revierte el pago ni crea otro pedido. Las cancelaciones también quedan como avisos pendientes del cliente hasta que las reconoce en Mis pedidos.

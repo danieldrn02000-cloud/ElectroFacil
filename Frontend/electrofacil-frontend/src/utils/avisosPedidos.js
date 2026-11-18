@@ -5,6 +5,15 @@ export function mensajesPedidos(dato, desde, cliente) {
   //si dato no tiene nuevo retorna
   if (!dato.hay_nuevos) return [];
 
+  if (cliente && Array.isArray(dato.avisos))
+    return dato.avisos.filter(a => a.id > desde).sort((a,b) => a.id-b.id).map(a => ({
+      id: `cliente-${a.tipo}:${a.id}`,
+      texto: a.tipo === 'cancelado' ? `Tu pedido #${a.pedido_id} fue cancelado` : 'TU PEDIDO ESTA LISTO!',
+      clase: 'aviso-pedidos',
+      grupo: a.tipo === 'cancelado' ? 'pedido-cancelado' : 'pedido-listo',
+      tono: a.tipo === 'cancelado' ? 'peligro' : 'exito',
+    }));
+
   if (cliente)
     //si cliente es true retorna: si hasta_evento es mayor a desde se muestra el id, el texto del aviso
     return dato.hasta_evento > desde
@@ -59,6 +68,7 @@ export function mensajesPedidos(dato, desde, cliente) {
         {
           id: `pedido-evento:${a.id}`,
           clase: "aviso-pedidos",
+          tono: a.tipo === 'cancelado' ? 'peligro' : undefined,
           texto:
             a.tipo === "cancelado"
               ? `Pedido ${a.pedido_id} cancelado`

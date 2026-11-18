@@ -31,10 +31,20 @@ test('un evento en vivo recupera cambios intermedios sin perderlos', () => {
 });
 
 test('los avisos del cliente permanecen separados de los del personal', () => {
-  const dato = { hay_nuevos: true, hasta_evento: 8, avisos: [{ id: 8, pedido_id: 50, tipo: 'cancelado' }] };
+  const dato = { hay_nuevos: true, hasta_evento: 8, avisos: [{ id: 8, pedido_id: 50, tipo: 'listo' }] };
   const avisos = mensajesPedidos(dato, 7, true);
   assert.equal(avisos.length, 1);
   assert.equal(avisos[0].texto, 'TU PEDIDO ESTA LISTO!');
   assert.equal(avisos[0].grupo, 'pedido-listo');
   assert.deepEqual(mensajesPedidos({ ...dato, hay_nuevos: false }, 7, true), []);
+});
+
+test('una cancelación es roja para cliente y personal y no se anuncia como listo', () => {
+  const dato = {hay_nuevos:true, hasta_evento:9, avisos:[{id:9, pedido_id:51, tipo:'cancelado'}]};
+  for (const cliente of [true,false]) {
+    const [aviso]=mensajesPedidos(dato,8,cliente);
+    assert.equal(aviso.tono,'peligro');
+    assert.match(aviso.texto,/51.*cancelado/);
+    assert.notEqual(aviso.grupo,'pedido-listo');
+  }
 });

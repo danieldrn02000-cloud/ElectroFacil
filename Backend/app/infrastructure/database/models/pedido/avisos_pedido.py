@@ -19,7 +19,9 @@ class LecturaAvisosPedidoModel(Base):
 # Avisos de preparación propios del cliente; no comparten el cursor del personal.
 class AvisoPedidoListoModel(Base):
     __tablename__ = 'avisos_pedido_listo'
+    __table_args__ = (CheckConstraint("tipo IN ('listo', 'cancelado')", name='ck_aviso_cliente_tipo'),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     pedido_id: Mapped[int] = mapped_column(ForeignKey('ordenes_pedido.id'), index=True)
     registro_usuario: Mapped[int] = mapped_column(ForeignKey('usuarios.registro'), index=True)
     visto: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text('false'))
+    tipo: Mapped[str] = mapped_column(String(16), nullable=False, server_default=text("'listo'"))

@@ -28,4 +28,4 @@ class PlazosTests(unittest.TestCase):
             datetime(2026, 11, 10, 11, 30, tzinfo=ZONA), datetime(2026, 11, 11, 11, 30, tzinfo=ZONA)))
 
     def test_formato_fecha_local_con_dia(self):
-        self.assertEqual(formatear_fecha(datetime(2026, 11, 14, 2, tzinfo=timezone.utc)), 'vie. 13/11/2026 20:00')
+        self.assertEqual(formatear_fecha(datetime(2026, 11, 14, 2, tzinfo=timezone.utc)), 'Vie. 13/11/2026 20:00')

@@ -6,6 +6,7 @@ from uuid import uuid4
 from app.infrastructure.database import models as m
 from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedidos
 from app.adapters.outbound.pagos.diagnostico import fallo
+from app.adapters.outbound.pagos.historial_checkout import registrar_inicio
 
 
 def verificar_sin_pago_en_curso(db, pedido):
@@ -60,6 +61,8 @@ class PagoPedidoExistente:
             
             #se añade a la sesion de BD y se ejecutan los cambios
             self.db.add(intento)
+            self.db.flush()
+            registrar_inicio(self.db, intento)
             # El pedido ya tiene su inventario y su franja reservados; no reservar por segunda vez.
             self.db.commit()
 

@@ -31,9 +31,10 @@ export function useAvisosPedidos(sesion, agregarAviso, retirarGrupo) {
       const esNuevo = id > ultimo.current;
       mensajesPedidos(dato, ultimo.current, cliente).forEach(agregarAviso);
       
-      if (cliente && !dato.hay_nuevos) retirarGrupo("pedido-listo");
+      if (cliente && !(dato.hay_listos ?? dato.hay_nuevos)) retirarGrupo("pedido-listo");
+      if (cliente && !dato.hay_nuevos) retirarGrupo('pedido-cancelado');
       ultimo.current = id;
-      setEstado((anterior) => ({ identidad, nuevo: dato.hay_nuevos,
+      setEstado((anterior) => ({ identidad, nuevo: cliente ? (dato.hay_listos ?? dato.hay_nuevos) : dato.hay_nuevos,
         revision: anterior.revision + (esNuevo || dato.refrescar ? 1 : 0) }));
     }
     procesador.current = { identidad, recibir };
@@ -57,7 +58,7 @@ export function useAvisosPedidos(sesion, agregarAviso, retirarGrupo) {
     const hasta = ultimo.current;
     const resultado = await reconocerAvisosPedidos(hasta, cliente);
     if (procesador.current?.identidad === identidad) procesador.current.recibir({ ...resultado, tipo: "lectura" });
-    setEstado((anterior) => anterior.identidad === identidad ? { ...anterior, nuevo: resultado.hay_nuevos || ultimo.current > hasta } : anterior);
+    setEstado((anterior) => anterior.identidad === identidad ? { ...anterior, nuevo: (cliente ? (resultado.hay_listos ?? resultado.hay_nuevos) : resultado.hay_nuevos) || ultimo.current > hasta } : anterior);
   }, [identidad, cliente]);
   return { nuevo: estado.identidad === identidad && estado.nuevo,
     revision: estado.revision, abrir };

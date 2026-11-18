@@ -205,7 +205,7 @@ class CancelacionTests(unittest.TestCase):
         self.assertEqual((pedido.metodo_pago,pedido.estado_pago),('virtual','finalizado'))
         self.assertEqual(self.db.query(m.OrdenPedidoModel).count(),1)
         self.assertEqual(self.db.query(m.PagoVirtualModel).count(),1)
-        self.assertEqual(self.db.query(m.EventoPagoModel).count(),1)
+        self.assertEqual(self.db.query(m.EventoPagoModel).filter_by(accion='pago_aprobado').count(),1)
         self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
         self.assertEqual(self.db.get(m.FranjaRecoleccionModel,1).cupo,1)
 
@@ -251,7 +251,7 @@ class CancelacionTests(unittest.TestCase):
             self.repo.confirmar({**self.pago('approved'),'external_reference':intento.id})
         self.assertEqual(self.db.get(m.IntentoCheckoutModel,intento.id).estado,'revision')
         self.assertEqual(pedido.metodo_pago,'fisico')
-        self.assertEqual(self.db.query(m.PagoVirtualModel).count(),0)
+        self.assertEqual(self.db.query(m.PagoVirtualModel).filter_by(status='approved').count(),1)
 
     @patch('app.adapters.outbound.repositories.pedido.postgres_flujo_pedido_repository.registrar_aviso_pedido')
     def test_rechazo_checkout_inicial_permite_crear_pedido_mostrador(self,aviso):
@@ -270,7 +270,7 @@ class CancelacionTests(unittest.TestCase):
         pedido=self.db.get(m.OrdenPedidoModel,resultado['pedido_mostrador_id'])
         self.assertEqual((pedido.metodo_pago,pedido.estado_pago),('fisico','pendiente'))
         self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
-        self.assertEqual(self.db.query(m.PagoVirtualModel).count(),0)
+        self.assertEqual(self.db.query(m.PagoVirtualModel).filter_by(status='rejected').count(),1)
         self.assertEqual(self.db.query(m.OrdenPedidoModel).count(),1)
         # Repetir la solicitud no crea otro pedido ni libera su reserva.
         self.assertEqual(self.repo.cambiar_a_mostrador(self.actor,'qa')['pedido_mostrador_id'],pedido.id)

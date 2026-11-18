@@ -40,8 +40,9 @@ export default function HistorialPagos({
               </div>
               <div>
                 <dt>ID del pago</dt>
-                <dd>{p.pago_id ?? p.id}</dd>
+                <dd>{eventos ? (p.pago_id ?? 'Sin pago registrado aún') : p.id}</dd>
               </div>
+              {eventos && p.intento_checkout_id && <div><dt>Intento de pago</dt><dd>{p.intento_checkout_id}</dd></div>}
             </dl>
             <Boton
               disabled={p.pedido_id == null}

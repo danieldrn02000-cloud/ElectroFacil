@@ -1,6 +1,6 @@
 from app.domain.ports.pedido.avisos_pedido_repository import AvisosPedidoRepository
 
-# El cliente reconoce únicamente sus avisos de preparación.
+# El cliente reconoce únicamente sus propios avisos de preparación y cancelación.
 class GestionarAvisosCliente:
     def __init__(self, repo: AvisosPedidoRepository): self.repo = repo
     

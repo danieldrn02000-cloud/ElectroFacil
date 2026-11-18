@@ -1,8 +1,8 @@
-from sqlalchemy import func, update
+from sqlalchemy import func, update, and_, or_
 from app.domain.ports.pedido.avisos_pedido_repository import AvisosPedidoRepository
 from app.infrastructure.database import models as m
 
-# Cada consulta y reconocimiento se limita al dueño; los pedidos terminales ya no avisan.
+# Las cancelaciones permanecen pendientes hasta que su propietario las reconoce.
 class PostgresAvisosClienteRepository(AvisosPedidoRepository):
     def __init__(self, db): self.db = db
 
@@ -11,13 +11,18 @@ class PostgresAvisosClienteRepository(AvisosPedidoRepository):
         #obtiene el ultimo identificador de aviso perteneciente a la cuenta del registro
         ultimo = self.db.query(func.max(m.AvisoPedidoListoModel.id)).filter_by(registro_usuario=registro).scalar() or 0
         #luego busca si existe al menos un aviso que cumpla estas condiciones
-        nuevo = self.db.query(m.AvisoPedidoListoModel.id).join(m.OrdenPedidoModel,
+        nuevos = self.db.query(m.AvisoPedidoListoModel).join(m.OrdenPedidoModel,
             m.AvisoPedidoListoModel.pedido_id == m.OrdenPedidoModel.id).filter( #no esta visto
                 m.AvisoPedidoListoModel.registro_usuario == registro, m.AvisoPedidoListoModel.visto.is_(False), #pertene al cliente
-                m.OrdenPedidoModel.registro_usuario == registro, m.OrdenPedidoModel.estado_pedido.in_(['listo','prorroga']),#pedido tambien pertence al cliente
-                m.OrdenPedidoModel.entregado_en.is_(None), m.OrdenPedidoModel.cancelado_en.is_(None)).first()#el pedido esta listo o en prorroga
+                m.OrdenPedidoModel.registro_usuario == registro,
+                or_(and_(m.AvisoPedidoListoModel.tipo=='cancelado', m.OrdenPedidoModel.estado_pedido=='cancelado'),
+                    and_(m.AvisoPedidoListoModel.tipo=='listo', m.OrdenPedidoModel.estado_pedido.in_(['listo','prorroga']),
+                         m.OrdenPedidoModel.entregado_en.is_(None), m.OrdenPedidoModel.cancelado_en.is_(None)))
+            ).order_by(m.AvisoPedidoListoModel.id).all()
         #hasta_evento es un idenficador
-        return {'hasta_evento': ultimo, 'hay_nuevos': nuevo is not None} 
+        return {'hasta_evento': ultimo, 'hay_nuevos': bool(nuevos),
+                'hay_listos':any(a.tipo=='listo' for a in nuevos),
+                'avisos':[{'id':a.id,'pedido_id':a.pedido_id,'tipo':a.tipo} for a in nuevos]}
 
     #marca como vistos los avisos propios hasta ese identificador
     def reconocer(self, registro, hasta):

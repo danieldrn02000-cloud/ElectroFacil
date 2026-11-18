@@ -12,7 +12,7 @@ class PagoVirtualModel(Base):
         CheckConstraint('importe_reembolsado >= 0 AND importe_reembolsado <= importe', name="ck_pago_virtual_1"),
     )
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    pedido_id: Mapped[int] = mapped_column(Integer, ForeignKey("ordenes_pedido.id"))
+    pedido_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("ordenes_pedido.id"), nullable=True)
     importe: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     external_reference: Mapped[str] = mapped_column(String(100), nullable=False)
     mercadopago_payment_id: Mapped[str | None] = mapped_column(String(100), unique=True, nullable=True)

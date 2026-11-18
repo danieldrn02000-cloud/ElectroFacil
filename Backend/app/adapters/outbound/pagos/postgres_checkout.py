@@ -20,6 +20,8 @@ from app.adapters.outbound.repositories.pedido.postgres_flujo_pedido_repository 
 from app.adapters.outbound.seguridad.credenciales_recoleccion import CredencialesRecoleccionSeguras
 from app.adapters.outbound.eventos.postgres_notificaciones import registrar_aviso_pedido
 from app.adapters.outbound.pagos.mercado_pago import MercadoPago
+from app.adapters.outbound.pagos.historial_checkout import registrar_inicio, registrar_pago
+from app.adapters.outbound.eventos.correos_pagos import encolar_pago_aprobado
 
 # Pedido y pago se confirman en una transacción; la reserva existe antes del pedido comercial.
 class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepository):
@@ -73,6 +75,8 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
             intento=m.IntentoCheckoutModel(id=str(uuid4()),registro=actor.registro,carrito_id=carrito.id,
                 franja_id=franja.id,fecha_programada=fecha,total=total_carrito(vista['items']),items=filas,estado='pendiente')
             self.db.add(intento)
+            self.db.flush()
+            registrar_inicio(self.db,intento)
 
             #reserva las unidades
             for i in filas:
@@ -112,10 +116,9 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
             respuesta=self.mp.crear(i,usuario.correo)
             i.preference_id=respuesta['id'];i.checkout_url=respuesta['init_point'];self.db.commit()
 
-        #busca un pago aprobado. Si no hay ninguno, procesa el primer resultado (el más reciente)
-        pagos=self.mp.pagos(i.id)
-        aprobado=next((p for p in pagos if p.get('status')=='approved'),None)
-        if aprobado or pagos: self.confirmar(aprobado or pagos[0])
+        # La búsqueda paginada conserva todos los resultados, incluidos los rechazos anteriores.
+        pagos=self.mp.pagos_cancelacion(i.id)
+        self._confirmar_pagos(pagos)
         #expire all sirve para que las lecutras siguientes recuperen el estado actualizado desde posgres
         self.db.expire_all() 
         return self.publico(self.db.get(m.IntentoCheckoutModel,id))
@@ -131,13 +134,16 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
         #se bloquean el usuario y el intento, este orden coorina la confirmación con otras operaciones del carrito
         self.db.query(m.UsuarioModel).filter_by(registro=i.registro).with_for_update().one()
         i=self.db.query(m.IntentoCheckoutModel).filter_by(id=i.id).populate_existing().with_for_update().one()
-        if i.pedido_id: #si el intento ya tiene id de pedido, termina. 
-            self.db.rollback();return
-        
         try:
             validar_pago(pago,i.id,i.total,os.getenv('MP_COLLECTOR_ID'),os.getenv('MP_TEST_MODE','true').lower()=='true')
         except DiscrepanciaPago as error:
             raise discrepancia(error) from None
+
+        registrar_pago(self.db,i,pago)
+        if pago.get('status')=='approved':
+            encolar_pago_aprobado(self.db,i,pago)
+        if i.pedido_id:
+            self.db.commit();return
 
         #se obtiene el estado del pago
         estado=pago.get('status')
@@ -186,8 +192,9 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
         registrar_aviso_pedido(self.db,pedido,'nuevo');self.db.commit()
 
     def _registrar_pago(self,pedido,i,pago):
-        pv=m.PagoVirtualModel(pedido_id=pedido.id,importe=i.total,external_reference=i.id,mercadopago_payment_id=str(pago['id']),mercadopago_preference_id=i.preference_id,
-            status='approved',status_detail=pago.get('status_detail'),moneda='MXN',aprobado_en=datetime.now(timezone.utc),metodo_pago_id=pago.get('payment_method_id'),tipo_pago_id=pago.get('payment_type_id'))
+        registrar_pago(self.db,i,pago,pedido)
 
-        self.db.add(pv);self.db.flush()
-        self.db.add(m.EventoPagoModel(pago_id=pv.id,accion='pago_aprobado',status='approved',status_detail=pago.get('status_detail')))
+    def _confirmar_pagos(self,pagos):
+        # Guardar todos los intentos; los aprobados se aplican al final para no perder rechazos previos.
+        for pago in sorted(reversed(pagos),key=lambda p:p.get('status')=='approved'):
+            self.confirmar(pago)

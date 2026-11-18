@@ -80,7 +80,7 @@ export function adaptarDatos(datos) {
     ...e,
     fecha: e.registrado_en,
     estado: e.status,
-    total: porPago.get(e.pago_id)?.total,
+    total: e.importe != null ? Number(e.importe) : porPago.get(e.pago_id)?.total,
     pedido_id: porPago.get(e.pago_id)?.pedido_id,
   }));
   const ahora = new Date();
