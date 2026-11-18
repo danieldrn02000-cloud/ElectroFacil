@@ -16,13 +16,27 @@ export default function DetalleReembolso({ seleccion: r, navegar, accion }) {
         <h1>Reembolso #{r.id}</h1>
         <Boton onClick={() => navegar("Reembolsos")}>Volver</Boton>
       </div>
-      
+
       <div className="resumen-operacion">
         <div>
-          <p>Fecha de solicitud: {r.fechaCompleta}</p>
-          <p>Usuario: {r.registro_usuario ?? "—"}</p>
-          <p>Motivo: {r.motivo}</p>
-          {r.revisado_en && <p>Revisado en: {formatearFecha(r.revisado_en)}</p>}
+          <p>
+            <b>Fecha de solicitud: </b>
+            {r.fechaCompleta}
+          </p>
+          <p>
+            <b>Usuario: </b>
+            {r.registro_usuario ?? "—"}
+          </p>
+          <p>
+            <b>Motivo: </b>
+            {r.motivo}
+          </p>
+          {r.revisado_en && (
+            <p>
+              <b>Revisado en: </b>
+              {formatearFecha(r.revisado_en)}
+            </p>
+          )}
           {r.observacion_revision && (
             <p>
               {r.estado === "denegado"
@@ -31,28 +45,49 @@ export default function DetalleReembolso({ seleccion: r, navegar, accion }) {
               : {r.observacion_revision}
             </p>
           )}
-          {r.reembolsado_en && <p>Reembolsado en: {r.reembolsado}</p>}
+          {r.reembolsado_en && (
+            <p>
+              <b>Reembolsado en: </b>
+              {r.reembolsado}
+            </p>
+          )}
         </div>
         <div>
-          {r.estado === 'aprobado' && r.metodo_devolucion === 'efectivo' && !r.finalizado && (
-            <FinalizarReembolso solicitud={r} accion={accion} />
-          )}
+          {r.estado === "aprobado" &&
+            r.metodo_devolucion === "efectivo" &&
+            !r.finalizado && (
+              <FinalizarReembolso solicitud={r} accion={accion} />
+            )}
           <p>
-            Producto:{" "}
+            <b>Producto: </b>
             {r.detalles[0]?.nombre ??
               "Solicitud histórica sin línea individual"}
           </p>
           <p>
-            Estado del reembolso:{" "}
+            <b>Estado del reembolso: </b>
             <strong className={`reembolso-estado reembolso-${r.estado}`}>
               {etiquetaReembolso(r.estado)}
             </strong>
           </p>
-          <p>Total a reembolsar: ${r.total.toFixed(2)}</p>
-          {r.codigo && <p>Código de reembolso: <output className="codigo-reembolso">{r.codigo.slice(0, 3)} {r.codigo.slice(3)}</output></p>}
-          {r.estado === 'aprobado' && <p>Devolución: <strong>{r.finalizado ? 'Finalizada' : 'Pendiente'}</strong></p>}
           <p>
-            Medio de devolución:{" "}
+            <b>Total a reembolsar: </b>${r.total.toFixed(2)}
+          </p>
+          {r.codigo && (
+            <p>
+              <b>Código de reembolso: </b>
+              <output className="codigo-reembolso">
+                {r.codigo.slice(0, 3)} {r.codigo.slice(3)}
+              </output>
+            </p>
+          )}
+          {r.estado === "aprobado" && (
+            <p>
+              <b>Devolución{" "}
+              {r.finalizado ? "FINALIZADA" : "PENDIENTE"}
+            </b></p>
+          )}
+          <p>
+            <b>Medio de devolución: </b>
             {r.metodo_devolucion === "en_linea" ? "En línea" : "En efectivo"}
           </p>
           {r.estado === "aprobado" &&
@@ -65,6 +100,7 @@ export default function DetalleReembolso({ seleccion: r, navegar, accion }) {
             )}
         </div>
       </div>
+
       <div className="reembolso-decisiones">
         {r.estado === "pendiente" && (
           <Boton onClick={() => setDecision("aprobado")}>

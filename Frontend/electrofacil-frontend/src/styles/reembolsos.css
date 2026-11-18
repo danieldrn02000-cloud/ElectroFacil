@@ -16,6 +16,8 @@
 .reembolso-producto-cliente button, .reembolso-tarjeta button {max-width:100%;min-width:0;overflow-wrap:anywhere;}
 .reembolso-amarillo {background:#ffe15b!important;color:#000!important;border:2px solid #000;}
 .reembolso-cancelar {background:#e02730!important;color:#fff!important;}
+.reembolso-aprobar {background:#e02730!important;color:#fff!important;}
+
 .reembolso-estado {text-transform:capitalize;}
 .reembolso-estado.reembolso-pendiente {color:#a54d00;}
 .reembolso-estado.reembolso-aprobado {color:#16775f;}
