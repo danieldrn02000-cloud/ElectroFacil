@@ -13,17 +13,14 @@ export default function SolicitudRealizada({ seleccion: r, navegar, accion }) {
       <h2>DETALLES DE REEMBOLSOS:</h2>
       <ul>
         <li>
-          Acude a la tienda y lleva los productos por los cuales solicitas el
-          reembolso.
+          Acude a la tienda. Si recibiste los productos, lleva los artículos por los cuales solicitas el reembolso.
         </li>
-        <li>Debes traer la caja y el empaque original.</li>
+        <li>Si recibiste los artículos, lleva también la caja y el empaque original.</li>
         <li>
-          El personal revisará los artículos y aprobará o denegará la solicitud
-          según su estado.
+          El personal revisará tu solicitud y, cuando corresponda, el estado de los artículos para aprobarla o denegarla.
         </li>
         <li>
-          Si se aprueba, la devolución corresponderá al método de pago:{" "}
-          {r.metodo_devolucion === "en_linea" ? "en línea" : "en efectivo"}.
+          Si se aprueba, recibirás un código de seis dígitos para cobrar en efectivo en mostrador, incluso si pagaste en línea.
         </li>
       </ul>
       <p>

@@ -8,7 +8,7 @@ Antes del pago existe un intento de compra con precio y cantidades calculados en
 
 Webhooks firmados y consultas desde la pantalla pueden confirmar; ambos comparten la misma operación idempotente. La URL de retorno nunca acredita un cobro. Si el cliente cierra la pestaña, el webhook puede crear el pedido. Si el webhook falla, volver al intento permite consultar el resultado. La pantalla consulta cada cinco segundos mientras esté abierta; no se añadió sondeo general de sesiones.
 
-Un rechazo muestra falloPago con volver al carrito, reintentar y cambiar método. Reintentar reutiliza la preferencia vigente y omite el rechazo anterior mientras espera un nuevo resultado. CambioMetodoPago es informativa y mantiene el cambio deshabilitado, conforme al alcance anterior: **no se cambia automáticamente un intento de pago en curso a efectivo**.
+Un rechazo muestra falloPago con volver al carrito, reintentar y cambiar método. Reintentar reutiliza la preferencia vigente y omite el rechazo anterior mientras espera un nuevo resultado. CambioMetodoPago permite cambiar a mostrador después de cerrar el intento y comprobar que no haya un pago aprobado o pendiente de resolución.
 
 **Cancelación manual:** ProcesandoPago permite solicitar la cancelación y liberar reservas cuando se verifica el resultado con el proveedor. Reglas, migración y límites en [Cancelar el proceso de pago](README-cancelar-proceso-pago.md). Al regresar de la pasarela sin pagos registrados, se cierra la preferencia y se libera la reserva sin espera fija, tras comprobarlo con el proveedor. Véase [Regreso sin pagar](README-regreso-sin-pagar.md). Cerrar el sitio sin regresar no dispara por sí solo esta operación. Un resultado remoto incierto mantiene la reserva. La preferencia expira a los treinta minutos y una preferencia vencida no se renueva automáticamente. Los cobros aprobados tardíos que aparezcan después de una liberación se registran para revisión manual.
 
@@ -16,7 +16,7 @@ Se probaron proveedor simulado y PostgreSQL aislado. **No se realizó un cobro d
 
 ## Variables y arranque
 
-El backend utiliza el SDK oficial `mercadopago==3.6.0`, declarado en requirements.txt. Con el entorno virtual activo ejecuta `python -m pip install -r requirements.txt` desde Backend. No se instala ningún paquete de Mercado Pago en React. Ejemplo sin secretos: `Backend/.env.mercadopago.example`. En tu `.env` privado del backend agrega:
+El backend utiliza el SDK oficial `mercadopago==3.6.0`, declarado en requirements.txt. Con el entorno virtual activo ejecuta `python -m pip install -r requirements.txt` desde Backend. El frontend usa el paquete oficial `@mercadopago/sdk-react` para mostrar Wallet Brick. Ejecuta `npm install` desde `Frontend/electrofacil-frontend`. Ejemplo sin secretos: `Backend/.env.mercadopago.example`. En tu `.env` privado del backend agrega:
 
 ```dotenv
 MP_ACCESS_TOKEN=credencial_privada_del_vendedor_de_prueba
@@ -27,7 +27,7 @@ MP_FRONTEND_URL=https://TU-TUNEL-5173.usw3.devtunnels.ms
 MP_WEBHOOK_URL=https://TU-TUNEL-8000.usw3.devtunnels.ms/checkout/webhook
 ```
 
-Conserva DATABASE_URL y REGISTRATION_CODE_SECRET (estable, al menos 32 caracteres). Nunca pongas el Access Token ni el secreto de webhook en variables VITE_. Esta integración redirigida no necesita Public Key en React.
+Conserva DATABASE_URL y REGISTRATION_CODE_SECRET (estable, al menos 32 caracteres). Nunca pongas el Access Token ni el secreto de webhook en variables VITE_. Wallet Brick necesita la Public Key en `VITE_MP_PUBLIC_KEY` en el `.env` del frontend. Debe pertenecer a la misma aplicación y ambiente que el Access Token del backend. Reinicia Vite después de cambiarla.
 
 Desde Backend, con el entorno virtual activo:
 
@@ -103,3 +103,18 @@ Aplica la revisión `f6a218c905de` con `alembic upgrade head` desde `Backend` an
 El historial registra el inicio local, los pagos pendientes, rechazados, cancelados y aprobados observados mediante consultas o webhooks. Cada ID de pago se conserva por separado y las consultas repetidas no duplican su mismo estado y detalle. Los rechazos anteriores permanecen visibles cuando otro intento finalmente se aprueba. Los registros nuevos no reconstruyen automáticamente eventos anteriores que nunca llegaron al sistema.
 
 Un pago aprobado encola un correo con el importe en MXN y la suma de las unidades solicitadas, tanto en compras nuevas como al pagar un pedido existente. El envío usa `RESEND_API_KEY` y `RESEND_FROM_EMAIL`, ya utilizados por los otros correos. El proceso existente de correos lo recoge cada minuto y permite hasta cinco intentos con la misma clave de envío; un fallo de correo no revierte el pago ni crea otro pedido. Las cancelaciones también quedan como avisos pendientes del cliente hasta que las reconoce en Mis pedidos.
+
+
+## Botón oficial del carrito
+
+Al elegir pago en línea se muestra Wallet Brick del SDK oficial, en lugar del botón propio de la tienda. Usa el esquema `redirectMode: self`: la pasarela continúa en la misma pestaña. La preferencia se crea en el callback `onSubmit`, únicamente al pulsar el botón; seleccionar la opción o completar el horario no reserva stock ni inicia un checkout.
+
+En `Frontend/electrofacil-frontend/.env` configura:
+
+```dotenv
+VITE_MP_PUBLIC_KEY=TU_PUBLIC_KEY_DE_MERCADO_PAGO
+```
+
+Esta clave es pública; el Access Token sigue exclusivamente en el backend. Sin la Public Key, el carrito informa que el pago en línea no está disponible y permite elegir mostrador. El control queda inactivo hasta completar un horario válido y tener productos disponibles. Los errores técnicos del SDK se registran en la consola del navegador.
+
+La referencia técnica de esta integración es [Wallet Brick: preferencia en onSubmit](https://github.com/mercadopago/sdk-js/blob/main/docs/bricks/wallet.md). El aspecto y la marca los dibuja el SDK; no se reemplazan por una imagen de un botón.

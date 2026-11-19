@@ -6,6 +6,7 @@ from app.domain.ports.pago.reembolso_cliente_repository import ReembolsoClienteR
 from app.infrastructure.database import models as m
 from app.adapters.outbound.repositories.catalogo.postgres_carrito_actual_repository import PostgresCarritoActualRepository
 from app.adapters.outbound.eventos.reembolsos import registrar_aviso_reembolso, notificar_reembolsos
+from app.domain.policies.elegibilidad_reembolso import validar_pedido_reembolsable, cancelado_pagado_por_prorroga
 
 
 class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
@@ -54,10 +55,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
                     raise ValueError('La solicitud ya se utilizó con otros datos.')
                 return self._publico(anterior)
 
-            if (not pedido.entregado_en or pedido.cancelado_en or
-                    pedido.estado_pedido not in {'finalizado', 'mostrador'} or
-                    pedido.estado_pago != 'finalizado'):
-                raise ValueError('Solo puedes solicitar reembolso de un pedido entregado y pagado.')
+            validar_pedido_reembolsable(pedido)
 
             #busca el producto a reembolsar y se comprueba que el pedido pertenezca al pedido
             detalle = self.db.query(m.DetallePedidoModel).filter_by(
@@ -77,7 +75,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
             self.db.query(m.CategoriaModel).filter_by(id=producto.categoria_id).with_for_update().one()
 
             #Se comprueba que la categoria no pertenezca al listado de exclusión
-            if self.db.query(m.CategoriaSinGarantiaModel).filter_by(categoria_id=producto.categoria_id).first():
+            if not cancelado_pagado_por_prorroga(pedido) and self.db.query(m.CategoriaSinGarantiaModel).filter_by(categoria_id=producto.categoria_id).first():
                 raise ValueError('La categoría de este producto no tiene garantía.')
 
             #comprueba reembolso
@@ -85,7 +83,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
                     .filter(m.ReembolsoModel.estado_solicitud.in_(['pendiente', 'aprobado'])).first()):
                 raise ValueError('Este producto ya tiene una solicitud pendiente o aprobada.')
 
-            # El pago original determina el medio futuro; aquí no se devuelve dinero.
+            # Conservar el pago original para auditoría; toda devolución será en efectivo.
             pago = None
             if pedido.metodo_pago == 'virtual':
                 pago = self.db.query(m.PagoVirtualModel).filter_by(pedido_id=pedido.id, status='approved').one_or_none()
@@ -111,7 +109,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
                 pago_id=pago.id if pago else None, pedido_id=pedido.id,
                 detalle_pedido_id=detalle.id, importe=importe, motivo=motivo,
                 estado_solicitud='pendiente', clave_idempotencia=clave,
-                metodo_devolucion='en_linea' if pago else 'efectivo',
+                metodo_devolucion='efectivo',
             )
 
             #se añada a la lista de tareas, se ejecuta de manera no permanente y se registra un aviso de reembolso

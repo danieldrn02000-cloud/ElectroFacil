@@ -96,7 +96,7 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
 
     #limita la respuesta al front
     def publico(self,i):
-        return {'id':i.id,'estado':i.estado,'checkout_url':i.checkout_url,'pedido_id':i.pedido_id,
+        return {'id':i.id,'estado':i.estado,'checkout_url':i.checkout_url,'preference_id':i.preference_id,'pedido_id':i.pedido_id,
                 'pedido_objetivo_id':i.pedido_objetivo_id}
 
     #recuperar el resultado, es llamado por la pantalla de espera

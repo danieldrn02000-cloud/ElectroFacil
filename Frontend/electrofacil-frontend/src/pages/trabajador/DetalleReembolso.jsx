@@ -90,14 +90,6 @@ export default function DetalleReembolso({ seleccion: r, navegar, accion }) {
             <b>Medio de devolución: </b>
             {r.metodo_devolucion === "en_linea" ? "En línea" : "En efectivo"}
           </p>
-          {r.estado === "aprobado" &&
-            r.metodo_devolucion === "en_linea" &&
-            !r.finalizado && (
-              <p>
-                Devolución en línea pendiente de implementación. Todavía no se
-                ha devuelto dinero.
-              </p>
-            )}
         </div>
       </div>
 

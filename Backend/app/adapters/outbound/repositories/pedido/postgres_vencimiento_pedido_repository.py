@@ -1,6 +1,7 @@
 from sqlalchemy import and_, or_
 from app.domain.ports.pedido.vencimiento_pedido_repository import VencimientoPedidoRepository
 from app.domain.policies.vencimiento_pedido import estado_por_vencimiento
+from app.domain.policies.elegibilidad_reembolso import MOTIVO_VENCIMIENTO
 from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedidos, registrar_aviso_pedido
 from app.adapters.outbound.repositories.pedido.liberar_reserva_pedido import liberar_reserva
 from app.infrastructure.database import models as m
@@ -36,7 +37,7 @@ class PostgresVencimientoPedidoRepository(VencimientoPedidoRepository):
                 if destino == 'cancelado':
                     self._liberar(pedido, ahora)
                     pedido.cancelado_en = ahora
-                    pedido.motivo_cancelacion = 'Venció el límite de prórroga para recoger el pedido.'
+                    pedido.motivo_cancelacion = MOTIVO_VENCIMIENTO
                     pedido.token_recoleccion_hash = pedido.codigo_recoleccion_hash = pedido.recoleccion_cifrada = None
                     pedido.intentos_recoleccion = 0; pedido.recoleccion_bloqueada_hasta = None
 

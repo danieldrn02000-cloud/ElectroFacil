@@ -36,7 +36,7 @@ class ReembolsoClienteTests(unittest.TestCase):
         p=self.db.get(m.OrdenPedidoModel,1);p.metodo_pago='virtual';p.estado_pedido='finalizado';p.franja_id=1
         self.db.add(m.PagoVirtualModel(pedido_id=1,importe=24,external_reference='qa',status='approved',mercadopago_payment_id='777'));self.db.commit()
         r=self.db.get(m.ReembolsoModel,self.solicitar()['id'])
-        self.assertEqual(r.metodo_devolucion,'en_linea');self.assertEqual(r.pago_id,1)
+        self.assertEqual(r.metodo_devolucion,'efectivo');self.assertEqual(r.pago_id,1)
         self.assertEqual(self.db.get(m.PagoVirtualModel,1).importe_reembolsado,0)
     def test_idempotencia_y_duplicado_activo(self):
         uno=self.solicitar();self.assertEqual(self.solicitar()['id'],uno['id'])
@@ -95,3 +95,33 @@ class ReembolsoClienteTests(unittest.TestCase):
             with self.assertRaises(HTTPException) as fallo:solo_lectura_reembolsos_legacy(SimpleNamespace(method=metodo))
             self.assertEqual(fallo.exception.status_code,409)
         self.assertIsNone(solo_lectura_reembolsos_legacy(SimpleNamespace(method='GET')))
+
+    def preparar_vencido_pagado(self):
+        from datetime import timedelta
+        from app.domain.policies.elegibilidad_reembolso import MOTIVO_VENCIMIENTO
+        p=self.db.get(m.OrdenPedidoModel,1)
+        p.metodo_pago='virtual';p.estado_pedido='cancelado';p.estado_pago='reembolso pendiente'
+        p.entregado_en=None;p.limite_prorroga=datetime.now(timezone.utc)-timedelta(hours=1)
+        p.cancelado_en=datetime.now(timezone.utc);p.motivo_cancelacion=MOTIVO_VENCIMIENTO
+        self.db.add(m.PagoVirtualModel(pedido_id=1,importe=24,external_reference='qa',status='approved',mercadopago_payment_id='777'))
+        self.db.commit()
+        return p
+
+    def test_vencido_pagado_permite_reembolso_en_efectivo_aunque_no_tenga_garantia(self):
+        self.preparar_vencido_pagado()
+        self.db.add(m.CategoriaSinGarantiaModel(nombre='Sin garantía',categoria_id=1));self.db.commit()
+        r=self.db.get(m.ReembolsoModel,self.solicitar()['id'])
+        self.assertEqual(r.metodo_devolucion,'efectivo')
+        self.assertEqual(r.importe,Decimal('24'))
+        self.assertEqual(r.pago_id,1)
+        self.assertEqual(self.db.get(m.ProductoModel,1).stock_fisico,100)
+        with self.assertRaises(ValueError):
+            self.uc.solicitar(self.actor,1,1,'Otra solicitud del mismo producto',uuid4())
+
+    def test_no_habilita_cancelacion_voluntaria_ni_vencida_sin_pago(self):
+        p=self.preparar_vencido_pagado()
+        p.motivo_cancelacion='Cancelado por el cliente.';self.db.commit()
+        with self.assertRaises(ValueError):self.solicitar()
+        from app.domain.policies.elegibilidad_reembolso import MOTIVO_VENCIMIENTO
+        p.motivo_cancelacion=MOTIVO_VENCIMIENTO;p.estado_pago='pendiente';self.db.commit()
+        with self.assertRaises(ValueError):self.solicitar()

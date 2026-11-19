@@ -8,6 +8,7 @@ from app.domain.policies.permisos_catalogo import autorizar_gestion_catalogo
 from app.domain.policies.codigo_reembolso import generar_codigo_reembolso
 from app.adapters.outbound.repositories.catalogo.postgres_carrito_actual_repository import PostgresCarritoActualRepository
 from app.adapters.outbound.eventos.reembolsos import notificar_reembolsos
+from app.domain.policies.elegibilidad_reembolso import validar_pedido_reembolsable
 
 
 class PostgresReembolsoPersonalRepository(ReembolsoPersonalRepository):
@@ -53,13 +54,12 @@ class PostgresReembolsoPersonalRepository(ReembolsoPersonalRepository):
             if r.estado_solicitud != 'pendiente':
                 raise ValueError('Solo se pueden revisar solicitudes pendientes.')
             
-            if not pedido.entregado_en or pedido.cancelado_en or pedido.estado_pago != 'finalizado':
-                raise ValueError('El pedido debe estar entregado y pagado para revisar esta solicitud.')
+            validar_pedido_reembolsable(pedido)
             
             if decision == 'aprobado':
                 if pedido.metodo_pago not in {'virtual', 'fisico', 'pago fisico con tarjeta', 'pago fisico con efectivo'}:
                     raise ValueError('Revisa el método de pago del pedido original.')
-                r.metodo_devolucion = 'en_linea' if pedido.metodo_pago == 'virtual' else 'efectivo'
+                r.metodo_devolucion = 'efectivo'
                 # El código es estable en reintentos y conserva ceros a la izquierda.
                 r.codigo = generar_codigo_reembolso()
             
@@ -71,7 +71,7 @@ class PostgresReembolsoPersonalRepository(ReembolsoPersonalRepository):
             r.revisado_en = ahora
             r.observacion_revision = motivo or None
             
-            # Aprobar no confirma entrega física ni ejecuta una devolución en línea.
+            # Aprobar autoriza la entrega posterior de efectivo con el código.
             r.finalizado = False
             
             # Decisión y correo se confirman juntos. El SDK se ejecuta fuera de esta petición.
@@ -107,13 +107,12 @@ class PostgresReembolsoPersonalRepository(ReembolsoPersonalRepository):
             r = self.db.query(m.ReembolsoModel).filter_by(id=solicitud_id).populate_existing().with_for_update().one()
             if r.estado_solicitud != 'aprobado':
                 raise ValueError('Solo puedes finalizar un reembolso aprobado.')
-            if r.metodo_devolucion != 'efectivo' or pedido.metodo_pago not in {'fisico', 'pago fisico con tarjeta', 'pago fisico con efectivo'}:
-                raise ValueError('La devolución en línea todavía no está habilitada.')
+            if r.metodo_devolucion != 'efectivo':
+                raise ValueError('La devolución debe estar configurada para entrega en efectivo.')
             if not r.codigo or not compare_digest(r.codigo, codigo):
                 raise ValueError('El código de reembolso no es correcto.')
             if not r.finalizado:
-                if not pedido.entregado_en or pedido.cancelado_en or pedido.estado_pago != 'finalizado':
-                    raise ValueError('El pedido debe estar entregado y pagado para finalizar el reembolso.')
+                validar_pedido_reembolsable(pedido)
                 r.finalizado = True
                 r.reembolsado_en = datetime.now(timezone.utc)
                 notificar_reembolsos(self.db)

@@ -14,7 +14,6 @@ export default function DecisionSolicitud({
   const [enviando, setEnviando] = useState(false),
     [error, setError] = useState("");
   const denegar = decision === "denegado";
-  const efectivo = !denegar && solicitud.metodo_devolucion === "efectivo";
   
   useEffect(() => {
     const d = dialogo.current;
@@ -73,17 +72,11 @@ export default function DecisionSolicitud({
               onChange={(e) => setMotivo(e.target.value)}
             />
           </label>
-        ) : efectivo ? (
+        ) : (
           <p>
             Se aprobará la solicitud por ${solicitud.total.toFixed(2)} MXN y se
             enviará al cliente su código de seis dígitos para cobrar en mostrador.
             La entrega del efectivo se registrará al finalizar con ese código.
-          </p>
-        ) : (
-          <p>
-            Se aprobará la solicitud. La devolución en línea con Mercado Pago se
-            implementará más adelante y quedará pendiente; esta acción todavía
-            no devuelve dinero.
           </p>
         )}
         

@@ -4,6 +4,8 @@ import { useRef, useState, useEffect } from "react";
 import { Imagen } from "../../componentes/componentes.jsx";
 import HorarioRecoleccion from "../../componentes/HorarioRecoleccion.jsx";
 import ConfirmarEntrega from "../../componentes/ConfirmarEntrega.jsx";
+import BotonMercadoPago from '../../componentes/pagos/BotonMercadoPago.jsx';
+import { crearPreferenciaWallet as prepararWallet } from '../../services/preferenciaWallet.js';
 
 // Misma lectura para cliente y personal; solo el personal puede confirmar una venta.
 export default function Carrito({
@@ -59,15 +61,19 @@ export default function Carrito({
         i.cantidad > i.producto.stock_disponible,
     ) || restringidos.length > 0;
   
-    async function modificar(operacion) {
-    if (bloqueo.current) return;
+    async function modificar(operacion, propagar = false) {
+    if (bloqueo.current) {
+      if (propagar) throw new Error('Espera a que termine la operación actual.');
+      return;
+    }
     bloqueo.current = true;
     setOcupado(true);
     setError("");
     try {
-      await operacion();
+      return await operacion();
     } catch (fallo) {
       setError(fallo.message);
+      if (propagar) throw fallo;
     } finally {
       bloqueo.current = false;
       setOcupado(false);
@@ -77,6 +83,7 @@ export default function Carrito({
   function enviar(e) {
     e.preventDefault();
     if (!items.length || ocupado || verificandoRetorno || noDisponibles) return;
+    if (!mostrador && metodo === 'virtual') return;
     if (mostrador) setConfirmando(true);
     else if (fechaProgramada) {
       return modificar(() =>
@@ -88,6 +95,14 @@ export default function Carrito({
         }),
       );
     }
+  }
+
+  const pagoDeshabilitado = (!mostrador && !fechaProgramada) || !items.length
+    || ocupado || verificandoRetorno || confirmando || noDisponibles;
+  async function crearPreferenciaWallet() {
+    if (pagoDeshabilitado) throw new Error('Completa el horario y revisa los productos antes de pagar.');
+    return modificar(() => prepararWallet(confirmar, {carrito_id:carrito.id,
+      revision:carritoRevision, fecha_programada:fechaProgramada}), true);
   }
   return (
     <div
@@ -228,7 +243,7 @@ export default function Carrito({
           </fieldset>
           {!mostrador && <HorarioRecoleccion onChange={setFechaProgramada} />}
         </div>
-        <Boton
+        {!mostrador && metodo === 'virtual' ? <BotonMercadoPago deshabilitado={pagoDeshabilitado} crearPreferencia={crearPreferenciaWallet} /> : <Boton
           type="submit"
           className="continuar-carrito"
           disabled={
@@ -239,8 +254,8 @@ export default function Carrito({
             noDisponibles
           }
         >
-          {mostrador ? "Finalizar pedido" : metodo === "virtual" ? "Pagar con Mercado Pago" : "Crear pedido"}
-        </Boton>
+          {mostrador ? "Finalizar pedido" : "Crear pedido"}
+        </Boton>}
       </form>
       {confirmando && (
         <ConfirmarEntrega

@@ -40,7 +40,7 @@ export function useAccionesReembolsos({ navegar, actualizarDatos, aviso }) {
         'El cambio se guardó, pero no se pudo actualizar la vista. Reintenta la actualización de datos.',
       );
     }
-    if (nombre === 'decidir-reembolso') aviso(resultado.estado_solicitud === 'denegado' ? 'Solicitud denegada. Se enviará el motivo por correo.' : resultado.metodo_devolucion === 'efectivo' ? 'Solicitud aprobada. El cliente recibirá su código para cobrar en mostrador.' : 'Solicitud aprobada. La devolución en línea queda pendiente.');
+    if (nombre === 'decidir-reembolso') aviso(resultado.estado_solicitud === 'denegado' ? 'Solicitud denegada. Se enviará el motivo por correo.' : 'Solicitud aprobada. El cliente recibirá su código para cobrar en mostrador.');
     else if (nombre === 'finalizar-reembolso') aviso('Reembolso finalizado. Devolución en efectivo registrada.');
     else aviso(nombre === 'cancelar-reembolso-cliente' ? 'Solicitud de reembolso cancelada.' : 'Lista de categorías sin garantía actualizada.');
     return resultado;

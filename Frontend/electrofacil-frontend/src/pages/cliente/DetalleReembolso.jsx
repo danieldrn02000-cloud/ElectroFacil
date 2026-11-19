@@ -54,7 +54,6 @@ export default function DetalleReembolso({
             <b>Método de reembolso:{" "}</b>
             {r.metodo_devolucion === "en_linea" ? "En línea" : "En efectivo"}
           </p>
-          {r.estado === 'aprobado' && r.metodo_devolucion === 'en_linea' && !r.finalizado && <p>Tu solicitud fue aprobada. La devolución en línea está pendiente; todavía no se ha devuelto dinero.</p>}
         </div>
       </div>
       

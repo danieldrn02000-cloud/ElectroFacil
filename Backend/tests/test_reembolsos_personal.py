@@ -80,14 +80,16 @@ class ReembolsoPersonalTests(unittest.TestCase):
         with self.assertRaises(PermissionError):self.uc.eliminar_categoria(self.actor,1)
         with self.assertRaises(PermissionError):self.uc.decidir(SimpleNamespace(registro=123,rol='trabajador'),1,'aprobado')
 
-    def test_linea_no_registra_reembolso_ni_se_convierte_a_efectivo(self):
+    def test_pago_en_linea_se_devuelve_en_efectivo_con_codigo_sin_llamar_a_mp(self):
         self.db.get(m.ReembolsoModel,1).metodo_devolucion='en_linea'
         self.db.get(m.OrdenPedidoModel,1).metodo_pago='virtual';self.db.commit()
         self.aprobar()
-        with self.assertRaises(ValueError):self.uc.finalizar(self.staff,1,self.db.get(m.ReembolsoModel,1).codigo)
-        self.assertIsNone(self.db.get(m.ReembolsoModel,1).reembolsado_en)
-        self.assertFalse(self.db.get(m.ReembolsoModel,1).finalizado)
-        self.assertIn('todavía no se ha devuelto dinero',self.db.query(m.NotificacionModel).one().contexto['texto'])
+        r=self.db.get(m.ReembolsoModel,1)
+        self.assertEqual(r.metodo_devolucion,'efectivo')
+        self.uc.finalizar(self.staff,1,r.codigo)
+        self.assertIsNotNone(self.db.get(m.ReembolsoModel,1).reembolsado_en)
+        self.assertTrue(self.db.get(m.ReembolsoModel,1).finalizado)
+        self.assertIn('dinero en efectivo',self.db.query(m.NotificacionModel).one().contexto['texto'])
         self.assertIsNone(self.db.get(m.ReembolsoModel,1).mercadopago_refund_id)
 
     def test_rollback_conserva_pendiente_sin_correo(self):

@@ -18,11 +18,11 @@ La migración conserva como finalizados los reembolsos aprobados que ya tenían 
 
 1. El cliente crea una solicitud: `pendiente`, `finalizado=false` y sin código.
 2. El personal aprueba. El servidor consulta el método de pago del pedido original y genera el código una sola vez. `estado_solicitud` pasa a `aprobado`, pero `finalizado` permanece falso y no se registra `reembolsado_en`.
-3. Si el pago fue en mostrador, se encola el correo con el importe, instrucciones para pasar a mostrador y el código de seis dígitos. El cliente y el personal ven el mismo código en el detalle; solo su propietario y el personal pueden consultar esa solicitud.
-4. Después de entregar el efectivo, el personal escribe el código y pulsa **Finalizar reembolso**. Se verifican permisos, aprobación, método físico y código de esa solicitud. Entonces se guarda `finalizado=true` y la fecha `reembolsado_en`.
+3. Tanto si el pago fue en mostrador como si fue en línea, se encola el correo con el importe, instrucciones para pasar a mostrador y el código de seis dígitos. El cliente y el personal ven el mismo código en el detalle; solo su propietario y el personal pueden consultar esa solicitud.
+4. Después de entregar el efectivo, el personal escribe el código y pulsa **Finalizar reembolso**. Se verifican permisos, aprobación, devolución en efectivo y código de esa solicitud. Entonces se guarda `finalizado=true` y la fecha `reembolsado_en`.
 5. El formulario desaparece y ambas interfaces indican **Devolución: Finalizada**. El estado de solicitud continúa `aprobado`: `finalizado` es una columna separada.
 
-Para un pago virtual, la aprobación también conserva su código visible, pero la devolución en línea sigue pendiente. No aparece el formulario de entrega de efectivo, el endpoint de finalización la rechaza y no se llama a Mercado Pago. La ejecución de reembolsos en línea sigue pendiente de implementación.
+Todos los reembolsos nuevos, incluidos los de pagos virtuales, se finalizan entregando efectivo y validando el código. La revisión `f7b329d016ef` convierte las solicitudes en línea todavía no ejecutadas; no modifica devoluciones históricas ya registradas ni llama a Mercado Pago.
 
 Denegar conserva el motivo y el correo de rechazo, sin crear un código ni registrar una devolución.
 
@@ -40,6 +40,6 @@ El botón espera la escritura y la actualización de datos, con indicador de car
 
 ## Validación
 
-Se verificaron generación y ceros iniciales, aprobación sin entregar efectivo, método de pago original, correo con código, permisos, acceso del propietario, códigos incorrectos, finalización idempotente, rollback, registros históricos y rechazo de finalización en línea. Las pruebas de repositorios usan SQLite y no simulan bloqueos de PostgreSQL.
+Se verificaron generación y ceros iniciales, aprobación sin entregar efectivo, método de pago original, correo con código, permisos, acceso del propietario, códigos incorrectos, finalización idempotente, rollback, registros históricos y finalización en efectivo de pagos originales en línea. Las pruebas de repositorios usan SQLite y no simulan bloqueos de PostgreSQL.
 
 Se generó y revisó el SQL de migración para PostgreSQL sin aplicarlo a tu base. En Chromium se probó la aplicación real con API/WebSockets simulados: código compartido, aprobación, error de código, finalización, recarga, estados históricos, línea pendiente y tamaños móvil/escritorio. No se enviaron correos reales ni se ejecutaron devoluciones con dinero durante las pruebas.

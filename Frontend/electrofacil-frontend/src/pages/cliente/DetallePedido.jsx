@@ -1,4 +1,5 @@
 import Boton from "../../componentes/Boton.jsx";
+import { puedeSolicitarReembolso } from '../../utils/reembolsosPedido.js';
 import { formatearFechaPedido } from '../../utils/fechaPedido.js';
 import HistorialPedido from "../../componentes/HistorialPedido.jsx";
 import { Imagen } from "../../componentes/componentes.jsx";
@@ -129,8 +130,8 @@ export default function DetallePedido({
           </article>
         ))}
       </div>
-      {!personal && p.entregado_en && ["finalizado","mostrador"].includes(p.estado) && <Boton className="reembolso-amarillo" onClick={()=>navegar("solicitarReembolso",p)}>Solicitar reembolso</Boton>}
-      {!personal && !p.entregado_en && <div className="pedido-acciones-cliente">
+      {!personal && puedeSolicitarReembolso(p) && <Boton className="reembolso-amarillo" onClick={()=>navegar("solicitarReembolso",p)}>Solicitar reembolso</Boton>}
+      {!personal && !p.entregado_en && p.estado !== 'cancelado' && <div className="pedido-acciones-cliente">
         <Boton className="pedido-accion-neutra" disabled={!editable || Boolean(p.reprogramado_en)} onClick={() => navegar("Reprogramacion", p)} title={p.reprogramado_en ? "El pedido ya fue reprogramado una vez" : undefined}>Reprogramar pedido</Boton>
         {!(p.metodo === 'virtual' && p.pago === 'finalizado') && <Boton className="pedido-accion-neutra" disabled={!['pendiente','listo'].includes(p.estado)} onClick={() => navegar("CambioMetodoPago", p)}>Cambiar método de pago</Boton>}
         <Boton className="detalle-pedido-cancelar" disabled={!cancelable} onClick={() => setCancelando(true)}>Cancelar pedido</Boton>

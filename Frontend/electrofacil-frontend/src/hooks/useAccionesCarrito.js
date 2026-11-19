@@ -23,14 +23,17 @@ export function useAccionesCarrito({ rol, actualizarCarrito, actualizarCatalogo,
         //si el usuario es cliente y su metodo es virutal
         if (rol === "cliente" && datos.metodo === "virtual") {
           // El método es local; el backend recibe solo los datos del carrito.
-          const {metodo: _metodo, ...solicitud} = datos;
+          const {metodo: _metodo, usar_wallet: usarWallet, ...solicitud} = datos;
           const intento = await iniciarCheckout(solicitud);
           // Conservar el carrito antes de salir permite resolver el regreso sin pagos.
-          if (['cancelando','revision'].includes(intento.estado))navegar('ProcesandoPago',{id:intento.id},true);
+          if (intento.pedido_id) navegar('PedidoRealizado',{id:intento.pedido_id},true);
+          else if (['cancelando','revision'].includes(intento.estado))navegar('ProcesandoPago',{id:intento.id},true);
           else {
             registrarSalidaPasarela(intento.id);
-            navegar('Carrito',null,true);
-            window.location.assign(intento.checkout_url);
+            if (!usarWallet) {
+              navegar('Carrito',null,true);
+              window.location.assign(intento.checkout_url);
+            }
           }
           return intento;
         }
