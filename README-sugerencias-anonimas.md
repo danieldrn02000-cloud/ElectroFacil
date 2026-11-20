@@ -12,7 +12,7 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-No se requieren bibliotecas nuevas. La migración `e8c71d40a932`, posterior a
+Instala las dependencias con `python -m pip install -r requirements.txt`; el filtro usa `better-profanity==0.7.0`. La migración `e8c71d40a932`, posterior a
 `d2f6a9c84031`, crea la tabla `sugerencias` con exactamente estos campos:
 
 | Campo | Tipo | Origen |
@@ -51,8 +51,7 @@ Ejemplo de alta:
 
 La opinión se recorta en sus extremos, debe contener texto y admite hasta 5000
 caracteres. El backend rechaza campos adicionales como registro, fecha o rol.
-La leyenda sobre palabras altisonantes es una indicación al usuario; no se añadió
-un filtro automático de vocabulario ni una función de moderación.
+Antes de guardar se valida el contenido con `better-profanity` y un diccionario configurable de palabras y expresiones inapropiadas en español de México.
 
 Ejemplo de consulta administrativa:
 
@@ -139,3 +138,16 @@ Se revisó en PostgreSQL aislado, FastAPI y navegador:
 
 No se modificó la base de datos del usuario ni se añadieron suites de pruebas
 al repositorio. No se hicieron commits ni push.
+
+
+## Filtro de lenguaje
+
+El caso de uso de creación comprueba el texto antes de acceder al repositorio, incluso si la petición se envía directamente al backend. El análisis es local; no usa una API de moderación ni requiere claves adicionales. No cambia la tabla ni requiere una migración nueva.
+
+La lista está en `Backend/app/domain/policies/palabras_inapropiadas_mx.txt`. Añade una palabra o expresión completa por línea; las líneas que empiezan con `#` son comentarios. Reinicia el backend al modificarla. La lista inicial incluye insultos y expresiones habituales de México, plurales y algunas expresiones comunes en Internet; no es exhaustiva ni está ordenada por frecuencia.
+
+Se normalizan mayúsculas, acentos, caracteres de ancho completo y separadores habituales. Se detectan algunas sustituciones numéricas y palabras escritas letra por letra. Solo se usa la versión normalizada para analizar: el texto aceptado se conserva con sus acentos y formato, salvo los espacios exteriores que ya eliminaba el módulo. No se registran las opiniones rechazadas ni las palabras detectadas en los logs.
+
+El rechazo devuelve HTTP 422 con `codigo=SUGERENCIA_LENGUAJE_INAPROPIADO`, un mensaje para corregir la opinión y `tono=peligro`. El formulario muestra un aviso rojo, conserva lo escrito y no navega al agradecimiento hasta que el servidor confirme el guardado. El cliente puede corregirlo y volver a enviar.
+
+El filtro es léxico: no interpreta intención o contexto y no garantiza detectar todas las evasiones. Evita añadir fragmentos o términos ambiguos aislados como «madre»; «La tarjeta madre está dañada» y críticas como «La atención fue mala» deben seguir admitiéndose. Amplía la lista comprobando ejemplos válidos y ofensivos con las pruebas de `Backend/tests/test_lenguaje_sugerencias.py`.

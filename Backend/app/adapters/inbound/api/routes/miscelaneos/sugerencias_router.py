@@ -8,6 +8,7 @@ from app.adapters.outbound.repositories.miscelaneos.postgres_sugerencias_reposit
 from app.application.dto.schemas.miscelaneos.sugerencia_request import SugerenciaRequest, SugerenciaResponse
 from app.application.use_cases.miscelaneos.sugerencias_UC.Crear import Crear
 from app.application.use_cases.miscelaneos.sugerencias_UC.ObtenerTodos import ObtenerTodos
+from app.domain.policies.lenguaje_sugerencia import LenguajeSugerenciaInapropiado
 
 
 # Solo dos operaciones; no hay rutas PUT, PATCH ni DELETE.
@@ -18,6 +19,8 @@ router = APIRouter(prefix="/sugerencias", tags=["sugerencias"])
 def crear(request: SugerenciaRequest, db=Depends(get_db_sesion), identidad=Depends(requerir_cliente_sugerencias)):
     try:
         return Crear(PostgresRepository(db)).ejecutar(request.opinion, rol_responsable=identidad.rol)
+    except LenguajeSugerenciaInapropiado as error:
+        raise HTTPException(422, {'codigo':'SUGERENCIA_LENGUAJE_INAPROPIADO', 'mensaje':str(error), 'tono':'peligro'}) from error
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
 

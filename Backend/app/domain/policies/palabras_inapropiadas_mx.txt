@@ -1,0 +1,143 @@
+# Diccionario inicial configurable para sugerencias. Una palabra o expresión por línea.
+# No añadir fragmentos ni términos ambiguos aislados como madre, huevos, cola o coger.
+# No es una lista exhaustiva ni una clasificación por frecuencia.
+idiota
+idiotas
+güey
+wey
+menso
+mensa
+mensos
+mensas
+baboso
+babosa
+babosos
+babosas
+tarado
+tarada
+tarados
+taradas
+imbécil
+imbéciles
+estúpido
+estúpida
+estúpidos
+estúpidas
+pendejo
+pendeja
+pendejos
+pendejas
+pendejada
+pendejadas
+apendejado
+apendejada
+cabrón
+cabrona
+cabrones
+cabronas
+cabronazo
+pinche
+pinches
+chingar
+chinga
+chingas
+chingue
+chingues
+chingo
+chingada
+chingado
+chingadas
+chingados
+chingadera
+chingaderas
+chinguen
+chinguenle
+chingatelo
+chingate
+chíngate
+chingón
+chingona
+chingones
+chingonas
+chingamadre
+chinga tu madre
+chinga a tu madre
+chinguen a su madre
+chingas a tu madre
+chingada madre
+la puta madre
+puta
+puto
+putas
+putos
+putazo
+putazos
+putiza
+putizas
+putamadre
+putamadral
+hijo de puta
+hija de puta
+hijos de puta
+hijas de puta
+hijo de la chingada
+hija de la chingada
+hijos de la chingada
+hijas de la chingada
+hijo de tu madre
+vete a la chingada
+vete al carajo
+vete al diablo
+vales madre
+no tienes madre
+me vale madre
+me vale madres
+mierda
+mierdas
+carajo
+carajos
+verga
+vergas
+vergazo
+vergazos
+culero
+culera
+culeros
+culeras
+culo
+culos
+ojete
+ojetes
+mamón
+mamona
+mamones
+mamonas
+mamadas
+mamada
+mamar
+mames
+no mames
+mamaste
+mamahuevo
+mamahuevos
+puñetas
+puñetero
+puñetera
+joder
+jodido
+jodida
+jodidos
+jodidas
+jódete
+pelotudo
+pelotuda
+gilipollas
+hdp
+ptm
+alv
+ctm
+fuck
+fucking
+shit
+bitch
+asshole
