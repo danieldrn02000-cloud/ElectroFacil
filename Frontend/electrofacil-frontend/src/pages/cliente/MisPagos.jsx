@@ -1,6 +1,6 @@
 import HistorialPagos from "../../componentes/HistorialPagos.jsx";
 
-// Vista de pagos del cliente, sin integración de servicios.
+// Pagos en línea y cobros confirmados en mostrador del cliente autenticado.
 export default function MisPagos(props) {
     return <HistorialPagos {...props} />;
 }

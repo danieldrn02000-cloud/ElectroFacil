@@ -67,22 +67,34 @@ export function adaptarDatos(datos) {
     ),
   }));
 
-  const pagos = (datos.pagos ?? []).map((p) => ({
+  const pagosVirtuales = (datos.pagos ?? []).map((p) => ({
     ...p,
-    fecha: p.creado_en,
+    clave: `virtual:${p.id}`,
+    origen: 'virtual',
+    metodo: 'mercadopago',
+    fecha: p.aprobado_en ?? p.creado_en,
     total: Number(p.importe),
     estado: p.status ?? "Sin estado registrado",
   }));
 
-  const porPago = new Map(pagos.map((p) => [p.id, p]));
+  // Los IDs de pagos virtuales y pedidos físicos pertenecen a tablas diferentes.
+  const pagosFisicos = (datos.pagosFisicos ?? []).map(p => ({...p,
+    clave:`fisico:${p.id}`, origen:'fisico', fecha:p.aprobado_en, total:Number(p.importe), estado:p.status}));
+  const pagos = [...pagosVirtuales, ...pagosFisicos];
+  const porPago = new Map(pagosVirtuales.map((p) => [p.id, p]));
   const porPedido = new Map(pedidos.map((p) => [p.id, p]));
   const eventosPago = (datos.eventosPago ?? []).map((e) => ({
     ...e,
+    clave: `evento:${e.id}`,
+    origen: 'virtual',
+    metodo: 'mercadopago',
     fecha: e.registrado_en,
     estado: e.status,
     total: e.importe != null ? Number(e.importe) : porPago.get(e.pago_id)?.total,
     pedido_id: porPago.get(e.pago_id)?.pedido_id,
   }));
+  eventosPago.push(...pagosFisicos.map(p => ({...p, clave:`evento-fisico:${p.id}`,
+    accion:'Pago en mostrador confirmado', registrado_en:p.fecha, pago_id:null})));
   const ahora = new Date();
   const sesiones = (datos.sesiones ?? []).map((s) => ({
     ...s,

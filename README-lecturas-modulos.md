@@ -141,3 +141,13 @@ Conceptos usados: `Promise.all` espera varias peticiones independientes; `Map`
 relaciona registros por ID; los JOIN de SQLAlchemy restringen relaciones antes
 de devolverlas. Todos son mecanismos ya disponibles: no se instala un gestor
 de estado, un router ni otra biblioteca para estas lecturas.
+
+## Historial unificado de pagos
+
+`GET /lecturas/pagos_fisicos` obtiene cobros ya confirmados de `ordenes_pedido`: exige fecha de entrega, pago confirmado y método `pago fisico con efectivo` o `pago fisico con tarjeta`. Devuelve el importe, el ID del pedido, la fecha real de cobro y el método. Incluye ventas directas y pedidos programados pagados al recoger, incluso anteriores a esta modificación. Una selección pendiente de pago en mostrador no aparece como un cobro. Las devoluciones posteriores conservan el cobro original en el historial.
+
+No crea registros artificiales en `pago_virtual` o `evento_pago` ni requiere una migración. Un cliente solo puede consultar pagos físicos de sus pedidos; trabajador y administrador pueden consultar los cobros de la tienda. Las ventas directas realizadas desde la sesión del personal no se atribuyen a una cuenta de cliente que no esté vinculada al pedido.
+
+Mis pagos y el historial del personal cargan esta lectura junto con sus pagos o eventos de Mercado Pago. Las tarjetas muestran el método, el importe con dos decimales, el estado, la fecha y el enlace al pedido. Para el efectivo y la tarjeta física la referencia del cobro es el pedido, porque no existe un ID de pago de Mercado Pago. Las claves visuales distinguen ambos orígenes aunque sus IDs numéricos coincidan.
+
+Los filtros de fecha y método se combinan, permiten limpiar la selección y conservan el orden de más reciente a más antiguo. El método puede ser Mercado Pago, todos los cobros de mostrador, efectivo o tarjeta física. La fecha se filtra en `America/Mexico_City`, igual que la fecha mostrada. La lectura recorre todas las páginas antes de aplicar los filtros; no limita la búsqueda a los primeros cien registros. Los eventos pendientes y rechazados de Mercado Pago siguen disponibles en el historial del personal.

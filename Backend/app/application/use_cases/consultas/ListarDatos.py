@@ -2,7 +2,7 @@ from app.domain.ports.lecturas_repository import LecturasRepository
 
 # Recursos permitidos y autorización de lectura; no depender de los filtros del navegador.
 class ListarDatos:
-    CLIENTE = {"categorias_sin_garantia","productos", "carritos", "items", "pedidos", "detalles",  "franjas","historial_pedidos", "pagos",  "reembolsos","sesiones"}
+    CLIENTE = {"categorias_sin_garantia","productos", "carritos", "items", "pedidos", "detalles",  "franjas","historial_pedidos", "pagos", "pagos_fisicos", "reembolsos","sesiones"}
     PERSONAL = CLIENTE | {"notificaciones","movimientos", "eventos_pago", "informes"}
 
     def __init__(self, repositorio: LecturasRepository):

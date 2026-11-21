@@ -9,6 +9,7 @@ MODELOS = {
     "pedidos": m.OrdenPedidoModel, "detalles": m.DetallePedidoModel,
     "historial_pedidos": m.HistorialPedidoModel, "pagos": m.PagoVirtualModel,
     "eventos_pago": m.EventoPagoModel, "movimientos": m.MovimientoInventarioModel,
+    "pagos_fisicos": m.OrdenPedidoModel,
     "sesiones": m.SesionUsuarioModel, "notificaciones": m.NotificacionModel,
     "usuarios": m.UsuarioModel, "franjas": m.FranjaRecoleccionModel,
     "reembolsos": m.ReembolsoModel, "informes": m.InformeModel,
@@ -54,6 +55,14 @@ class PostgresLecturasRepository(LecturasRepository):
             consulta = consulta.filter(or_(
                 modelo.pedido_id.in_(select(m.OrdenPedidoModel.id).where(m.OrdenPedidoModel.registro_usuario==registro)),
                 modelo.external_reference.in_(select(m.IntentoCheckoutModel.id).where(m.IntentoCheckoutModel.registro==registro))))
+
+        elif recurso == "pagos_fisicos":
+            # Una selección pendiente de mostrador no es un cobro: exigir entrega y pago confirmado.
+            # Las devoluciones posteriores no borran del historial el cobro original.
+            consulta = consulta.filter(modelo.metodo_pago.in_(['pago fisico con efectivo','pago fisico con tarjeta']),
+                modelo.entregado_en.is_not(None), modelo.estado_pago.in_(['finalizado','reembolso','reembolso pendiente']))
+            if cliente:
+                consulta = consulta.filter(modelo.registro_usuario == registro)
         
         elif recurso == "reembolsos" and cliente:
             consulta = consulta.join(m.OrdenPedidoModel, modelo.pedido_id == m.OrdenPedidoModel.id).filter(m.OrdenPedidoModel.registro_usuario == registro)
@@ -67,13 +76,20 @@ class PostgresLecturasRepository(LecturasRepository):
         if recurso=='detalles':
             consulta=consulta.outerjoin(m.ProductoModel,modelo.producto_id==m.ProductoModel.id).outerjoin(m.CategoriaSinGarantiaModel,m.ProductoModel.categoria_id==m.CategoriaSinGarantiaModel.categoria_id).add_columns(m.ProductoModel.categoria_id,m.CategoriaSinGarantiaModel.id)
         # Ordenar antes de paginar mantiene la cronología entre páginas; el ID desempata fechas iguales.
-        if recurso in {"movimientos", "reembolsos", "eventos_pago"}:
+        if recurso == 'pagos_fisicos':
+            consulta = consulta.order_by(modelo.entregado_en.desc(), modelo.id.desc())
+        elif recurso in {"movimientos", "reembolsos", "eventos_pago"}:
             fecha = modelo.registrado_en if recurso == "eventos_pago" else modelo.creado_en
             consulta = consulta.order_by(fecha.desc(), modelo.id.desc())
         else:
             orden = modelo.registro if recurso == "usuarios" else modelo.id
             consulta = consulta.order_by(orden)
         filas = consulta.offset(desplazamiento).limit(limite).all()
+
+        if recurso == 'pagos_fisicos':
+            return [{'id':p.id, 'pedido_id':p.id, 'importe':str(p.total), 'status':'approved',
+                'creado_en':p.entregado_en, 'aprobado_en':p.entregado_en,
+                'metodo':'efectivo' if p.metodo_pago=='pago fisico con efectivo' else 'tarjeta'} for p in filas]
         
         if recurso=='detalles':return [{**publico(d),'categoria_id':categoria,'sin_garantia':exclusion is not None} for d,categoria,exclusion in filas]
         if recurso == "items":
