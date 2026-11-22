@@ -106,8 +106,13 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
         if i.pedido_id or i.estado=='cancelado': return self.publico(i)
         if i.estado=='revision':
             if not revisar or i.reservas_liberadas_en: return self.publico(i)
+            self.carritos._usuario(actor)
+            i=self.db.query(m.IntentoCheckoutModel).filter_by(id=id).populate_existing().with_for_update().one()
+            if i.estado!='revision' or i.reservas_liberadas_en: return self.publico(i)
             # Solo una consulta explícita puede retomar un intento pausado tras corregir la causa.
-            i.estado='cancelando' if i.cancelacion_solicitada_en else 'pendiente';self.db.commit()
+            i.estado='cancelando' if i.cancelacion_solicitada_en else 'pendiente'
+            i.proxima_revision_en=datetime.now(timezone.utc) if i.estado=='cancelando' else None
+            i.intentos_conciliacion=0;self.db.commit()
         if i.estado=='cancelando': return self.reconciliar_cancelacion(i.id)
         #si falta el enlace de checkout, intenta crear y guardar la preferencia
         #esto permite recuperar el cadso donde se guardó el intento local, pero falló la creación remota
@@ -159,7 +164,7 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
 
         #verificacion de reservas libreadas
         if i.reservas_liberadas_en:
-            i.estado='revision';i.payment_id=str(pago['id']);self.db.commit()
+            i.estado='revision';i.proxima_revision_en=None;i.payment_id=str(pago['id']);self.db.commit()
             fallo('MP_LATE_APPROVAL','confirmar_pago','Un pago recibido después de cancelar requiere revisión del personal.')
             return
 
@@ -186,7 +191,7 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
             self.db.add(m.DetallePedidoModel(orden_pedido_id=pedido.id,producto_id=p.id,cantidad=x['cantidad'],precio_unitario=Decimal(x['precio']),nombre_producto=x['nombre'],activo=True,listo=False))
 
         for item in self.carritos._items(carrito): item.activo=False
-        carrito.estado=False;i.pedido_id=pedido.id;i.payment_id=str(pago['id']);i.estado='aprobado'
+        carrito.estado=False;i.pedido_id=pedido.id;i.payment_id=str(pago['id']);i.estado='aprobado';i.proxima_revision_en=None
         self._registrar_pago(pedido,i,pago)
         repo._historial(pedido,SimpleNamespace(registro=i.registro),'creado')
         registrar_aviso_pedido(self.db,pedido,'nuevo');self.db.commit()

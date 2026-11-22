@@ -84,12 +84,12 @@ class PagoPedidoExistente:
         #Revisa que el cambio de metodo cambió
         if (pedido.metodo_pago != 'fisico' or pedido.estado_pago not in {'pendiente', 'rechazado'}
                 or pedido.entregado_en or pedido.cancelado_en or pedido.total != intento.total):
-            intento.estado='revision'; intento.payment_id=str(pago['id']); self.db.commit()
+            intento.estado='revision'; intento.proxima_revision_en=None; intento.payment_id=str(pago['id']); self.db.commit()
             fallo('MP_ORDER_CHANGED', 'confirmar_pago', 'El pago recibido requiere revisión del personal porque el pedido cambió.')
             return
 
         pedido.metodo_pago='virtual'; pedido.estado_pago='finalizado'
-        intento.pedido_id=pedido.id; intento.payment_id=str(pago['id']); intento.estado='aprobado'
+        intento.pedido_id=pedido.id; intento.payment_id=str(pago['id']); intento.estado='aprobado'; intento.proxima_revision_en=None
         
         self._registrar_pago(pedido, intento, pago)
         self.db.add(m.HistorialPedidoModel(orden_pedido_id=pedido.id, usuario_id=intento.registro,

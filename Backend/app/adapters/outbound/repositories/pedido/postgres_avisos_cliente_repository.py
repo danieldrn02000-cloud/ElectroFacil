@@ -14,6 +14,7 @@ class PostgresAvisosClienteRepository(AvisosPedidoRepository):
         nuevos = self.db.query(m.AvisoPedidoListoModel).join(m.OrdenPedidoModel,
             m.AvisoPedidoListoModel.pedido_id == m.OrdenPedidoModel.id).filter( #no esta visto
                 m.AvisoPedidoListoModel.registro_usuario == registro, m.AvisoPedidoListoModel.visto.is_(False), #pertene al cliente
+                m.AvisoPedidoListoModel.id <= ultimo,
                 m.OrdenPedidoModel.registro_usuario == registro,
                 or_(and_(m.AvisoPedidoListoModel.tipo=='cancelado', m.OrdenPedidoModel.estado_pedido=='cancelado'),
                     and_(m.AvisoPedidoListoModel.tipo=='listo', m.OrdenPedidoModel.estado_pedido.in_(['listo','prorroga']),

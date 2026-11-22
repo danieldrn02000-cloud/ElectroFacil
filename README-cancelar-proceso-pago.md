@@ -12,7 +12,7 @@ La liberación disminuye stock_reservado, recalcula disponible y devuelve el cup
 
 Al terminar, la interfaz vuelve al carrito. Mientras se confirma, muestra el estado de cancelación y deshabilita abrir la pasarela o reintentar ese intento. Una respuesta vieja de la consulta anterior no puede sustituir el resultado de la solicitud de cancelación.
 
-Una tarea del backend revisa intentos cancelando cada quince segundos y al arrancar; la cancelación puede continuar si se cierra el navegador. Se utilizan los bloqueos de usuario e intento y el mismo orden de inventario/franja del checkout. La cancelación no utiliza la cookie del cliente para contactar al proveedor, sino las credenciales privadas existentes del vendedor.
+Una tarea del backend recupera al arrancar los intentos cancelando y programa únicamente sus revisiones pendientes; sin pendientes espera señales de PostgreSQL, sin consultar cada quince segundos. Véase [la agenda y sus requisitos de migración](README-avisos-y-cancelaciones-sin-sondeo.md). Así, la cancelación puede continuar si se cierra el navegador. Se utilizan los bloqueos de usuario e intento y el mismo orden de inventario/franja del checkout. La cancelación no utiliza la cookie del cliente para contactar al proveedor, sino las credenciales privadas existentes del vendedor.
 
 ## Migración
 

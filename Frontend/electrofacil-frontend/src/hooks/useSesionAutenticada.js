@@ -10,6 +10,17 @@ export function useSesionAutenticada(ruta, navegar) {
   const [usuario, setUsuario] = useState(null); //perfil recuperado
   const [restaurada, setRestaurada] = useState(false);
   const rutaComprobada = useRef(null);
+  const comprobacion = useRef(null);
+  const comprobar = useCallback(() => {
+    const version = obtenerVersionSesion();
+    if (comprobacion.current?.version === version) return comprobacion.current.promesa;
+    const actual = { version };
+    actual.promesa = obtenerMiSesion({ requiereSesion: true })
+      .catch(() => { /* Un 401 invalida la sesión; un fallo de red no la revoca. */ })
+      .finally(() => { if (comprobacion.current === actual) comprobacion.current = null; });
+    comprobacion.current = actual;
+    return actual.promesa;
+  }, []);
 
   const invalidarSesion = useCallback(() => {
     setSesion(null);
@@ -50,12 +61,23 @@ export function useSesionAutenticada(ruta, navegar) {
     rutaComprobada.current = ruta;
   
     if (!restaurada || !sesion) return;
-    const controlador = new AbortController();
-  
-    obtenerMiSesion({ signal: controlador.signal, requiereSesion: true })
-      .catch(() => { /* Los 401 los gestiona el cliente HTTP; un fallo de red conserva la identidad. */ });
-    return () => controlador.abort();
-  }, [ruta, restaurada, sesion]);
+    comprobar();
+  }, [ruta, restaurada, sesion, comprobar]);
+
+  // También los botones locales y los formularios con Enter verifican la sesión.
+  // No hay intervalos; botón y navegación simultáneos comparten la misma petición.
+  useEffect(() => {
+    if (!restaurada || !sesion) return;
+    const click = (evento) => {
+      if (evento.target?.closest?.('button, [role="button"], input[type="submit"], input[type="button"]')) comprobar();
+    };
+    document.addEventListener('click', click, true);
+    document.addEventListener('submit', comprobar, true);
+    return () => {
+      document.removeEventListener('click', click, true);
+      document.removeEventListener('submit', comprobar, true);
+    };
+  }, [restaurada, sesion, comprobar]);
 
   // La URL permanece disponible mientras se recupera la identidad inicial.
   const publica = esPaginaPublica(ruta.pagina);

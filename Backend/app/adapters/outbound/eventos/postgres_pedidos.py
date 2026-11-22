@@ -24,6 +24,8 @@ class EscuchaPedidos:
     def __init__(self):
         self.suscriptores = set()
         self.conexion = None
+        self.cancelaciones = asyncio.Event()
+        self.lista = asyncio.Event()
 
     #crea un cola por conexión
     def suscribir(self):
@@ -35,6 +37,11 @@ class EscuchaPedidos:
 
     #coloca cada señal en las colas
     def distribuir(self, mensaje):
+        if mensaje.get('recurso') == 'cancelaciones_checkout':
+            self.cancelaciones.set()
+            return
+        if mensaje.get('tipo') == 'sincronizar':
+            self.cancelaciones.set()
         for cola in tuple(self.suscriptores):
 
             #si alguna esta llena, descartas sus acumuladas y coloca tipo sincronizar
@@ -60,6 +67,7 @@ class EscuchaPedidos:
 
                     #ejecuta LISTEN electrofacil_pedidos
                     await conexion.execute(sql.SQL('LISTEN {}').format(sql.Identifier(CANAL)))
+                    self.lista.set()
                     self.distribuir({'tipo': 'sincronizar'})
                     espera = 1
 
@@ -121,7 +129,7 @@ async def reloj_vencimientos(ahora=None, dormir=asyncio.sleep, revisar=None):
 async def ciclo_avisos(app):
     app.state.avisos_pedidos = EscuchaPedidos()
     #inicia las dos tareas
-    tareas = [asyncio.create_task(ciclo_cancelaciones()), asyncio.create_task(ciclo_correos()), asyncio.create_task(app.state.avisos_pedidos.ejecutar()), asyncio.create_task(reloj_vencimientos())]
+    tareas = [asyncio.create_task(ciclo_cancelaciones(app.state.avisos_pedidos.cancelaciones, app.state.avisos_pedidos.lista)), asyncio.create_task(ciclo_correos()), asyncio.create_task(app.state.avisos_pedidos.ejecutar()), asyncio.create_task(reloj_vencimientos())]
 
     try: yield
     #al cerrar fastapi cancela ambas tareas

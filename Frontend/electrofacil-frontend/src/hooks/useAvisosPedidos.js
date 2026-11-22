@@ -1,3 +1,4 @@
+import { conectarAvisos } from "../services/canalAvisos.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { obtenerAvisosPedidos, reconocerAvisosPedidos } from "../services/pedidos.js";
 import { urlSocketPedidos } from "../services/clienteHttp.js";
@@ -17,10 +18,7 @@ export function useAvisosPedidos(sesion, agregarAviso, retirarGrupo) {
   const identidad = sesion ? `${sesion.rol}:${sesion.usuario_registro ?? sesion.registro}` : null;
   useEffect(() => {
     if (!identidad) return;
-    let cerrado = false,
-      socket,
-      temporizador,
-      espera = 1000;
+    let cerrado = false;
     ultimo.current = 0;
 
     function recibir(dato) {
@@ -38,21 +36,9 @@ export function useAvisosPedidos(sesion, agregarAviso, retirarGrupo) {
         revision: anterior.revision + (esNuevo || dato.refrescar ? 1 : 0) }));
     }
     procesador.current = { identidad, recibir };
-    obtenerAvisosPedidos(cliente).then((dato) => recibir({ ...dato, tipo: "resumen" })).catch(() => {});
-    function conectar() {
-      if (cerrado) return;
-      socket = new WebSocket(urlSocketPedidos(cliente));
-      socket.onopen = () => { espera = 1000; };
-      socket.onmessage = (evento) => { try { recibir(JSON.parse(evento.data)); } catch { /* Descartar mensajes no JSON. */ } };
-      socket.onclose = (evento) => {
-        if (!cerrado && evento.code !== 1008) {
-          temporizador = setTimeout(conectar, espera);
-          espera = Math.min(espera * 2, 30000);
-        }
-      };
-    }
-    conectar();
-    return () => { cerrado = true; procesador.current = null; clearTimeout(temporizador); socket?.close(); };
+    const desconectar = conectarAvisos(urlSocketPedidos(cliente),
+      (signal) => obtenerAvisosPedidos(cliente, { signal }), recibir);
+    return () => { cerrado = true; procesador.current = null; desconectar(); };
   }, [identidad, cliente, agregarAviso, retirarGrupo]);
   const abrir = useCallback(async () => {
     const hasta = ultimo.current;

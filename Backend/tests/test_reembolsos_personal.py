@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
@@ -266,9 +266,10 @@ class TransporteReembolsoTests(unittest.IsolatedAsyncioTestCase):
                     if len(self.mensajes)==2:raise WebSocketDisconnect()
                 async def close(self,code):pass
             ws=Socket()
-            with patch.dict(os.environ,{'CORS_ORIGINS':'http://localhost:5173'}),patch('app.adapters.inbound.api.routes.pedido.flujo_pedido_router.estado_socket',return_value={'hay_nuevos':False,'hasta_evento':0,'registro':123}) as estado:
+            identidad=SimpleNamespace(registro=123,rol='cliente' if cliente else 'trabajador',sesion_id=1,expira_en=datetime.now(timezone.utc)+timedelta(hours=1))
+            with patch('app.adapters.inbound.api.routes.pedido.flujo_pedido_router.autenticar_socket',return_value=identidad),patch.dict(os.environ,{'CORS_ORIGINS':'http://localhost:5173'}),patch('app.adapters.inbound.api.routes.pedido.flujo_pedido_router.estado_socket',return_value={'hay_nuevos':False,'hasta_evento':0,'registro':123}) as estado:
                 await asyncio.wait_for(transmitir(ws,cliente=cliente,reembolsos=reembolsos), timeout=5)
-                self.assertEqual(estado.call_count,3)
-                self.assertEqual(estado.call_args.args,('qa',cliente,reembolsos))
+                self.assertEqual(estado.call_count,2)
+                self.assertEqual(estado.call_args.args,(identidad,cliente,reembolsos))
                 self.assertEqual(len(ws.mensajes),2)
                 self.assertIs(escucha.retirada,cola)

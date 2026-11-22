@@ -55,7 +55,7 @@ Consultar estado inicia un nuevo ciclo explícito, útil después de corregir el
 
 Al alcanzar un minuto **no se cancela el cobro, no se declara rechazado y no se liberan reservas**. Se detiene únicamente la espera del navegador. La cancelación real continúa requiriendo su botón y verificaciones independientes.
 
-Si el conciliador de cancelaciones encuentra un error permanente, deja el intento en revision y conserva sus reservas, evitando repetir cada quince segundos una solicitud que requiere corrección. Una consulta manual puede retomarlo después de corregir la causa. Un pago aprobado tardíamente de un intento con reservas ya liberadas conserva su revisión manual: el botón no crea un pedido sin stock ni lo cobra otra vez.
+Si el conciliador de cancelaciones encuentra un error permanente, deja el intento en revision y conserva sus reservas, evitando repetir automáticamente una solicitud que requiere corrección. Una consulta manual puede retomarlo después de corregir la causa. Un pago aprobado tardíamente de un intento con reservas ya liberadas conserva su revisión manual: el botón no crea un pedido sin stock ni lo cobra otra vez.
 
 No se añadieron migraciones ni dependencias. Las pruebas utilizan SDK/transporte simulados y transacciones SQLite aisladas; no se consultó ni modificó tu pago real.
 

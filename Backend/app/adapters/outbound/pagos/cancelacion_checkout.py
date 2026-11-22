@@ -4,6 +4,7 @@ from app.infrastructure.database import models as m
 from app.domain.policies.pago_checkout import validar_pago, DiscrepanciaPago
 from app.adapters.outbound.pagos.diagnostico import fallo, discrepancia
 from app.adapters.outbound.pagos.historial_checkout import registrar_pago
+from app.adapters.outbound.pagos.agenda_checkout import registrar_fallo_cancelacion, utc
 
 # Cancelación conservadora: cerrar la pasarela, conciliar pagos y recién entonces liberar.
 class CancelacionCheckout:
@@ -12,23 +13,43 @@ class CancelacionCheckout:
         i=self.db.query(m.IntentoCheckoutModel).filter_by(id=id,registro=actor.registro).with_for_update().one_or_none()
         if not i or actor.rol!='cliente': raise LookupError('Intento no encontrado.')
         if i.pedido_id or i.estado in {'cancelado','revision'}: return self.publico(i)
-        i.estado='cancelando';self.db.commit()
+        if i.estado != 'cancelando':
+            i.estado='cancelando';i.proxima_revision_en=datetime.now(timezone.utc);i.intentos_conciliacion=0
+            self.db.commit()
         return self.reconciliar_cancelacion(id)
 
     def reconciliar_cancelacion(self,id):
+        try:
+            return self._reconciliar_cancelacion(id)
+        except Exception as error:
+            # También programar fallos iniciados desde una petición HTTP, no solo del reloj.
+            intento = self.db.info.pop('conciliacion_numero', None)
+            registrar_fallo_cancelacion(self.db, id, error, intento)
+            raise
+        finally:
+            self.db.info.pop('conciliacion_numero', None)
+
+    def _reconciliar_cancelacion(self,id):
         i=self.db.get(m.IntentoCheckoutModel,id)
         if not i: raise LookupError('Intento no encontrado.')
 
         self.db.query(m.UsuarioModel).filter_by(registro=i.registro).with_for_update().one()
         i=self.db.query(m.IntentoCheckoutModel).filter_by(id=id).populate_existing().with_for_update().one()
         
-        if i.pedido_id or i.estado!='cancelando': return self.publico(i)
+        if i.pedido_id or i.estado!='cancelando':
+            resultado=self.publico(i);self.db.rollback();return resultado
         ahora=datetime.now(timezone.utc)
+        if i.proxima_revision_en and utc(i.proxima_revision_en)>ahora:
+            resultado=self.publico(i);self.db.rollback();return resultado
         
         inicio=i.cancelacion_solicitada_en
         if inicio:
             if inicio.tzinfo is None: inicio=inicio.replace(tzinfo=timezone.utc)
-            if ahora<inicio+timedelta(seconds=60): return self.publico(i)
+            if ahora<inicio+timedelta(seconds=60):
+                i.proxima_revision_en=inicio+timedelta(seconds=60)
+                self.db.commit();return self.publico(i)
+        i.intentos_conciliacion=(i.intentos_conciliacion or 0)+1
+        self.db.info['conciliacion_numero']=i.intentos_conciliacion
         
         pagos=self.mp.pagos_cancelacion(i.id)
         for pago in pagos:
@@ -43,7 +64,9 @@ class CancelacionCheckout:
         
         if not inicio:
             # Dar margen a las operaciones que ya estuvieran viajando al proveedor.
-            i.cancelacion_solicitada_en=datetime.now(timezone.utc);self.db.commit()
+            i.cancelacion_solicitada_en=datetime.now(timezone.utc)
+            i.proxima_revision_en=i.cancelacion_solicitada_en+timedelta(seconds=60)
+            self.db.commit()
             return self.publico(i)
         
         for pago in pagos:
@@ -67,6 +90,7 @@ class CancelacionCheckout:
         return self._liberar_checkout(i,ahora)
 
     def _liberar_checkout(self,i,ahora):
+        i.proxima_revision_en=None
         # Compartido con el abandono sin pagos; el llamador mantiene usuario e intento bloqueados.
         if i.pedido_objetivo_id:
             # Se cancela el intento, conservando el pedido físico y todas sus reservas.

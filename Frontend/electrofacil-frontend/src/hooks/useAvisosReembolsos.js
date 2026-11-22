@@ -1,3 +1,4 @@
+import { conectarAvisos } from "../services/canalAvisos.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   obtenerAvisosReembolsos,
@@ -18,11 +19,7 @@ export function useAvisosReembolsos(sesion, agregar, retirarGrupo) {
   
   useEffect(() => {
     if (!identidad) return;
-    let cerrado = false,
-      socket,
-      temporizador,
-      espera = 1000;
-    
+    let cerrado = false;
     ultimo.current = 0;
     function recibir(dato) {
       if (
@@ -32,7 +29,7 @@ export function useAvisosReembolsos(sesion, agregar, retirarGrupo) {
       )
         return;
       
-        const nuevo = dato.hasta_evento > ultimo.current;
+      const nuevo = dato.hasta_evento > ultimo.current;
       mensajesReembolsos(dato, ultimo.current).forEach(agregar);
       ultimo.current = dato.hasta_evento;
       
@@ -43,41 +40,9 @@ export function useAvisosReembolsos(sesion, agregar, retirarGrupo) {
     }
     
     procesador.current = { identidad, recibir };
-    obtenerAvisosReembolsos()
-      .then(recibir)
-      .catch(() => {});
-    
-    function conectar() {
-      if (cerrado) return;
-      
-      socket = new WebSocket(urlSocketReembolsos());
-      socket.onopen = () => {
-        espera = 1000;
-      };
-      
-      socket.onmessage = (evento) => {
-        try {
-          recibir(JSON.parse(evento.data));
-        } catch {
-          /* Ignorar mensajes inválidos. */
-        }
-      };
-      
-      socket.onclose = (evento) => {
-        if (!cerrado && evento.code !== 1008) {
-          temporizador = setTimeout(conectar, espera);
-          espera = Math.min(espera * 2, 30000);
-        }
-      };
-    }
-    conectar();
-    
-    return () => {
-      cerrado = true;
-      procesador.current = null;
-      clearTimeout(temporizador);
-      socket?.close();
-    };
+    const desconectar = conectarAvisos(urlSocketReembolsos(),
+      (signal) => obtenerAvisosReembolsos({ signal }), recibir);
+    return () => { cerrado = true; procesador.current = null; desconectar(); };
   }, [identidad, agregar, retirarGrupo]);
 
   const abrir = useCallback(async () => {

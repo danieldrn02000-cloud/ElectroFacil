@@ -18,7 +18,7 @@ Las acciones de preparación del personal actualizan los datos del pedido en seg
 
 Los avisos generales, de pedidos, existencias e intentos y los mensajes de error comparten la subida inicial de dos segundos de las pantallas de inicio. Un aviso nuevo reinicia la animación incluso cuando repite el texto; un simple cambio de datos no la reinicia. Se respeta la preferencia de movimiento reducido. En Principal, las categorías crecen con el documento y se recorren con la rueda, sin un área de desplazamiento interior; las demás listas mantienen su comportamiento.
 
-El socket continúa autenticándose con cookie HttpOnly y validando rol, cuenta, revocación, expiración y Origin. Sus latidos no son peticiones HTTP de sondeo de sesión.
+El socket continúa autenticándose con cookie HttpOnly y validando rol, cuenta, revocación, expiración y Origin. Sus latidos no ejecutan consultas SQL. La sesión se autentica al conectar y en las peticiones protegidas; las revocaciones llegan por eventos. La interfaz la comprueba al usar botones y cambiar de pantalla, sin temporizador de 60 segundos. Véase [avisos y cancelaciones sin sondeo](README-avisos-y-cancelaciones-sin-sondeo.md).
 
 ## Revisión automática de plazos
 

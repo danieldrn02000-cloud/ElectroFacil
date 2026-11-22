@@ -47,7 +47,8 @@ class CancelacionTests(unittest.TestCase):
     def tearDown(self):self.db.close();self.engine.dispose();self.entorno.stop()
     def pago(self,estado):return {'id':777,'external_reference':'qa','status':estado,'collector_id':123,'currency_id':'MXN','transaction_amount':24,'live_mode':False}
     def avanzar(self):
-        self.i.cancelacion_solicitada_en=datetime.now(timezone.utc)-timedelta(seconds=61);self.db.commit()
+        self.i.cancelacion_solicitada_en=datetime.now(timezone.utc)-timedelta(seconds=61)
+        self.i.proxima_revision_en=datetime.now(timezone.utc)-timedelta(seconds=1);self.db.commit()
     def test_libera_una_vez_y_conserva_stock_fisico(self):
         self.assertEqual(self.repo.cancelar(self.actor,'qa')['estado'],'cancelando')
         self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
@@ -93,6 +94,7 @@ class CancelacionTests(unittest.TestCase):
         from app.adapters.outbound.eventos.cancelaciones_checkout import procesar_cancelaciones
         from app.adapters.outbound.pagos.diagnostico import fallo
         self.repo.cancelar(self.actor,'qa')
+        self.avanzar()
         with self.assertLogs('electrofacil.checkout',level='ERROR'):
             error=fallo('MP_COLLECTOR_MISMATCH','cancelar_checkout','Revisar pago')
         with patch('app.adapters.outbound.eventos.cancelaciones_checkout.SessionLocal',return_value=self.db),patch('app.adapters.outbound.eventos.cancelaciones_checkout.PostgresCheckout',return_value=self.repo),patch.object(self.repo,'reconciliar_cancelacion',side_effect=error):
@@ -100,7 +102,7 @@ class CancelacionTests(unittest.TestCase):
         self.assertEqual(self.db.get(m.IntentoCheckoutModel,'qa').estado,'revision')
         self.assertEqual(self.db.get(m.ProductoModel,1).stock_reservado,2)
         self.assertEqual(self.repo.consultar(self.actor,'qa')['estado'],'revision')
-        self.assertEqual(self.repo.consultar(self.actor,'qa',revisar=True)['estado'],'cancelando')
+        self.assertEqual(self.repo.consultar(self.actor,'qa',revisar=True)['estado'],'cancelado')
 
     def test_abandono_sin_pagos_libera_sin_esperar_y_no_bloquea_carrito(self):
         respuesta=self.repo.abandonar(self.actor,'qa')

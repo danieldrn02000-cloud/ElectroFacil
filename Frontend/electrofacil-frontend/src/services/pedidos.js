@@ -45,9 +45,10 @@ export const reprogramarPedido = (pedido, fecha_programada) => peticion(`/pedido
   method: "POST", body: JSON.stringify({ fecha_programada }),
 });
 
-export const obtenerAvisosPedidos = (cliente = false) =>
+export const obtenerAvisosPedidos = (cliente = false, { signal } = {}) =>
   peticion(`/pedidos-flujo/${cliente ? "mis-avisos" : "avisos"}/estado`, {
     cache: "no-store",
+    signal,
   });
 
 export const reconocerAvisosPedidos = (hasta_evento, cliente = false) =>

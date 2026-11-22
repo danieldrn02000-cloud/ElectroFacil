@@ -1,5 +1,7 @@
 import asyncio
 import os
+from types import SimpleNamespace
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -81,7 +83,7 @@ def vistos(request:LecturaRequest,actor=Depends(requerir_personal),db=Depends(ge
     return GestionarAvisosPedidos(PostgresAvisosPedidoRepository(db)).reconocer(actor,request.hasta_evento)
 
 # Autenticación de solo lectura para sockets: comprueba revocación y expiración sin inventar actividad.
-def estado_socket(token, cliente=False, reembolsos=False):
+def autenticar_socket(token, cliente=False):
     #comprueba que el token corresponda a una sesión vigente
     #que la cuenta esté activa
     with SessionLocal() as db:
@@ -91,13 +93,19 @@ def estado_socket(token, cliente=False, reembolsos=False):
         if not usuario or usuario.estado!='activo' or usuario.rol not in ({'cliente'} if cliente else {'administrador','trabajador'}):
             raise PermissionError('Sesión no válida.')
         
-        #comrpueba que el rol sea cliente o personal, segun la conexion solicitada
+        return SimpleNamespace(registro=usuario.registro, rol=usuario.rol,
+                               sesion_id=sesion.id, expira_en=sesion.expira_en)
+
+
+def estado_socket(identidad, cliente=False, reembolsos=False):
+    # La identidad se autenticó en la conexión; consultar solo el resumen del canal.
+    with SessionLocal() as db:
         if reembolsos:
             from app.adapters.outbound.repositories.pago.postgres_avisos_reembolso_repository import PostgresAvisosReembolsoRepository
-            estado = GestionarAvisosPedidos(PostgresAvisosReembolsoRepository(db)).estado(usuario)
+            estado = GestionarAvisosPedidos(PostgresAvisosReembolsoRepository(db)).estado(identidad)
         else:
-            estado = (GestionarAvisosCliente(PostgresAvisosClienteRepository(db)) if cliente else GestionarAvisosPedidos(PostgresAvisosPedidoRepository(db))).estado(usuario)
-        return {**estado, "registro": usuario.registro}
+            estado = (GestionarAvisosCliente(PostgresAvisosClienteRepository(db)) if cliente else GestionarAvisosPedidos(PostgresAvisosPedidoRepository(db))).estado(identidad)
+        return {**estado, "registro": identidad.registro}
 
 @router.get('/mis-avisos/estado')
 def estado_cliente(actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
@@ -125,38 +133,45 @@ async def transmitir(websocket:WebSocket, cliente=False, reembolsos=False):
     if not origen or origen.rstrip('/') not in permitidos:
         await websocket.close(code=1008); return
 
-    # Comprobar sesión de usuario y obtener estado inicial. Se hace en un hilo separado para no bloquear el bucle de eventos.
-    token=websocket.cookies.get('sesion') #obtiene cookie 
-    
-    try: identidad = await asyncio.to_thread(estado_socket,token,cliente,reembolsos) # valida identifdad
-    except PermissionError:
-        await websocket.close(code=1008); return
-    await websocket.accept()
-
-    #registra una cola en la escucha del proceso
+    token=websocket.cookies.get('sesion')
+    # Suscribir antes de autenticar también recupera una revocación durante el handshake.
     escucha = websocket.app.state.avisos_pedidos
     cola = escucha.suscribir()
     try:
+        identidad = await asyncio.to_thread(autenticar_socket,token,cliente)
+        await websocket.accept()
         #envia un resumen inicial
         # Registrar la cola antes de la instantánea evita pérdidas durante la conexión.
-        await websocket.send_json({'tipo':'resumen', **await asyncio.to_thread(estado_socket,token,cliente,reembolsos), 'refrescar':True})
+        await websocket.send_json({'tipo':'resumen', **await asyncio.to_thread(estado_socket,identidad,cliente,reembolsos), 'refrescar':True})
         while True:
-            try: dato = await asyncio.wait_for(cola.get(), timeout=15)
+            # El vencimiento ya conocido no necesita consultar sesiones en PostgreSQL.
+            vencimiento = identidad.expira_en
+            if vencimiento.tzinfo is None: vencimiento = vencimiento.replace(tzinfo=timezone.utc)
+            restante = (vencimiento - datetime.now(timezone.utc)).total_seconds()
+            if restante <= 0: raise PermissionError('Sesión vencida.')
+            try: dato = await asyncio.wait_for(cola.get(), timeout=min(15, restante))
             except asyncio.TimeoutError: dato = {'tipo':'latido'}
 
+            if dato['tipo'] == 'latido':
+                await websocket.send_json({'tipo':'latido'})
+                continue
+            if dato.get('recurso') == 'sesiones':
+                if dato.get('sesion_id') == identidad.sesion_id or dato.get('registro') == identidad.registro:
+                    raise PermissionError('Sesión revocada.')
+                continue
+            if dato['tipo'] == 'sincronizar':
+                # Tras perder LISTEN pueden haberse perdido revocaciones: reconectar y autenticar.
+                await websocket.close(code=1012)
+                return
             # Los módulos comparten LISTEN, pero cada socket conserva su estado y cursor propios.
-            if dato['tipo'] not in {'latido','sincronizar'} and (dato.get('recurso') == 'reembolsos') != reembolsos: continue
+            if dato.get('recurso') not in (None, 'pedidos', 'reembolsos'): continue
+            if (dato.get('recurso') == 'reembolsos') != reembolsos: continue
 
             #filtro para clientes, en donde un cliente solo procesa las señales dirigidas a su cuenta
-            if cliente and dato['tipo'] not in {'latido','sincronizar'} and dato.get('registro') != identidad['registro']: continue
+            if cliente and dato.get('registro') != identidad.registro: continue
 
-            estado = await asyncio.to_thread(estado_socket,token,cliente,reembolsos)
-            tipo = dato['tipo']
-            
-            if tipo == 'latido': await websocket.send_json({'tipo':'latido'})
-            else:
-                await websocket.send_json({'tipo': 'resumen' if tipo == 'sincronizar' else tipo,
-                    **estado, 'refrescar':True}) #refrescar permite actualizar la pantalla incluso cuando cambió el estado de un pedido sin crearse un nuevo identificador de aviso
+            estado = await asyncio.to_thread(estado_socket,identidad,cliente,reembolsos)
+            await websocket.send_json({'tipo': dato['tipo'], **estado, 'refrescar':True})
     except PermissionError:
         # Cambiar el rol revoca la sesión; el navegador puede haber cerrado ya su extremo.
         try: await websocket.close(code=1008)

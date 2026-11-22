@@ -25,8 +25,8 @@ export const eliminarCategoriaSinGarantia = (id) =>
     { method: "DELETE" },
   );
 
-export const obtenerAvisosReembolsos = () =>
-  peticion("/reembolsos-personal/avisos/estado", { cache: "no-store" });
+export const obtenerAvisosReembolsos = ({ signal } = {}) =>
+  peticion("/reembolsos-personal/avisos/estado", { cache: "no-store", signal });
 
 export const reconocerAvisosReembolsos = (hasta_evento) =>
   peticion("/reembolsos-personal/avisos/vistos", {
