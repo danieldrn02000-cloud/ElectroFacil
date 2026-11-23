@@ -2,7 +2,7 @@ import os
 import resend
 from app.domain.ports.miscelaneos.correo_registro import CorreoRegistro
 from app.domain.ports.miscelaneos.correo_moderacion import CorreoModeracion
-
+from html import escape
 
 # Adaptador del SDK oficial: los mensajes y el código no se escriben en logs.
 class CorreoResend(CorreoRegistro, CorreoModeracion):
@@ -15,7 +15,7 @@ class CorreoResend(CorreoRegistro, CorreoModeracion):
                             "recuperar_password": "restablecer tu contraseña"}
         
         self._enviar(destinatario, asuntos[proposito],
-                    f'Para {instrucciones[proposito]}, tu código de ElectroFacil es: {codigo}. Vence en 10 minutos.\n'
+                    f'Para {instrucciones[proposito]}, tu código de ElectroFacil es: {codigo}. \nVence en 10 minutos.\n'
                     f'Escribe este código en la pagina de ElectroFacil, no lo compartas con nadie\n\n'
                     f'Gracias, el equipo de ElectroFacil te agradece por usar nuestro sitio web!', clave)
 
@@ -41,7 +41,7 @@ class CorreoResend(CorreoRegistro, CorreoModeracion):
     def enviar_reembolso(self, destinatario, asunto, texto, clave):
         self._enviar(destinatario, asunto, texto, clave)
 
-    def _enviar(self, destinatario, asunto, texto, clave, responder_a=None):
+    def _enviar(self, destinatario, asunto, texto, clave, responder_a=None, *, html=None):
         api_key = os.getenv("RESEND_API_KEY")
         remitente = os.getenv("RESEND_FROM_EMAIL")
 
@@ -51,6 +51,9 @@ class CorreoResend(CorreoRegistro, CorreoModeracion):
         resend.api_key = api_key
         mensaje = {"from": remitente, "to": [destinatario], "subject": asunto, "text": texto}
 
+        if html:
+            mensaje["html"] = html
+            
         if responder_a:
             mensaje["reply_to"] = responder_a
         resend.Emails.send(mensaje, {"idempotency_key": clave})

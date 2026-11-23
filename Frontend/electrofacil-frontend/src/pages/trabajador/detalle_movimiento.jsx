@@ -43,12 +43,11 @@ export default function DetalleMovimiento({ seleccion: m, navegar }) {
           <h2><strong>Stock físico</strong></h2>
           <p><b>Anterior: </b> {m.fisico_anterior ?? "No registrado"}</p>
           <p><b>Actual: </b>{m.fisico_actual ?? "No registrado"}</p>
-          <p><b>Delta fisico </b>{m.fisico}</p>
 
           <h2><strong>Stock reservado</strong></h2>
           <p><b>Anterior: </b>{m.reservado_anterior ?? "No registrado"}</p>
           <p><b>Actual: </b> {m.reservado_actual ?? "No registrado"}</p>
-          <p><b>Delta Reservado: </b> {m.reservado}</p>
+          
         </div>
       </div>
       <Boton onClick={() => navegar("Historial")}>Volver al historial</Boton>

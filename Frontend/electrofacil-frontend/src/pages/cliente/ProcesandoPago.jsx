@@ -207,8 +207,7 @@ export default function ProcesandoPago({ idSeleccion, navegar, accion }) {
       {checkout?.estado === "cancelando" && (
         <p>
           Estamos cerrando el intento y comprobando que no haya un cobro
-          aprobado. Puede tardar al menos un minuto; las reservas se liberarán
-          al confirmar la cancelación.
+          aprobado. Puede tardar al menos un minuto, espera por favor.
         </p>
       )}
       {!pausa &&

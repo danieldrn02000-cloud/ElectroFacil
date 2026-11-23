@@ -54,6 +54,7 @@ button[data-pendiente="true"], button[aria-busy="true"], form[aria-busy="true"] 
 .sidebar .sesion { background: #d4dfdf; border-radius: 0; min-height: 52px; }
 .sidebar nav > p { color: #000; background: #ddf0e9; padding: 8px; }
 .alternar { background: #ddf0e9; padding: 10px 5px; border-radius: 0; }
+.sidebar .categoria-sidebar:hover{background-color:var(--menta);}
 
 .contenido { padding: 24px clamp(16px, 3vw, 40px); background: var(--fondo); }
 h1 { font-size: clamp(40px, 2.8vw, 36px); font-weight: 700; }

@@ -13,12 +13,15 @@ export function useEnviarSugerencia(navegar) {
     evento.preventDefault();
     if (enCurso.current) return;
     setTonoError('');
+    
     const texto = opinion.trim();
     if (!texto) { setError("Escribe tu opinión antes de enviarla."); return; }
+    
     if (texto.length > 5000) { setError("La opinión admite hasta 5000 caracteres."); return; }
     enCurso.current = true;
     setEnviando(true);
     setError("");
+    
     try {
       await enviarSugerencia(texto);
       navegar("AgradecimientoSugerencia", null, true);

@@ -8,10 +8,16 @@ branch_labels = depends_on = None
 
 
 def upgrade():
+    #columnas de proxima revision e intentos de conciliacion
     op.add_column('intentos_checkout', sa.Column('proxima_revision_en', sa.DateTime(timezone=True), nullable=True))
     op.add_column('intentos_checkout', sa.Column('intentos_conciliacion', sa.Integer(), server_default='0', nullable=False))
+
+    #Todos los intentos cuyo estado sea cancelando reciben now como proxima revision
     op.execute("UPDATE intentos_checkout SET proxima_revision_en=now() WHERE estado='cancelando'")
+
+    #indica para cancelar sin sondeo ineficiente
     op.create_index('ix_checkout_cancelaciones_agenda', 'intentos_checkout', ['estado', 'proxima_revision_en'])
+    #busca cancelaciones pendientes cuya revisión ya llegó
     op.execute("""
         CREATE FUNCTION planificar_cancelacion_checkout() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
@@ -58,7 +64,7 @@ def upgrade():
                 RETURN OLD;
             END IF;
             IF NEW.revocado_en IS DISTINCT FROM OLD.revocado_en OR NEW.expira_en IS DISTINCT FROM OLD.expira_en
-               OR NEW.token_hash IS DISTINCT FROM OLD.token_hash OR NEW.usuario_registro IS DISTINCT FROM OLD.usuario_registro THEN
+            OR NEW.token_hash IS DISTINCT FROM OLD.token_hash OR NEW.usuario_registro IS DISTINCT FROM OLD.usuario_registro THEN
                 PERFORM pg_notify('electrofacil_pedidos', json_build_object(
                     'tipo','actualizado','recurso','sesiones','sesion_id',NEW.id)::text);
             END IF;
