@@ -32,9 +32,10 @@ def encolar_pago_aprobado(db, intento, pago):
     db.flush()
 
 
-def procesar_correos_pagos(crear_sesion=SessionLocal, correo=None):
+def procesar_correos_pagos(crear_sesion=SessionLocal, correo=None, ahora=None):
     #si no hay correo utiliza correoResend
     correo=correo or CorreoResend()
+    ahora=ahora or datetime.now(timezone.utc)
 
     #busca ids por pago aprobado, con estado pendiente, fallido y menos de 5 intentos
     with crear_sesion() as db:
@@ -46,11 +47,11 @@ def procesar_correos_pagos(crear_sesion=SessionLocal, correo=None):
             try:
                 #obtiene aviso en la tabla de notificacion que coincida con el id
                 aviso=db.query(m.NotificacionModel).filter_by(id=id).populate_existing().with_for_update(skip_locked=True).one_or_none()
-                if not aviso or aviso.estado=='enviado' or aviso.intentos>=5: #si ya esta enviado, no existe o tiene más de 5 intentos no ejecuta más
+                if not aviso or not corresponde(aviso,ahora): #si ya esta enviado, no existe o tiene más de 5 intentos no ejecuta más
                     db.rollback(); continue
 
                 #se suma un intento mas, y se registra la ultima fecha
-                aviso.intentos+=1; aviso.ultimo_intento_en=datetime.now(timezone.utc)
+                aviso.intentos+=1; aviso.ultimo_intento_en=ahora
                 try:
                     #envia peddio
                     correo.enviar_pedido(aviso.destinatario, aviso.contexto['asunto'], aviso.contexto['texto'], aviso.clave_evento)
@@ -59,7 +60,8 @@ def procesar_correos_pagos(crear_sesion=SessionLocal, correo=None):
                 except Exception as error:
                     aviso.estado='fallido'; aviso.error=f'El proveedor no aceptó el correo ({type(error).__name__}).'
                     logger.warning('Correo de pago: notificación=%s intento=%s error=%s', aviso.id, aviso.intentos, type(error).__name__)
-                
+
+                finalizar_intento(aviso,ahora)
                 db.commit() #ejecuta cambios
             except Exception as error:
                 db.rollback()

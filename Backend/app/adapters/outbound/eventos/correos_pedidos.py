@@ -86,6 +86,7 @@ def procesar_agenda_correos():
             logger.exception('No se pudo ejecutar %s.', proceso.__name__)
             errores.append(proceso.__name__)
     if errores: raise RuntimeError('No se pudo completar la agenda de correos.')
+    
     with SessionLocal() as db:
         fila = db.query(m.OrdenPedidoModel.proximo_recordatorio_en).filter(
             m.OrdenPedidoModel.proximo_recordatorio_en.is_not(None)).order_by(m.OrdenPedidoModel.proximo_recordatorio_en).first()

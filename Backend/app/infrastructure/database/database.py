@@ -18,7 +18,7 @@ if not DATABASE_URL:
 engine = create_engine(   
     DATABASE_URL,
     hide_parameters=True, # No imprimir datos de registro ni hashes en las consultas.
-    echo = True,
+    echo = False,
     #echo =True, significa que SQLAlchemy imprimirá en la consola todas las consultas SQL generadas y ejecutadas por el motor.
     # Esto es útil para depuración y seguimiento de las operaciones realizadas en la base de datos.
 )
