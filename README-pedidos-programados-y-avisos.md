@@ -22,7 +22,7 @@ El socket continúa autenticándose con cookie HttpOnly y validando rol, cuenta,
 
 ## Revisión automática de plazos
 
-Al arrancar el servidor se revisa inmediatamente la última franja de diez minutos, utilizando su fecha y hora como corte: 11:03→11:00, 11:33→11:30. Así se recuperan los vencimientos ocurridos durante una caída sin adelantar los que aún no correspondían a esa franja. Después se espera al siguiente límite exacto: hh:00, hh:10, hh:20, hh:30, hh:40 y hh:50. Si el equipo se reanuda tarde a las 11:13, espera a las 11:20. Se necesita mantener el backend en ejecución; no se depende de un navegador abierto.
+Al arrancar el servidor se revisa inmediatamente la última franja de diez minutos, utilizando su fecha y hora como corte: 11:03→11:00, 11:33→11:30. Así se recuperan los vencimientos ocurridos durante una caída sin adelantar los que aún no correspondían a esa franja. Después se espera al límite exacto correspondiente al próximo vencimiento, sin consultar franjas vacías (ver [la agenda persistente](README-agenda-correos-y-vencimientos.md)): hh:00, hh:10, hh:20, hh:30, hh:40 y hh:50. Si el equipo se reanuda tarde a las 11:13, espera a las 11:20. Se necesita mantener el backend en ejecución; no se depende de un navegador abierto.
 
 Se conserva el comportamiento actual del proyecto: los límites se establecen al marcar listo, a 24 y 48 horas desde la fecha programada o la preparación, lo que ocurra después. Los pedidos sin límites establecidos todavía no vencen automáticamente. Preparar durante una prórroga ya iniciada no reinicia los plazos. Son horas exactas, sin omitir fines de semana.
 

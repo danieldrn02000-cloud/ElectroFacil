@@ -20,6 +20,8 @@ if TYPE_CHECKING:
 class OrdenPedidoModel(Base):
     __tablename__ = "ordenes_pedido"
     __table_args__ = (
+        Index('ix_pedidos_proximo_recordatorio', 'proximo_recordatorio_en'),
+        Index('ix_pedidos_proximo_vencimiento', 'proximo_vencimiento_en'),
         Index("ix_pedidos_vencimientos", "limite_retiro", "limite_prorroga", postgresql_where=text("estado_pedido IN ('pendiente','listo','prorroga')")),
         CheckConstraint("total >= 0", name="ck_ordenes_total"),
         CheckConstraint("metodo_pago IN ('fisico', 'virtual', 'pago fisico con tarjeta', 'pago fisico con efectivo')", name="ck_ordenes_metodo_pago"),
@@ -44,6 +46,8 @@ class OrdenPedidoModel(Base):
     listo_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     limite_retiro: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     limite_prorroga: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    proximo_recordatorio_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    proximo_vencimiento_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     entregado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cancelado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     motivo_cancelacion: Mapped[str | None] = mapped_column(Text)

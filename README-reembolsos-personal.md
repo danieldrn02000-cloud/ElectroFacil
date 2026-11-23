@@ -36,7 +36,7 @@ La validación al crear solicitudes y la edición de exclusiones comparten el bl
 
 La decisión y una fila de `notificaciones` de tipo `reembolso_decision` se confirman en la misma transacción. El contenido incluye el ID de solicitud/pedido, la decisión y, según corresponda, el motivo de rechazo, el código e instrucciones para cobrar en mostrador.
 
-El proceso de correos existente revisa esta cola cada 60 segundos y reintenta hasta cinco veces. Los reintentos conservan la misma clave de idempotencia de Resend. Un fallo del proveedor no revierte la decisión ni vuelve a entregar efectivo. El resultado se conserva como `pendiente`, `fallido` o `enviado`, con intentos y fechas en `notificaciones`. Los logs identifican notificación, intento y clase de error sin imprimir el destinatario o el motivo.
+El proceso de correos espera señales o la próxima fecha persistida y reintenta hasta cinco veces, sin consultar la cola cada 60 segundos. Los reintentos conservan la misma clave de idempotencia de Resend. Un fallo del proveedor no revierte la decisión ni vuelve a entregar efectivo. El resultado se conserva como `pendiente`, `fallido` o `enviado`, con intentos y fechas en `notificaciones`. Los logs identifican notificación, intento y clase de error sin imprimir el destinatario o el motivo.
 
 ## Avisos en tiempo real y al regresar
 

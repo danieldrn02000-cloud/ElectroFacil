@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from sqlalchemy.orm import Session
 from app.infrastructure.database import models as m
@@ -77,7 +78,8 @@ class HistorialCheckoutTests(unittest.TestCase):
         with self.assertLogs('app.adapters.outbound.eventos.correos_pagos',level='WARNING'):
             procesar_correos_pagos(fabrica,correo)
         correo.fallar=False
-        procesar_correos_pagos(fabrica,correo);procesar_correos_pagos(fabrica,correo)
+        ahora=datetime.now(timezone.utc)+timedelta(minutes=2)
+        procesar_correos_pagos(fabrica,correo,ahora=ahora);procesar_correos_pagos(fabrica,correo,ahora=ahora)
         self.db.expire_all()
         self.assertEqual(self.db.query(m.NotificacionModel).one().estado,'enviado')
         self.assertEqual(correo.envios[0],correo.envios[1])
@@ -129,5 +131,5 @@ class HistorialCheckoutTests(unittest.TestCase):
                 raise ConnectionError('Sin conexión')
         correo=Correo()
         with self.assertLogs('app.adapters.outbound.eventos.correos_pagos',level='WARNING'):
-            for _ in range(7):procesar_correos_pagos(lambda:Session(self.engine),correo)
+            for i in range(7):procesar_correos_pagos(lambda:Session(self.engine),correo,ahora=datetime.now(timezone.utc)+timedelta(hours=i))
         self.assertEqual(correo.intentos,5)

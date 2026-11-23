@@ -102,7 +102,7 @@ Aplica la revisión `f6a218c905de` con `alembic upgrade head` desde `Backend` an
 
 El historial registra el inicio local, los pagos pendientes, rechazados, cancelados y aprobados observados mediante consultas o webhooks. Cada ID de pago se conserva por separado y las consultas repetidas no duplican su mismo estado y detalle. Los rechazos anteriores permanecen visibles cuando otro intento finalmente se aprueba. Los registros nuevos no reconstruyen automáticamente eventos anteriores que nunca llegaron al sistema.
 
-Un pago aprobado encola un correo con el importe en MXN y la suma de las unidades solicitadas, tanto en compras nuevas como al pagar un pedido existente. El envío usa `RESEND_API_KEY` y `RESEND_FROM_EMAIL`, ya utilizados por los otros correos. El proceso existente de correos lo recoge cada minuto y permite hasta cinco intentos con la misma clave de envío; un fallo de correo no revierte el pago ni crea otro pedido. Las cancelaciones también quedan como avisos pendientes del cliente hasta que las reconoce en Mis pedidos.
+Un pago aprobado encola un correo con el importe en MXN y la suma de las unidades solicitadas, tanto en compras nuevas como al pagar un pedido existente. El envío usa `RESEND_API_KEY` y `RESEND_FROM_EMAIL`, ya utilizados por los otros correos. La agenda persistente despierta al confirmar la notificación y programa sus reintentos y permite hasta cinco intentos con la misma clave de envío; un fallo de correo no revierte el pago ni crea otro pedido. Las cancelaciones también quedan como avisos pendientes del cliente hasta que las reconoce en Mis pedidos.
 
 
 ## Botón oficial del carrito

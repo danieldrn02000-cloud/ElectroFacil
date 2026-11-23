@@ -1,6 +1,7 @@
 from sqlalchemy import and_, or_
 from app.domain.ports.pedido.vencimiento_pedido_repository import VencimientoPedidoRepository
-from app.domain.policies.vencimiento_pedido import estado_por_vencimiento
+from app.domain.policies.vencimiento_pedido import estado_por_vencimiento, siguiente_vencimiento
+from app.domain.policies.franja_revision import proxima_revision
 from app.domain.policies.elegibilidad_reembolso import MOTIVO_VENCIMIENTO
 from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedidos, registrar_aviso_pedido
 from app.adapters.outbound.repositories.pedido.liberar_reserva_pedido import liberar_reserva
@@ -14,6 +15,7 @@ class PostgresVencimientoPedidoRepository(VencimientoPedidoRepository):
     def procesar(self, ahora):
         #busca pedidos:
         filtro = and_(m.OrdenPedidoModel.estado_pedido.in_(['pendiente','listo','prorroga']), #filtra por estado
+            or_(m.OrdenPedidoModel.proximo_vencimiento_en.is_(None), m.OrdenPedidoModel.proximo_vencimiento_en <= ahora),
             m.OrdenPedidoModel.fecha_programada.is_not(None), m.OrdenPedidoModel.entregado_en.is_(None),#con fecha programada
             m.OrdenPedidoModel.cancelado_en.is_(None), or_(m.OrdenPedidoModel.limite_prorroga <= ahora,#sin entrega ni cancelación
                 and_(m.OrdenPedidoModel.estado_pedido != 'prorroga', m.OrdenPedidoModel.limite_retiro <= ahora))) #cuyo limite de prorroga ya venció
@@ -45,6 +47,7 @@ class PostgresVencimientoPedidoRepository(VencimientoPedidoRepository):
                     if pedido.estado_pago == 'finalizado': pedido.estado_pago = 'reembolso pendiente'
                 
                 pedido.estado_pedido = destino
+                pedido.proximo_vencimiento_en = siguiente_vencimiento(pedido)
                 #se añade registro de historial
                 self.db.add(m.HistorialPedidoModel(orden_pedido_id=pedido.id, usuario_id=None,
                     tipo_evento=f'{destino}_por_vencimiento', clave_evento=f'vencimiento:{pedido.id}:{destino}', creado_en=ahora, activo=True))
@@ -58,6 +61,11 @@ class PostgresVencimientoPedidoRepository(VencimientoPedidoRepository):
             except Exception:
                 self.db.rollback()
                 resultado['errores'].append(id)
+                # Una inconsistencia no debe provocar un ciclo continuo sobre la misma fila.
+                pendiente = self.db.query(m.OrdenPedidoModel).filter_by(id=id).with_for_update(skip_locked=True).one_or_none()
+                if pendiente:
+                    pendiente.proximo_vencimiento_en = proxima_revision(ahora)
+                    self.db.commit()
         return resultado
 
     def _liberar(self, pedido, ahora):
