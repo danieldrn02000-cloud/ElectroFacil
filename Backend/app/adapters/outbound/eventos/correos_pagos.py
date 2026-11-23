@@ -32,13 +32,8 @@ def encolar_pago_aprobado(db, intento, pago):
     db.flush()
 
 
-<<<<<<< HEAD
 def procesar_correos_pagos(crear_sesion=SessionLocal, correo=None):
     #si no hay correo utiliza correoResend
-=======
-def procesar_correos_pagos(crear_sesion=SessionLocal, correo=None, ahora=None):
-    ahora=ahora or datetime.now(timezone.utc)
->>>>>>> 875a28a257de59f7f64da473a275b930be6a10bb
     correo=correo or CorreoResend()
 
     #busca ids por pago aprobado, con estado pendiente, fallido y menos de 5 intentos
@@ -51,17 +46,11 @@ def procesar_correos_pagos(crear_sesion=SessionLocal, correo=None, ahora=None):
             try:
                 #obtiene aviso en la tabla de notificacion que coincida con el id
                 aviso=db.query(m.NotificacionModel).filter_by(id=id).populate_existing().with_for_update(skip_locked=True).one_or_none()
-<<<<<<< HEAD
                 if not aviso or aviso.estado=='enviado' or aviso.intentos>=5: #si ya esta enviado, no existe o tiene más de 5 intentos no ejecuta más
                     db.rollback(); continue
 
                 #se suma un intento mas, y se registra la ultima fecha
                 aviso.intentos+=1; aviso.ultimo_intento_en=datetime.now(timezone.utc)
-=======
-                if not aviso or not corresponde(aviso, ahora):
-                    db.rollback(); continue
-                aviso.intentos+=1; aviso.ultimo_intento_en=ahora
->>>>>>> 875a28a257de59f7f64da473a275b930be6a10bb
                 try:
                     #envia peddio
                     correo.enviar_pedido(aviso.destinatario, aviso.contexto['asunto'], aviso.contexto['texto'], aviso.clave_evento)
@@ -70,13 +59,8 @@ def procesar_correos_pagos(crear_sesion=SessionLocal, correo=None, ahora=None):
                 except Exception as error:
                     aviso.estado='fallido'; aviso.error=f'El proveedor no aceptó el correo ({type(error).__name__}).'
                     logger.warning('Correo de pago: notificación=%s intento=%s error=%s', aviso.id, aviso.intentos, type(error).__name__)
-<<<<<<< HEAD
                 
                 db.commit() #ejecuta cambios
-=======
-                finalizar_intento(aviso, ahora)
-                db.commit()
->>>>>>> 875a28a257de59f7f64da473a275b930be6a10bb
             except Exception as error:
                 db.rollback()
                 logger.warning('No se pudo procesar el correo de pago %s: %s', id, type(error).__name__)
