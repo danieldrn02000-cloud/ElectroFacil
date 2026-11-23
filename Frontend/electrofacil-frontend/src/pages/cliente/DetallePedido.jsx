@@ -24,53 +24,119 @@ export default function DetallePedido({
   
   return (
     <section className="detalle-pedido-flujo">
-      <h1><strong>Pedido #{p.id}</strong></h1>
+      <h1>
+        <strong>Pedido #{p.id}</strong>
+      </h1>
       <div className="dos-columnas pedido-resumen-personal">
         <div>
-          <p><b>Fecha de recolección programada: </b>{p.programada}</p>
-          <p><b>Fecha de creación del pedido: </b> {p.fechaCompleta}</p>
-          <p><b>Usuario: </b>{p.registro_usuario}</p>
-          {p.listo_en && <p><b>Pedido listo en: </b>{p.listo}</p>}
+          <p>
+            <b>Fecha de recolección programada: </b>
+            {p.programada}
+          </p>
+          <p>
+            <b>Fecha de creación del pedido: </b> {p.fechaCompleta}
+          </p>
+          <p>
+            <b>Usuario: </b>
+            {p.registro_usuario}
+          </p>
+          {p.listo_en && (
+            <p>
+              <b>Pedido listo en: </b>
+              {p.listo}
+            </p>
+          )}
           {p.limite_retiro && (
             <p>
-              <b>Limite de retiro: </b>{" "}
-              {formatearFechaPedido(p.limite_retiro)}
+              <b>Limite de retiro: </b> {formatearFechaPedido(p.limite_retiro)}
             </p>
           )}
 
-          {p.limite_prorroga && <p><b>Límite de prórroga: </b> {p.limite}</p>}
-          {p.entregado_en && <p><b>Pedido entregado en: </b> {p.entregado}</p>}
+          {p.limite_prorroga && (
+            <p>
+              <b>Límite de prórroga: </b> {p.limite}
+            </p>
+          )}
+          {p.entregado_en && (
+            <p>
+              <b>Pedido entregado en: </b> {p.entregado}
+            </p>
+          )}
           {p.estado === "cancelado" && p.cancelado_en && (
-            <p><b>Pedido cancelado en: </b> {p.entregado}</p>
+            <p>
+              <b>Pedido cancelado en: </b> {p.entregado}
+            </p>
           )}
         </div>
         <div>
-          {!personal && p.fecha_programada && <div className="recoleccion-cliente">
-            <Boton className="pedido-ver-qr" disabled={!recoleccion} onClick={() => setMostrarQr(true)}>Ver QR</Boton>
-            {cargandoRecoleccion && <p role="status">Cargando código de recolección…</p>}
-            
-            {errorRecoleccion && <p role="alert" className="error-formulario">{errorRecoleccion}</p>}
-            
-            {recoleccion && <>
-              <p><b>Código de recolección:</b> <output className="codigo-recoleccion">{recoleccion.codigo.slice(0, 3)} {recoleccion.codigo.slice(3)}</output></p>
-              {!recoleccion.valido && <small>El QR y el código serán válidos cuando el pedido esté listo.</small>}
-            </>}
-          </div>}
+          {!personal && p.fecha_programada && (
+            <div className="recoleccion-cliente">
+              <Boton
+                className="pedido-ver-qr"
+                disabled={!recoleccion}
+                onClick={() => setMostrarQr(true)}
+              >
+                Ver QR
+              </Boton>
+              {cargandoRecoleccion && (
+                <p role="status">Cargando código de recolección…</p>
+              )}
+
+              {errorRecoleccion && (
+                <p role="alert" className="error-formulario">
+                  {errorRecoleccion}
+                </p>
+              )}
+
+              {recoleccion && (
+                <>
+                  <p>
+                    <b>Código de recolección:</b>{" "}
+                    <output className="codigo-recoleccion">
+                      {recoleccion.codigo.slice(0, 3)}{" "}
+                      {recoleccion.codigo.slice(3)}
+                    </output>
+                  </p>
+                  {!recoleccion.valido && (
+                    <small>
+                      El QR y el código serán válidos cuando el pedido esté
+                      listo.
+                    </small>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+         
           <p>
             <b>Estado del pedido: </b>{" "}
             <span className={`estado-pedido estado-${p.estado}`}>
               {p.estado.toUpperCase()}
             </span>
           </p>
-          <p>
-            <b>Estado del pago </b> {" "}
-            <span className={`estado-pedido estado-${p.pago}`}>
-              {p.pago === "reembolso pendiente"
-                ? "ESPERA DE REEMBOLSO"
-                : p.pago.toUpperCase()}
-            </span>
-          </p>
-          <p><b>Método de pago: </b> {p.metodo === "virtual" ? "En línea" : p.metodo === "fisico" ? "PAGO EN MOSTRADOR" : p.metodo}</p>
+           
+          {p.estado!="cancelado" && p.pago!="reembolso pendiente"&&(
+            <>
+            <p>
+              <b>Estado del pago </b>{" "}
+              <span className={`estado-pedido estado-${p.pago}`}>
+                {p.pago === "reembolso pendiente"
+                  ? "ESPERA DE REEMBOLSO"
+                  : p.pago.toUpperCase()}
+              </span>
+            </p>
+            <p>
+              <b>Método de pago: </b>{" "}
+              {p.metodo === "virtual"
+                ? "En línea"
+                : p.metodo === "fisico"
+                  ? "PAGO EN MOSTRADOR"
+                  : p.metodo}
+            </p>
+          </>
+          )}
+          
           {personal &&
             (p.estado === "pendiente" ||
               (p.estado === "prorroga" && !p.listo_en)) && (
@@ -96,6 +162,15 @@ export default function DetallePedido({
                 Entregar pedido
               </Boton>
             )}
+
+          {p.estado == "cancelado" && p.pago == "reembolso pendiente" ? (
+            <p>
+              Pedido fue cancelado por limite de prorroga, puedes solicitar un
+              reembolso de tu dinero, indica el motivo
+            </p> 
+          ) : (
+            ""
+          )}
         </div>
       </div>
       <div className="lista">
@@ -107,7 +182,14 @@ export default function DetallePedido({
               <p>Cantidad: {d.cantidad}</p>
               <p>Subtotal: ${d.subtotal.toFixed(2)}</p>
             </div>
-            {!personal ? <Boton className="pedido-ver-producto" onClick={() => navegar("Producto", { id: d.producto_id })}>Ver producto</Boton> : d.listo ? (
+            {!personal ? (
+              <Boton
+                className="pedido-ver-producto"
+                onClick={() => navegar("Producto", { id: d.producto_id })}
+              >
+                Ver producto
+              </Boton>
+            ) : d.listo ? (
               <strong className="producto-listo">Producto listo</strong>
             ) : personal &&
               (p.estado === "pendiente" ||
@@ -130,15 +212,60 @@ export default function DetallePedido({
           </article>
         ))}
       </div>
-      {!personal && puedeSolicitarReembolso(p) && <Boton className="reembolso-amarillo" onClick={()=>navegar("solicitarReembolso",p)}>Solicitar reembolso</Boton>}
-      {!personal && !p.entregado_en && p.estado !== 'cancelado' && <div className="pedido-acciones-cliente">
-        <Boton className="pedido-accion-neutra" disabled={!editable || Boolean(p.reprogramado_en)} onClick={() => navegar("Reprogramacion", p)} title={p.reprogramado_en ? "El pedido ya fue reprogramado una vez" : undefined}>Reprogramar pedido</Boton>
-        {!(p.metodo === 'virtual' && p.pago === 'finalizado') && <Boton className="pedido-accion-neutra" disabled={!['pendiente','listo'].includes(p.estado)} onClick={() => navegar("CambioMetodoPago", p)}>Cambiar método de pago</Boton>}
-        <Boton className="detalle-pedido-cancelar" disabled={!cancelable} onClick={() => setCancelando(true)}>Cancelar pedido</Boton>
-      </div>}
+      {!personal && puedeSolicitarReembolso(p) && (
+        <Boton
+          className="reembolso-amarillo"
+          onClick={() => navegar("solicitarReembolso", p)}
+        >
+          Solicitar reembolso
+        </Boton>
+      )}
+      {!personal && !p.entregado_en && p.estado !== "cancelado" && (
+        <div className="pedido-acciones-cliente">
+          <Boton
+            className="pedido-accion-neutra"
+            disabled={!editable || Boolean(p.reprogramado_en)}
+            onClick={() => navegar("Reprogramacion", p)}
+            title={
+              p.reprogramado_en
+                ? "El pedido ya fue reprogramado una vez"
+                : undefined
+            }
+          >
+            Reprogramar pedido
+          </Boton>
+          {!(p.metodo === "virtual" && p.pago === "finalizado") && (
+            <Boton
+              className="pedido-accion-neutra"
+              disabled={!["pendiente", "listo"].includes(p.estado)}
+              onClick={() => navegar("CambioMetodoPago", p)}
+            >
+              Cambiar método de pago
+            </Boton>
+          )}
+          <Boton
+            className="detalle-pedido-cancelar"
+            disabled={!cancelable}
+            onClick={() => setCancelando(true)}
+          >
+            Cancelar pedido
+          </Boton>
+        </div>
+      )}
       <HistorialPedido eventos={p.historial} />
-      {mostrarQr && recoleccion && <QrPantallaCompleta qr={recoleccion.qr} pedidoId={p.id} cerrar={() => setMostrarQr(false)} />}
-      {cancelando && <ConfirmarCancelacion confirmar={() => accion("cancelar-pedido", p)} cerrar={() => setCancelando(false)} />}
+      {mostrarQr && recoleccion && (
+        <QrPantallaCompleta
+          qr={recoleccion.qr}
+          pedidoId={p.id}
+          cerrar={() => setMostrarQr(false)}
+        />
+      )}
+      {cancelando && (
+        <ConfirmarCancelacion
+          confirmar={() => accion("cancelar-pedido", p)}
+          cerrar={() => setCancelando(false)}
+        />
+      )}
     </section>
   );
 }
