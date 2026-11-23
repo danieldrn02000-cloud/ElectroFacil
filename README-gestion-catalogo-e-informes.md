@@ -1,3 +1,7 @@
+# Actualización del informe semanal
+
+La pantalla de informes ahora consulta ventas semanales directamente de la base de datos, con gráficas, comparación y prioridades de surtido. Véase [Informe semanal](README-informe-semanal.md). El listado de archivos descrito a continuación corresponde a la versión anterior.
+
 # Gestión de catálogo e interfaz de informes
 
 **Actualización:** la subida de imágenes descrita aquí como pendiente ya está

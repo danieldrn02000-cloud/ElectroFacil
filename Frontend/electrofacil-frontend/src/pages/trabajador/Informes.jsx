@@ -1,51 +1,100 @@
-import { Campo } from "../../componentes/componentes.jsx";
-import FilaInforme from "../../componentes/FilaInforme.jsx";
-import { useFiltrosInformes } from "../../hooks/useFiltrosInformes.js";
-export default function Informes({ informes = [] }) {
-    const { tipo, setTipo, fecha, setFecha, desde, setDesde, hasta, setHasta, visibles } = useFiltrosInformes(informes);
-    return (
-        <section className="interfaz informes-pagina">
-        {/* Título y selector alineados con las filas de resultados. */}
-        <div className="encabezado informes-encabezado">
-            <h1>Informe</h1>
-            <select
-            aria-label="Tipo de informe"
-            value={tipo}
-            onChange={(e) => setTipo(e.target.value)}
-            >
-            <option value="">SEMANAL / MENSUAL</option>
-            <option value="semanal">SEMANAL</option>
-            <option value="mensual">MENSUAL</option>
-            </select>
+import Boton from '../../componentes/Boton.jsx';
+import GraficaHorizontal from '../../componentes/GraficaHorizontal.jsx';
+import { useInformeSemanal } from '../../hooks/useInformeSemanal.js';
+import { formatearFecha, formatearFechaCalendario } from '../../utils/formatearFecha.js';
+import { hoyMexico, lunesSemana, sumarDias, monedaInforme, textoVariacion } from '../../utils/informeSemanal.js';
+
+const ENTREGADOS = { clave: 'entregados', nombre: 'Pedidos entregados', color: '#3279b9' };
+const REALIZADOS = { clave: 'realizados', nombre: 'Pedidos realizados', color: '#8260ba' };
+const CANCELADOS = { clave: 'cancelados', nombre: 'Pedidos cancelados', color: '#c54141' };
+const horario = (hora) => `${String(hora).padStart(2, '0')}:00–${String((hora + 1) % 24).padStart(2, '0')}:00`;
+
+export default function Informes({ usuario }) {
+  const { informe, error, cargando, semana, setSemana, actualizar } = useInformeSemanal(usuario?.registro);
+  const hoy = hoyMexico();
+  const actual = lunesSemana(hoy);
+  const inicio = semana || informe?.periodo.inicio || actual;
+  const fin = sumarDias(inicio, 6);
+  return (
+    <section className="interfaz informes-pagina" aria-busy={cargando}>
+      <header className="informes-encabezado">
+        <h1>Informe semanal</h1>
+        <div className="informes-periodo">
+          <span>Periodo</span>
+          <label><span>Inicio de semana</span><input type="date" aria-label="Elegir semana" value={inicio} max={hoy}
+            onChange={(e) => { const lunes = lunesSemana(e.target.value); if (lunes) setSemana(lunes); }} /></label>
+          <span>a</span>
+          <label><span>Fin de semana</span><input type="date" aria-label="Fin de la semana" value={fin} readOnly /></label>
         </div>
-        <div className="informes-filtros">
-            <Campo
-            titulo="Fecha de creación"
-            type="date"
-            value={fecha}
-            onChange={(e) => setFecha(e.target.value)}
-            />
-            <span className="periodo-titulo">Periodo</span>
-            <Campo
-            titulo="Periodo desde"
-            type="date"
-            max={hasta || undefined}
-            value={desde}
-            onChange={(e) => setDesde(e.target.value)}
-            />
-            <span>a</span>
-            <Campo
-            titulo="Periodo hasta"
-            type="date"
-            min={desde || undefined}
-            value={hasta}
-            onChange={(e) => setHasta(e.target.value)}
-            />
-        </div>
-        <div className="lista informes-lista" role="region" aria-label="Informes disponibles" tabIndex={0}>
-          {visibles.map((informe) => <FilaInforme key={informe.id} informe={informe} />)}
-          {!visibles.length && <p className="estado-lista">No hay informes para estos filtros.</p>}
-        </div>
-        </section>
-    );
+      </header>
+      <div className="informes-navegacion">
+        <Boton disabled={cargando} onClick={() => setSemana(sumarDias(inicio, -7))}>← Semana anterior</Boton>
+        <Boton disabled={cargando || inicio >= actual} onClick={() => setSemana(sumarDias(inicio, 7))}>Semana siguiente →</Boton>
+        <Boton disabled={cargando || inicio === actual} onClick={() => setSemana('')}>Semana actual</Boton>
+        <Boton disabled={cargando} onClick={actualizar}>Actualizar informe</Boton>
+      </div>
+      <p className="informe-periodo-lectura">{formatearFechaCalendario(inicio)} a {formatearFechaCalendario(fin)} · Ciudad de México</p>
+      {cargando ? <div className="informe-cargando" role="status"><span className="spinner-boton" aria-hidden="true" />Consultando el informe semanal…</div>
+        : error ? <div className="informe-error"><p role="alert">{error.message}</p><Boton onClick={actualizar}>Reintentar consulta</Boton></div>
+          : informe && <ContenidoInforme informe={informe} />}
+    </section>
+  );
+}
+
+function ContenidoInforme({ informe }) {
+  const { resumen, comparacion, anterior, periodo, dias, categorias, hallazgos } = informe;
+  const prioridades = hallazgos.prioridades.map((id) => categorias.find((c) => c.id === id)).filter(Boolean);
+  const filasDias = dias.map((d) => ({ ...d, id: d.fecha, etiqueta: d.dia, entregados: d.laborable ? d.entregados : null }));
+  const filasCategorias = categorias.map((c) => ({ ...c, etiqueta: `${c.nombre}${c.activa ? '' : ' (inactiva)'}` }));
+  return <>
+    <div className="informe-introduccion">
+      <p>Se registraron un total de <strong>{resumen.entregados} ventas</strong> de pedidos entregados.</p>
+      <p>Ingresos por entregas: <strong>{monedaInforme(resumen.ingresos)}</strong> MXN.</p>
+      <p>{textoVariacion(comparacion.entregados)}</p>
+      <p className="informe-comparacion-ingresos">{textoVariacion(comparacion.ingresos, 'ingresos')}</p>
+      <p className="informe-base-comparacion">Semana anterior: {anterior.entregados} ventas · {monedaInforme(anterior.ingresos)} MXN · {formatearFechaCalendario(periodo.anterior_inicio)} al {formatearFechaCalendario(periodo.anterior_fin)}.</p>
+    </div>
+    {periodo.en_curso && <p className="informe-nota">Semana en curso: cifras hasta {formatearFecha(periodo.generado_en)}. La comparación utiliza la semana anterior completa.</p>}
+    {!resumen.entregados && !resumen.realizados && !resumen.cancelados && <p className="informe-vacio">No se registró actividad de pedidos en esta semana.</p>}
+    <dl className="informe-indicadores">
+      <div><dt>Pedidos realizados</dt><dd>{resumen.realizados}</dd></div>
+      <div><dt>Cancelaciones registradas</dt><dd>{resumen.cancelados}</dd></div>
+      <div><dt>Componentes entregados</dt><dd>{resumen.componentes}</dd></div>
+      <div><dt>Ticket promedio</dt><dd>{monedaInforme(resumen.ticket_promedio)}</dd></div>
+    </dl>
+    <GraficaHorizontal titulo="Ventas y pedidos por día" descripcion="Cantidad de pedidos. Entregados: lunes a viernes; realizados y cancelados: lunes a domingo."
+      filas={filasDias} series={[ENTREGADOS, REALIZADOS, CANCELADOS]} />
+    {!!hallazgos.entregas_fin_semana && <p className="informe-nota">Se registraron {hallazgos.entregas_fin_semana} entregas en fin de semana. Están incluidas en los totales y en las cifras por categoría.</p>}
+    <div className="informe-hallazgos">
+      <article><h3>Días con más ventas</h3><p>{hallazgos.dias_mas_ventas.join(' / ') || 'Sin entregas registradas.'}</p></article>
+      <article><h3>Días con más pedidos realizados</h3><p>{hallazgos.dias_mas_pedidos.join(' / ') || 'Sin pedidos registrados.'}</p></article>
+      <article><h3>Horario con más entregas</h3><p>{hallazgos.hora_pico ? `${hallazgos.hora_pico.horas.map(horario).join(' / ')} (${hallazgos.hora_pico.ventas} ventas por horario)` : 'Sin entregas registradas.'}</p></article>
+    </div>
+    <GraficaHorizontal titulo="Ventas y pedidos por categoría" descripcion="Todas las categorías, de mayor a menor número de pedidos entregados. Cada pedido cuenta una vez por categoría."
+      filas={filasCategorias} series={[ENTREGADOS, REALIZADOS]} />
+    <p className="informe-aclaracion">Un pedido con varias categorías aparece en cada una; la suma por categoría puede superar el total de pedidos.</p>
+    <section className="informe-surtido" aria-labelledby="prioridades-surtido">
+      <h2 id="prioridades-surtido">Prioridades de surtido</h2>
+      <p>Se consideran las unidades entregadas, las solicitadas y los productos con existencias bajas. El inventario corresponde al momento de la consulta.</p>
+      {prioridades.length ? <ol>{prioridades.map((c) => <li key={c.id}>
+        <h3>{c.nombre}</h3>
+        <p>{c.unidades_entregadas} componentes entregados y {c.unidades_realizadas} solicitados en la semana.</p>
+        <p>{c.agotados} productos agotados · {c.escasos} productos escasos.</p>
+        <strong>{c.agotados || c.escasos ? 'Priorizar la reposición de productos agotados o escasos.' : 'Revisar el surtido según la demanda observada.'}</strong>
+      </li>)}</ol> : <p>No hay demanda registrada en categorías activas para sugerir prioridades de surtido.</p>}
+    </section>
+    <details className="informe-tabla">
+      <summary>Ver cifras por categoría</summary>
+      <div className="informe-tabla-contenedor" role="region" aria-label="Cifras por categoría" tabIndex={0}>
+        <table><caption>Resultados semanales e inventario actual</caption><thead><tr>
+          <th scope="col">Categoría</th><th scope="col">Pedidos entregados</th><th scope="col">Pedidos realizados</th><th scope="col">Componentes entregados</th><th scope="col">Ingresos</th><th scope="col">Productos agotados / escasos</th>
+        </tr></thead><tbody>{categorias.map((c) => <tr key={c.id}><th scope="row">{c.nombre}{!c.activa && ' (inactiva)'}</th><td>{c.entregados}</td><td>{c.realizados}</td><td>{c.unidades_entregadas}</td><td>{monedaInforme(c.ingresos)}</td><td>{c.agotados} / {c.escasos}</td></tr>)}</tbody></table>
+      </div>
+    </details>
+    <footer className="informe-metodologia">
+      <p>Una venta corresponde a un pedido entregado, incluidas las ventas en mostrador. Los ingresos son brutos y no descuentan reembolsos. El ticket promedio divide estos ingresos entre los pedidos entregados.</p>
+      <p>Los pedidos realizados se cuentan por su fecha de creación y las cancelaciones por su fecha de cancelación; pueden corresponder a pedidos de semanas anteriores. Las unidades solicitadas incluyen pedidos posteriormente cancelados.</p>
+      <p>Semana de lunes a domingo. Consultado: {formatearFecha(periodo.generado_en)}. Para obtener cifras nuevas, actualiza el informe.</p>
+    </footer>
+  </>;
 }

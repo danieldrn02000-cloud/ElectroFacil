@@ -64,7 +64,8 @@ export const CONSULTAS_PAGINA = {
   MotivoSuspensionBaja: ["usuarios"],
   Notificaciones: ["notificaciones"],
   DetalleNotificacion: ["notificaciones"],
-  Informes: ["informes"],
+  // El informe agregado consulta solo la semana elegida desde su propio hook.
+  Informes: [],
   solicitarReembolso: REEMBOLSOS,
   solicitudRealizada: REEMBOLSOS,
   CategoriasSinGarantia: ["categoriasSinGarantia"],

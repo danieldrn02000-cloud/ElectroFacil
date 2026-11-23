@@ -20,6 +20,9 @@ if TYPE_CHECKING:
 class OrdenPedidoModel(Base):
     __tablename__ = "ordenes_pedido"
     __table_args__ = (
+        Index('ix_pedidos_informe_creacion', 'creado_en'),
+        Index('ix_pedidos_informe_entrega', 'entregado_en'),
+        Index('ix_pedidos_informe_cancelacion', 'cancelado_en'),
         Index('ix_pedidos_proximo_recordatorio', 'proximo_recordatorio_en'),
         Index('ix_pedidos_proximo_vencimiento', 'proximo_vencimiento_en'),
         Index("ix_pedidos_vencimientos", "limite_retiro", "limite_prorroga", postgresql_where=text("estado_pedido IN ('pendiente','listo','prorroga')")),
