@@ -1,75 +1,99 @@
-import asyncio
 import logging
 from datetime import datetime, timezone
 from sqlalchemy.dialects.postgresql import insert
 from app.infrastructure.database.database import SessionLocal
 from app.infrastructure.database import models as m
-from app.domain.policies.correos_pedido import avisos_correo
+from app.domain.policies.correos_pedido import avisos_correo, siguiente_recordatorio
 from app.adapters.outbound.miscelaneos.correo_resend import CorreoResend
 from app.adapters.outbound.eventos.correos_reembolsos import procesar_correos_reembolsos
 from app.adapters.outbound.eventos.correos_pagos import procesar_correos_pagos
+from app.adapters.outbound.eventos.agenda_correos import pendientes, corresponde, finalizar_intento, siguiente_correo
+from app.adapters.outbound.eventos.reloj_agenda import ejecutar_agenda, utc
 
-# Outbox existente: clave por pedido, preparación y recordatorio. El envío no bloquea la petición HTTP.
+logger = logging.getLogger(__name__)
+
+
+def normalizar_plazos(p):
+    # PostgreSQL conserva la zona; SQLite de las pruebas devuelve fechas sin ella.
+    for campo in ('listo_en', 'limite_retiro', 'limite_prorroga'):
+        fecha = getattr(p, campo)
+        if fecha is not None and fecha.tzinfo is None: setattr(p, campo, utc(fecha))
+
+
+# La clave por ciclo conserva idempotencia; cada pedido almacena su próximo recordatorio.
 def encolar_correo(db, p, ahora):
+    normalizar_plazos(p)
     for tipo, _, asunto, texto in avisos_correo(p, ahora):
         usuario = db.get(m.UsuarioModel, p.registro_usuario)
-        
         clave = f'correo-pedido:{p.id}:{p.listo_en.isoformat()}:{tipo}'
-        #se añade registro en tabla de usuarios
         db.execute(insert(m.NotificacionModel).values(usuario_registro=p.registro_usuario,
             tipo='pedido_recordatorio', destinatario=usuario.correo, clave_evento=clave,
             contexto={'pedido': p.id, 'ciclo': p.listo_en.isoformat(), 'asunto': asunto, 'texto': texto},
-            estado='pendiente', intentos=0).on_conflict_do_nothing(index_elements=['clave_evento']))
+            estado='pendiente', intentos=0, proximo_intento_en=ahora).on_conflict_do_nothing(index_elements=['clave_evento']))
+    p.proximo_recordatorio_en = siguiente_recordatorio(p, ahora)
 
-def procesar_correos():
-    #se obtiene fecha actual
-    ahora = datetime.now(timezone.utc)
 
-    with SessionLocal() as db:
-        #se obtiene id del pedido
-        ids = [p[0] for p in db.query(m.OrdenPedidoModel.id).filter(
-            m.OrdenPedidoModel.estado_pedido.in_(['listo', 'prorroga']), m.OrdenPedidoModel.listo_en.is_not(None)).all()]
-
-        #se encola correo y se a¿ejecutan los cambios en la vase de datos
+def procesar_correos(crear_sesion=SessionLocal, correo=None, ahora=None):
+    ahora = ahora or datetime.now(timezone.utc)
+    correo = correo or CorreoResend()
+    with crear_sesion() as db:
+        ptabla = m.OrdenPedidoModel
+        ids = [fila[0] for fila in db.query(ptabla.id).filter(ptabla.proximo_recordatorio_en <= ahora)
+               .order_by(ptabla.proximo_recordatorio_en, ptabla.id).limit(100).all()]
+        db.rollback()
         for id in ids:
-            p = db.query(m.OrdenPedidoModel).filter_by(id=id).with_for_update().one()
+            p = db.query(ptabla).filter_by(id=id).populate_existing().with_for_update(skip_locked=True).one_or_none()
+            if not p or p.proximo_recordatorio_en is None or utc(p.proximo_recordatorio_en) > ahora:
+                db.rollback(); continue
             encolar_correo(db, p, ahora)
             db.commit()
 
-        #reintento de pedidos
-        ids = [n[0] for n in db.query(m.NotificacionModel.id).filter(
-            m.NotificacionModel.tipo == 'pedido_recordatorio', m.NotificacionModel.estado.in_(['pendiente','fallido']),
-            m.NotificacionModel.intentos < 5).order_by(m.NotificacionModel.id).all()]
+        ids = [fila[0] for fila in db.query(m.NotificacionModel.id).filter(
+            m.NotificacionModel.tipo == 'pedido_recordatorio', *pendientes(ahora))
+            .order_by(m.NotificacionModel.id).limit(100).all()]
         db.rollback()
-        
         for id in ids:
-            # Orden pedido → aviso, compartido con preparar/cancelar/reprogramar.
             n = db.get(m.NotificacionModel, id)
-            p = db.query(m.OrdenPedidoModel).filter_by(id=n.contexto['pedido']).with_for_update().one()
-            n = db.query(m.NotificacionModel).filter_by(id=id).populate_existing().with_for_update().one()
-        
-            if n.estado == 'enviado' or n.intentos >= 5:
+            pedido_id = (n.contexto or {}).get('pedido') if n else None
+            # Orden pedido → aviso, compartido con preparar/cancelar/reprogramar y sus triggers.
+            p = db.query(ptabla).filter_by(id=pedido_id).populate_existing().with_for_update().one_or_none()
+            n = db.query(m.NotificacionModel).filter_by(id=id).populate_existing().with_for_update(skip_locked=True).one_or_none()
+            if not n or not corresponde(n, ahora):
                 db.rollback(); continue
-        
-            actuales = avisos_correo(p, ahora)
+            if p: normalizar_plazos(p)
+            actuales = avisos_correo(p, ahora) if p else []
             valido = actuales and n.clave_evento == f'correo-pedido:{p.id}:{p.listo_en.isoformat()}:{actuales[0][0]}'
-        
             if not valido:
                 n.intentos = 5; n.estado = 'fallido'; n.error = 'Aviso fuera de vigencia.'
             else:
                 n.intentos += 1; n.ultimo_intento_en = ahora
                 try:
-                    CorreoResend().enviar_pedido(n.destinatario, n.contexto['asunto'], n.contexto['texto'], n.clave_evento)
+                    correo.enviar_pedido(n.destinatario, n.contexto['asunto'], n.contexto['texto'], n.clave_evento)
                     n.estado = 'enviado'; n.enviado_en = ahora; n.error = None
-                except Exception:
+                except Exception as error:
                     n.estado = 'fallido'; n.error = 'El proveedor no pudo aceptar el correo.'
+                    logger.warning('Correo de pedido: notificación=%s intento=%s error=%s', n.id, n.intentos, type(error).__name__)
+            finalizar_intento(n, ahora)
             db.commit()
 
 
-async def ciclo_correos():
-    while True:
-        # Un fallo de recordatorios no impide enviar las decisiones de reembolso.
-        for proceso in (procesar_correos, procesar_correos_reembolsos, procesar_correos_pagos):
-            try: await asyncio.to_thread(proceso)
-            except Exception: logging.getLogger(__name__).warning('No se pudo ejecutar %s; se reintentará.', proceso.__name__)
-        await asyncio.sleep(60)
+def procesar_agenda_correos():
+    # Un fallo de un módulo no impide atender el resto. Ante fallo SQL se recupera en 30 s.
+    errores = []
+    for proceso in (procesar_correos, procesar_correos_reembolsos, procesar_correos_pagos):
+        try: proceso()
+        except Exception:
+            logger.exception('No se pudo ejecutar %s.', proceso.__name__)
+            errores.append(proceso.__name__)
+    if errores: raise RuntimeError('No se pudo completar la agenda de correos.')
+    with SessionLocal() as db:
+        fila = db.query(m.OrdenPedidoModel.proximo_recordatorio_en).filter(
+            m.OrdenPedidoModel.proximo_recordatorio_en.is_not(None)).order_by(m.OrdenPedidoModel.proximo_recordatorio_en).first()
+        fechas = [utc(fila[0])] if fila else []
+        correo = siguiente_correo(db)
+        if correo: fechas.append(correo)
+        return min(fechas, default=None)
+
+
+async def ciclo_correos(cambios, lista):
+    await ejecutar_agenda(procesar_agenda_correos, cambios, lista)

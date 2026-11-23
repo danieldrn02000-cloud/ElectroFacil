@@ -45,7 +45,7 @@ Los endpoints protegidos siguen autorizando cada petición. El WebSocket se aute
 - Se conserva el orden de bloqueo usuario → intento, se vuelve a comprobar la fecha después de bloquear y no se mantiene una transacción abierta mientras el reloj espera. Esto evita que dos procesos consulten sucesivamente el mismo intento antes de su nueva fecha.
 - La ausencia de usuarios conectados no detiene las conciliaciones. Un pago aprobado crea o actualiza el pedido; un error o un timeout nunca libera reservas por sí solo.
 
-Estos cambios afectan a los latidos y a la agenda de cancelaciones. Los procesos existentes de correos y de vencimiento de pedidos continúan con sus frecuencias actuales.
+La [agenda de correos y vencimientos](README-agenda-correos-y-vencimientos.md) también guarda su próxima ejecución y espera señales o fechas. Los vencimientos conservan los minutos múltiplos de diez; sin tareas no se consulta una agenda vacía.
 
 ## Verificación
 

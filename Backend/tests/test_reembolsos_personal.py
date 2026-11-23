@@ -145,7 +145,8 @@ class ReembolsoPersonalTests(unittest.TestCase):
         correo=Correo();fabrica=lambda:Session(self.engine)
         procesar_correos_reembolsos(fabrica,correo);self.db.expire_all()
         n=self.db.query(m.NotificacionModel).one();self.assertEqual((n.estado,n.intentos),('fallido',1))
-        correo.fallar=False;procesar_correos_reembolsos(fabrica,correo);procesar_correos_reembolsos(fabrica,correo);self.db.expire_all()
+        ahora=datetime.now(timezone.utc)+timedelta(minutes=2)
+        correo.fallar=False;procesar_correos_reembolsos(fabrica,correo,ahora=ahora);procesar_correos_reembolsos(fabrica,correo,ahora=ahora);self.db.expire_all()
         n=self.db.query(m.NotificacionModel).one();self.assertEqual((n.estado,n.intentos),('enviado',2))
         self.assertEqual(correo.claves,['reembolso-decision:1','reembolso-decision:1'])
         self.assertEqual(correo.textos[0],correo.textos[1]);self.assertIn(codigo,correo.textos[1])
@@ -154,7 +155,7 @@ class ReembolsoPersonalTests(unittest.TestCase):
         self.aprobar()
         class Correo:
             def enviar_reembolso(self,*args):raise ConnectionError('Proveedor de prueba')
-        for _ in range(7):procesar_correos_reembolsos(lambda:Session(self.engine),Correo())
+        for i in range(7):procesar_correos_reembolsos(lambda:Session(self.engine),Correo(),ahora=datetime.now(timezone.utc)+timedelta(hours=i))
         self.db.expire_all();self.assertEqual(self.db.query(m.NotificacionModel).one().intentos,5)
 
     def test_formulario_no_admite_importe_revisor_o_booleano_ambiguo(self):

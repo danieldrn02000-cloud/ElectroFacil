@@ -9,6 +9,8 @@ import os
 from datetime import datetime, timezone
 from app.domain.policies.franja_revision import proxima_revision, ultima_revision
 from app.domain.policies.horarios_recoleccion import ZONA
+from app.adapters.outbound.eventos.reloj_agenda import ejecutar_agenda, utc
+from app.infrastructure.database import models as m
 from contextlib import asynccontextmanager
 
 import psycopg
@@ -26,6 +28,9 @@ class EscuchaPedidos:
         self.conexion = None
         self.cancelaciones = asyncio.Event()
         self.lista = asyncio.Event()
+        self.correos = asyncio.Event()
+        self.vencimientos = asyncio.Event()
+        self.recuperar_vencimientos = asyncio.Event()
 
     #crea un cola por conexión
     def suscribir(self):
@@ -40,8 +45,14 @@ class EscuchaPedidos:
         if mensaje.get('recurso') == 'cancelaciones_checkout':
             self.cancelaciones.set()
             return
+        if mensaje.get('recurso') in {'agenda_correos', 'agenda_vencimientos'}:
+            (self.correos if mensaje['recurso'] == 'agenda_correos' else self.vencimientos).set()
+            return
         if mensaje.get('tipo') == 'sincronizar':
             self.cancelaciones.set()
+            self.correos.set()
+            self.vencimientos.set()
+            self.recuperar_vencimientos.set()
         for cola in tuple(self.suscriptores):
 
             #si alguna esta llena, descartas sus acumuladas y coloca tipo sincronizar
@@ -104,35 +115,43 @@ def revisar_vencimientos(ahora=None):
             #continua mientras queden lotes completos y se está avanzanndo.
             if resultado['consultados'] < 100 or resultado['errores'] or not resultado['actualizados']: break
 
-#determina cuando ejecutar esa revision
-async def reloj_vencimientos(ahora=None, dormir=asyncio.sleep, revisar=None):
-    reloj = ahora or (lambda: datetime.now(timezone.utc))
-    operacion = revisar or revisar_vencimientos
-    # Solo al iniciar: recuperar la última franja, usando su instante como corte.
-    try: await asyncio.to_thread(operacion, ultima_revision(reloj()))
-    except Exception: logging.getLogger(__name__).warning('No se pudo recuperar la franja anterior; se reintentará en la siguiente.')
-    while True:
-        inicio = reloj()
-        destino = proxima_revision(inicio) #espera proxima revision
+def procesar_agenda_vencimientos(ahora=None, recuperar=False):
+    ahora = ahora or datetime.now(timezone.utc)
+    # En una franja o al recuperar el servicio, usar su corte lógico, nunca adelantarlo.
+    if recuperar or ahora.astimezone(ZONA).minute % 10 == 0:
+        revisar_vencimientos(ultima_revision(ahora))
+    with SessionLocal() as db:
+        fila = db.query(m.OrdenPedidoModel.proximo_vencimiento_en).filter(
+            m.OrdenPedidoModel.proximo_vencimiento_en.is_not(None)).order_by(m.OrdenPedidoModel.proximo_vencimiento_en).first()
+        if not fila: return None
+        siguiente = utc(fila[0])
+        return proxima_revision(ahora) if siguiente <= ahora else siguiente
 
-        #se duerme hasta que llegue la proxima revision
-        await dormir(max(0, (destino - inicio).total_seconds()))
-        
-        #si cuando se llegue la hora:
-        # Si el equipo se reanudó tarde, no ejecutar a las xx:03/xx:13: esperar otra franja.
-        if reloj().astimezone(ZONA).minute % 10: continue
-        try: await asyncio.to_thread(operacion, ultima_revision(reloj()))
-        except Exception: logging.getLogger(__name__).warning('No se pudieron revisar vencimientos; se reintentará en la próxima franja.')
 
-#inicia las dos tareas mediante el lifespan de fast api. escuchar notificaciones y esperar las franjas de revision
+async def reloj_vencimientos(cambios, lista, recuperar):
+    recuperar.set()
+    def procesar():
+        inicial = recuperar.is_set()
+        recuperar.clear()
+        try: return procesar_agenda_vencimientos(recuperar=inicial)
+        except Exception:
+            if inicial: recuperar.set()
+            raise
+    await ejecutar_agenda(procesar, cambios, lista)
+
+# Una escucha compartida despierta las agendas; ninguna depende de navegadores conectados.
 @asynccontextmanager
 async def ciclo_avisos(app):
-    app.state.avisos_pedidos = EscuchaPedidos()
-    #inicia las dos tareas
-    tareas = [asyncio.create_task(ciclo_cancelaciones(app.state.avisos_pedidos.cancelaciones, app.state.avisos_pedidos.lista)), asyncio.create_task(ciclo_correos()), asyncio.create_task(app.state.avisos_pedidos.ejecutar()), asyncio.create_task(reloj_vencimientos())]
+    escucha = app.state.avisos_pedidos = EscuchaPedidos()
+    tareas = [
+        asyncio.create_task(ciclo_cancelaciones(escucha.cancelaciones, escucha.lista)),
+        asyncio.create_task(ciclo_correos(escucha.correos, escucha.lista)),
+        asyncio.create_task(escucha.ejecutar()),
+        asyncio.create_task(reloj_vencimientos(escucha.vencimientos, escucha.lista, escucha.recuperar_vencimientos)),
+    ]
 
     try: yield
-    #al cerrar fastapi cancela ambas tareas
+    # Al cerrar FastAPI, cancelar las esperas y la escucha.
     finally:
         for tarea in tareas: tarea.cancel()
         for tarea in tareas:
