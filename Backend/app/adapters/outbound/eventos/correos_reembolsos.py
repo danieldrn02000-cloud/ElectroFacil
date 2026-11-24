@@ -10,7 +10,8 @@ logger = logging.getLogger(__name__)
 
 
 # La decisión y su contenido son definitivos; la clave del proveedor evita repetir el correo.
-def procesar_correos_reembolsos(crear_sesion=SessionLocal, correo=None, ahora=None):
+def procesar_correos_reembolsos(crear_sesion=None, correo=None, ahora=None):
+    crear_sesion = crear_sesion or SessionLocal
     ahora = ahora or datetime.now(timezone.utc)
     correo = correo or CorreoResend()
 
@@ -40,12 +41,12 @@ def procesar_correos_reembolsos(crear_sesion=SessionLocal, correo=None, ahora=No
                 
                 except Exception as error:
                     aviso.estado = 'fallido'
-                    aviso.error = f'El proveedor no aceptó el correo ({type(error).__name__}).'
-                    logger.warning('Correo de reembolso: notificación=%s intento=%s error=%s', aviso.id, aviso.intentos, type(error).__name__)
+                    aviso.error = f'El proveedor no aceptó el correo ({getattr(error, "codigo", type(error).__name__)}).'
+                    logger.warning('Correo de reembolso: notificación=%s intento=%s error=%s', aviso.id, aviso.intentos, getattr(error, "codigo", type(error).__name__))
                 finalizar_intento(aviso, ahora)
                 db.commit()
             
             except Exception as error:
                 db.rollback()
-                logger.warning('No se pudo procesar la notificación de reembolso %s: %s', notificacion_id, type(error).__name__)
+                logger.warning('No se pudo procesar la notificación de reembolso %s: %s', notificacion_id, getattr(error, "codigo", type(error).__name__))
                 raise

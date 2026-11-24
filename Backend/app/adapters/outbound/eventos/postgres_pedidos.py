@@ -1,5 +1,6 @@
 from app.adapters.outbound.eventos.cancelaciones_checkout import ciclo_cancelaciones
 from app.adapters.outbound.eventos.correos_pedidos import ciclo_correos
+from app.adapters.outbound.eventos.senal_correos import registrar_destino
 import asyncio
 import contextlib
 import json
@@ -143,9 +144,14 @@ async def reloj_vencimientos(cambios, lista, recuperar):
 @asynccontextmanager
 async def ciclo_avisos(app):
     escucha = app.state.avisos_pedidos = EscuchaPedidos()
+    retirar_correos = registrar_destino(escucha.correos)
+    # Recuperar el outbox aunque LISTEN no haya conectado. Los commits locales despiertan
+    # esta agenda; LISTEN conserva la sincronización entre procesos y tras reconectar.
+    lista_correos = asyncio.Event()
+    lista_correos.set()
     tareas = [
         asyncio.create_task(ciclo_cancelaciones(escucha.cancelaciones, escucha.lista)),
-        asyncio.create_task(ciclo_correos(escucha.correos, escucha.lista)),
+        asyncio.create_task(ciclo_correos(escucha.correos, lista_correos)),
         asyncio.create_task(escucha.ejecutar()),
         asyncio.create_task(reloj_vencimientos(escucha.vencimientos, escucha.lista, escucha.recuperar_vencimientos)),
     ]
@@ -153,6 +159,7 @@ async def ciclo_avisos(app):
     try: yield
     # Al cerrar FastAPI, cancelar las esperas y la escucha.
     finally:
+        retirar_correos()
         for tarea in tareas: tarea.cancel()
         for tarea in tareas:
             with contextlib.suppress(asyncio.CancelledError): await tarea

@@ -171,3 +171,26 @@
 .lineas-pedido-personal .linea-acciones p { margin: 0; font-weight: 700; }
 .lineas-pedido-personal .linea-acciones button { margin-top: auto; background: var(--menta); color: #000; }
 .pedido-marcar { background: var(--menta); color: #000; }
+
+/* Orden de la agenda y fechas reales de cierre, con el mismo formato de la programación. */
+.pedido-criterio-orden { font-size: 14px; color: var(--petroleo); line-height: 1.5; }
+.pedido-listado h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+.pedido-programada { flex: 1 1 220px; }
+.pedido-fecha-cierre { margin-left: auto; font-size: .75em; font-weight: 500; }
+.detalle-pedido-encabezado { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.detalle-pedido-encabezado h1 { margin: 0; }
+.detalle-pedido-flujo .pedido-ayuda { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; min-height: 40px; padding: 6px; border-radius: 50%; background: #fff; color: var(--petroleo); }
+.detalle-pedido-flujo .pedido-aviso-cancelacion { border: 2px solid var(--negro); background: #ffeded; padding: 16px; font-size: 17px; line-height: 1.6; }
+.informacion-pedido { width: min(760px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: clamp(18px, 3vw, 30px); background: var(--fondo); border: 2px solid var(--negro); color: var(--petroleo); }
+.informacion-pedido::backdrop { background: #0008; }
+.informacion-pedido header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.informacion-pedido h2 { margin: 0; color: var(--petroleo); font-size: clamp(23px, 3vw, 30px); }
+.informacion-pedido .informacion-pedido-cerrar { flex: 0 0 40px; min-height: 40px; width: 40px; padding: 0; font-size: 26px; background: #fff; }
+.informacion-pedido dl > div { padding: 12px 0; border-bottom: 1px solid var(--gris); }
+.informacion-pedido dt { font-weight: 700; color: var(--petroleo); margin-bottom: 6px; }
+.informacion-pedido dd { margin: 0; line-height: 1.6; }
+.detalle-pedido-flujo .informacion-pedido p, .informacion-pedido li { font-size: 16px; line-height: 1.6; }
+.informacion-pedido ul { padding-left: 24px; }
+.informacion-pedido li { margin-bottom: 10px; }
+.informacion-pedido .informacion-pedido-entendido { width: 100%; background: var(--menta); margin-top: 12px; }
+@media(max-width: 600px) { .pedido-fecha-cierre { flex-basis: 100%; margin-left: 0; } }

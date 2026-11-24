@@ -32,7 +32,8 @@ def encolar_pago_aprobado(db, intento, pago):
     db.flush()
 
 
-def procesar_correos_pagos(crear_sesion=SessionLocal, correo=None, ahora=None):
+def procesar_correos_pagos(crear_sesion=None, correo=None, ahora=None):
+    crear_sesion = crear_sesion or SessionLocal
     #si no hay correo utiliza correoResend
     correo=correo or CorreoResend()
     ahora=ahora or datetime.now(timezone.utc)
@@ -58,12 +59,12 @@ def procesar_correos_pagos(crear_sesion=SessionLocal, correo=None, ahora=None):
                     aviso.estado='enviado'; aviso.enviado_en=aviso.ultimo_intento_en; aviso.error=None
                 
                 except Exception as error:
-                    aviso.estado='fallido'; aviso.error=f'El proveedor no aceptó el correo ({type(error).__name__}).'
-                    logger.warning('Correo de pago: notificación=%s intento=%s error=%s', aviso.id, aviso.intentos, type(error).__name__)
+                    aviso.estado='fallido'; aviso.error=f'El proveedor no aceptó el correo ({getattr(error, "codigo", type(error).__name__)}).'
+                    logger.warning('Correo de pago: notificación=%s intento=%s error=%s', aviso.id, aviso.intentos, getattr(error, "codigo", type(error).__name__))
 
                 finalizar_intento(aviso,ahora)
                 db.commit() #ejecuta cambios
             except Exception as error:
                 db.rollback()
-                logger.warning('No se pudo procesar el correo de pago %s: %s', id, type(error).__name__)
+                logger.warning('No se pudo procesar el correo de pago %s: %s', id, getattr(error, "codigo", type(error).__name__))
                 raise

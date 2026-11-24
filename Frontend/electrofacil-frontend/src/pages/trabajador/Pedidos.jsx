@@ -1,10 +1,12 @@
+import { compararPedidos } from "../../utils/ordenPedidos.js";
+import { formatearFechaPedido } from "../../utils/fechaPedido.js";
 import { useState } from "react";
 import Boton from "../../componentes/Boton.jsx";
 
-// Agenda y ordenación se basan en fecha_programada, nunca en la fecha de creación.
+// Agenda por fecha programada; las ventas sin programación usan su fecha de creación.
 export default function Pedidos({ pedidos, navegar, cliente = false }) {
   const [fecha, setFecha] = useState("");
-  const [estado, setEstado] = useState(cliente ? "" : "pendiente");
+  const [estado, setEstado] = useState("");
   const [franja, setFranja] = useState("");
   const franjas = [
     ...new Set(
@@ -25,11 +27,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
         (!franja || p.programacion.hora === franja),
         
     )
-    .sort(
-      (a, b) =>
-        Date.parse(b.fecha_programada ?? b.creado_en) -
-          Date.parse(a.fecha_programada ?? a.creado_en) || b.id - a.id,
-    );
+    .sort((a, b) => compararPedidos(a, b, !cliente));
   return (
     <section className="pedidos-pagina">
       <header className="pedidos-filtros">
@@ -75,7 +73,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
               "cancelado",
               "prorroga",
               "reembolso pendiente",
-              cliente? "":"mostrador",
+              ...(!cliente ? ["mostrador"] : []),
             ].map((e) => (
               <option className={`estado-pedido estado-${e}`} key={e} value={e}>
                 {e === "reembolso pendiente"
@@ -87,6 +85,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
         </label>
       </header>
 
+      {!cliente && <p className="pedido-criterio-orden">Pendientes primero, de la fecha programada más antigua a la más reciente; después, los demás pedidos del más reciente al más antiguo.</p>}
       <div className="lista" role="region" aria-label="Pedidos">
         {items.map((p) => (
           <article key={p.id} className="pedido-listado">
@@ -96,7 +95,9 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
                   ? "ESPERA DE REEMBOLSO"
                   : p.estado.toUpperCase()}
               </span>{" "}
-              <span>{p.programada}{p.cancelado_en ? " Cancelado el : "+ p.cancelado_en:""}</span>
+              <span className="pedido-programada">{p.programada}</span>
+              {p.cancelado_en ? <span className="pedido-fecha-cierre">Cancelado el: {formatearFechaPedido(p.cancelado_en)}</span>
+                : p.entregado_en && <span className="pedido-fecha-cierre">Finalizado el: {formatearFechaPedido(p.entregado_en)}</span>}
 
             </h2>
             <div className="pedido-tarjeta">

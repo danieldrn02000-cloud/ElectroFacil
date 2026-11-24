@@ -1,5 +1,6 @@
+import InformacionPedido from "../../componentes/pedidos/InformacionPedido.jsx";
 import Boton from "../../componentes/Boton.jsx";
-import { puedeSolicitarReembolso } from '../../utils/reembolsosPedido.js';
+import { puedeSolicitarReembolso, canceladoPagadoPorProrroga } from '../../utils/reembolsosPedido.js';
 import { formatearFechaPedido } from '../../utils/fechaPedido.js';
 import HistorialPedido from "../../componentes/HistorialPedido.jsx";
 import { Imagen } from "../../componentes/componentes.jsx";
@@ -17,6 +18,8 @@ export default function DetallePedido({
   const todosListos = p.detalles.length > 0 && p.detalles.every((d) => d.listo);
   const [mostrarQr, setMostrarQr] = useState(false);
   const [cancelando, setCancelando] = useState(false);
+  const [mostrarInformacion, setMostrarInformacion] = useState(false);
+  const canceladoConPagoPorProrroga = canceladoPagadoPorProrroga(p);
   
   const editable = ["pendiente", "listo", "prorroga"].includes(p.estado) && !p.entregado_en && !p.cancelado_en;
   const cancelable = ["pendiente", "listo", "prorroga"].includes(p.estado) && !p.entregado_en && !p.cancelado_en;
@@ -24,9 +27,17 @@ export default function DetallePedido({
   
   return (
     <section className="detalle-pedido-flujo">
-      <h1>
-        <strong>Pedido #{p.id}</strong>
-      </h1>
+      <header className="detalle-pedido-encabezado">
+        <h1><strong>Pedido #{p.id}</strong></h1>
+        <Boton className="pedido-ayuda" aria-label="Información sobre fechas y condiciones del pedido"
+          title="Fechas y condiciones del pedido" onClick={() => setMostrarInformacion(true)}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="10" fill="currentColor" />
+            <circle cx="12" cy="7" r="1.3" fill="white" />
+            <path d="M12 10v7" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
+        </Boton>
+      </header>
       <div className="dos-columnas pedido-resumen-personal">
         <div>
           <p>
@@ -59,9 +70,10 @@ export default function DetallePedido({
           )}
           {p.estado === "cancelado" && p.cancelado_en && (
             <p>
-              <b>Pedido cancelado en: </b> {p.entregado}
+              <b>Pedido cancelado en: </b> {formatearFechaPedido(p.cancelado_en)}
             </p>
           )}
+          {p.estado === "cancelado" && <p><b>Motivo de cancelación: </b>{p.motivo_cancelacion || "No registrado."}</p>}
         </div>
         <div>
           {!personal && p.fecha_programada && (
@@ -111,27 +123,18 @@ export default function DetallePedido({
             </span>
           </p>
            
-          {p.estado!="cancelado" && p.pago!="reembolso pendiente"&&(
-            <>
-            <p>
-              <b>Estado del pago </b>{" "}
-              <span className={`estado-pedido estado-${p.pago}`}>
-                {p.pago === "reembolso pendiente"
-                  ? "ESPERA DE REEMBOLSO"
-                  : p.pago.toUpperCase()}
-              </span>
-            </p>
-            <p>
-              <b>Método de pago: </b>{" "}
-              {p.metodo === "virtual"
-                ? "En línea"
-                : p.metodo === "fisico"
-                  ? "PAGO EN MOSTRADOR"
-                  : p.metodo}
-            </p>
-          </>
-          )}
-          
+          {!(p.estado === "cancelado" && p.pago === "pendiente") && <p>
+            <b>Estado del pago: </b>
+            <span className={`estado-pedido estado-${p.pago}`}>
+              {p.pago === "reembolso pendiente" ? "ESPERA DE REEMBOLSO" : (p.pago || "Sin estado registrado").toUpperCase()}
+            </span>
+          </p>}
+          <p><b>Método de pago: </b>{({
+            virtual: "En línea (Mercado Pago)", fisico: "Pago en mostrador",
+            "pago fisico con efectivo": "Pago en mostrador (efectivo)",
+            "pago fisico con tarjeta": "Pago en mostrador (tarjeta)",
+          })[p.metodo] || p.metodo || "No registrado"}</p>
+
           {personal &&
             (p.estado === "pendiente" ||
               (p.estado === "prorroga" && !p.listo_en)) && (
@@ -158,14 +161,11 @@ export default function DetallePedido({
               </Boton>
             )}
 
-          {p.estado == "cancelado" && p.pago == "reembolso pendiente" ? (
-            <p>
-              Pedido fue cancelado por limite de prorroga, puedes solicitar un
-              reembolso de tu dinero, indica el motivo
-            </p> 
-          ) : (
-            ""
-          )}
+          {canceladoConPagoPorProrroga && <p className="pedido-aviso-cancelacion" role="note">
+            {personal
+              ? "El pedido se canceló al vencer la prórroga y tiene un pago registrado pendiente de devolución."
+              : "Tu pedido fue cancelado automáticamente porque venció el límite de prórroga. Tu pago está registrado: puedes solicitar un reembolso desde esta página. La devolución se realiza en efectivo, tras la aprobación del personal."}
+          </p>}
         </div>
       </div>
       <div className="lista">
@@ -248,6 +248,7 @@ export default function DetallePedido({
         </div>
       )}
       <HistorialPedido eventos={p.historial} />
+      {mostrarInformacion && <InformacionPedido pedido={p} cerrar={() => setMostrarInformacion(false)} />}
       {mostrarQr && recoleccion && (
         <QrPantallaCompleta
           qr={recoleccion.qr}

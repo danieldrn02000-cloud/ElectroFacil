@@ -3,7 +3,7 @@ from sqlalchemy import or_
 from app.infrastructure.database import models as m
 from app.adapters.outbound.eventos.reloj_agenda import utc
 
-TIPOS_CORREO = ('pedido_recordatorio', 'reembolso_decision', 'pago_aprobado')
+TIPOS_CORREO = ('pedido_creado', 'pedido_recordatorio', 'reembolso_decision', 'pago_aprobado')
 
 
 def pendientes(ahora):

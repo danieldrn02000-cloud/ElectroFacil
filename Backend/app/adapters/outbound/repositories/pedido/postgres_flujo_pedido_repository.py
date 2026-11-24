@@ -1,4 +1,4 @@
-from app.adapters.outbound.eventos.correos_pedidos import encolar_correo
+from app.adapters.outbound.eventos.correos_pedidos import encolar_correo, encolar_pedido_creado
 from app.domain.policies.plazos_recoleccion import limites_recoleccion
 from app.adapters.outbound.pagos.pago_pedido_existente import verificar_sin_pago_en_curso
 from datetime import datetime, timedelta, timezone
@@ -120,6 +120,7 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
 
             #se registrar movimiento en el historial
             self._historial(pedido, actor, 'creado')
+            encolar_pedido_creado(self.db, pedido)
             # Ordenar las secuencias de avisos por commit evita saltos al reconocer una lectura.
             registrar_aviso_pedido(self.db, pedido, 'nuevo')
             return self._confirmar(pedido, emitir_cambio=False)

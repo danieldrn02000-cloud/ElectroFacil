@@ -161,6 +161,9 @@ class CancelacionTests(unittest.TestCase):
         nuevo=repo.crear(self.actor,1,vista['revision'],fecha)
         self.assertIsNotNone(nuevo['id'])
         self.assertEqual(self.db.get(m.OrdenPedidoModel,nuevo['id']).metodo_pago,'fisico')
+        correo=self.db.query(m.NotificacionModel).filter_by(tipo='pedido_creado').one()
+        self.assertEqual(correo.contexto['pedido'],nuevo['id'])
+        self.assertEqual((correo.estado,correo.intentos),('pendiente',0))
 
     def test_abandono_no_permite_otro_propietario(self):
         with self.assertRaises(LookupError):self.repo.abandonar(SimpleNamespace(registro=124,rol='cliente'),'qa')

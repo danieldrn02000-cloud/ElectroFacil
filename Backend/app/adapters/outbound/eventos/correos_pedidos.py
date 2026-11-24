@@ -9,31 +9,57 @@ from app.adapters.outbound.eventos.correos_reembolsos import procesar_correos_re
 from app.adapters.outbound.eventos.correos_pagos import procesar_correos_pagos
 from app.adapters.outbound.eventos.agenda_correos import pendientes, corresponde, finalizar_intento, siguiente_correo
 from app.adapters.outbound.eventos.reloj_agenda import ejecutar_agenda, utc
+from app.adapters.outbound.eventos.senal_correos import marcar_correo
+from app.domain.policies.formato_fecha import formatear_fecha
 
 logger = logging.getLogger(__name__)
 
 
 def normalizar_plazos(p):
-    # PostgreSQL conserva la zona; SQLite de las pruebas devuelve fechas sin ella.
+    # Un ciclo representa un instante UTC, independientemente de la zona de la conexión.
     for campo in ('listo_en', 'limite_retiro', 'limite_prorroga'):
         fecha = getattr(p, campo)
-        if fecha is not None and fecha.tzinfo is None: setattr(p, campo, utc(fecha))
+        if fecha is not None: setattr(p, campo, utc(fecha))
+
+
+def mismo_ciclo(aviso, pedido):
+    ciclo = (aviso.contexto or {}).get('ciclo')
+    try: return bool(pedido.listo_en and ciclo and utc(datetime.fromisoformat(ciclo)) == utc(pedido.listo_en))
+    except (ValueError, TypeError): return False
+
+
+def encolar_pedido_creado(db, pedido):
+    clave = f'correo-pedido-creado:{pedido.id}'
+    if db.query(m.NotificacionModel.id).filter_by(clave_evento=clave).first(): return
+    usuario = db.get(m.UsuarioModel, pedido.registro_usuario)
+    texto = (f'¡Recibimos tu pedido #{pedido.id}!\n\nTotal: ${pedido.total:.2f} MXN.\n'
+             f'Recolección programada: {formatear_fecha(pedido.fecha_programada)}.\n'
+             'Método de pago: pago en mostrador.\n'
+             'Te avisaremos cuando tu pedido esté listo. Revisa su estado en ElectroFacil.')
+    db.add(m.NotificacionModel(usuario_registro=pedido.registro_usuario, tipo='pedido_creado',
+        destinatario=usuario.correo, clave_evento=clave, estado='pendiente', intentos=0,
+        contexto={'pedido': pedido.id, 'asunto': f'Recibimos tu pedido #{pedido.id}', 'texto': texto}))
 
 
 # La clave por ciclo conserva idempotencia; cada pedido almacena su próximo recordatorio.
 def encolar_correo(db, p, ahora):
     normalizar_plazos(p)
     for tipo, _, asunto, texto in avisos_correo(p, ahora):
+        anteriores = db.query(m.NotificacionModel).filter(m.NotificacionModel.tipo == 'pedido_recordatorio',
+            m.NotificacionModel.clave_evento.like(f'correo-pedido:{p.id}:%:{tipo}')).all()
+        if any(mismo_ciclo(aviso, p) for aviso in anteriores): continue
         usuario = db.get(m.UsuarioModel, p.registro_usuario)
         clave = f'correo-pedido:{p.id}:{p.listo_en.isoformat()}:{tipo}'
         db.execute(insert(m.NotificacionModel).values(usuario_registro=p.registro_usuario,
             tipo='pedido_recordatorio', destinatario=usuario.correo, clave_evento=clave,
             contexto={'pedido': p.id, 'ciclo': p.listo_en.isoformat(), 'asunto': asunto, 'texto': texto},
             estado='pendiente', intentos=0, proximo_intento_en=ahora).on_conflict_do_nothing(index_elements=['clave_evento']))
+        marcar_correo(db)
     p.proximo_recordatorio_en = siguiente_recordatorio(p, ahora)
 
 
-def procesar_correos(crear_sesion=SessionLocal, correo=None, ahora=None):
+def procesar_correos(crear_sesion=None, correo=None, ahora=None):
+    crear_sesion = crear_sesion or SessionLocal
     ahora = ahora or datetime.now(timezone.utc)
     correo = correo or CorreoResend()
     with crear_sesion() as db:
@@ -49,7 +75,7 @@ def procesar_correos(crear_sesion=SessionLocal, correo=None, ahora=None):
             db.commit()
 
         ids = [fila[0] for fila in db.query(m.NotificacionModel.id).filter(
-            m.NotificacionModel.tipo == 'pedido_recordatorio', *pendientes(ahora))
+            m.NotificacionModel.tipo.in_(['pedido_creado', 'pedido_recordatorio']), *pendientes(ahora))
             .order_by(m.NotificacionModel.id).limit(100).all()]
         db.rollback()
         for id in ids:
@@ -62,7 +88,15 @@ def procesar_correos(crear_sesion=SessionLocal, correo=None, ahora=None):
                 db.rollback(); continue
             if p: normalizar_plazos(p)
             actuales = avisos_correo(p, ahora) if p else []
-            valido = actuales and n.clave_evento == f'correo-pedido:{p.id}:{p.listo_en.isoformat()}:{actuales[0][0]}'
+            if n.tipo == 'pedido_creado':
+                valido = p and p.estado_pedido != 'cancelado' and not p.cancelado_en and n.clave_evento == f'correo-pedido-creado:{p.id}'
+            else:
+                valido = actuales and mismo_ciclo(n, p) and n.clave_evento.startswith(f'correo-pedido:{p.id}:') and n.clave_evento.endswith(f':{actuales[0][0]}')
+                if valido:
+                    enviados = db.query(m.NotificacionModel).filter(m.NotificacionModel.tipo == 'pedido_recordatorio',
+                        m.NotificacionModel.estado == 'enviado',
+                        m.NotificacionModel.clave_evento.like(f'correo-pedido:{p.id}:%:{actuales[0][0]}')).all()
+                    valido = not any(mismo_ciclo(otro, p) for otro in enviados)
             if not valido:
                 n.intentos = 5; n.estado = 'fallido'; n.error = 'Aviso fuera de vigencia.'
             else:
@@ -72,7 +106,7 @@ def procesar_correos(crear_sesion=SessionLocal, correo=None, ahora=None):
                     n.estado = 'enviado'; n.enviado_en = ahora; n.error = None
                 except Exception as error:
                     n.estado = 'fallido'; n.error = 'El proveedor no pudo aceptar el correo.'
-                    logger.warning('Correo de pedido: notificación=%s intento=%s error=%s', n.id, n.intentos, type(error).__name__)
+                    logger.warning('Correo de pedido: notificación=%s intento=%s error=%s', n.id, n.intentos, getattr(error, "codigo", type(error).__name__))
             finalizar_intento(n, ahora)
             db.commit()
 

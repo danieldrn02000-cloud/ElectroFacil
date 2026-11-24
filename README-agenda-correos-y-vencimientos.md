@@ -22,7 +22,7 @@ Incluye índices, recuperación de pedidos existentes y triggers transaccionales
 
 FastAPI espera la fecha más cercana con `asyncio`. Si no hay tareas, espera una señal de PostgreSQL; no consulta periódicamente una agenda vacía. Una nueva tarea o un cambio de fecha interrumpe la espera y se vuelve a calcular el próximo destino. La espera no conserva una transacción ni una conexión del pool ocupada; LISTEN sigue usando su conexión dedicada.
 
-Al arrancar se activa LISTEN antes de recuperar las fechas persistidas. Al reconectarlo se recuperan también los cambios ocurridos durante el corte. No se necesitan clientes ni WebSockets abiertos para enviar correos o procesar vencimientos. El backend debe mantenerse ejecutándose: estas tareas no pueden actuar mientras el alojamiento está suspendido.
+Las agendas de cancelaciones y vencimientos esperan LISTEN antes de recuperar las fechas persistidas. El correo se recupera al arrancar aunque LISTEN todavía no esté conectado: las confirmaciones locales lo despiertan después del commit. Al reconectar LISTEN se recuperan también cambios ocurridos durante el corte. Véase [correos y pedidos](README-correos-y-orden-pedidos.md). No se necesitan clientes ni WebSockets abiertos para enviar correos o procesar vencimientos. El backend debe mantenerse ejecutándose: estas tareas no pueden actuar mientras el alojamiento está suspendido.
 
 ## Correos
 
