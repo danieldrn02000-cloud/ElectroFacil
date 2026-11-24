@@ -48,15 +48,10 @@ export default function DetallePedido({
           )}
           {p.limite_retiro && (
             <p>
-              <b>Limite de retiro: </b> {formatearFechaPedido(p.limite_retiro)}
+              <b>Limite de retiro: </b> {p.limite}
             </p>
           )}
 
-          {p.limite_prorroga && (
-            <p>
-              <b>Límite de prórroga: </b> {p.limite}
-            </p>
-          )}
           {p.entregado_en && (
             <p>
               <b>Pedido entregado en: </b> {p.entregado}

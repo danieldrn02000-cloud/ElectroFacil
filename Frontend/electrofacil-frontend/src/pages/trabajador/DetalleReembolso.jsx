@@ -7,7 +7,7 @@ import DecisionSolicitud from "../../componentes/reembolsos/DecisionSolicitud.js
 import FinalizarReembolso from '../../componentes/reembolsos/FinalizarReembolso.jsx';
 
 // El personal puede resolver solo una solicitud pendiente; los demás estados son de consulta.
-export default function DetalleReembolso({ seleccion: r, navegar, accion }) {
+export default function DetalleReembolso({ seleccion: r, navegar, accion}) {
   const [decision, setDecision] = useState(null);
   
   return (
@@ -32,10 +32,13 @@ export default function DetalleReembolso({ seleccion: r, navegar, accion }) {
             {r.motivo}
           </p>
           {r.revisado_en && (
+            <>
             <p>
               <b>Revisado en: </b>
               {formatearFecha(r.revisado_en)}
             </p>
+            <p><b>{r.DecisionSolicitud === "aprobado"?"hola":"" }</b> {r.revisado_por_id }</p>
+            </>
           )}
           {r.observacion_revision && (
             <p>
@@ -63,23 +66,19 @@ export default function DetalleReembolso({ seleccion: r, navegar, accion }) {
             {r.detalles[0]?.nombre ??
               "Solicitud histórica sin línea individual"}
           </p>
+
           <p>
             <b>Estado del reembolso: </b>
             <strong className={`reembolso-estado reembolso-${r.estado}`}>
               {etiquetaReembolso(r.estado)}
             </strong>
           </p>
+
           <p>
             <b>Total a reembolsar: </b>${r.total.toFixed(2)}
           </p>
-          {r.codigo && (
-            <p>
-              <b>Código de reembolso: </b>
-              <output className="codigo-reembolso">
-                {r.codigo.slice(0, 3)} {r.codigo.slice(3)}
-              </output>
-            </p>
-          )}
+
+          
           {r.estado === "aprobado" && (
             <p>
               <b>Devolución{" "}

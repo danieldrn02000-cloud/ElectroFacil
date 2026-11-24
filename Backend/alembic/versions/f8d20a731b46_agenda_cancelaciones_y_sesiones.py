@@ -17,11 +17,14 @@ def upgrade():
 
     #indica para cancelar sin sondeo ineficiente
     op.create_index('ix_checkout_cancelaciones_agenda', 'intentos_checkout', ['estado', 'proxima_revision_en'])
+   
     #busca cancelaciones pendientes cuya revisión ya llegó
+    #Después prepara la fecha de próxima revisión, si el intento está cancelado, establece proxima revisión
+    # si el estadao es no es cancelado, limpia esa fecha 
     op.execute("""
         CREATE FUNCTION planificar_cancelacion_checkout() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
-            IF NEW.estado = 'cancelando' THEN
+            IF NEW.estado = 'cancelando' THEN 
                 IF TG_OP = 'INSERT' THEN
                     NEW.proxima_revision_en := COALESCE(NEW.proxima_revision_en, now());
                 ELSIF OLD.estado IS DISTINCT FROM NEW.estado OR NEW.proxima_revision_en IS NULL THEN
@@ -33,9 +36,14 @@ def upgrade():
             RETURN NEW;
         END $$
     """)
+
     op.execute("""CREATE TRIGGER planificar_cancelacion_checkout
         BEFORE INSERT OR UPDATE ON intentos_checkout
         FOR EACH ROW EXECUTE FUNCTION planificar_cancelacion_checkout()""")
+
+    #TRIGGER DE NOTIFICAR CANCELACION CHECKOUT
+    #Envia un aviso para que se actualize la agende de cancelaciones. Lo hace cuando se crea un intento en estado cancelado,
+    #cuando entrega o sale de este estado, o caundo cambia su fecha de revisión o el contador de conciliciaciones
     op.execute("""
         CREATE FUNCTION notificar_cancelacion_checkout() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
@@ -55,6 +63,9 @@ def upgrade():
     op.execute("""CREATE TRIGGER notificar_cancelacion_checkout
         AFTER INSERT OR UPDATE ON intentos_checkout
         FOR EACH ROW EXECUTE FUNCTION notificar_cancelacion_checkout()""")
+
+    #TRIGGER
+    #avisa sobre sesiones eliminados y sobre cambios en revocado en, expira en, token hash o usuario registro, otros campos no generan aviso.
     op.execute("""
         CREATE FUNCTION notificar_revocacion_sesion() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
@@ -74,6 +85,8 @@ def upgrade():
     op.execute("""CREATE TRIGGER notificar_revocacion_sesion
         AFTER UPDATE OR DELETE ON sesiones_usuarios
         FOR EACH ROW EXECUTE FUNCTION notificar_revocacion_sesion()""")
+
+    #avisa cuando cambia el rol o el estado de un usuario.
     op.execute("""
         CREATE FUNCTION notificar_cambio_acceso_usuario() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN

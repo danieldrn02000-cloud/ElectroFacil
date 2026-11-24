@@ -23,6 +23,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
             ? p.pago === estado
             : p.estado === estado)) &&
         (!franja || p.programacion.hora === franja),
+        
     )
     .sort(
       (a, b) =>
@@ -95,7 +96,8 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
                   ? "ESPERA DE REEMBOLSO"
                   : p.estado.toUpperCase()}
               </span>{" "}
-              <span>{p.programada}</span>
+              <span>{p.programada}{p.cancelado_en ? " Cancelado el : "+ p.cancelado_en:""}</span>
+
             </h2>
             <div className="pedido-tarjeta">
               <div>

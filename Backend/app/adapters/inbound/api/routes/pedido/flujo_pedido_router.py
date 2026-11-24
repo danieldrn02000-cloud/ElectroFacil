@@ -1,6 +1,6 @@
 import asyncio
 import os
-from types import SimpleNamespace
+from types import SimpleNamespace #sirve para crea un objeto sencillo con atributos, sin definir clase propia
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
@@ -92,7 +92,8 @@ def autenticar_socket(token, cliente=False):
         
         if not usuario or usuario.estado!='activo' or usuario.rol not in ({'cliente'} if cliente else {'administrador','trabajador'}):
             raise PermissionError('Sesión no válida.')
-        
+
+        #se crea un objeto sencillo
         return SimpleNamespace(registro=usuario.registro, rol=usuario.rol,
                                sesion_id=sesion.id, expira_en=sesion.expira_en)
 
