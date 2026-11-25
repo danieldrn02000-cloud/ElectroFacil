@@ -25,7 +25,8 @@ class PostgresReembolsoPersonalRepository(ReembolsoPersonalRepository):
         #formato de devolución al frontend
         return {'id': r.id, 'estado_solicitud': r.estado_solicitud,
                 'metodo_devolucion': r.metodo_devolucion, 'reembolsado_en': r.reembolsado_en,
-                'finalizado': r.finalizado, 'codigo': r.codigo}
+                'finalizado': r.finalizado, 'codigo': r.codigo,
+                'revisado_por_id': r.revisado_por_id, 'revisado_en': r.revisado_en}
 
     def decidir(self, actor, solicitud_id, decision, motivo):
         try:

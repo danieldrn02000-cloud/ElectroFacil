@@ -178,6 +178,20 @@
 .carrito-wallet-control[aria-disabled="true"] { opacity: .55; }
 .carrito-wallet-control { min-height: 56px; }
 
+/* Ayuda en la esquina superior derecha del resumen, sin desplazar el formulario. */
+.carrito-resumen-encabezado { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.carrito-layout .carrito-resumen-encabezado h1 { margin: 0; }
+.carrito-resumen .carrito-ayuda { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; min-height: 40px; padding: 0; border: 2px solid var(--petroleo); border-radius: 50%; color: var(--petroleo); background: #fff; }
+.carrito-resumen .metodos-carrito label[data-seleccionado="true"] { font-weight: 700; }
+.informacion-pagos { width: min(760px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box; border: 2px solid #000; padding: clamp(18px, 3vw, 32px); background: #f5f9f8; color: var(--petroleo); }
+.informacion-pagos::backdrop { background: #142d3bcc; }
+.informacion-pagos header { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.informacion-pagos h2 { margin: 0 0 20px; font-size: clamp(23px, 3vw, 30px); }
+.informacion-pagos h3 { margin: 18px 0 8px; }
+.informacion-pagos p { line-height: 1.6; }
+.informacion-pagos .informacion-pagos-cerrar { flex: 0 0 40px; min-height: 40px; padding: 0; border: 2px solid #000; background: var(--rojo-accion); color: #fff; font-size: 26px; }
+.informacion-pagos .informacion-pagos-entendido { display: block; width: 100%; margin-top: 24px; border: 2px solid #000; background: var(--menta); color: #000; }
+
 /* Confirmación de entrega: foco contenido por dialog y fondo atenuado. */
 .confirmar-entrega { width: min(900px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box; border: 2px solid #000; padding: clamp(20px, 4vw, 40px); background: #f5f9f8; color: #000; text-align: center; }
 .confirmar-entrega::backdrop { background: #142d3bcc; }

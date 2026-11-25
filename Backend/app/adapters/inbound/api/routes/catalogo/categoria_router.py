@@ -99,17 +99,19 @@ def eliminar(id: int, db=Depends(get_db), identidad=Depends(requerir_personal)):
 @router.post("/{id}/icono")
 def guardar_icono(id: int, icono: UploadFile = File(...), db=Depends(get_db), identidad=Depends(requerir_personal)):
     from app.application.use_cases.catalogo.categoria_useCases.GuardarIcono import GuardarIcono
-    from app.adapters.outbound.archivos.iconos_locales import IconosLocales
-    from app.infrastructure.archivos import CARPETA_ICONOS, MAX_BYTES_ICONO
+    from app.adapters.outbound.archivos.imagenes_cloudinary import IconosCloudinary, ErrorCloudinary
+    from app.infrastructure.archivos import MAX_BYTES_ICONO
     try:
         contenido = icono.file.read(MAX_BYTES_ICONO + 1)
         if len(contenido) > MAX_BYTES_ICONO:
             raise HTTPException(413, "El icono no puede superar 128 KB.")
-        return GuardarIcono(PostgresRepository(db), IconosLocales(CARPETA_ICONOS)).ejecutar(
+        return GuardarIcono(PostgresRepository(db), IconosCloudinary()).ejecutar(
             id, contenido, rol_responsable=identidad.rol)
     except LookupError as error:
         raise HTTPException(404, str(error)) from error
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
+    except ErrorCloudinary as error:
+        raise HTTPException(error.estado_http, str(error)) from None
     finally:
         icono.file.close()

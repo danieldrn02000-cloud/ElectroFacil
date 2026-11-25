@@ -1,5 +1,6 @@
 import { leerRetornoPasarela } from '../../services/retornoPasarela.js';
 import Boton from "../../componentes/Boton.jsx";
+import InformacionPagos from "../../componentes/pagos/InformacionPagos.jsx";
 import { useRef, useState, useEffect } from "react";
 import { Imagen } from "../../componentes/componentes.jsx";
 import HorarioRecoleccion from "../../componentes/HorarioRecoleccion.jsx";
@@ -19,6 +20,7 @@ export default function Carrito({
   accion,
   mostrador = false,
 }) {
+  const [mostrarInformacion, setMostrarInformacion] = useState(false);
   const [metodo, setMetodo] = useState(mostrador ? "efectivo" : "fisico");
   const [fechaProgramada, setFechaProgramada] = useState("");
   const [confirmando, setConfirmando] = useState(false);
@@ -212,16 +214,18 @@ export default function Carrito({
       </section>
   
       <form className="carrito-resumen" onSubmit={enviar}>
-        <h1>Resumen</h1>
-        <Boton className="pedido-ayuda" aria-label="Información sobre fechas y condiciones del pedido"
-                  title="Fechas y condiciones del pedido" onClick={() => setMostrarInformacion(true)}>
-                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-                    <circle cx="12" cy="12" r="10" fill="currentColor" />
-                    <circle cx="12" cy="7" r="1.3" fill="white" />
-                    <path d="M12 10v7" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
-                  </svg>
-                </Boton>
-        
+        <header className="carrito-resumen-encabezado">
+          <h1>Resumen</h1>
+          <Boton type="button" className="carrito-ayuda"
+            aria-label="Información sobre pagos" title="Información sobre pagos"
+            onClick={() => setMostrarInformacion(true)}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="10" fill="currentColor" />
+              <circle cx="12" cy="7" r="1.3" fill="white" />
+              <path d="M12 10v7" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+          </Boton>
+        </header>
         <div className="recuadro">
           
           <p className="carrito-total">
@@ -241,7 +245,7 @@ export default function Carrito({
                   ["virtual", "Pagar en linea con Mercado Pago"]
             ]
             ).map(([valor, texto]) => (
-              <label key={valor}>
+              <label key={valor} data-seleccionado={metodo === valor}>
                 <input
                   type="radio"
                   name="metodo"
@@ -269,6 +273,9 @@ export default function Carrito({
           {mostrador ? "Finalizar pedido" : "Crear pedido"}
         </Boton>}
       </form>
+      {mostrarInformacion && (
+        <InformacionPagos mostrador={mostrador} cerrar={() => setMostrarInformacion(false)} />
+      )}
       {confirmando && (
         <ConfirmarEntrega
           total={total}

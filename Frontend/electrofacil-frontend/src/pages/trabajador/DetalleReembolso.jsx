@@ -2,7 +2,7 @@ import { useState } from "react";
 import Boton from "../../componentes/Boton.jsx";
 import { Imagen } from "../../componentes/componentes.jsx";
 import { etiquetaReembolso } from "../../utils/estadosReembolso.js";
-import { formatearFecha } from "../../utils/formatearFecha.js";
+import RevisionReembolso from "../../componentes/reembolsos/RevisionReembolso.jsx";
 import DecisionSolicitud from "../../componentes/reembolsos/DecisionSolicitud.jsx";
 import FinalizarReembolso from '../../componentes/reembolsos/FinalizarReembolso.jsx';
 
@@ -31,15 +31,7 @@ export default function DetalleReembolso({ seleccion: r, navegar, accion}) {
             <b>Motivo: </b>
             {r.motivo}
           </p>
-          {r.revisado_en && (
-            <>
-            <p>
-              <b>Revisado en: </b>
-              {formatearFecha(r.revisado_en)}
-            </p>
-            <p><b>{r.DecisionSolicitud === "aprobado"?"hola":"" }</b> {r.revisado_por_id }</p>
-            </>
-          )}
+          <RevisionReembolso solicitud={r} />
           {r.observacion_revision && (
             <p>
               {r.estado === "denegado"

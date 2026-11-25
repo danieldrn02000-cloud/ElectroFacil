@@ -1,3 +1,4 @@
+import RevisionReembolso from "../../componentes/reembolsos/RevisionReembolso.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import { Imagen } from "../../componentes/componentes.jsx";
 import { etiquetaReembolso } from "../../utils/estadosReembolso.js";
@@ -27,6 +28,7 @@ export default function DetalleReembolso({
             <b>Motivo: </b>
             {r.motivo}
           </p>
+          <RevisionReembolso solicitud={r} />
           {r.estado === "denegado" && r.observacion_revision && (
             <p>
               <b>Motivo del rechazo: </b>

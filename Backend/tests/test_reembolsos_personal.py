@@ -35,7 +35,9 @@ class ReembolsoPersonalTests(unittest.TestCase):
     def aprobar(self):return self.uc.decidir(self.staff,1,'aprobado')
 
     def test_aprobar_no_entrega_efectivo_y_encola_su_codigo(self):
-        self.aprobar();r=self.db.get(m.ReembolsoModel,1)
+        respuesta=self.aprobar();r=self.db.get(m.ReembolsoModel,1)
+        self.assertEqual(respuesta["revisado_por_id"],125)
+        self.assertIsNotNone(respuesta["revisado_en"])
         self.assertEqual((r.estado_solicitud,r.revisado_por_id),('aprobado',125))
         self.assertIsNone(r.reembolsado_en);self.assertIsNotNone(r.revisado_en)
         self.assertFalse(r.finalizado);self.assertRegex(r.codigo,r'^[0-9]{6}$')
@@ -53,8 +55,18 @@ class ReembolsoPersonalTests(unittest.TestCase):
         self.assertIsNone(r.reembolsado_en);self.assertFalse(r.finalizado)
         self.assertEqual(self.db.query(m.NotificacionModel).count(),1);self.senal.assert_called_once()
 
+    def test_reintento_otro_empleado_no_cambia_revisor_original(self):
+        self.aprobar()
+        self.db.add(m.UsuarioModel(registro=126,nombre='Otro',apellidos='Personal',correo='otro@example.test',password_hash='qa',rol='trabajador',estado='activo'))
+        self.db.commit()
+        respuesta=self.uc.decidir(SimpleNamespace(registro=126,rol='trabajador'),1,'aprobado')
+        self.assertEqual(respuesta['revisado_por_id'],125)
+        self.assertEqual(self.db.get(m.ReembolsoModel,1).revisado_por_id,125)
+
     def test_denegacion_guarda_motivo_y_no_devuelve_dinero(self):
-        self.uc.decidir(self.staff,1,'denegado','  El artículo fue dañado por mal uso.  ')
+        respuesta=self.uc.decidir(self.staff,1,'denegado','  El artículo fue dañado por mal uso.  ')
+        self.assertEqual(respuesta['revisado_por_id'],125)
+        self.assertIsNotNone(respuesta['revisado_en'])
         r=self.db.get(m.ReembolsoModel,1)
         self.assertEqual(r.observacion_revision,'El artículo fue dañado por mal uso.');self.assertIsNone(r.reembolsado_en)
         self.assertIn(r.observacion_revision,self.db.query(m.NotificacionModel).one().contexto['texto'])
@@ -219,6 +231,8 @@ class ReembolsoPersonalTests(unittest.TestCase):
         cliente=lecturas.listar('reembolsos',123,'cliente',100,0)
         personal=lecturas.listar('reembolsos',125,'trabajador',100,0)
         self.assertEqual(cliente[0]['codigo'],personal[0]['codigo'])
+        self.assertEqual(cliente[0]['revisado_por_id'],125)
+        self.assertEqual(personal[0]['revisado_por_id'],125)
         self.assertFalse(cliente[0]['finalizado'])
         self.assertEqual(lecturas.listar('reembolsos',124,'cliente',100,0),[])
 

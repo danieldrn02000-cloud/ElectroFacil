@@ -1,5 +1,9 @@
 # Imágenes de productos
 
+> Este documento describe el almacenamiento local anterior. Para las nuevas subidas
+> de fotos e iconos y la configuración vigente, consulta
+> [Imágenes en Cloudinary](README-cloudinary-y-ayuda-pagos.md).
+
 La ampliación con documentos técnicos PDF, valor técnico y dimensiones fijas de
 interfaz se explica en [Catálogo: valor y documentos](README-catalogo-valor-y-documentos.md).
 

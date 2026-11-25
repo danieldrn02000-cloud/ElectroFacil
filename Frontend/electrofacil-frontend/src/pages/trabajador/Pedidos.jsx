@@ -27,7 +27,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
         (!franja || p.programacion.hora === franja),
         
     )
-    .sort((a, b) => compararPedidos(a, b, !cliente));
+    .sort((a, b) => compararPedidos(a, b, !cliente, !estado));
   return (
     <section className="pedidos-pagina">
       <header className="pedidos-filtros">

@@ -8,7 +8,14 @@ function instante(pedido) {
   return null; //si ninguna es válida, devuelve null
 }
 
-export function compararPedidos(a, b, priorizarPendientes = true) {
+// La prórroga sigue a los listos; las ventas en mostrador ya están finalizadas.
+const JERARQUIA = { pendiente: 0, listo: 1, prorroga: 2, finalizado: 3, mostrador: 3, cancelado: 4 };
+
+export function compararPedidos(a, b, priorizarPendientes = true, agruparEstados = true) {
+  if (priorizarPendientes && agruparEstados) {
+    const diferencia = (JERARQUIA[a.estado] ?? 5) - (JERARQUIA[b.estado] ?? 5);
+    if (diferencia) return diferencia;
+  }
   //detecta si cada pedido está pendiente, si uno esta pendiente y el otro no, el pendiente aparece primero 
   const pendienteA = a.estado === 'pendiente';
   const pendienteB = b.estado === 'pendiente';
