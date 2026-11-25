@@ -14,6 +14,7 @@ from app.domain.policies.formato_fecha import formatear_fecha
 
 logger = logging.getLogger(__name__)
 
+#ESTE MÓDULO IMPLEMENTA EL PROCESAMIENTO DE CORREOS DE PEDIDOS: 
 
 def normalizar_plazos(p):
     # Un ciclo representa un instante UTC, independientemente de la zona de la conexión.

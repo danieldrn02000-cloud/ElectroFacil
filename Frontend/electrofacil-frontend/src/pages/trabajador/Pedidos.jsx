@@ -85,7 +85,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
         </label>
       </header>
 
-      {!cliente && <p className="pedido-criterio-orden">Pendientes primero, de la fecha programada más antigua a la más reciente; después, los demás pedidos del más reciente al más antiguo.</p>}
+      {!cliente && <p className="pedido-criterio-orden"></p>}
       <div className="lista" role="region" aria-label="Pedidos">
         {items.map((p) => (
           <article key={p.id} className="pedido-listado">

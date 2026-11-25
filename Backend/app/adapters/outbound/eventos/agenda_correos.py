@@ -25,7 +25,9 @@ def finalizar_intento(n, ahora):
 def siguiente_correo(db, ahora=None):
     ahora = ahora or datetime.now(timezone.utc)
     n = m.NotificacionModel
+    
     filtro = (n.tipo.in_(TIPOS_CORREO), n.estado.in_(['pendiente', 'fallido']), n.intentos < 5)
+    
     if db.query(n.id).filter(*filtro, n.proximo_intento_en.is_(None)).first(): return ahora
     fila = db.query(n.proximo_intento_en).filter(*filtro, n.proximo_intento_en.is_not(None)).order_by(n.proximo_intento_en).first()
     return utc(fila[0]) if fila else None

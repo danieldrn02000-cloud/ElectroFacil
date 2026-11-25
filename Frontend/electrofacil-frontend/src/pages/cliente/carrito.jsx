@@ -108,7 +108,9 @@ export default function Carrito({
     <div
       className={`carrito-layout ${mostrador ? "carrito-mostrador" : "carrito-cliente"}`}
     >
+      
       <section>
+        
         {verificandoRetorno && <p role="status">Comprobando tu regreso de Mercado Pago…</p>}
         {!verificandoRetorno && carrito?.checkout_id && <Boton onClick={() => navegar("ProcesandoPago",{id:carrito.checkout_id})}>Consultar pago en curso</Boton>}
         <h1>{mostrador ? "Carrito para pedido en mostrador" : "Carrito"}</h1>
@@ -211,7 +213,17 @@ export default function Carrito({
   
       <form className="carrito-resumen" onSubmit={enviar}>
         <h1>Resumen</h1>
+        <Boton className="pedido-ayuda" aria-label="Información sobre fechas y condiciones del pedido"
+                  title="Fechas y condiciones del pedido" onClick={() => setMostrarInformacion(true)}>
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="10" fill="currentColor" />
+                    <circle cx="12" cy="7" r="1.3" fill="white" />
+                    <path d="M12 10v7" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
+                  </svg>
+                </Boton>
+        
         <div className="recuadro">
+          
           <p className="carrito-total">
             <strong>Total: ${total.toFixed(2)}</strong>
           </p>

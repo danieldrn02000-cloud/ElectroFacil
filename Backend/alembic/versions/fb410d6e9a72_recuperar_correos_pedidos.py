@@ -5,7 +5,9 @@ revision = 'fb410d6e9a72'
 down_revision = 'fa30d61529e4'
 branch_labels = depends_on = None
 
-
+#Esta migracion recupera recordatorios de pedidos inválidos por cambios en el horario y vuelve a ativar la señal para enviarlos
+#Esta función postgres se crea para avisa ra procesos escuahdores sobres cambios en la agenda de correos
+#Reactiva ciertos recordatorios marcados como fallidos
 def funcion(tipos):
     return f"""
         CREATE OR REPLACE FUNCTION notificar_agenda_correo() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -30,8 +32,15 @@ def funcion(tipos):
 
 def upgrade():
     op.execute(funcion("'pedido_creado','pedido_recordatorio','reembolso_decision','pago_aprobado'"))
-    # Solo avisos que nunca se intentaron enviar, del ciclo vigente y del recordatorio
-    # que corresponde ahora. Conservar su clave original para la idempotencia de Resend.
+    #se buscan filas que cumplan con las siguientes conidicioes:
+    #fallaron exacemtanete despues de cinco intentos
+    #su error fue "aviso fuera de vigencia"
+    #Nunca tuvierona una fecha de ultimo intento
+    #el ciclo guardado coincicde con listo en
+    #el pedido esta listo o en prorroga
+    #todavia no se ha entregado ni cancelado
+    #tiene limites de retiro y prorroga viegentes
+    #luego asigna estado "pendiente", intentos =0, proximo_intento_en = now() y error = null
     op.execute("""
         UPDATE notificaciones n SET estado='pendiente',intentos=0,proximo_intento_en=now(),error=NULL
         FROM ordenes_pedido p

@@ -29,6 +29,7 @@ export default function DetallePedido({
     <section className="detalle-pedido-flujo">
       <header className="detalle-pedido-encabezado">
         <h1><strong>Pedido #{p.id}</strong></h1>
+        
         <Boton className="pedido-ayuda" aria-label="Información sobre fechas y condiciones del pedido"
           title="Fechas y condiciones del pedido" onClick={() => setMostrarInformacion(true)}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
@@ -37,6 +38,7 @@ export default function DetallePedido({
             <path d="M12 10v7" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
         </Boton>
+
       </header>
       <div className="dos-columnas pedido-resumen-personal">
         <div>
