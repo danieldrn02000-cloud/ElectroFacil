@@ -1,6 +1,8 @@
 from functools import lru_cache  #guarda configuracion en memoria para no leer .env repetidamente
 from pathlib import Path  #herramienta para trabajar con rutas de archivos y carpetas
 from pydantic_settings import BaseSettings, SettingsConfigDict 
+from pydantic import field_validator
+from app.infrastructure.database.url_conexion import normalizar_url_conexion
 #baseSettings: leer y valida variables de entorno
 #SettingsConfigDict: indica donde esta .env y como debe leerse
 
@@ -11,6 +13,10 @@ class Settings(BaseSettings):  #hereda de BaseSettings, lo que permite a sus atr
     app_env: str= "development" #indica el entorno donde se ejecuta
     debug: bool= False #indica si esta activo el modo de depuracion
     database_url : str  
+    @field_validator("database_url")
+    @classmethod
+    def controlador_postgres(cls, valor):
+        return normalizar_url_conexion(valor)
     #declara la direccion de conexion a PostgreSQL
     #no tiene valor prederteminado, por lo que es obligatoria, pydantic la busca y si no existe la app mostrara error
 

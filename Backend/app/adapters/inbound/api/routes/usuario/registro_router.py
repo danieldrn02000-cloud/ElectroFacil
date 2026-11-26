@@ -46,7 +46,7 @@ def ejecutar(operacion):
 
 
 def segura():
-    return os.getenv("AUTH_COOKIE_SECURE", "false").lower() == "true"
+    return True
 
 
 router = APIRouter(prefix="/registro", tags=["verificación de registro"])
@@ -88,6 +88,6 @@ def confirmar(request: ConfirmacionRegistro, response: Response, token=Depends(p
         expires=resultado["expira_en"].astimezone(timezone.utc),
     )
     
-    response.delete_cookie("registro_pendiente", path="/")
+    response.delete_cookie("registro_pendiente", path="/", secure=True, httponly=True, samesite="lax")
     response.headers["Cache-Control"] = "no-store"
     return {"mensaje": "Cuenta verificada y sesión iniciada", **resultado}

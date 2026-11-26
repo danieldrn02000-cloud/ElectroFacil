@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from pathlib import Path
+from app.infrastructure.database.url_conexion import normalizar_url_conexion
 
 BASE_DIR = Path(__file__).resolve().parents[3]
 load_dotenv(BASE_DIR / ".env")
@@ -12,6 +13,8 @@ DATABASE_URL= os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL no esta configurada")
+
+DATABASE_URL = normalizar_url_conexion(DATABASE_URL)
 
 #engine adminsitra las conexiones a la base de datos
 #es la pieza que permite a SQLAlchemy interactuar con la base de datos, enviar consultas y recibir resultados.

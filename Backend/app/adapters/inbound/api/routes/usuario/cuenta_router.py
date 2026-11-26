@@ -65,7 +65,7 @@ def reenviar_alta(response: Response, token=Depends(pendiente), actor=Depends(re
 @router.post("/alta/confirmar", status_code=201)
 def confirmar_alta(request: ConfirmacionRegistro, response: Response, token=Depends(pendiente), actor=Depends(requerir_administrador), caso=Depends(caso_cuenta)):
     resultado = ejecutar(lambda: caso.confirmar_alta(token, request.codigo, actor))
-    response.delete_cookie("cuenta_pendiente", path="/")
+    response.delete_cookie("cuenta_pendiente", path="/", secure=True, httponly=True, samesite="lax")
     response.headers["Cache-Control"] = "no-store"
     return resultado
 
@@ -77,7 +77,7 @@ def solicitar_recuperacion(request: RecuperarRequest, response: Response, caso=D
     resultado, token = ejecutar(lambda: caso.solicitar_recuperacion(request.registro))
     #guarda la cookie con el token de la solicitud y la duración de 1 hora, despues borra la cookie de recuperación anterior si existía
     cookie(response, "cuenta_pendiente", token, 3600) 
-    response.delete_cookie("recuperacion_password", path="/")
+    response.delete_cookie("recuperacion_password", path="/", secure=True, httponly=True, samesite="lax")
     return resultado
 
 #Permite reccuperar la información al recargar la pantalla; si ya fue confirmado, lanza un error 400
@@ -112,16 +112,16 @@ def restablecer(request: NuevaPasswordRequest, response: Response, token=Depends
 
     #actualiza la cuenta
     response.set_cookie("sesion", sesion, httponly=True, secure=segura(), samesite="lax", path="/", expires=resultado["expira_en"])
-    response.delete_cookie("cuenta_pendiente", path="/")
-    response.delete_cookie("recuperacion_password", path="/")
+    response.delete_cookie("cuenta_pendiente", path="/", secure=True, httponly=True, samesite="lax")
+    response.delete_cookie("recuperacion_password", path="/", secure=True, httponly=True, samesite="lax")
     response.headers["Cache-Control"] = "no-store"
     return resultado
 
 #elimina las cookies del flujo al cancelar 
 @router.delete("/recuperacion")
 def cancelar_recuperacion(response: Response):
-    response.delete_cookie("cuenta_pendiente", path="/")
-    response.delete_cookie("recuperacion_password", path="/")
+    response.delete_cookie("cuenta_pendiente", path="/", secure=True, httponly=True, samesite="lax")
+    response.delete_cookie("recuperacion_password", path="/", secure=True, httponly=True, samesite="lax")
     response.headers["Cache-Control"] = "no-store"
     return {"mensaje": "Recuperación cancelada."}
 

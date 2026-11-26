@@ -127,11 +127,15 @@ async def avisos_cliente(websocket:WebSocket):
 #transimitir concentra la comunicacion websocket. Los dos endpoints anteriores la llaman, distinguiendo con cliente=true
 async def transmitir(websocket:WebSocket, cliente=False, reembolsos=False):
     # Configuración de Origin para sockets; el middleware CORS no cubre WebSockets.
-    origen=websocket.headers.get('origin')
-    permitidos={o.strip().rstrip('/') for o in os.getenv('CORS_ORIGINS','').split(',') if o.strip()}
+    from app.adapters.inbound.api.seguridad_origen import normalizar_origen, origenes_permitidos
+    try:
+        origen = normalizar_origen(websocket.headers.get('origin'))
+        permitidos = origenes_permitidos(os.getenv('CORS_ORIGINS', ''))
+    except (ValueError, RuntimeError):
+        await websocket.close(code=1008); return
 
     # Si no hay origen o no está permitido, cerrar la conexión con código 1008 (policy violation).
-    if not origen or origen.rstrip('/') not in permitidos:
+    if origen not in permitidos:
         await websocket.close(code=1008); return
 
     token=websocket.cookies.get('sesion')
