@@ -1,11 +1,14 @@
+
+#railway debe construir el proyecto siguiendo el dockerfile de la raíz del repositorio
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
+#Se configura la ejecución 
 [deploy]
-preDeployCommand = "alembic upgrade head"
-healthcheckPath = "/health"
-healthcheckTimeout = 120
+preDeployCommand = "alembic upgrade head" #antes de iniciar la nueva versión, se ejecutan las migraciones
+healthcheckPath = "/health" #railway la utiliza para comprobar el arranque
+healthcheckTimeout = 120 #tiempo de espera
 restartPolicyType = "ON_FAILURE"
-restartPolicyMaxRetries = 5
+restartPolicyMaxRetries = 5 #maximo de reintentos
 numReplicas = 1
