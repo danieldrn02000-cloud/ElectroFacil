@@ -8,12 +8,10 @@ from app.application.use_cases.catalogo.producto_useCases.Crear import Crear
 from app.application.use_cases.catalogo.producto_useCases.Actualizar import Actualizar
 from app.application.use_cases.catalogo.producto_useCases.Eliminar import Eliminar
 from app.adapters.inbound.api.dependencias.sesion import requerir_personal
-from app.adapters.outbound.archivos.imagenes_cloudinary import ImagenesCloudinary, ErrorCloudinary
+from app.adapters.outbound.archivos.imagenes_cloudinary import DocumentosCloudinary, ErrorCloudinary, ImagenesCloudinary
 from app.application.use_cases.catalogo.producto_useCases.GuardarImagen import GuardarImagen
 from app.application.use_cases.catalogo.producto_useCases.GuardarDocumento import GuardarDocumento
-from app.adapters.outbound.archivos.documentos_locales import DocumentosLocales
-from app.infrastructure.archivos import CARPETA_DOCUMENTOS, MAX_BYTES_DOCUMENTO
-from app.infrastructure.archivos import MAX_BYTES_IMAGEN
+from app.infrastructure.archivos import MAX_BYTES_DOCUMENTO, MAX_BYTES_IMAGEN
 
 router = APIRouter(prefix="/productos", tags=["producto"])
 
@@ -32,12 +30,14 @@ def guardar_documento(id: int, documento: UploadFile = File(...),
         contenido = documento.file.read(MAX_BYTES_DOCUMENTO + 1)
         if len(contenido) > MAX_BYTES_DOCUMENTO:
             raise HTTPException(413, "El PDF no puede superar 10 MB.")
-        return GuardarDocumento(PostgresRepository(db), DocumentosLocales(CARPETA_DOCUMENTOS)).ejecutar(
+        return GuardarDocumento(PostgresRepository(db), DocumentosCloudinary()).ejecutar(
             id, contenido, rol_responsable=identidad.rol)
     except LookupError as error:
         raise HTTPException(404, str(error)) from error
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
+    except ErrorCloudinary as error:
+        raise HTTPException(error.estado_http, str(error)) from None
     except IntegrityError as error:
         db.rollback()
         raise HTTPException(409, "No se pudo actualizar el documento del producto.") from error

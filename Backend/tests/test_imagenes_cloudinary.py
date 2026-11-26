@@ -5,8 +5,10 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 from PIL import Image
+from pypdf import PdfWriter
 from fastapi import HTTPException, UploadFile
-from app.adapters.outbound.archivos.imagenes_cloudinary import ImagenesCloudinary, IconosCloudinary, ErrorCloudinary
+from app.adapters.outbound.archivos.imagenes_cloudinary import DocumentosCloudinary, ImagenesCloudinary, IconosCloudinary, ErrorCloudinary
+from app.application.use_cases.catalogo.producto_useCases.GuardarDocumento import GuardarDocumento
 from app.application.use_cases.catalogo.producto_useCases.GuardarImagen import GuardarImagen
 os.environ.setdefault('DATABASE_URL','sqlite:///:memory:')
 from app.adapters.inbound.api.routes.catalogo import producto_router, categoria_router
@@ -30,6 +32,58 @@ class CloudinaryTests(unittest.TestCase):
         self.datos_subidos=archivo.read()
         return {'public_id':opciones['public_id'], 'secure_url':
             f'https://res.cloudinary.com/qa-cloud/image/upload/v123/{opciones["public_id"]}.{opciones["format"]}'}
+
+    @staticmethod
+    def crear_pdf(con_password=False):
+        escritor = PdfWriter()
+        escritor.add_blank_page(width=100, height=100)
+        escritor.add_blank_page(width=200, height=200)
+        if con_password:
+            escritor.encrypt('qa')
+        with BytesIO() as salida:
+            escritor.write(salida)
+            return salida.getvalue()
+
+    def test_endpoint_pdf_subido_a_cloudinary_y_referencia_anterior_retirada_tras_commit(self):
+        contenido = self.crear_pdf()
+        archivo = UploadFile(file=BytesIO(contenido), filename='ficha.pdf')
+        repo = Mock()
+        id_anterior = 'electrofacil/documentos/' + 'a' * 32
+        url_anterior = f'https://res.cloudinary.com/qa-cloud/image/upload/v123/{id_anterior}.pdf'
+
+        def confirmar(id_producto, referencia):
+            self.borrar.assert_not_called()
+            return {'id': id_producto, 'doc_tecnico_url': referencia}, url_anterior
+
+        repo.actualizar_documento.side_effect = confirmar
+        with patch.object(producto_router, 'PostgresRepository', return_value=repo):
+            producto = producto_router.guardar_documento(1, archivo, db=Mock(),
+                                                          identidad=SimpleNamespace(rol='trabajador'))
+
+        self.assertRegex(producto['doc_tecnico_url'],
+                         r'^https://res.cloudinary.com/qa-cloud/image/upload/v123/electrofacil/documentos/[0-9a-f]{32}\.pdf$')
+        self.assertEqual(self.datos_subidos, contenido)
+        self.assertEqual(self.subir.call_args.kwargs['resource_type'], 'image')
+        self.assertEqual(self.subir.call_args.kwargs['format'], 'pdf')
+        self.assertEqual(self.borrar.call_args.args, (id_anterior,))
+        self.assertTrue(archivo.file.closed)
+
+    def test_pdf_invalido_o_cifrado_no_llega_a_cloudinary(self):
+        for contenido in [b'no es PDF', b'%PDF-1.5\n', self.crear_pdf(con_password=True)]:
+            with self.subTest(contenido=contenido[:10]), self.assertRaises(ValueError):
+                DocumentosCloudinary().guardar(contenido)
+        self.subir.assert_not_called()
+
+    def test_error_bd_en_pdf_retira_el_nuevo_y_ninguna_referencia_ajena(self):
+        repo = Mock()
+        repo.actualizar_documento.side_effect = RuntimeError('BD')
+        almacen = DocumentosCloudinary()
+        with self.assertRaisesRegex(RuntimeError, 'BD'):
+            GuardarDocumento(repo, almacen).ejecutar(1, self.crear_pdf(), rol_responsable='trabajador')
+        almacen.eliminar('/media/documentos/' + 'a' * 32 + '.pdf')
+        almacen.eliminar('https://res.cloudinary.com/otra-cuenta/image/upload/v123/electrofacil/documentos/' + 'a' * 32 + '.pdf')
+        self.borrar.assert_called_once()
+        self.assertEqual(self.borrar.call_args.args[0], self.subir.call_args.kwargs['public_id'])
 
     def test_foto_normalizada_y_subida_firmada_en_memoria(self):
         url=self.almacen.guardar(self.png)
@@ -112,6 +166,7 @@ class CloudinaryTests(unittest.TestCase):
     def test_rutas_traducen_error_del_almacen_y_cierran_archivo(self):
         for api, funcion, campo, contenido, clase in [
             (producto_router,'guardar_imagen','imagen',self.png,'ImagenesCloudinary'),
+            (producto_router,'guardar_documento','documento',self.crear_pdf(),'DocumentosCloudinary'),
             (categoria_router,'guardar_icono','icono',b'<svg xmlns="http://www.w3.org/2000/svg"/>','IconosCloudinary')]:
             archivo=UploadFile(file=BytesIO(contenido),filename='qa')
             repo=Mock(); repo.obtener_por_id.return_value=object()

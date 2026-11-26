@@ -16,7 +16,7 @@ RUTA_IMAGENES = "/media/productos"
 #limite:
 MAX_BYTES_IMAGEN = 5 * 1024 * 1024
 
-# Documentos técnicos: almacenamiento persistente separado de las imágenes.
+# Compatibilidad con los PDF anteriores a Cloudinary.
 CARPETA_DOCUMENTOS = Path(os.getenv("PRODUCT_DOCUMENT_DIR") or
                          Path(__file__).resolve().parents[2] / "media" / "documentos").resolve()
 RUTA_DOCUMENTOS = "/media/documentos"

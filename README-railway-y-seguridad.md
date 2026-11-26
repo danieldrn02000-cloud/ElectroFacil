@@ -49,8 +49,8 @@ Railway proporciona las variables del servicio como argumentos de compilación; 
 
 ## 3. Datos y archivos persistentes
 
-- Las nuevas fotos e iconos se guardan en Cloudinary.
-- Los PDF técnicos y las imágenes locales antiguas siguen utilizando `Backend/media` (en el contenedor, `/app/media`). Añade un volumen de Railway montado en `/app/media` para conservarlos entre despliegues. Copia allí los archivos anteriores si estás migrando una instalación existente.
+- Las nuevas fotos, iconos y fichas técnicas PDF se guardan en Cloudinary. El paso para habilitar la entrega de PDF está en [la guía de Cloudinary](README-cloudinary-y-ayuda-pagos.md).
+- Los archivos locales anteriores a Cloudinary se sirven desde `Backend/media` (en el contenedor, `/app/media`). Si tienes alguno, conserva el volumen de Railway montado en `/app/media` y copia allí los archivos que quieras mantener accesibles.
 - Para conservar cuentas, pedidos y demás datos actuales, traslada la BD existente a PostgreSQL o conecta la actual; crear una base vacía no copia tus datos. No se crean administradores ni contraseñas predeterminadas automáticamente.
 - Se verificó la cadena completa de migraciones desde una BD PostgreSQL vacía. Se corrigió la conversión booleana del estado de usuario en una revisión antigua. Esa corrección no vuelve a ejecutar una revisión ya aplicada en tu BD actual.
 

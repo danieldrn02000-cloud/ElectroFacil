@@ -58,33 +58,35 @@ Los comentarios existentes en los archivos modificados se conservaron.
    Recibe multipart y limita la lectura a 10 MB + 1 byte.
 4. `GuardarDocumento` coordina la política de permisos, `ProductoRepository` y el
    puerto `AlmacenDocumentos`. No depende de FastAPI, PostgreSQL ni pypdf.
-5. `DocumentosLocales` comprueba contenido y estructura. Acepta PDF de hasta **10 MB**,
-   sin contraseña y de **1 a 500 páginas** con dimensiones válidas.
-6. Se guarda con nombre UUID en `Backend/media/documentos`. Si la carpeta ya existe
-   se reutiliza; no se borra ni se reemplaza su contenido al arrancar.
+5. `DocumentosCloudinary` comprueba contenido y estructura con pypdf. Acepta PDF
+   de hasta **10 MB**, sin contraseña y de **1 a 500 páginas** con dimensiones válidas.
+6. El backend firma la subida con el SDK de Cloudinary y recibe una URL HTTPS
+   con un UUID en la ruta `electrofacil/documentos`. Consulta la
+   [configuración y entrega de PDF en Cloudinary](README-cloudinary-y-ayuda-pagos.md).
 7. El repositorio bloquea la fila y actualiza únicamente `doc_tecnico_url`. Tras el
-   commit se elimina el archivo anterior. Si falla la BD, se elimina el nuevo.
-8. `StaticFiles` sirve `/media/documentos/<uuid>.pdf`. El cliente usa el mismo proxy
-   `/api` de las imágenes y abre el documento en otra pestaña.
+   commit se intenta eliminar el archivo anterior si lo administra el mismo
+   almacén. Si falla la BD, se intenta retirar el nuevo.
+8. El cliente abre la URL de Cloudinary en otra pestaña. Para PDF locales anteriores,
+   `StaticFiles` sigue sirviendo `/media/documentos/<uuid>.pdf` a través de la API.
 
-Se puede configurar una carpeta persistente distinta mediante `PRODUCT_DOCUMENT_DIR`;
-ver `Backend/.env.example`. No se utilizan nombres originales como rutas.
+La carpeta de los PDF anteriores se puede configurar con `PRODUCT_DOCUMENT_DIR` en
+`Backend/.env.example`. Los nombres de las nuevas subidas los genera el backend.
 El PDF se conserva en su formato original; la comprobación de estructura no es una
 desinfección ni una conversión del documento. No se aceptan referencias arbitrarias
 mediante el JSON de edición: el endpoint de archivo genera la referencia.
 
 Cada producto mantiene un solo PDF. Si no se selecciona otro, se conserva el actual.
-Una sustitución cambia la URL, evitando una copia antigua en caché. Solo se eliminan
-archivos UUID pertenecientes a `/media/documentos`, nunca URLs externas o archivos ajenos.
-Las carpetas de media permanecen fuera de Git y deben conservarse en almacenamiento
-persistente, con respaldos, en el equipo o servidor donde corre el backend.
+Una sustitución cambia la URL, evitando una copia antigua en caché. El adaptador
+solo retira archivos con UUID de la cuenta y la ruta de Cloudinary configuradas.
+Los PDF locales anteriores siguen en su carpeta y requieren un volumen persistente
+si se quieren abrir desde Railway.
 
 Si un archivo falla después de guardar el producto, el formulario informa del resultado
 parcial y permite reintentar sin duplicar el producto. Los archivos que ya se guardaron
 pueden volver a enviarse en ese reintento; se sustituyen sus referencias, sin formar galerías.
 Si se sale o recarga después de un fallo parcial, abrir el producto creado desde Inventario.
-Una limpieza de disco fallida se registra en el log y puede requerir retirar el archivo
-sobrante manualmente. El disco y PostgreSQL no tienen una transacción compartida.
+Una limpieza fallida en Cloudinary se registra en el log y puede requerir retirar
+el archivo sobrante manualmente.
 
 El límite de la aplicación se aplica al archivo leído; el parser puede haber recibido
 antes el cuerpo multipart. En producción, configurar también el límite de petición
@@ -104,4 +106,5 @@ Se comprobó con PostgreSQL aislado, FastAPI y navegador:
 - Botones por rol, `$` fijo y cálculo de referencia.
 - Imágenes verticales/horizontales y anchos 390, 768 y 1280 px sin desbordamiento horizontal.
 
-No se añadieron suites de pruebas al repositorio ni se hicieron commits o push.
+Las pruebas de la integración con Cloudinary simulan las subidas. Cubren PDF de varias
+páginas, rechazo de archivos inválidos, persistencia de la URL y limpieza al reemplazar.

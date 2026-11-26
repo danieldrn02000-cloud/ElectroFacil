@@ -1,6 +1,6 @@
 # Imágenes en Cloudinary y ajustes de interfaz
 
-Las nuevas fotos de producto y los iconos SVG de categorías se suben desde FastAPI con el SDK oficial de Cloudinary. PostgreSQL conserva la URL HTTPS resultante; React la muestra directamente. Los botones existentes de añadir y sustituir imagen utilizan el mismo flujo, con permisos de personal.
+Las nuevas fotos de producto, los iconos SVG de categorías y los documentos técnicos PDF se suben desde FastAPI con el SDK oficial de Cloudinary. PostgreSQL conserva la URL HTTPS resultante y React la usa directamente. Los botones existentes de añadir y sustituir archivos utilizan el mismo flujo, con permisos de personal.
 
 ## Configuración del backend
 
@@ -25,7 +25,9 @@ También se acepta `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME` e
 
 Las fotos se guardan como WebP en `electrofacil/productos`; los iconos como SVG estáticos validados en `electrofacil/iconos`. Si Cloudinary restringe la entrega de SVG en tu cuenta, habilita la entrega de SVG en las opciones de seguridad del producto. Se conservan los límites actuales: 5 MB para fotos y 128 KB para iconos. No se admiten scripts ni recursos externos en SVG.
 
-Al sustituir una imagen, primero se sube la nueva, se confirma su URL en PostgreSQL y después se elimina la anterior si pertenece a este almacén de Cloudinary. Si falla la actualización de la BD, se intenta eliminar la nueva. Las imágenes locales anteriores siguen sirviéndose por `/media/`; no se migran ni se eliminan automáticamente. Los PDF técnicos mantienen su almacenamiento actual.
+Los PDF usan la misma configuración y se suben a la ruta `electrofacil/documentos`. Se mantienen los límites de 10 MB y 1–500 páginas sin contraseña. Si tu cuenta restringe el acceso público a PDF, activa **Allow delivery of PDF and ZIP files** en la sección **Security** de Cloudinary y abre el enlace de una ficha de prueba.
+
+Al sustituir un archivo, primero se sube el nuevo y se confirma su URL en PostgreSQL. Después se elimina el anterior si pertenece a este almacén de Cloudinary. Si falla la actualización de la BD, se intenta eliminar el nuevo. Los archivos locales anteriores siguen sirviéndose por `/media/` mientras estén presentes en el servidor o su volumen. La actualización no migra esos archivos.
 
 La falta de configuración devuelve 503; un fallo de subida devuelve 502. Los logs del backend incluyen códigos `CLOUDINARY_CONFIGURACION_INCOMPLETA`, `CLOUDINARY_CONFIGURACION_INVALIDA`, `CLOUDINARY_SUBIDA_FALLIDA`, `CLOUDINARY_RESPUESTA_INVALIDA` o `CLOUDINARY_LIMPIEZA_FALLIDA`, sin credenciales. Si falla únicamente la limpieza después de guardar la nueva URL, la actualización sigue siendo válida.
 

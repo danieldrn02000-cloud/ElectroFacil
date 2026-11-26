@@ -7,17 +7,19 @@ from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 
 import cloudinary.uploader
+from app.domain.ports.catalogo.almacen_documentos import AlmacenDocumentos
 from app.domain.ports.catalogo.almacen_imagenes import AlmacenImagenes
 from app.domain.ports.catalogo.almacen_iconos import AlmacenIconos
 from app.adapters.outbound.archivos.validar_imagen import normalizar_imagen
 from app.adapters.outbound.archivos.validar_icono import normalizar_icono
+from app.adapters.outbound.archivos.validar_pdf import validar_pdf
 
 logger = logging.getLogger(__name__)
 
 #Define error
 class ErrorCloudinary(OSError):
     def __init__(self, codigo, estado_http=502):
-        super().__init__('No se pudo guardar la imagen. Inténtalo más tarde o contacta al administrador.')
+        super().__init__('No se pudo guardar el archivo. Inténtalo más tarde o contacta al administrador.')
         self.codigo = codigo #identifica el error internametne
         self.estado_http = estado_http #código que se devuelve al cliente
 
@@ -130,3 +132,10 @@ class IconosCloudinary(_CatalogoCloudinary, AlmacenIconos):
     tipo = 'iconos'
     extension = 'svg'
     _normalizar = staticmethod(normalizar_icono)
+
+
+class DocumentosCloudinary(_CatalogoCloudinary, AlmacenDocumentos):
+    # Cloudinary admite PDF multipágina en el tipo de recurso «image».
+    tipo = 'documentos'
+    extension = 'pdf'
+    _normalizar = staticmethod(validar_pdf)
