@@ -9,7 +9,7 @@ function instante(pedido) {
 }
 
 // La prórroga sigue a los listos; las ventas en mostrador ya están finalizadas.
-const JERARQUIA = { pendiente: 0, listo: 1, prorroga: 2, finalizado: 3, mostrador: 3, cancelado: 4 };
+const JERARQUIA = { pendiente: 0, listo: 1, prorroga: 2, cancelado: 3 ,finalizado: 4 , mostrador: 4};
 
 export function compararPedidos(a, b, priorizarPendientes = true, agruparEstados = true) {
   if (priorizarPendientes && agruparEstados) {

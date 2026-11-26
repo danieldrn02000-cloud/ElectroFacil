@@ -52,7 +52,7 @@ export function adaptarDatos(datos) {
     fecha: fechaFiltro(p.creado_en),
     fechaCompleta: formatearFechaPedido(p.creado_en),
     programacion: partesFechaPedido(p.fecha_programada),
-    programada: p.fecha_programada ? formatearFechaPedido(p.fecha_programada) : "Sin recolección programada",
+    programada: p.fecha_programada ? formatearFechaPedido(p.fecha_programada) : "",
     estado: p.estado_pedido,
     pago: p.estado_pago,
     metodo: p.metodo_pago,
