@@ -19,14 +19,14 @@ export default function ListaReembolsos({
           </div>
           <div className="reembolso-tarjeta">
             <div>
-              <p>ID: #{r.id}</p>
+              <p><b>ID: </b>#{r.id}</p>
               <p>
-                Producto:{" "}
+                <b>Producto:</b>{" "}
                 {r.detalles[0]?.nombre ??
                   "Solicitud anterior sin producto registrado"}
               </p>
-              {personal && <p>Usuario: {r.registro_usuario ?? "—"}</p>}
-              <p>Total: ${r.total.toFixed(2)}</p>
+              {personal && <p><b>Usuario: </b>{r.registro_usuario ?? "—"}</p>}
+              <p><b>Total: </b>${r.total.toFixed(2)}</p>
             </div>
             <Boton
               className="reembolso-amarillo"

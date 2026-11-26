@@ -15,12 +15,12 @@ export default function ListaSesiones({ sesiones = [], registro }) {
         {propias.map((s) => (
           <article className="tarjeta-registro" key={s.id}>
             <p>
-              Sesión #{s.id} · {s.tipo_sesion}
+              <b>Sesión </b>#{s.id} · {s.tipo_sesion}
             </p>
-            <p>Creada: {formatearFecha(s.creado_en)}</p>
-            <p>Última actividad: {formatearFecha(s.ultima_actividad_en)}</p>
-            <p>Expira: {formatearFecha(s.expira_en)}</p>
-            <p>Estado: {s.estadoSesion}</p>
+            <p><b>Creada: </b>{formatearFecha(s.creado_en)}</p>
+            <p><b>Última actividad: </b>{formatearFecha(s.ultima_actividad_en)}</p>
+            <p><b>Fecha de expiración:</b> {formatearFecha(s.expira_en)}</p>
+            <p><b>Estado: </b>{s.estadoSesion}</p>
           </article>
         ))}
         

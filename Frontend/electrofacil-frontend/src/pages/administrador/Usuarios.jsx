@@ -48,17 +48,17 @@ export default function Usuarios({ usuarios = [], navegar }) {
                 {u.nombre} {u.apellidos}
               </strong>
               <p>
-                Fecha de registro:{" "}
+                <b>Fecha de registro:</b>{" "}
                 {formatearFecha(u.cuenta_creada_en ?? u.fecha)}
               </p>
               <p>
-                Sesión creada en:{" "}
+                <b>Sesión creada en:</b>{" "}
                 {formatearFecha(u.sesion_creada_en ?? u.sesion)}
               </p>
             </div>
             <div>
-              <p>Sesión cierra en: {formatearFecha(u.expira_en ?? u.cierra)}</p>
-              <p>{u.correo}</p>
+              <p><b>Sesión cierra en: </b>{formatearFecha(u.expira_en ?? u.cierra)}</p>
+              <p><b>Correo: </b>{u.correo}</p>
               <Boton
                 onClick={() =>
                   navegar("DetalleUsuario", { id: u.id ?? u.registro })
