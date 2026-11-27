@@ -5,7 +5,7 @@ import EstadoCategorias from "../EstadoCategorias.jsx";
 
 function ListaCategorias({
   categorias,
-  navegar,
+  elegirCategoria,
   cargandoCategorias,
   errorCategorias,
   reintentarCategorias,
@@ -32,7 +32,7 @@ function ListaCategorias({
             className={`categoria-sidebar${seleccionada ? " categoria-seleccionada" : ""}`}
             aria-current={seleccionada ? "true" : undefined}
             key={categoria.id}
-            onClick={() => navegar("Categoria", categoria)}
+            onClick={() => elegirCategoria(categoria)}
           >
             <span className="categoria-icono-marco">
               <IconoCategoria referencia={categoria.icono_url} />
@@ -52,7 +52,10 @@ export default function SideBar({ abierta, alternar, navegar, sesion, ...categor
       aria-label="Catálogo lateral"
     >
       <div id="contenido-sidebar" inert={!abierta} aria-hidden={!abierta}>
-        <ListaCategorias {...categorias} navegar={navegar} />
+        <ListaCategorias
+          {...categorias}
+          elegirCategoria={(categoria) => navegar("Categoria", categoria)}
+        />
         <Boton
           type="button"
           className="sesion"
@@ -110,11 +113,19 @@ export function MenuCategoriasMovil({ abierto, cerrar, rol, pedidoListo, navegar
           ×
         </Boton>
       </header>
-      <ListaCategorias {...categorias} navegar={navegar} />
+      <ListaCategorias
+        {...categorias}
+        elegirCategoria={(categoria) => {
+          navegar("Categoria", categoria);
+          cerrar();
+        }}
+      />
       <footer className="accesos-menu-movil">
-        <Boton type="button" onClick={() => navegar("MiSesion")}>Mi sesión</Boton>
+        <Boton type="button" className="acceso-sesion-movil" onClick={() => navegar("MiSesion")}>
+          Mi sesión
+        </Boton>
         {rol === "cliente" ? (
-          <Boton type="button" onClick={() => navegar("MisPedidos")}>
+          <Boton type="button" className="acceso-pedidos-movil" onClick={() => navegar("MisPedidos")}>
             {pedidoListo ? "Mis pedidos · Listo para recoger" : "Mis pedidos"}
           </Boton>
         ) : (

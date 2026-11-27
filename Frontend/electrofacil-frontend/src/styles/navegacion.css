@@ -210,6 +210,16 @@
     min-height: 44px;
     padding: 6px 10px;
   }
+
+  .accesos-menu-movil .acceso-sesion-movil {
+    background: #ffe256;
+    color: var(--negro);
+  }
+
+  .accesos-menu-movil .acceso-pedidos-movil {
+    background: var(--menta);
+    color: var(--negro);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
