@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy.dialects.postgresql import insert
 from app.infrastructure.database.database import SessionLocal
 from app.infrastructure.database import models as m
-from app.domain.policies.correos_pedido import avisos_correo, siguiente_recordatorio
+from app.domain.policies.correos_pedido import agregar_productos_al_correo, avisos_correo, siguiente_recordatorio
 from app.adapters.outbound.miscelaneos.correo_resend import CorreoResend
 from app.adapters.outbound.eventos.correos_reembolsos import procesar_correos_reembolsos
 from app.adapters.outbound.eventos.correos_pagos import procesar_correos_pagos
@@ -101,6 +101,13 @@ def procesar_correos(crear_sesion=None, correo=None, ahora=None):
             if not valido:
                 n.intentos = 5; n.estado = 'fallido'; n.error = 'Aviso fuera de vigencia.'
             else:
+                if n.intentos == 0:
+                    detalle = m.DetallePedidoModel
+                    productos = db.query(detalle.nombre_producto, detalle.cantidad, detalle.precio_unitario).filter_by(
+                        orden_pedido_id=p.id, activo=True).order_by(detalle.id).all()
+                    # El primer envío guarda el texto que se reutilizará con la misma clave.
+                    texto = agregar_productos_al_correo(n.contexto['texto'], productos)
+                    n.contexto = {**n.contexto, 'texto': texto}
                 n.intentos += 1; n.ultimo_intento_en = ahora
                 try:
                     correo.enviar_pedido(n.destinatario, n.contexto['asunto'], n.contexto['texto'], n.clave_evento)

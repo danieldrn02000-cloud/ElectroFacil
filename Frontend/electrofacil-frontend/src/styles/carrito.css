@@ -13,10 +13,6 @@
   gap: 20px;
   min-height: 145px;
 }
-.carrito-fila .imagen {
-  border: 2px solid #000;
-  min-height: 125px;
-}
 .carrito-fila p {
   font-size: 20px;
 }
@@ -105,20 +101,6 @@
     max-width: 470px;
   }
 }
-@media (max-width: 650px) {
-  .carrito-fila {
-    grid-template-columns: 80px minmax(0, 1fr);
-    gap: 10px;
-  }
-  .carrito-fila > .imagen {
-    min-height: 85px;
-  }
-  .carrito-fila > button {
-    grid-column: 2;
-  }
-}
-
-/* Mantener el desbordamiento dentro de las listas, también con el resumen en móvil. */
 .carrito-layout > *, .carrito-datos { min-width: 0; }
 @media (max-width: 1050px) {
   .carrito-layout { grid-template-columns: minmax(0, 1fr); }
@@ -157,10 +139,20 @@
 /* Carrito: filas claras y resumen alineado con la referencia del mostrador. */
 .carrito-layout .carrito-resumen { background: transparent; }
 .carrito-layout h1 { color: var(--negro); font-size: clamp(25px, 2.5vw, 36px); line-height: 1.2; margin: 0 0 22px; }
-.carrito-layout .lista { gap: 24px; }
+.carrito-productos { display: grid; gap: 24px; margin-top: 22px; }
 .carrito-layout .carrito-fila { background: var(--petroleo); color: var(--blanco); border: 3px solid #d4dfdf !important; border-radius: 6px; grid-template-columns: 100px minmax(0, 1fr) auto; gap: 16px; }
 .carrito-layout .carrito-fila p { color: var(--blanco); overflow-wrap: anywhere; }
-.carrito-layout .carrito-fila .imagen { width: 100px; min-height: 120px; border: 1px solid #d4dfdf; border-radius: 6px; }
+.carrito-fila > .imagen {
+  align-self: start;
+  width: 100%;
+  height: 120px;
+  min-height: 0;
+  padding: 8px;
+  border: 1px solid #d4dfdf;
+  border-radius: 6px;
+  object-fit: contain;
+  overflow-wrap: anywhere;
+}
 .carrito-layout .carrito-cantidad button { border: 1px solid #d4dfdf; border-radius: 6px; background: var(--blanco); color: var(--petroleo); }
 .carrito-layout .carrito-fila > button { padding: 12px 18px; }
 .carrito-layout .carrito-resumen .recuadro { border: 4px solid #000 !important; border-radius: 6px; color: var(--petroleo); background: var(--naranja); }
@@ -196,9 +188,9 @@
 @media (max-width: 1100px) {
   .carrito-layout { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 600px) {
+@media (max-width: 650px) {
   .carrito-layout .carrito-fila { grid-template-columns: 75px minmax(0, 1fr); gap: 12px; }
-  .carrito-layout .carrito-fila .imagen { width: 75px; min-height: 100px; }
+  .carrito-fila > .imagen { height: 100px; padding: 6px; font-size: 14px; }
   .carrito-layout .carrito-fila > button { grid-column: 1 / -1; width: 100%; }
   .carrito-layout .carrito-fila p { font-size: 17px; }
 }

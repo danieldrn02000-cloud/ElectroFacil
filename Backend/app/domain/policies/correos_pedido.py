@@ -1,5 +1,18 @@
 from datetime import timedelta
+from decimal import Decimal
 from app.domain.policies.formato_fecha import formatear_fecha
+
+
+def agregar_productos_al_correo(texto, productos):
+    lineas = []
+    for nombre, cantidad, precio_unitario in productos:
+        nombre = ' '.join(nombre.split())
+        subtotal = Decimal(precio_unitario) * cantidad
+        lineas.append(f'- {nombre} | Cantidad: {cantidad} | Subtotal: ${subtotal:.2f} MXN')
+    if not lineas:
+        return texto
+    return '\n'.join([texto, '', 'Productos del pedido:', *lineas])
+
 
 # Cada preparación tiene su propia secuencia; los plazos reales prevalecen sobre textos genéricos.
 def recordatorios_programados(p):

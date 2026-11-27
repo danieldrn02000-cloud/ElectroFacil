@@ -86,6 +86,8 @@ class HistorialCheckoutTests(unittest.TestCase):
         self.db.expire_all()
         self.assertEqual(self.db.query(m.NotificacionModel).one().estado,'enviado')
         self.assertEqual(correo.envios[0],correo.envios[1])
+        self.assertIn('- QA | Cantidad: 2 | Subtotal: $24.00 MXN', correo.envios[0][2])
+        self.assertEqual(correo.envios[0][2].count('Productos del pedido:'), 1)
         self.assertEqual(len(correo.envios),2)
         self.assertEqual(self.db.query(m.OrdenPedidoModel).one().estado_pago,'finalizado')
 

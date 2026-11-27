@@ -5,6 +5,7 @@ from app.infrastructure.database import models as m
 from app.adapters.outbound.miscelaneos.correo_resend import CorreoResend
 
 from app.adapters.outbound.eventos.agenda_correos import pendientes, corresponde, finalizar_intento
+from app.domain.policies.correos_pedido import agregar_productos_al_correo
 
 logger = logging.getLogger(__name__)
 #PRIMERO SE ENCOLA Y LUEGO SE PROCESA
@@ -50,6 +51,13 @@ def procesar_correos_pagos(crear_sesion=None, correo=None, ahora=None):
                 aviso=db.query(m.NotificacionModel).filter_by(id=id).populate_existing().with_for_update(skip_locked=True).one_or_none()
                 if not aviso or not corresponde(aviso,ahora): #si ya esta enviado, no existe o tiene más de 5 intentos no ejecuta más
                     db.rollback(); continue
+
+                if aviso.intentos == 0 and (intento_id := aviso.contexto.get('intento')):
+                    intento = db.get(m.IntentoCheckoutModel, intento_id)
+                    if intento:
+                        productos = ((item['nombre'], item['cantidad'], item['precio']) for item in intento.items)
+                        texto = agregar_productos_al_correo(aviso.contexto['texto'], productos)
+                        aviso.contexto = {**aviso.contexto, 'texto': texto}
 
                 #se suma un intento mas, y se registra la ultima fecha
                 aviso.intentos+=1; aviso.ultimo_intento_en=ahora

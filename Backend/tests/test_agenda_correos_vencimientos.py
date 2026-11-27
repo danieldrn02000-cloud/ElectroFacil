@@ -1,6 +1,7 @@
 import asyncio
 import unittest
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import patch
 import test_cancelacion_checkout as soporte
@@ -10,7 +11,7 @@ from app.domain.policies.correos_pedido import siguiente_recordatorio
 from app.domain.policies.vencimiento_pedido import siguiente_vencimiento
 from app.adapters.outbound.eventos import postgres_pedidos as eventos
 from app.adapters.outbound.eventos import reloj_agenda as reloj
-from app.adapters.outbound.eventos.correos_pedidos import encolar_correo, procesar_correos
+from app.adapters.outbound.eventos.correos_pedidos import encolar_correo, encolar_pedido_creado, procesar_correos
 from app.adapters.outbound.eventos.correos_pagos import procesar_correos_pagos
 from app.adapters.outbound.eventos.agenda_correos import siguiente_correo
 
@@ -81,6 +82,34 @@ class CorreosAgendaTests(unittest.TestCase):
         anterior=self.db.query(m.NotificacionModel).filter(m.NotificacionModel.clave_evento.endswith(':listo')).one()
         self.assertEqual((anterior.estado,anterior.intentos),('fallido',5))
         self.assertEqual(p.proximo_recordatorio_en.replace(tzinfo=timezone.utc),self.ahora+timedelta(hours=46))
+
+    def test_confirmacion_y_recordatorios_muestran_los_detalles_guardados_del_pedido(self):
+        pedido = self.crear_pedido()
+        pedido.total = Decimal('8.35')
+        self.db.add_all([
+            m.DetallePedidoModel(orden_pedido_id=pedido.id, producto_id=1,
+                nombre_producto='LED amarillo', cantidad=3, precio_unitario=Decimal('2.35'), activo=True),
+            m.DetallePedidoModel(orden_pedido_id=pedido.id, producto_id=1,
+                nombre_producto='Resistencia', cantidad=2, precio_unitario=Decimal('0.65'), activo=True),
+            m.DetallePedidoModel(orden_pedido_id=pedido.id, producto_id=1,
+                nombre_producto='Artículo retirado', cantidad=1, precio_unitario=Decimal('1.00'), activo=False),
+        ])
+        encolar_pedido_creado(self.db, pedido)
+        self.db.commit()
+
+        enviados = []
+        correo = SimpleNamespace(enviar_pedido=lambda *datos: enviados.append(datos))
+        for horas in (0, 1, 24, 46):
+            procesar_correos(lambda: Session(self.engine), correo, ahora=self.ahora + timedelta(hours=horas))
+
+        self.assertEqual(len(enviados), 5)
+        self.assertEqual(sum(clave.startswith('correo-pedido-creado:') for _, _, _, clave in enviados), 1)
+        for _, asunto, texto, _ in enviados:
+            with self.subTest(asunto=asunto):
+                self.assertEqual(texto.count('Productos del pedido:'), 1)
+                self.assertIn('- LED amarillo | Cantidad: 3 | Subtotal: $7.05 MXN', texto)
+                self.assertIn('- Resistencia | Cantidad: 2 | Subtotal: $1.30 MXN', texto)
+                self.assertNotIn('Artículo retirado', texto)
 
     def test_reintentos_persistidos_no_envian_antes_y_reutilizan_clave(self):
         self.crear_pedido()

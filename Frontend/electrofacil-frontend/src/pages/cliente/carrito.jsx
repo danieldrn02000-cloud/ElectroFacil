@@ -189,8 +189,7 @@ export default function Carrito({
           </div>
         )}
         <div
-          className="lista"
-          tabIndex={0}
+          className="carrito-productos"
           role="region"
           aria-label="Items del carrito"
           aria-busy={ocupado}
