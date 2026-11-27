@@ -157,7 +157,7 @@ button[aria-busy="true"] { color: #000; }
 .topbar > button.topbar-pedidos { background: #fff; color: #000; }
 .topbar > button:last-child { background: var(--petroleo); color: #fff; }
 .topbar > button.topbar-panel {  background: var(--petroleo); color: #fff; }
-.topbar > button.boton-carrito-topbar { background: var(--naranja);}
+.topbar > button.boton-carrito-topbar { background: var(--naranja); color: var(--petroleo); }
 .topbar > button:active:not(:disabled) { color: #000; }
 button[data-destructivo="true"] { background: var(--rojo-accion) !important; color: #fff !important; }
 
