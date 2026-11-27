@@ -71,7 +71,16 @@ export default function InformacionPedido({ pedido, cerrar }) {
               <dt>Límite de retiro</dt>
               <dd>
                 {fecha(pedido.limite_prorroga)}. Indica la fecha limite que tienes para recoger el pedido,
-                la cual corresponde a los dos dias habiles después de la fecha de pedido listo
+                la cual corresponde a los dos dias habiles después de la fecha de pedido listo.
+              </dd>
+              <dt>Límite de retiro</dt>
+              <dd>
+                Se te enviarán correos de recordatorio cuando:
+                <ul>
+                  <li>Una hora después de que esté listo</li>
+                  <li>Tu pedido cumpla un dia habil de estar listo y siga pendiente</li>
+                  <li>Dos horas antes de que sea cancelado por limite de prorroga</li>
+                </ul>
               </dd>
             </div>
 

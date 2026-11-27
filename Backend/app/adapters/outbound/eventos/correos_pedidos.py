@@ -33,13 +33,13 @@ def encolar_pedido_creado(db, pedido):
     clave = f'correo-pedido-creado:{pedido.id}'
     if db.query(m.NotificacionModel.id).filter_by(clave_evento=clave).first(): return
     usuario = db.get(m.UsuarioModel, pedido.registro_usuario)
-    texto = (f'¡Recibimos tu pedido #{pedido.id}!\n\nTotal: ${pedido.total:.2f} MXN.\n'
+    texto = (f'¡Recibimos tu pedido!\n\nTu pedido es el numero #{pedido.id}\n Total: ${pedido.total:.2f} MXN.\n'
              f'Recolección programada: {formatear_fecha(pedido.fecha_programada)}.\n'
              'Método de pago: pago en mostrador.\n'
              'Te avisaremos cuando tu pedido esté listo. Revisa su estado en ElectroFacil.')
     db.add(m.NotificacionModel(usuario_registro=pedido.registro_usuario, tipo='pedido_creado',
         destinatario=usuario.correo, clave_evento=clave, estado='pendiente', intentos=0,
-        contexto={'pedido': pedido.id, 'asunto': f'Recibimos tu pedido #{pedido.id}', 'texto': texto}))
+        contexto={'pedido': pedido.id, 'asunto': f'Recibimos tu pedido con numero #{pedido.id}', 'texto': texto}))
 
 
 # La clave por ciclo conserva idempotencia; cada pedido almacena su próximo recordatorio.
