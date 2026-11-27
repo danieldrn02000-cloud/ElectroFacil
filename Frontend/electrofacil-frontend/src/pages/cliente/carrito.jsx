@@ -1,12 +1,12 @@
-import { leerRetornoPasarela } from '../../services/retornoPasarela.js';
+import { leerRetornoPasarela } from "../../services/retornoPasarela.js";
 import Boton from "../../componentes/Boton.jsx";
 import InformacionPagos from "../../componentes/pagos/InformacionPagos.jsx";
 import { useRef, useState, useEffect } from "react";
 import { Imagen } from "../../componentes/componentes.jsx";
 import HorarioRecoleccion from "../../componentes/HorarioRecoleccion.jsx";
 import ConfirmarEntrega from "../../componentes/ConfirmarEntrega.jsx";
-import BotonMercadoPago from '../../componentes/pagos/BotonMercadoPago.jsx';
-import { crearPreferenciaWallet as prepararWallet } from '../../services/preferenciaWallet.js';
+import BotonMercadoPago from "../../componentes/pagos/BotonMercadoPago.jsx";
+import { crearPreferenciaWallet as prepararWallet } from "../../services/preferenciaWallet.js";
 
 // Misma lectura para cliente y personal; solo el personal puede confirmar una venta.
 export default function Carrito({
@@ -28,32 +28,51 @@ export default function Carrito({
   const [ocupado, setOcupado] = useState(false);
   const bloqueo = useRef(false);
   const [error, setError] = useState("");
-  const [verificandoRetorno,setVerificandoRetorno]=useState(()=>!mostrador && Boolean(leerRetornoPasarela()));
-  const accionActual=useRef(accion);
-  useEffect(()=>{accionActual.current=accion;},[accion]);
-  useEffect(()=>{
-    if(mostrador)return;
-    let activo=true,enCurso=false;
-    async function revisar(){
-      const id=leerRetornoPasarela();
-      if(!activo || !id || enCurso)return;
-      enCurso=true;setVerificandoRetorno(true);
-      try{await accionActual.current('retomar-checkout',{id,desde:'Carrito'});}
-      catch(e){if(activo)setError(e.message);}
-      finally{enCurso=false;if(activo)setVerificandoRetorno(false);}
+  const [verificandoRetorno, setVerificandoRetorno] = useState(
+    () => !mostrador && Boolean(leerRetornoPasarela()),
+  );
+  const accionActual = useRef(accion);
+  useEffect(() => {
+    accionActual.current = accion;
+  }, [accion]);
+  useEffect(() => {
+    if (mostrador) return;
+    let activo = true,
+      enCurso = false;
+    async function revisar() {
+      const id = leerRetornoPasarela();
+      if (!activo || !id || enCurso) return;
+      enCurso = true;
+      setVerificandoRetorno(true);
+      try {
+        await accionActual.current("retomar-checkout", {
+          id,
+          desde: "Carrito",
+        });
+      } catch (e) {
+        if (activo) setError(e.message);
+      } finally {
+        enCurso = false;
+        if (activo) setVerificandoRetorno(false);
+      }
     }
     // pageshow cubre Atrás con BFCache; la llamada inicial cubre la recarga del documento.
-    queueMicrotask(revisar);window.addEventListener('pageshow',revisar);
-    return()=>{activo=false;window.removeEventListener('pageshow',revisar);};
-  },[mostrador]);
+    queueMicrotask(revisar);
+    window.addEventListener("pageshow", revisar);
+    return () => {
+      activo = false;
+      window.removeEventListener("pageshow", revisar);
+    };
+  }, [mostrador]);
   const subtotal =
     items.reduce(
       (suma, i) => suma + Math.round(i.precio * 100) * i.cantidad,
       0,
     ) / 100;
-  const pagoEnLinea = !mostrador && metodo === 'virtual';
+  const pagoEnLinea = !mostrador && metodo === "virtual";
   const pagoEnCurso = Boolean(carrito?.checkout_id);
-  const mostrarTotalEnLinea = pagoEnLinea && !pagoEnCurso && carritoPagoEnLinea?.total != null;
+  const mostrarTotalEnLinea =
+    pagoEnLinea && !pagoEnCurso && carritoPagoEnLinea?.total != null;
   const restringidos = items.filter(
     (i) =>
       i.producto.estado === "agotado" ||
@@ -66,10 +85,11 @@ export default function Carrito({
         !i.producto.categoria_activa ||
         i.cantidad > i.producto.stock_disponible,
     ) || restringidos.length > 0;
-  
-    async function modificar(operacion, propagar = false) {
+
+  async function modificar(operacion, propagar = false) {
     if (bloqueo.current) {
-      if (propagar) throw new Error('Espera a que termine la operación actual.');
+      if (propagar)
+        throw new Error("Espera a que termine la operación actual.");
       return;
     }
     bloqueo.current = true;
@@ -85,11 +105,11 @@ export default function Carrito({
       setOcupado(false);
     }
   }
-  
+
   function enviar(e) {
     e.preventDefault();
     if (!items.length || ocupado || verificandoRetorno || noDisponibles) return;
-    if (!mostrador && metodo === 'virtual') return;
+    if (!mostrador && metodo === "virtual") return;
     if (mostrador) setConfirmando(true);
     else if (fechaProgramada) {
       return modificar(() =>
@@ -103,23 +123,50 @@ export default function Carrito({
     }
   }
 
-  const pagoDeshabilitado = (!mostrador && !fechaProgramada) || !items.length
-    || ocupado || verificandoRetorno || confirmando || noDisponibles;
+  const pagoDeshabilitado =
+    (!mostrador && !fechaProgramada) ||
+    !items.length ||
+    ocupado ||
+    verificandoRetorno ||
+    confirmando ||
+    noDisponibles;
   async function crearPreferenciaWallet() {
-    if (!mostrarTotalEnLinea) throw new Error('Revisa el importe y el estado de tu carrito antes de pagar en línea.');
-    if (pagoDeshabilitado) throw new Error('Completa el horario y revisa los productos antes de pagar.');
-    return modificar(() => prepararWallet(confirmar, {carrito_id:carrito.id,
-      revision:carritoRevision, fecha_programada:fechaProgramada, total:carritoPagoEnLinea.total}), true);
+    if (!mostrarTotalEnLinea)
+      throw new Error(
+        "Revisa el importe y el estado de tu carrito antes de pagar en línea.",
+      );
+    if (pagoDeshabilitado)
+      throw new Error(
+        "Completa el horario y revisa los productos antes de pagar.",
+      );
+    return modificar(
+      () =>
+        prepararWallet(confirmar, {
+          carrito_id: carrito.id,
+          revision: carritoRevision,
+          fecha_programada: fechaProgramada,
+          total: carritoPagoEnLinea.total,
+        }),
+      true,
+    );
   }
   return (
     <div
       className={`carrito-layout ${mostrador ? "carrito-mostrador" : "carrito-cliente"}`}
     >
-      
       <section>
-        
-        {verificandoRetorno && <p role="status">Comprobando tu regreso de Mercado Pago…</p>}
-        {!verificandoRetorno && carrito?.checkout_id && <Boton onClick={() => navegar("ProcesandoPago",{id:carrito.checkout_id})}>Consultar pago en curso</Boton>}
+        {verificandoRetorno && (
+          <p role="status">Comprobando tu regreso de Mercado Pago…</p>
+        )}
+        {!verificandoRetorno && carrito?.checkout_id && (
+          <Boton
+            onClick={() =>
+              navegar("ProcesandoPago", { id: carrito.checkout_id })
+            }
+          >
+            Consultar pago en curso
+          </Boton>
+        )}
         <h1>{mostrador ? "Carrito para pedido en mostrador" : "Carrito"}</h1>
         {error && (
           <p role="alert" className="error-formulario">
@@ -160,7 +207,8 @@ export default function Carrito({
                     type="button"
                     aria-label={`Aumentar ${item.nombre}`}
                     disabled={
-                      ocupado || verificandoRetorno ||
+                      ocupado ||
+                      verificandoRetorno ||
                       confirmando ||
                       item.cantidad >= item.producto.stock_disponible ||
                       !item.producto.activo ||
@@ -174,7 +222,12 @@ export default function Carrito({
                   <Boton
                     type="button"
                     aria-label={`Disminuir ${item.nombre}`}
-                    disabled={ocupado || verificandoRetorno || confirmando || item.cantidad <= 1}
+                    disabled={
+                      ocupado ||
+                      verificandoRetorno ||
+                      confirmando ||
+                      item.cantidad <= 1
+                    }
                     onClick={() =>
                       modificar(() => cambiarCantidad(item.id, -1))
                     }
@@ -217,30 +270,44 @@ export default function Carrito({
           ))}
         </div>
       </section>
-  
+
       <form className="carrito-resumen" onSubmit={enviar}>
         <header className="carrito-resumen-encabezado">
           <h1>Resumen</h1>
-          <Boton type="button" className="carrito-ayuda"
-            aria-label="Información sobre pagos" title="Información sobre pagos"
-            onClick={() => setMostrarInformacion(true)}>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <Boton
+            type="button"
+            className="carrito-ayuda"
+            aria-label="Información sobre pagos"
+            title="Información sobre pagos"
+            onClick={() => setMostrarInformacion(true)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              aria-hidden="true"
+              focusable="false"
+            >
               <circle cx="12" cy="12" r="10" fill="currentColor" />
               <circle cx="12" cy="7" r="1.3" fill="white" />
-              <path d="M12 10v7" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
+              <path
+                d="M12 10v7"
+                stroke="white"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
             </svg>
           </Boton>
         </header>
         <div className="recuadro">
           <div className="carrito-importes" aria-live="polite">
-            {mostrarTotalEnLinea && (
-              <>
-                <p>Subtotal de productos: ${subtotal.toFixed(2)}</p>
-                <p>Comisión de Mercado Pago: ${carritoPagoEnLinea.comision}</p>
-              </>
-            )}
             <p className="carrito-total">
-              <strong>Total: ${mostrarTotalEnLinea ? carritoPagoEnLinea.total : subtotal.toFixed(2)}</strong>
+              <strong>
+                MONTO A PAGAR: $
+                {mostrarTotalEnLinea
+                  ? carritoPagoEnLinea.total
+                  : subtotal.toFixed(2)}
+              </strong>
             </p>
           </div>
           <fieldset
@@ -253,9 +320,10 @@ export default function Carrito({
                   ["efectivo", "Efectivo"],
                   ["tarjeta", "Tarjeta"],
                 ]
-              : [["fisico", "Pagar en tienda al recoger"],
-                  ["virtual", "Pagar en línea con Mercado Pago"]
-            ]
+              : [
+                  ["fisico", "Pagar en tienda al recoger"],
+                  ["virtual", "Pagar en línea con Mercado Pago"],
+                ]
             ).map(([valor, texto]) => (
               <label key={valor} data-seleccionado={metodo === valor}>
                 <input
@@ -271,28 +339,48 @@ export default function Carrito({
           </fieldset>
           {!mostrador && carritoPagoEnLinea && (
             <p className="carrito-condiciones-pago">
-              El subtotal mínimo para pagar en línea es ${carritoPagoEnLinea.minimo} MXN. El pago en línea incluye una comisión de Mercado Pago.
+              El monto mínimo para pagar en línea es $
+              {carritoPagoEnLinea.minimo} MXN. El pago en línea incluye una
+              comisión de Mercado Pago.
             </p>
           )}
           {pagoEnLinea && !mostrarTotalEnLinea && (
             <p className="carrito-condiciones-pago" role="status">
               {pagoEnCurso
-                ? 'Consulta el pago en curso para continuar.'
-                : 'Agrega productos para alcanzar el mínimo o elige pagar en tienda.'}
+                ? "Consulta el pago en curso para continuar."
+                : "Agrega productos para alcanzar el mínimo o elige pagar en tienda."}
             </p>
+          )}
+          {mostrarTotalEnLinea && (
+            <>
+              <p><b>Total: </b>${subtotal.toFixed(2)}</p>
+              <p><b>Comisión de Mercado Pago: </b>${carritoPagoEnLinea.comision}</p>
+            </>
           )}
           {!mostrador && <HorarioRecoleccion onChange={setFechaProgramada} />}
         </div>
-        {pagoEnLinea ? (mostrarTotalEnLinea && <BotonMercadoPago deshabilitado={pagoDeshabilitado} crearPreferencia={crearPreferenciaWallet} />) : <Boton
-          type="submit"
-          className="continuar-carrito"
-          disabled={pagoDeshabilitado}
-        >
-          {mostrador ? "Finalizar pedido" : "Crear pedido"}
-        </Boton>}
+        {pagoEnLinea ? (
+          mostrarTotalEnLinea && (
+            <BotonMercadoPago
+              deshabilitado={pagoDeshabilitado}
+              crearPreferencia={crearPreferenciaWallet}
+            />
+          )
+        ) : (
+          <Boton
+            type="submit"
+            className="continuar-carrito"
+            disabled={pagoDeshabilitado}
+          >
+            {mostrador ? "Finalizar pedido" : "Crear pedido"}
+          </Boton>
+        )}
       </form>
       {mostrarInformacion && (
-        <InformacionPagos mostrador={mostrador} cerrar={() => setMostrarInformacion(false)} />
+        <InformacionPagos
+          mostrador={mostrador}
+          cerrar={() => setMostrarInformacion(false)}
+        />
       )}
       {confirmando && (
         <ConfirmarEntrega
