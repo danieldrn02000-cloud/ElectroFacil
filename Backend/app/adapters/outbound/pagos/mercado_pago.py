@@ -1,4 +1,5 @@
 from requests.exceptions import Timeout, ConnectionError, SSLError
+from decimal import Decimal
 import os
 import mercadopago
 from mercadopago.config import RequestOptions
@@ -74,9 +75,19 @@ class MercadoPago:
 
         #depues construye una URL de regreso, adjuntando la id del intento, que permite recuperar la compra pendiente cuando el cliente regresa
         regreso = f'{base}/ProcesandoPago/{intento.id}'
-        #Se envian diversos campos. Items define productos, cantidades, precios, y moneda
-        datos = {'items': [{'id':str(i['producto_id']), 'title':i['nombre'], 'quantity':i['cantidad'],
-            'unit_price':float(i['precio']), 'currency_id':'MXN'} for i in intento.items],
+        items = [{'id':str(i['producto_id']), 'title':i['nombre'], 'quantity':i['cantidad'],
+                  'unit_price':float(i['precio']), 'currency_id':'MXN'} for i in intento.items]
+        subtotal = sum(Decimal(i['precio']) * i['cantidad'] for i in intento.items)
+        # Usar los importes guardados conserva el total de cada intento al recuperar o reintentar.
+        comision = intento.total - subtotal
+        if comision < 0:
+            raise fallo('MP_CHECKOUT_AMOUNT_INCONSISTENT', 'crear_preferencia',
+                        'El importe del pago requiere revisión del personal.')
+        if comision > 0:
+            items.append({'id':'comision-mercado-pago', 'title':'Comisión de Mercado Pago',
+                          'quantity':1, 'unit_price':float(comision), 'currency_id':'MXN'})
+
+        datos = {'items': items,
             #external reference relaciona el pago con el intento local
             'external_reference':intento.id, 
             'payer':{'email':correo},#informacion del comprador

@@ -1,6 +1,7 @@
 import json
 import os
 import unittest
+from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 import mercadopago
@@ -18,7 +19,7 @@ class SDKTests(unittest.TestCase):
     @patch.dict(os.environ,{'MP_FRONTEND_URL':'https://qa.usw3.devtunnels.ms','MP_WEBHOOK_URL':'https://qa.usw3.devtunnels.ms/checkout/webhook'})
     def test_preferencia_usa_sdk_clave_estable_y_sin_reintentos(self):
         self.http.post.return_value={'status':201,'response':{'id':'qa','init_point':'https://www.mercadopago.com.mx/checkout/v1/qa'}}
-        intento=SimpleNamespace(id='intento-qa',items=[{'producto_id':1,'nombre':'QA','precio':'12.50','cantidad':2}])
+        intento=SimpleNamespace(id='intento-qa',total=Decimal('25.00'),items=[{'producto_id':1,'nombre':'QA','precio':'12.50','cantidad':2}])
         resultado=self.adaptador.crear(intento,'comprador@example.test')
         self.assertEqual(resultado['id'],'qa')
         llamada=self.http.post.call_args.kwargs
@@ -26,6 +27,21 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(llamada['timeout'],20.0)
         self.assertEqual(llamada['maxretries'],0)
         self.assertEqual(llamada['headers']['x-idempotency-key'],'intento-qa')
+        self.assertEqual(len(json.loads(llamada['data'])['items']), 1)
+
+    @patch.dict(os.environ,{'MP_FRONTEND_URL':'https://qa.usw3.devtunnels.ms','MP_WEBHOOK_URL':'https://qa.usw3.devtunnels.ms/checkout/webhook'})
+    def test_preferencia_incluye_la_comision_reservada_como_concepto_separado(self):
+        self.http.post.return_value={'status':201,'response':{'id':'qa','init_point':'https://www.mercadopago.com.mx/checkout/v1/qa'}}
+        intento = SimpleNamespace(id='intento-qa', total=Decimal('14.35'),
+            items=[{'producto_id':1,'nombre':'QA','precio':'5.00','cantidad':2}])
+        self.adaptador.crear(intento, 'comprador@example.test')
+
+        items = json.loads(self.http.post.call_args.kwargs['data'])['items']
+        self.assertEqual(items[0]['unit_price'], 5)
+        self.assertEqual(items[1]['title'], 'Comisión de Mercado Pago')
+        self.assertEqual(Decimal(str(items[1]['unit_price'])), Decimal('4.35'))
+        self.assertEqual(sum(Decimal(str(i['unit_price'])) * i['quantity'] for i in items), intento.total)
+        self.assertEqual(len(intento.items), 1)
 
     def test_busqueda_y_consulta_usan_recursos_del_sdk(self):
         self.http.get.return_value={'status':200,'response':{'results':[{'id':42,'status':'approved'}]}}

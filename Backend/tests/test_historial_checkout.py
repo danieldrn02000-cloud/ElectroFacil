@@ -1,5 +1,7 @@
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
+from decimal import Decimal
+from types import SimpleNamespace
 from unittest.mock import patch
 from sqlalchemy.orm import Session
 from app.infrastructure.database import models as m
@@ -7,6 +9,7 @@ from app.adapters.outbound.eventos.correos_pagos import procesar_correos_pagos
 from app.adapters.outbound.consultas.postgres_lecturas_repository import PostgresLecturasRepository
 from app.adapters.outbound.repositories.pedido.postgres_avisos_cliente_repository import PostgresAvisosClienteRepository
 from app.adapters.outbound.eventos.postgres_notificaciones import registrar_aviso_pedido
+from app.domain.policies.horarios_recoleccion import ZONA
 import test_cancelacion_checkout as soporte
 
 
@@ -100,26 +103,58 @@ class HistorialCheckoutTests(unittest.TestCase):
         self.assertFalse(repo.estado(124)['hay_nuevos'])
         self.assertFalse(repo.reconocer(123,estado['hasta_evento'])['hay_nuevos'])
 
-    def test_inicio_queda_registrado_aunque_falle_abrir_la_pasarela(self):
-        from datetime import datetime,timedelta,time
-        from types import SimpleNamespace
-        from app.domain.policies.horarios_recoleccion import ZONA
+    def preparar_inicio_carrito(self):
         self.repo.abandonar(self.actor,'qa')
         dia=datetime.now(ZONA).date()+timedelta(days=1)
         while dia.weekday()>4:dia+=timedelta(days=1)
         fecha=datetime.combine(dia,time(10),tzinfo=ZONA)
         self.db.connection().connection.create_function('pg_advisory_xact_lock',1,lambda x:0)
+        return fecha
+
+    def test_inicio_queda_registrado_aunque_falle_abrir_la_pasarela(self):
+        fecha = self.preparar_inicio_carrito()
         vista=self.repo.carritos.obtener(self.actor)
-        solicitud=SimpleNamespace(carrito_id=1,revision=vista['revision'],fecha_programada=fecha)
+        solicitud=SimpleNamespace(carrito_id=1,revision=vista['revision'],fecha_programada=fecha,total=Decimal('28.84'))
         with patch.object(self.mp,'crear',create=True,side_effect=RuntimeError('Sin conexión')):
             with self.assertRaises(RuntimeError):self.repo.iniciar(self.actor,solicitud)
         self.db.rollback()
         evento=self.db.query(m.EventoPagoModel).filter_by(accion='checkout_iniciado').one()
         self.assertIsNone(evento.pago_id)
-        self.assertEqual(str(evento.importe),'24.00')
+        self.assertEqual(str(evento.importe),'28.84')
         with patch.object(self.mp,'crear',create=True,return_value={'id':'pref2','init_point':'https://www.mercadopago.com.mx/qa2'}):
             self.repo.iniciar(self.actor,solicitud)
         self.assertEqual(self.db.query(m.EventoPagoModel).filter_by(accion='checkout_iniciado').count(),1)
+
+    @patch('app.adapters.outbound.pagos.postgres_checkout.registrar_aviso_pedido')
+    def test_minimo_y_total_confirmado_se_validan_antes_de_reservar(self, aviso):
+        fecha = self.preparar_inicio_carrito()
+        self.db.get(m.ItemCarritoModel, 1).cantidad = 1
+        self.db.get(m.ProductoModel, 1).precio = Decimal('9.99')
+        self.db.commit()
+        vista = self.repo.carritos.obtener(self.actor)
+        self.assertIsNone(vista['pago_en_linea']['total'])
+        solicitud = SimpleNamespace(carrito_id=1, revision=vista['revision'], fecha_programada=fecha, total=Decimal('14.34'))
+        with self.assertRaisesRegex(ValueError, 'mínimo.*10.00'):
+            self.repo.iniciar(self.actor, solicitud)
+        self.db.rollback()
+
+        self.db.get(m.ProductoModel, 1).precio = Decimal('10.00')
+        self.db.commit()
+        vista = self.repo.carritos.obtener(self.actor)
+        self.assertEqual(vista['pago_en_linea'], {'minimo': '10.00', 'comision': '4.35', 'total': '14.35'})
+        solicitud.revision = vista['revision']
+        with self.assertRaisesRegex(ValueError, 'total del pago en línea cambió'):
+            self.repo.iniciar(self.actor, solicitud)
+        self.db.rollback()
+        self.assertEqual(self.db.get(m.ProductoModel, 1).stock_reservado, 0)
+        self.assertEqual(self.db.query(m.IntentoCheckoutModel).count(), 1)
+
+        solicitud.total = Decimal('14.35')
+        with patch.object(self.mp, 'crear', create=True, return_value={'id':'pref', 'init_point':'https://www.mercadopago.com.mx/qa'}):
+            intento = self.repo.iniciar(self.actor, solicitud)
+        self.repo.confirmar({**self.pago('approved'), 'external_reference':intento['id'], 'transaction_amount':14.35})
+        self.assertEqual(self.db.query(m.OrdenPedidoModel).one().total, Decimal('14.35'))
+        self.assertEqual(self.db.query(m.DetallePedidoModel).one().precio_unitario, Decimal('10.00'))
 
     @patch('app.adapters.outbound.pagos.postgres_checkout.registrar_aviso_pedido')
     def test_correo_detiene_reintentos_despues_de_cinco_fallos(self,aviso):

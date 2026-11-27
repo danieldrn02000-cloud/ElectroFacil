@@ -4,7 +4,7 @@ import { crearPreferenciaWallet } from '../src/services/preferenciaWallet.js';
 
 // El botón oficial recibe solo un ID; el backend sigue validando fecha, precios y stock.
 test('Wallet crea la preferencia al enviar y conserva los datos originales del carrito', async () => {
-  const datos={carrito_id:3, revision:'revision', fecha_programada:'2026-11-20T10:00:00-06:00'};
+  const datos={carrito_id:3, revision:'revision', fecha_programada:'2026-11-20T10:00:00-06:00', total:'14.35'};
   let llamadas=0;
   const confirmar=async solicitud=>{
     llamadas++;

@@ -10,7 +10,7 @@ from decimal import Decimal
 from types import SimpleNamespace
 from datetime import datetime, timezone
 from app.infrastructure.database import models as m
-from app.domain.policies.carrito_y_mostrador import total_carrito, validar_existencias
+from app.domain.policies.carrito_y_mostrador import validar_existencias
 from app.domain.policies.pedido_programado import validar_fecha
 from app.domain.policies.disponibilidad_producto import estado_disponibilidad
 from app.adapters.outbound.repositories.catalogo.postgres_carrito_actual_repository import PostgresCarritoActualRepository
@@ -55,6 +55,12 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
             vista=self.carritos._publico(carrito,items,productos)
             #detecta si el resumen que confirmo el cliente ya cambió.
             if not items or vista['revision'] != solicitud.revision: raise ValueError('El carrito cambió. Revisa el resumen.')
+            cotizacion = vista['pago_en_linea']
+            if cotizacion['total'] is None:
+                raise ValueError(f"El subtotal mínimo para pagar en línea es ${cotizacion['minimo']} MXN.")
+            total = Decimal(cotizacion['total'])
+            if total != solicitud.total:
+                raise ValueError('El total del pago en línea cambió. Recarga el carrito y revisa el resumen.')
             
             #se comprueba que el carrito tenga articulos
             filas=[]
@@ -73,7 +79,7 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
             franja=ReservarFranja(Franjas(self.db,confirmar=False)).ejecutar(fecha) 
             #crea un intento de checkout y se agrega a la bd
             intento=m.IntentoCheckoutModel(id=str(uuid4()),registro=actor.registro,carrito_id=carrito.id,
-                franja_id=franja.id,fecha_programada=fecha,total=total_carrito(vista['items']),items=filas,estado='pendiente')
+                franja_id=franja.id,fecha_programada=fecha,total=total,items=filas,estado='pendiente')
             self.db.add(intento)
             self.db.flush()
             registrar_inicio(self.db,intento)
@@ -85,6 +91,9 @@ class PostgresCheckout(PagoPedidoExistente,CancelacionCheckout,CheckoutRepositor
                 delta_reservado=i['cantidad'],motivo='Reserva para pago en línea.',responsable_registro=actor.registro,
                 clave_operacion=f'checkout:{intento.id}:{p.id}'))
             self.db.commit()
+
+        elif intento.total != solicitud.total:
+            raise ValueError('Ya tienes un pago en curso con otro importe. Recarga el carrito para consultarlo.')
  
         if intento.estado in {'cancelando','revision'}: return self.publico(intento)
         if not intento.checkout_url:

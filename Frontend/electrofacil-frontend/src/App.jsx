@@ -106,6 +106,7 @@ export default function App({ onAccion }) {
     sesiones,
     carrito,
     carritoRevision,
+    carritoPagoEnLinea,
   } = datosPagina;
   const seleccion = resolverSeleccion(
     { pagina, idSeleccion },
@@ -218,6 +219,7 @@ export default function App({ onAccion }) {
     sesiones,
     carrito,
     carritoRevision,
+    carritoPagoEnLinea,
     cambiarCantidad,
     quitar,
     confirmar: confirmarPedido,

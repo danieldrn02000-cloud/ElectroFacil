@@ -13,6 +13,7 @@ export default function Carrito({
   items = [],
   carrito,
   carritoRevision,
+  carritoPagoEnLinea,
   cambiarCantidad,
   quitar,
   confirmar,
@@ -45,11 +46,14 @@ export default function Carrito({
     queueMicrotask(revisar);window.addEventListener('pageshow',revisar);
     return()=>{activo=false;window.removeEventListener('pageshow',revisar);};
   },[mostrador]);
-  const total =
+  const subtotal =
     items.reduce(
       (suma, i) => suma + Math.round(i.precio * 100) * i.cantidad,
       0,
     ) / 100;
+  const pagoEnLinea = !mostrador && metodo === 'virtual';
+  const pagoEnCurso = Boolean(carrito?.checkout_id);
+  const mostrarTotalEnLinea = pagoEnLinea && !pagoEnCurso && carritoPagoEnLinea?.total != null;
   const restringidos = items.filter(
     (i) =>
       i.producto.estado === "agotado" ||
@@ -102,9 +106,10 @@ export default function Carrito({
   const pagoDeshabilitado = (!mostrador && !fechaProgramada) || !items.length
     || ocupado || verificandoRetorno || confirmando || noDisponibles;
   async function crearPreferenciaWallet() {
+    if (!mostrarTotalEnLinea) throw new Error('Revisa el importe y el estado de tu carrito antes de pagar en línea.');
     if (pagoDeshabilitado) throw new Error('Completa el horario y revisa los productos antes de pagar.');
     return modificar(() => prepararWallet(confirmar, {carrito_id:carrito.id,
-      revision:carritoRevision, fecha_programada:fechaProgramada}), true);
+      revision:carritoRevision, fecha_programada:fechaProgramada, total:carritoPagoEnLinea.total}), true);
   }
   return (
     <div
@@ -227,10 +232,17 @@ export default function Carrito({
           </Boton>
         </header>
         <div className="recuadro">
-          
-          <p className="carrito-total">
-            <strong>Total: ${total.toFixed(2)}</strong>
-          </p>
+          <div className="carrito-importes" aria-live="polite">
+            {mostrarTotalEnLinea && (
+              <>
+                <p>Subtotal de productos: ${subtotal.toFixed(2)}</p>
+                <p>Comisión de Mercado Pago: ${carritoPagoEnLinea.comision}</p>
+              </>
+            )}
+            <p className="carrito-total">
+              <strong>Total: ${mostrarTotalEnLinea ? carritoPagoEnLinea.total : subtotal.toFixed(2)}</strong>
+            </p>
+          </div>
           <fieldset
             className="metodos-carrito"
             disabled={ocupado || verificandoRetorno || confirmando}
@@ -242,7 +254,7 @@ export default function Carrito({
                   ["tarjeta", "Tarjeta"],
                 ]
               : [["fisico", "Pagar en tienda al recoger"],
-                  ["virtual", "Pagar en linea con Mercado Pago"]
+                  ["virtual", "Pagar en línea con Mercado Pago"]
             ]
             ).map(([valor, texto]) => (
               <label key={valor} data-seleccionado={metodo === valor}>
@@ -257,18 +269,24 @@ export default function Carrito({
               </label>
             ))}
           </fieldset>
+          {!mostrador && carritoPagoEnLinea && (
+            <p className="carrito-condiciones-pago">
+              El subtotal mínimo para pagar en línea es ${carritoPagoEnLinea.minimo} MXN. El pago en línea incluye una comisión de Mercado Pago.
+            </p>
+          )}
+          {pagoEnLinea && !mostrarTotalEnLinea && (
+            <p className="carrito-condiciones-pago" role="status">
+              {pagoEnCurso
+                ? 'Consulta el pago en curso para continuar.'
+                : 'Agrega productos para alcanzar el mínimo o elige pagar en tienda.'}
+            </p>
+          )}
           {!mostrador && <HorarioRecoleccion onChange={setFechaProgramada} />}
         </div>
-        {!mostrador && metodo === 'virtual' ? <BotonMercadoPago deshabilitado={pagoDeshabilitado} crearPreferencia={crearPreferenciaWallet} /> : <Boton
+        {pagoEnLinea ? (mostrarTotalEnLinea && <BotonMercadoPago deshabilitado={pagoDeshabilitado} crearPreferencia={crearPreferenciaWallet} />) : <Boton
           type="submit"
           className="continuar-carrito"
-          disabled={
-            (!mostrador && !fechaProgramada) ||
-            !items.length ||
-            ocupado || verificandoRetorno ||
-            confirmando ||
-            noDisponibles
-          }
+          disabled={pagoDeshabilitado}
         >
           {mostrador ? "Finalizar pedido" : "Crear pedido"}
         </Boton>}
@@ -278,7 +296,7 @@ export default function Carrito({
       )}
       {confirmando && (
         <ConfirmarEntrega
-          total={total}
+          total={subtotal}
           cerrar={() => setConfirmando(false)}
           confirmar={() =>
             confirmar({

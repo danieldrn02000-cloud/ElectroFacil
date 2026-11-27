@@ -5,6 +5,7 @@ from app.adapters.outbound.eventos.postgres_notificaciones import notificar_pedi
 
 from app.domain.ports.catalogo.carrito_actual_repository import CarritoActualRepository
 from app.domain.policies.carrito_y_mostrador import revision_carrito, total_carrito, validar_existencias
+from app.domain.policies.pago_checkout import MINIMO_PAGO_EN_LINEA, comision_mercado_pago
 from app.infrastructure.database import models as m
 
 
@@ -57,8 +58,13 @@ class PostgresCarritoActualRepository(CarritoActualRepository):
                             'estado': estado_disponibilidad(p.stock_fisico - p.stock_reservado, p.stock_referencia), 'activo': p.activo,
                             'categoria_activa': activa, 'categoria_id': p.categoria_id, 'valor': p.valor}})
         
+        subtotal = total_carrito(filas)
+        comision = comision_mercado_pago(subtotal) if subtotal >= MINIMO_PAGO_EN_LINEA else None
         return {'carrito': {'id': carrito.id, 'estado': carrito.estado, 'registro_usuario': carrito.registro_usuario} if carrito else None,
-                'items': filas, 'total': str(total_carrito(filas)), 'revision': revision_carrito(carrito.id if carrito else None, filas)}
+                'items': filas, 'total': str(subtotal), 'revision': revision_carrito(carrito.id if carrito else None, filas),
+                'pago_en_linea': {'minimo': str(MINIMO_PAGO_EN_LINEA),
+                                  'comision': str(comision) if comision is not None else None,
+                                  'total': str(subtotal + comision) if comision is not None else None}}
 
     def _vista(self, carrito):
         items = self._items(carrito)

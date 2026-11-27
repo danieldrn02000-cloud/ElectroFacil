@@ -9,7 +9,7 @@ import os
 import time
 from fastapi import APIRouter, Depends, Request, HTTPException, Response
 from app.adapters.inbound.api.dependencias.sesion import requerir_sesion,get_db_sesion
-from app.application.dto.schemas.pedido.pedido_fisico_request import PedidoFisicoRequest
+from app.application.dto.schemas.pedido.pedido_fisico_request import CheckoutCarritoRequest
 from app.adapters.outbound.pagos.postgres_checkout import PostgresCheckout
 from app.adapters.outbound.pagos.mercado_pago import MercadoPago
 
@@ -36,7 +36,7 @@ def ejecutar(db, funcion):
 
 @router.post('/iniciar')
 #recibe request, ve que la sesión sea valida
-def iniciar(datos:PedidoFisicoRequest,response:Response,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
+def iniciar(datos:CheckoutCarritoRequest,response:Response,actor=Depends(requerir_sesion),db=Depends(get_db_sesion)):
     response.headers['Cache-Control']='no-store'
     #delega tarea al caso de Gestionar Checkout.iniciar. Envia actor y datos
     return ejecutar(db,lambda:GestionarCheckout(PostgresCheckout(db)).iniciar(actor,datos))

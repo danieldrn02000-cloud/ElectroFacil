@@ -1,4 +1,11 @@
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
+
+
+MINIMO_PAGO_EN_LINEA = Decimal('10.00')
+
+
+def comision_mercado_pago(subtotal):
+    return (subtotal * Decimal('0.035') + Decimal('4.00')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
 # Una redirección, un webhook o un importe enviado por el navegador no acreditan el cobro.
 #comprueba:

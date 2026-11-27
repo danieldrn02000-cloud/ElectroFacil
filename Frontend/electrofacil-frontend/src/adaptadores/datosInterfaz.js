@@ -190,6 +190,7 @@ export function adaptarDatos(datos) {
     historialPedidos: datos.historialPedidos ?? [],
     carrito,
     carritoRevision: datos.carritoActual?.revision ?? "",
+    carritoPagoEnLinea: datos.carritoActual?.pago_en_linea ?? null,
     items,
     movimientos,
     sesiones,

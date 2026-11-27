@@ -1,9 +1,14 @@
 import unittest
 from decimal import Decimal
-from app.domain.policies.pago_checkout import validar_pago
+from app.domain.policies.pago_checkout import comision_mercado_pago, validar_pago
 
 # Cobros de otra cuenta, moneda, referencia o ambiente no deben producir pedidos.
 class ValidacionPagoTests(unittest.TestCase):
+    def test_comision_se_redondea_a_centavos_sobre_el_subtotal(self):
+        for subtotal, comision in [('10.00', '4.35'), ('15.00', '4.53'), ('1000.00', '39.00')]:
+            with self.subTest(subtotal=subtotal):
+                self.assertEqual(comision_mercado_pago(Decimal(subtotal)), Decimal(comision))
+
     def test_acepta_solo_importe_y_receptor_esperados(self):
         correcto={'live_mode':False,'external_reference':'intento','collector_id':123,'currency_id':'MXN','transaction_amount':24.50}
         validar_pago(correcto,'intento',Decimal('24.50'),'123')
