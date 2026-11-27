@@ -358,9 +358,6 @@ label {
   .dos-columnas {
     grid-template-columns: 1fr;
   }
-  .sidebar {
-    flex-basis: 110px;
-  }
   .contenido {
     padding: 20px;
   }

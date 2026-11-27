@@ -5,8 +5,6 @@ import { crearDireccion, leerRuta } from "../app/rutas.js";
 export function useNavegacion(inicial = "Acceso") {
   //lee la direccion actual, si se recarga en mis Pedidos, puede volver a identifica esa pantalla
   const [ruta, setRuta] = useState(() => leerRuta(inicial)); 
-  //controla estado visual
-  const [abierta, setAbierta] = useState(true);   //abierta controla la barra lateral
   const [mensaje, setMensaje] = useState("");
 
   // Historial nativo: Atrás y Adelante del navegador actualizan la vista de React.
@@ -20,7 +18,6 @@ export function useNavegacion(inicial = "Acceso") {
       const actual = leerRuta(inicial);
       setRuta(actual);
       setMensaje("");
-      setAbierta(actual.pagina !== "Categoria");
     }
     //escuchar atras y adelante, se activa cuando se activa otra entrada del historial
     window.addEventListener("popstate", alCambiarHistorial);
@@ -42,7 +39,6 @@ export function useNavegacion(inicial = "Acceso") {
     }
     setRuta(leerRuta(inicial)); //configura ruta
     setMensaje("");
-    setAbierta(pagina !== "Categoria");
   }, [inicial]);
 
   // Las actualizaciones de búsqueda conservan su entrada de historial.
@@ -64,7 +60,7 @@ export function useNavegacion(inicial = "Acceso") {
   }, [inicial, navegar]);
 
   return {
-    ...ruta, ruta, abierta, setAbierta,
+    ...ruta, ruta,
     setBusqueda, mensaje, setMensaje, navegar, volver,
   };
 }

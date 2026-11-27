@@ -74,8 +74,6 @@ h1 { font-size: clamp(40px, 2.8vw, 36px); font-weight: 700; }
   .sidebar { flex-basis: 160px; height: calc(100dvh - 160px); }
 }
 @media (max-width: 700px) {
-  .sidebar { flex-basis: 124px; }
-  .sidebar .categoria-sidebar { flex-direction: column; align-items: flex-start; gap: 6px; }
   .contenido { padding: 20px 16px; }
   .contenido > .menu { grid-template-columns: minmax(0, 1fr); }
 }
@@ -156,7 +154,7 @@ button[aria-busy="true"] { color: #000; }
 .topbar .marca-electrofacil { flex: 0 0 150px; font-size: 20px; font-weight: 700; color: var(--petroleo); white-space: nowrap; }
 .marca-electrofacil > span { color: #16846f; }
 .topbar > button { background: var(--petroleo); color: #fff; }
-.topbar > button:first-of-type { background: #fff; color: #000; }
+.topbar > button.topbar-pedidos { background: #fff; color: #000; }
 .topbar > button:last-child { background: var(--petroleo); color: #fff; }
 .topbar > button.topbar-panel { background: var(--petroleo); color: #fff; }
 .topbar > button:active:not(:disabled) { color: #000; }

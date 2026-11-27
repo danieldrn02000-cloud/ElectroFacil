@@ -13,6 +13,7 @@ import './styles/personal.css'
 import './styles/historiales.css'
 import './styles/pagos.css'
 import './styles/sugerencias.css'
+import './styles/navegacion.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(

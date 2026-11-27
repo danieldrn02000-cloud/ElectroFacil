@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAvisosPedidos } from "./hooks/useAvisosPedidos.js";
 import { useAvisosReembolsos } from './hooks/useAvisosReembolsos.js'; //avisos de reembolso
 import { useColaAvisos } from "./hooks/useColaAvisos.js";
 import Boton from "./componentes/Boton.jsx";
-import SideBar from "./componentes/barras/SideBar.jsx";
+import SideBar, { MenuCategoriasMovil } from "./componentes/barras/SideBar.jsx";
 import TopBar from "./componentes/barras/TopBar.jsx";
 import PaginaNoDisponible from "./componentes/PaginaNoDisponible.jsx";
 import EstadoCategorias from "./componentes/EstadoCategorias.jsx";
@@ -27,14 +27,14 @@ import {
 
 export default function App({ onAccion }) {
   const secuenciaAviso = useRef(0);
+  const [sidebarAbierta, setSidebarAbierta] = useState(true);
+  const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
 
   // Navegación y estado visual; la sesión real determina el rol tras autenticar.
   const {
     pagina: paginaRuta,
     idSeleccion,
     ruta,
-    abierta,
-    setAbierta,
     busqueda,
     setBusqueda,
     mensaje,
@@ -234,6 +234,8 @@ export default function App({ onAccion }) {
           <TopBar
             rol={rol}
             pedidoListo={rol === "cliente" && avisosPedidos.nuevo}
+            menuMovilAbierto={menuMovilAbierto}
+            abrirMenuMovil={() => setMenuMovilAbierto(true)}
             buscando={pagina === "Productos" && datosPagina.cargandoDatos}
             navegar={navegar}
             buscar={(texto) => {
@@ -241,12 +243,21 @@ export default function App({ onAccion }) {
               setBusqueda(texto.trim());
             }}
           />
+          <MenuCategoriasMovil
+            abierto={menuMovilAbierto}
+            cerrar={() => setMenuMovilAbierto(false)}
+            rol={rol}
+            pedidoListo={rol === "cliente" && avisosPedidos.nuevo}
+            {...estadoCategorias}
+            categoriaSeleccionada={categoriaSeleccionada}
+            navegar={navegar}
+          />
 
           <div className="estructura">
             <SideBar
               categoriaSeleccionada={categoriaSeleccionada}
-              abierta={abierta}
-              alternar={() => setAbierta(!abierta)}
+              abierta={sidebarAbierta}
+              alternar={() => setSidebarAbierta((abierta) => !abierta)}
               {...estadoCategorias}
               navegar={navegar}
               sesion={["MiSesion", "AnadirSugerencia"].includes(pagina)}

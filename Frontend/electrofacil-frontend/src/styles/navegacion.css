@@ -1,0 +1,220 @@
+.topbar .abrir-categorias-movil,
+.menu-categorias-movil {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .estructura > .sidebar {
+    display: none;
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "menu marca carrito" "busqueda busqueda busqueda";
+    gap: 8px;
+    padding: 10px 12px 12px;
+  }
+
+  .topbar > button.abrir-categorias-movil {
+    grid-area: menu;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 8px;
+    background: #ddf0e9;
+    color: var(--petroleo);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .abrir-categorias-movil svg {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 auto;
+  }
+
+  .topbar .marca-electrofacil {
+    grid-area: marca;
+    min-width: 0;
+    margin: 0;
+    justify-self: center;
+    font-size: clamp(17px, 5vw, 20px);
+  }
+
+  .topbar .boton-carrito-topbar {
+    grid-area: carrito;
+    width: 48px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .topbar .carrito-medida,
+  .topbar .topbar-pedidos,
+  .topbar .topbar-panel {
+    display: none;
+  }
+
+  .topbar .icono-carrito-topbar {
+    width: 26px;
+    height: 26px;
+  }
+
+  .topbar .busqueda {
+    grid-area: busqueda;
+    min-width: 0;
+    gap: 6px;
+    padding: 4px;
+  }
+
+  .topbar .busqueda input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .topbar .busqueda :is(input, button) {
+    min-height: 44px;
+  }
+
+  .menu-categorias-movil {
+    position: fixed;
+    inset: 0 auto 0 0;
+    box-sizing: border-box;
+    width: min(86vw, 340px);
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    color: var(--petroleo);
+    background: var(--fondo);
+    box-shadow: 6px 0 24px #0004;
+    transform: translateX(-100%);
+    transition: transform 240ms ease, display 240ms allow-discrete, overlay 240ms allow-discrete;
+  }
+
+  .menu-categorias-movil[open] {
+    display: flex;
+    flex-direction: column;
+    transform: translateX(0);
+  }
+
+  .menu-categorias-movil::backdrop {
+    background: #071c26a8;
+    opacity: 0;
+    transition: opacity 240ms ease, display 240ms allow-discrete, overlay 240ms allow-discrete;
+  }
+
+  .menu-categorias-movil[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .menu-categorias-movil[open] { transform: translateX(-100%); }
+    .menu-categorias-movil[open]::backdrop { opacity: 0; }
+  }
+
+  html:has(.menu-categorias-movil:modal) {
+    overflow: hidden;
+  }
+
+  .encabezado-menu-movil,
+  .accesos-menu-movil {
+    flex: 0 0 auto;
+    padding-inline: 16px;
+  }
+
+  .encabezado-menu-movil {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: calc(10px + env(safe-area-inset-top));
+    padding-bottom: 10px;
+    background: var(--petroleo);
+  }
+
+  .encabezado-menu-movil h2 {
+    margin: 0;
+    color: #fff;
+    font-size: 22px;
+  }
+
+  .encabezado-menu-movil button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background: #fff;
+    color: var(--petroleo);
+    font-size: 24px;
+  }
+
+  .encabezado-menu-movil button:focus-visible {
+    outline-color: #fff;
+  }
+
+  .menu-categorias-movil .lista-categorias {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    padding: 12px 16px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .menu-categorias-movil .categoria-sidebar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    padding: 6px 10px;
+    background: #fff;
+    color: var(--petroleo);
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .menu-categorias-movil .categoria-icono-marco {
+    display: grid;
+    flex: 0 0 32px;
+    height: 32px;
+    place-items: center;
+  }
+
+  .menu-categorias-movil .categoria-seleccionada {
+    background: #d7ede5;
+    font-weight: 700;
+  }
+
+  .accesos-menu-movil {
+    display: grid;
+    gap: 6px;
+    padding-top: 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid #c8d8df;
+    background: #fff;
+  }
+
+  .accesos-menu-movil button {
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-categorias-movil,
+  .menu-categorias-movil::backdrop {
+    transition: none;
+  }
+}

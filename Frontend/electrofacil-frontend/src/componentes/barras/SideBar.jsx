@@ -1,60 +1,58 @@
+import { useEffect, useRef } from "react";
 import Boton from "../Boton.jsx";
 import IconoCategoria from "../catalogo/IconoCategoria.jsx";
-
 import EstadoCategorias from "../EstadoCategorias.jsx";
 
-export default function SideBar({
-  abierta,
-  alternar,
+function ListaCategorias({
   categorias,
   navegar,
-  sesion,
   cargandoCategorias,
   errorCategorias,
   reintentarCategorias,
   categoriaSeleccionada,
 }) {
   const categoriasVisibles = categorias.filter((c) => c.activa !== false);
+
+  return (
+    <nav className="lista-categorias" aria-label="Lista de categorías" tabIndex={0}>
+      <EstadoCategorias
+        compacto
+        cargandoCategorias={cargandoCategorias}
+        errorCategorias={errorCategorias}
+        reintentarCategorias={reintentarCategorias}
+      />
+      {!cargandoCategorias && !errorCategorias && categoriasVisibles.length === 0 && (
+        <p>No hay categorías disponibles.</p>
+      )}
+      {categoriasVisibles.map((categoria) => {
+        const seleccionada = String(categoria.id) === String(categoriaSeleccionada);
+        return (
+          <Boton
+            type="button"
+            className={`categoria-sidebar${seleccionada ? " categoria-seleccionada" : ""}`}
+            aria-current={seleccionada ? "true" : undefined}
+            key={categoria.id}
+            onClick={() => navegar("Categoria", categoria)}
+          >
+            <span className="categoria-icono-marco">
+              <IconoCategoria referencia={categoria.icono_url} />
+            </span>
+            <span>{categoria.nombre}</span>
+          </Boton>
+        );
+      })}
+    </nav>
+  );
+}
+
+export default function SideBar({ abierta, alternar, navegar, sesion, ...categorias }) {
   return (
     <aside
-      className={`sidebar ${abierta ? "" : "cerrada"} `}
+      className={`sidebar${abierta ? "" : " cerrada"}`}
       aria-label="Catálogo lateral"
     >
       <div id="contenido-sidebar" inert={!abierta} aria-hidden={!abierta}>
-        {/* Solo la lista se desplaza; Mi sesión permanece accesible al pie. */}
-        <nav aria-label="lista de categorías" tabIndex={0}>
-          <EstadoCategorias
-            compacto
-            cargandoCategorias={cargandoCategorias}
-            errorCategorias={errorCategorias}
-            reintentarCategorias={reintentarCategorias}
-          />
-          {!cargandoCategorias &&
-            !errorCategorias &&
-            categoriasVisibles.length === 0 && (
-              <p>No hay categorías disponibles.</p>
-            )}
-            
-          {categoriasVisibles.map((c) => (
-            <Boton
-              type="button"
-              className={`categoria-sidebar${String(c.id) === String(categoriaSeleccionada) ? " categoria-seleccionada" : ""}`}
-              aria-current={
-                String(c.id) === String(categoriaSeleccionada)
-                  ? "true"
-                  : undefined
-              }
-              key={c.id}
-              onClick={() => navegar("Categoria", c)}
-            >
-              <span className="categoria-icono-marco">
-                <IconoCategoria referencia={c.icono_url} />
-              </span>
-              <span>{c.nombre}</span>
-            </Boton>
-          ))}
-        </nav>
-
+        <ListaCategorias {...categorias} navegar={navegar} />
         <Boton
           type="button"
           className="sesion"
@@ -75,5 +73,54 @@ export default function SideBar({
         {abierta ? "<" : ">"}
       </Boton>
     </aside>
+  );
+}
+
+export function MenuCategoriasMovil({ abierto, cerrar, rol, pedidoListo, navegar, ...categorias }) {
+  const referencia = useRef(null);
+
+  useEffect(() => {
+    const dialogo = referencia.current;
+    const pantallaMovil = window.matchMedia("(max-width: 700px)");
+
+    function sincronizar() {
+      if (abierto && pantallaMovil.matches) {
+        if (!dialogo.open) dialogo.showModal();
+      } else if (dialogo.open) {
+        dialogo.close();
+      }
+    }
+
+    sincronizar();
+    pantallaMovil.addEventListener("change", sincronizar);
+    return () => pantallaMovil.removeEventListener("change", sincronizar);
+  }, [abierto]);
+
+  return (
+    <dialog
+      ref={referencia}
+      id="menu-categorias-movil"
+      className="menu-categorias-movil"
+      aria-labelledby="titulo-categorias-movil"
+      onCancel={(evento) => evento.preventDefault()}
+    >
+      <header className="encabezado-menu-movil">
+        <h2 id="titulo-categorias-movil">Categorías</h2>
+        <Boton type="button" aria-label="Cerrar categorías" onClick={cerrar}>
+          ×
+        </Boton>
+      </header>
+      <ListaCategorias {...categorias} navegar={navegar} />
+      <footer className="accesos-menu-movil">
+        <Boton type="button" onClick={() => navegar("MiSesion")}>Mi sesión</Boton>
+        {rol === "cliente" ? (
+          <Boton type="button" onClick={() => navegar("MisPedidos")}>
+            {pedidoListo ? "Mis pedidos · Listo para recoger" : "Mis pedidos"}
+          </Boton>
+        ) : (
+          <Boton type="button" onClick={() => navegar("Panel")}>Panel del {rol}</Boton>
+        )}
+      </footer>
+    </dialog>
   );
 }
