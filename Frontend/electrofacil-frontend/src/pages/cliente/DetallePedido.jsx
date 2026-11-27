@@ -20,6 +20,10 @@ export default function DetallePedido({
   const [cancelando, setCancelando] = useState(false);
   const [mostrarInformacion, setMostrarInformacion] = useState(false);
   const canceladoConPagoPorProrroga = canceladoPagadoPorProrroga(p);
+  const etiquetaPago = ({
+    finalizado: "PAGADO",
+    "reembolso pendiente": "ESPERA DE REEMBOLSO",
+  })[p.pago] ?? (p.pago || "Sin estado registrado").toUpperCase();
   
   const editable = ["pendiente", "listo", "prorroga"].includes(p.estado) && !p.entregado_en && !p.cancelado_en;
   const cancelable = ["pendiente", "listo", "prorroga"].includes(p.estado) && !p.entregado_en && !p.cancelado_en;
@@ -128,8 +132,7 @@ export default function DetallePedido({
           {!(p.estado === "cancelado" && p.pago === "pendiente") && <p>
             <b>Estado del pago: </b>
             <span className={`estado-pedido estado-${p.pago}`}>
-              {p.pago === "reembolso pendiente" ? "ESPERA DE REEMBOLSO" : (p.pago || "Sin estado registrado").toUpperCase() ? p.pago==="FINALIZADO" : "PAGADO"
-              }
+              {etiquetaPago}
             </span>
           </p>}
           <p><b>Método de pago: </b>{({

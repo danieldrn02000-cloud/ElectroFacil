@@ -16,19 +16,17 @@ export default function HistorialPagos({
   const visibles = filtrarHistorialPagos(pagos, fecha, metodo);
 
   return (
-    <section className={`interfaz historial-pagos${eventos ? ' eventos-pago' : ''}`}>
-      {eventos && (
-        <EncabezadoConAyuda titulo="Eventos de pago" tema="Información sobre pagos">
-          <h3>Pagos en línea y en mostrador</h3>
-          <p>Este historial incluye los intentos con un estado informado por Mercado Pago y los cobros confirmados en mostrador.</p>
-          <h3>Estados del pago</h3>
-          <p>Un pago aprobado confirma el cobro. Los pagos pendientes, en proceso o autorizados todavía requieren confirmación. Un pago rechazado o cancelado no completa la compra.</p>
-          <p>Usa los filtros de fecha y método para encontrar un pago. Cuando tenga un pedido asociado, puedes abrir sus detalles desde la tarjeta.</p>
-        </EncabezadoConAyuda>
-      )}
+    <section className="interfaz historial-pagos">
+      <EncabezadoConAyuda titulo={eventos ? 'Eventos de pago' : 'Mis pagos'} tema="Información sobre pagos">
+        <h3>Pagos en línea y en mostrador</h3>
+        <p>{eventos
+          ? 'Este historial incluye los intentos con un estado informado por Mercado Pago y los cobros confirmados en mostrador.'
+          : 'Aquí puedes consultar tus pagos en línea y los cobros confirmados en mostrador. En cada tarjeta, «Aprobado el» indica cuándo se confirmó el cobro.'}</p>
+        <h3>Estados del pago</h3>
+        <p>Un pago aprobado confirma el cobro. Los pagos pendientes, en proceso o autorizados todavía requieren confirmación. Un pago rechazado o cancelado no completa la compra.</p>
+        <p>Usa los filtros de fecha y método para encontrar un pago. Cuando tenga un pedido asociado, puedes abrir sus detalles desde la tarjeta.</p>
+      </EncabezadoConAyuda>
       <div className="historial-pagos-filtros">
-        {!eventos && <h1>Mis pagos</h1>}
-        
         <label>Fecha<input type="date" value={fecha} onChange={e=>setFecha(e.target.value)} /></label>
         <label>Método de pago<select value={metodo} onChange={e=>setMetodo(e.target.value)}>
           <option value="">Todos los métodos</option>
@@ -51,7 +49,7 @@ export default function HistorialPagos({
               key={p.clave ?? p.id}
               fecha={formatearFecha(p.fecha)}
               fechaIso={p.fecha}
-              encabezadoAdicional={eventos && (
+              encabezadoAdicional={(
                 <p className="evento-pago-estado">
                   Estado del pago: <strong data-tono={tono}>{estado}</strong>
                 </p>
@@ -66,12 +64,7 @@ export default function HistorialPagos({
                   <dt>Método de pago</dt>
                   <dd>{etiquetaMetodoPago(p.metodo)}</dd>
                 </div>
-                {!eventos && (
-                  <>
-                    <div><dt>Estado del pago</dt><dd>{p.estado ?? '—'}</dd></div>
-                    <div><dt>Aprobado el</dt><dd>{formatearFecha(p.aprobado_en)}</dd></div>
-                  </>
-                )}
+                {!eventos && <div><dt>Aprobado el</dt><dd>{formatearFecha(p.aprobado_en)}</dd></div>}
                 {p.pedido_id && <div><dt>ID del pedido</dt><dd>{p.pedido_id}</dd></div>}
                 <div>
                   <dt>{p.origen === 'fisico' ? 'Referencia del cobro' : 'ID del pago'}</dt>
