@@ -56,7 +56,6 @@ export function prepararCatalogo(tipo, datos, id) {
     stock_referencia: referenciaModificada ? referencia : undefined,
     descripcion: String(datos.descripcion ?? "").trim() || null,
     valor,
-    activo: datos.activo === "on",
     imagen,
     documento,
   };

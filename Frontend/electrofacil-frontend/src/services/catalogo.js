@@ -39,7 +39,6 @@ export async function guardarProducto({
   stock_referencia,
   descripcion,
   valor,
-  activo,
   imagen,
   documento,
 }) {
@@ -53,8 +52,6 @@ export async function guardarProducto({
     descripcion,
     valor,
   };
-  if (id != null) datos.activo = activo;
-  
   let producto = await peticion(
     id == null ? "/productos/" : `/productos/${id}`,
     {
