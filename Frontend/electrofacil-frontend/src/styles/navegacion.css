@@ -24,8 +24,8 @@
     min-width: 44px;
     min-height: 44px;
     padding: 6px 8px;
-    background: #ddf0e9;
-    color: var(--petroleo);
+    background: var(--petroleo);
+    color: var(--blanco);
     font-size: 14px;
     font-weight: 600;
   }
@@ -193,8 +193,8 @@
   }
 
   .menu-categorias-movil .categoria-seleccionada {
-    background: var(--petroleo);
-    color: #fff;
+    background: var(--menta);
+    color: var(--negro);
     font-weight: 700;
   }
 
@@ -226,8 +226,8 @@
   }
 
   .accesos-menu-movil .acceso-pedidos-movil {
-    background: var(--menta);
-    color: var(--negro);
+    background: var(--petroleo);
+    color: var(--blanco);
   }
 }
 
