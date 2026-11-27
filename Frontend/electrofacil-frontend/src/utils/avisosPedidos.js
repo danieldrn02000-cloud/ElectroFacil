@@ -43,21 +43,21 @@ export function mensajesPedidos(dato, desde, cliente) {
         ]
       : [];
 
-  let agrupados = false;
-  
-  //se devuelve dato.avisos y se filtra por id, se orddena por mas reciente
-  return dato.avisos
+  const avisos = dato.avisos
     .filter((a) => a.id > desde)
-    .sort((a, b) => a.id - b.id)
-    .flatMap((a) => {
+    .sort((a, b) => a.id - b.id);
+  const idsAgrupados = dato.tipo === "nuevo" ? [] : avisos
+    .filter((a) => a.tipo === "nuevo")
+    .map((a) => `pedido-evento:${a.id}`);
 
-      if (a.tipo === "nuevo" && dato.tipo !== "nuevo") {
-        if (agrupados) return [];
-
-        agrupados = true;
+  return avisos.flatMap((a) => {
+      const id = `pedido-evento:${a.id}`;
+      if (a.tipo === "nuevo" && idsAgrupados.length) {
+        if (id !== idsAgrupados[0]) return [];
         return [
           {
-            id: `pedido-evento:${a.id}`,
+            id,
+            idsAgrupados,
             texto: "HAY NUEVOS PEDIDOS",
             clase: "aviso-pedidos",
           },
@@ -66,7 +66,7 @@ export function mensajesPedidos(dato, desde, cliente) {
       //seccion para mostrar productos cancelados o reprogramados
       return [
         {
-          id: `pedido-evento:${a.id}`,
+          id,
           clase: "aviso-pedidos",
           tono: a.tipo === 'cancelado' ? 'peligro' : undefined,
           texto:

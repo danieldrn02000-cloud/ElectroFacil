@@ -13,6 +13,25 @@ export function etiquetaMetodoPago(metodo) {
   return METODOS_PAGO.find(([valor]) => valor === metodo)?.[1] ?? 'Método no disponible';
 }
 
+const estadosPago = new Map([
+  ['approved', ['Aprobado', 'exito']],
+  ['rejected', ['Rechazado', 'peligro']],
+  ['cancelled', ['Cancelado', 'peligro']],
+  ['charged_back', ['Contracargo', 'peligro']],
+  ['pending', ['Pendiente', 'espera']],
+  ['pendiente', ['Pendiente', 'espera']],
+  ['in_process', ['En proceso', 'espera']],
+  ['authorized', ['Autorizado', 'espera']],
+  ['in_mediation', ['En mediación', 'espera']],
+  ['refunded', ['Reembolsado', 'informativo']],
+  ['partially_refunded', ['Reembolsado parcialmente', 'informativo']],
+]);
+
+export function presentarEstadoPago(estado) {
+  const codigo = estado?.trim().toLowerCase();
+  return estadosPago.get(codigo) ?? [estado?.trim() || 'Sin estado', 'informativo'];
+}
+
 //herramienta de filtro
 export function filtrarHistorialPagos(pagos, fecha = '', metodo = '') {
   //dia de pago  

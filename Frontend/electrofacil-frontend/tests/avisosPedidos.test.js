@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mensajesPedidos } from '../src/utils/avisosPedidos.js';
+import { avisoYaMostrado, guardarAvisoMostrado } from '../src/utils/avisosMostrados.js';
 
 // Una reconexión debe recuperar cada cambio, agrupar altas y respetar el orden durable.
 test('recupera cambios durante la ausencia sin adelantar los más recientes', () => {
@@ -47,4 +48,29 @@ test('una cancelación es roja para cliente y personal y no se anuncia como list
     assert.match(aviso.texto,/51.*cancelado/);
     assert.notEqual(aviso.grupo,'pedido-listo');
   }
+});
+
+test('una nueva carga omite los avisos mostrados y conserva los que seguían en cola', (t) => {
+  const datos = new Map();
+  const anterior = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true,
+    value: { getItem: (clave) => datos.get(clave), setItem: (clave, valor) => datos.set(clave, valor) } });
+  t.after(() => anterior ? Object.defineProperty(globalThis, 'localStorage', anterior) : Reflect.deleteProperty(globalThis, 'localStorage'));
+
+  const resumen = { hay_nuevos: true, avisos: [
+    { id: 1, tipo: 'cancelado', pedido_id: 21 }, { id: 2, tipo: 'listo', pedido_id: 22 },
+  ] };
+  const [cancelacion] = mensajesPedidos(resumen, 0, true);
+  guardarAvisoMostrado('cliente:15', cancelacion);
+
+  const alVolver = mensajesPedidos(resumen, 0, true);
+  assert.deepEqual(alVolver.filter((aviso) => !avisoYaMostrado('cliente:15', aviso)).map((aviso) => aviso.id), ['cliente-listo:2']);
+  assert.equal(avisoYaMostrado('cliente:16', alVolver[0]), false);
+
+  const [grupo] = mensajesPedidos({ hay_nuevos: true, tipo: 'resumen', avisos: [
+    { id: 13, tipo: 'nuevo' }, { id: 14, tipo: 'nuevo' },
+  ] }, 0, false);
+  guardarAvisoMostrado('trabajador:31', grupo);
+  assert.ok(avisoYaMostrado('trabajador:31', { ...grupo, idsAgrupados: ['pedido-evento:14'] }));
+  assert.equal(avisoYaMostrado('trabajador:31', { ...grupo, idsAgrupados: [...grupo.idsAgrupados, 'pedido-evento:15'] }), false);
 });

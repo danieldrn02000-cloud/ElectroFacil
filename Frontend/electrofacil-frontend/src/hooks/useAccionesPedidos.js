@@ -13,7 +13,11 @@ export function useAccionesPedidos({ actualizarPedidos, aviso, navegar }) {
     try { await actualizarPedidos(); }
     catch { throw new Error("El cambio se guardó, pero no se pudo actualizar la vista. Reintenta la actualización de datos."); }
     if (["entregar-pedido", "reprogramar-pedido"].includes(nombre)) navegar("DetallePedido", datos.pedido, true);
-    aviso(nombre === "entregar-pedido" ? "Pedido entregado y pago físico registrado." : nombre === "cancelar-pedido" ? `Pedido ${datos.id} cancelado.` : nombre === "reprogramar-pedido" ? `Pedido ${datos.pedido.id} reprogramado.` : "Preparación actualizada.", nombre === 'cancelar-pedido' ? 'peligro' : undefined);
+    // La cancelación ya tiene un aviso durable en el canal de pedidos.
+    if (nombre !== "cancelar-pedido") {
+      aviso(nombre === "entregar-pedido" ? "Pedido entregado y pago físico registrado."
+        : nombre === "reprogramar-pedido" ? `Pedido ${datos.pedido.id} reprogramado.` : "Preparación actualizada.");
+    }
     return resultado;
   };
 }

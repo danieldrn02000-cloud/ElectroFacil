@@ -83,7 +83,7 @@ export function adaptarDatos(datos) {
   const pagos = [...pagosVirtuales, ...pagosFisicos];
   const porPago = new Map(pagosVirtuales.map((p) => [p.id, p]));
   const porPedido = new Map(pedidos.map((p) => [p.id, p]));
-  const eventosPago = (datos.eventosPago ?? []).map((e) => ({
+  const eventosPago = (datos.eventosPago ?? []).filter((e) => e.accion !== 'checkout_iniciado').map((e) => ({
     ...e,
     clave: `evento:${e.id}`,
     origen: 'virtual',

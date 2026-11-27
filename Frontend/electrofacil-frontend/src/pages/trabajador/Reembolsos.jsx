@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Boton from "../../componentes/Boton.jsx";
 import ListaReembolsos from "../../componentes/reembolsos/ListaReembolsos.jsx";
+import EncabezadoReembolsos from "../../componentes/reembolsos/EncabezadoReembolsos.jsx";
 import { etiquetaReembolso } from "../../utils/estadosReembolso.js";
 
 // Orden cronológico estable y filtros sobre las solicitudes, sin cambiar su estado.
@@ -15,10 +16,10 @@ export default function Reembolsos({ reembolsos = [], navegar }) {
       (a, b) => new Date(b.creado_en) - new Date(a.creado_en) || b.id - a.id,
     );
   
-    return (
+  return (
     <section className="reembolsos-personal">
+      <EncabezadoReembolsos personal />
       <div className="reembolsos-filtros">
-        <h1>Reembolsos</h1>
         <label>
           Fecha
           <input

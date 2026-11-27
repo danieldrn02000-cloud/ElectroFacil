@@ -1,30 +1,8 @@
-import { useEffect, useId, useRef } from "react";
-import Boton from "../Boton.jsx";
+import DialogoInformacion from "../DialogoInformacion.jsx";
 
 export default function InformacionPagos({ mostrador = false, cerrar }) {
-  const dialogo = useRef(null); //controlador de dialogo
-  const titulo = useId();
-
-  useEffect(() => {
-    const ventana = dialogo.current; //guarda la referencia de dialogo
-    const anterior = document.activeElement; //abre la ventana
-
-    ventana.showModal();
-    return () => {
-      ventana.close();
-      if (anterior?.isConnected) anterior.focus?.();
-    };
-  }, []);
-
   return (
-    <dialog ref={dialogo} className="informacion-pagos" aria-labelledby={titulo}
-      onCancel={(evento) => { evento.preventDefault(); cerrar(); }}>
-      
-      <header>
-        <h2 id={titulo}>Información sobre pagos</h2>
-        <Boton type="button" className="informacion-pagos-cerrar"
-          aria-label="Cerrar información sobre pagos" onClick={cerrar}>×</Boton>
-      </header>
+    <DialogoInformacion titulo="Información sobre pagos" cerrar={cerrar}>
       {mostrador ? (
         <>
           <h3>Pago en mostrador</h3>
@@ -52,7 +30,6 @@ export default function InformacionPagos({ mostrador = false, cerrar }) {
         </p>
       <p>Los reembolsos aprobados se entregan en efectivo en mostrador, incluso si
         pagaste en línea. Lleva el código de seis dígitos que aparece en los detalles del reembolso.</p>
-      <Boton type="button" className="informacion-pagos-entendido" onClick={cerrar}>Entendido</Boton>
-    </dialog>
+    </DialogoInformacion>
   );
 }

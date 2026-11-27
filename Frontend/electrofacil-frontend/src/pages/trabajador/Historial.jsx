@@ -1,8 +1,9 @@
 import Boton from "../../componentes/Boton.jsx";
-import { nombreEvento, colorEvento } from "../../utils/eventosInventario.js";
-import React, { useState } from "react";
+import { nombreEvento, colorEvento, descripcionesMovimiento } from "../../utils/eventosInventario.js";
+import { useState } from "react";
 import { Campo } from "../../componentes/componentes.jsx";
 import { formatearFecha } from "../../utils/formatearFecha.js";
+import EncabezadoConAyuda from "../../componentes/EncabezadoConAyuda.jsx";
 export default function Historial({ movimientos, navegar }) {
   const [evento, setEvento] = useState("");
   const [fecha, setFecha] = useState("");
@@ -12,7 +13,18 @@ export default function Historial({ movimientos, navegar }) {
   );
   return (
     <>
-      <h1>Historial de movimientos de inventario</h1>
+      <EncabezadoConAyuda titulo="Historial de movimientos de inventario"
+        tema="Información sobre movimientos de inventario">
+        <p>La cantidad física indica cuántas unidades hay en almacén y la reservada indica cuántas están apartadas. En los detalles puedes consultar cuánto cambió cada cantidad.</p>
+        <dl>
+          {Object.entries(descripcionesMovimiento).map(([tipo, explicacion]) => (
+            <div key={tipo}>
+              <dt>{nombreEvento(tipo)}</dt>
+              <dd>{explicacion}</dd>
+            </div>
+          ))}
+        </dl>
+      </EncabezadoConAyuda>
       <div className="encabezado">
         <label>
           Evento

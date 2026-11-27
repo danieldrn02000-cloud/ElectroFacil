@@ -16,6 +16,14 @@
 .historial-pagos-filtros label { display:flex; flex-direction:column; gap:8px; min-width:180px; }
 .historial-pagos-filtros input, .historial-pagos-filtros select { width:100%; min-height:48px; }
 .historial-pagos-filtros button { min-height:48px; }
+.eventos-pago .historial-pagos-filtros { justify-content: flex-end; }
+.evento-pago-estado { margin: 0; color: var(--petroleo); font-size: clamp(19px, 2.2vw, 28px); font-weight: 700; line-height: 1.4; }
+.evento-pago-estado strong[data-tono="exito"] { color: #16775f; }
+.evento-pago-estado strong[data-tono="peligro"] { color: #bd2530; }
+.evento-pago-estado strong[data-tono="espera"] { color: #984600; }
+.evento-pago-estado strong[data-tono="informativo"] { color: var(--petroleo); }
+.eventos-pago .registro-contenido { border: 3px solid var(--negro) !important; }
+.eventos-pago .registro-contenido > button { color: var(--petroleo); }
 @media(max-width:650px) {
   .historial-pagos-filtros h1, .historial-pagos-filtros label, .historial-pagos-filtros button { flex-basis:100%; width:100%; }
 }

@@ -1,16 +1,25 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { avisoYaMostrado, guardarAvisoMostrado } from "../utils/avisosMostrados.js";
 
 //se utiliza en app.jsx
 // Una sola banda flotante; los nuevos mensajes se añaden al final y nunca sustituyen al visible.
 export function useColaAvisos(identidad) {
   const [estado, setEstado] = useState({ identidad, avisos: [] });
+  const actual = estado.identidad === identidad ? estado.avisos[0] : null;
+
+  useEffect(() => {
+    if (actual) guardarAvisoMostrado(identidad, actual);
+  }, [identidad, actual]);
+
   const agregar = useCallback(
-    (aviso) =>
+    (aviso) => {
+      if (avisoYaMostrado(identidad, aviso)) return;
       setEstado((anterior) => {
         const avisos = anterior.identidad === identidad ? anterior.avisos : [];
         if (avisos.some((a) => a.id === aviso.id)) return anterior;
         return { identidad, avisos: [...avisos, aviso] };
-      }),
+      });
+    },
     [identidad],
   );
   
@@ -38,7 +47,7 @@ export function useColaAvisos(identidad) {
   );
   
   return {
-    actual: estado.identidad === identidad ? estado.avisos[0] : null,
+    actual,
     agregar,
     cerrar,
     retirarGrupo,

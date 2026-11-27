@@ -8,6 +8,7 @@
 
 /* Solicitudes del cliente: los colores expresan la decisión, no la ejecución de un pago. */
 .reembolso-fecha-estado {display:flex;justify-content:space-between;gap:20px;font-size:1.4rem;margin:24px 8px 5px;}
+.reembolsos-personal .reembolso-fecha {color:var(--petroleo);}
 .reembolso-tarjeta, .reembolso-producto-cliente, .categoria-sin-garantia {background:var(--petroleo);color:#fff;border:3px solid #cbd8dc;border-radius:5px;padding:18px;}
 .reembolso-tarjeta, .reembolso-producto-cliente {display:flex;align-items:center;gap:24px;justify-content:space-between;margin-bottom:22px;}
 .reembolso-producto-cliente > div:not(.imagen) {flex:1;min-width:0;overflow-wrap:anywhere;}
@@ -44,8 +45,7 @@
 @media(max-width:650px){.reembolso-producto-cliente, .reembolso-tarjeta{flex-wrap:wrap;}.reembolso-fecha-estado{font-size:1.1rem;}.confirmar-solicitud-reembolso{padding:15px;}}
 
 /* Revisión del personal: filtros compactos y controles sin ocultar el estado financiero. */
-.reembolsos-filtros {display:flex;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:28px;}
-.reembolsos-filtros h1 {margin-right:auto;}
+.reembolsos-filtros {display:flex;align-items:end;justify-content:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:28px;}
 .reembolsos-filtros label {display:grid;gap:10px;min-width:145px;}
 .reembolsos-filtros input, .reembolsos-filtros select {width:100%;}
 .reembolsos-filtros select {background:#fff;}

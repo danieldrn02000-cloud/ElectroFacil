@@ -32,7 +32,8 @@
 
 /* Listados: encabezado de fecha claro y contenido/acciones dentro de la tarjeta petróleo. */
 .registro-fechado { min-width: 0; flex: 0 0 auto; }
-.registro-fecha { margin: 0 0 10px; font-size: clamp(19px, 2.2vw, 28px); font-weight: 700; line-height: 1.4; color: var(--petroleo); }
+.registro-encabezado { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; margin-bottom: 10px; }
+.registro-fecha { margin: 0; font-size: clamp(19px, 2.2vw, 28px); font-weight: 700; line-height: 1.4; color: var(--petroleo); }
 .registro-fecha time { color: inherit; }
 .registro-fechado .registro-contenido { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, auto); gap: 20px; padding: 18px; min-height: 120px; align-items: start; }
 .registro-contenido > .datos-ficha { background: transparent; border: 0 !important; padding: 0; }

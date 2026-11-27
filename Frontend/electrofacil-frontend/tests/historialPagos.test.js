@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { adaptarDatos } from '../src/adaptadores/datosInterfaz.js';
-import { filtrarHistorialPagos } from '../src/utils/historialPagos.js';
+import { filtrarHistorialPagos, presentarEstadoPago } from '../src/utils/historialPagos.js';
 
 const datos={
   pedidos:[{id:11,total:'10',estado_pedido:'finalizado'}, {id:12,total:'24',estado_pedido:'mostrador'}],
@@ -55,4 +55,16 @@ test('conserva los intentos pendientes o rechazados de Mercado Pago en los filtr
   assert.equal(filtrados[0].estado,'rejected');
   assert.equal(filtrados[1].total,30);
   assert.equal(filtrados[1].pedido_id,undefined);
+});
+
+test('oculta la apertura del checkout y presenta los resultados del pago en español', () => {
+  const { eventosPago } = adaptarDatos({ ...datos, eventosPago: [
+    ...datos.eventosPago,
+    { id: 2, accion: 'checkout_iniciado', status: 'pendiente' },
+    { id: 3, accion: 'pago_rechazado', status: 'rejected' },
+  ] });
+  assert.deepEqual(eventosPago.map((p) => p.clave), ['evento:1', 'evento:3', 'evento-fisico:1']);
+  assert.deepEqual(presentarEstadoPago(eventosPago[0].estado), ['Aprobado', 'exito']);
+  assert.deepEqual(presentarEstadoPago(eventosPago[1].estado), ['Rechazado', 'peligro']);
+  assert.deepEqual(presentarEstadoPago('in_process'), ['En proceso', 'espera']);
 });

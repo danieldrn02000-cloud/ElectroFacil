@@ -12,7 +12,7 @@ export default function ListaReembolsos({
       {reembolsos.map((r) => (
         <article className="reembolso-resumen" key={r.id}>
           <div className="reembolso-fecha-estado">
-            <strong>{r.fechaCompleta}</strong>
+            <strong className="reembolso-fecha">{r.fechaCompleta}</strong>
             <strong className={`reembolso-estado reembolso-${r.estado}`}>
               {etiquetaReembolso(r.estado)}
             </strong>
