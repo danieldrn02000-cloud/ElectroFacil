@@ -87,17 +87,7 @@ export default function AnadirProducto({
               Cancelar
             </Boton>
           </div>
-          {p.id && (
-            <label className="catalogo-check">
-              <input
-                type="checkbox"
-                name="activo"
-                defaultChecked={p.activo}
-                disabled={enviando}
-              />
-              Producto activo
-            </label>
-          )}
+
         </div>
       </div>
       {error && (
