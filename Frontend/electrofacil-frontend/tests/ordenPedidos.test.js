@@ -38,7 +38,7 @@ test('el aviso de prórroga exige motivo real, vencimiento y un pago registrado'
   assert.doesNotMatch(formatearFechaPedido(p.cancelado_en),/T17:10/);
 });
 
-test('sin filtro agrupa pendientes, listos, prórroga, cancelados y finalizados/mostrador', () => {
+test('agrupa pendientes y listos por fecha ascendente y los demás grupos por fecha descendente', () => {
   const datos = [
     {id:1,estado:'cancelado',creado_en:'2026-11-25T20:00:00Z'},
     {id:2,estado:'finalizado',creado_en:'2026-11-25T19:00:00Z'},
@@ -49,8 +49,11 @@ test('sin filtro agrupa pendientes, listos, prórroga, cancelados y finalizados/
     {id:7,estado:'mostrador',creado_en:'2026-11-25T18:00:00Z'},
     {id:8,estado:'prorroga',creado_en:'2026-11-25T09:00:00Z'},
     {id:9,estado:'cancelado',creado_en:'2026-11-25T09:00:00Z'},
+    {id:10,estado:'prorroga',creado_en:'2026-11-25T16:00:00Z'},
   ];
-  assert.deepEqual([...datos].sort((a,b)=>compararPedidos(a,b)).map(p=>p.id),[5,4,6,3,8,1,9,2,7]);
-  assert.deepEqual([...datos].sort((a,b)=>compararPedidos(a,b,false)).map(p=>p.id),[1,2,7,6,3,4,5,9,8]);
+  assert.deepEqual([...datos].sort((a,b)=>compararPedidos(a,b)).map(p=>p.id),[5,4,3,6,10,8,1,9,2,7]);
+  assert.deepEqual([...datos].sort((a,b)=>compararPedidos(a,b,false)).map(p=>p.id),[1,2,7,10,6,3,4,5,9,8]);
   assert.deepEqual(datos.filter(p=>p.estado==='pendiente').sort((a,b)=>compararPedidos(a,b,true,false)).map(p=>p.id),[5,4]);
+  assert.deepEqual(datos.filter(p=>p.estado==='listo').sort((a,b)=>compararPedidos(a,b,true,false)).map(p=>p.id),[3,6]);
+  assert.deepEqual(datos.filter(p=>p.estado==='prorroga').sort((a,b)=>compararPedidos(a,b,true,false)).map(p=>p.id),[10,8]);
 });
