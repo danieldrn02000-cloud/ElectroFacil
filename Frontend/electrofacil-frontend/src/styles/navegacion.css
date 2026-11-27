@@ -193,8 +193,17 @@
   }
 
   .menu-categorias-movil .categoria-seleccionada {
-    background: #d7ede5;
+    background: var(--petroleo);
+    color: #fff;
     font-weight: 700;
+  }
+
+  .menu-categorias-movil .categoria-seleccionada > span:last-child {
+    color: inherit;
+  }
+
+  .menu-categorias-movil .categoria-seleccionada:active:not(:disabled) {
+    background: var(--petroleo) !important;
   }
 
   .accesos-menu-movil {
