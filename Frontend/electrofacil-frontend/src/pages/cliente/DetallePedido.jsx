@@ -128,7 +128,8 @@ export default function DetallePedido({
           {!(p.estado === "cancelado" && p.pago === "pendiente") && <p>
             <b>Estado del pago: </b>
             <span className={`estado-pedido estado-${p.pago}`}>
-              {p.pago === "reembolso pendiente" ? "ESPERA DE REEMBOLSO" : (p.pago || "Sin estado registrado").toUpperCase()}
+              {p.pago === "reembolso pendiente" ? "ESPERA DE REEMBOLSO" : (p.pago || "Sin estado registrado").toUpperCase() ? p.pago==="FINALIZADO" : "PAGADO"
+              }
             </span>
           </p>}
           <p><b>Método de pago: </b>{({
