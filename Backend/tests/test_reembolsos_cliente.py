@@ -65,6 +65,23 @@ class ReembolsoClienteTests(unittest.TestCase):
     def test_no_cancela_aprobado(self):
         r=self.solicitar();self.db.get(m.ReembolsoModel,r['id']).estado_solicitud='aprobado';self.db.commit()
         with self.assertRaises(ValueError):self.uc.cancelar(self.actor,r['id'])
+
+    def test_lectura_incluye_nombre_del_personal_que_reviso(self):
+        self.db.add(m.UsuarioModel(registro=456, nombre='Ana', apellidos='Pérez López',
+            correo='personal@example.test', password_hash='qa', rol='trabajador', estado='activo'))
+        self.db.commit()
+        solicitud = self.db.get(m.ReembolsoModel, self.solicitar()['id'])
+        lecturas = PostgresLecturasRepository(self.db)
+        self.assertIsNone(lecturas.listar('reembolsos', 123, 'cliente', 100, 0)[0]['revisado_por_nombre'])
+        solicitud.estado_solicitud = 'aprobado'
+        solicitud.revisado_por_id = 456
+        self.db.commit()
+
+        for registro, rol in [(123, 'cliente'), (456, 'trabajador')]:
+            with self.subTest(rol=rol):
+                resultado = lecturas.listar('reembolsos', registro, rol, 100, 0)
+                self.assertEqual(resultado[0]['revisado_por_nombre'], 'Ana Pérez López')
+
     def test_motivo_y_campos_de_formulario(self):
         with self.assertRaises(ValueError):self.uc.solicitar(self.actor,1,1,'  ',uuid4())
         with self.assertRaises(ValidationError):SolicitudRequest(pedido_id=1,detalle_id=1,motivo='Motivo suficiente',clave_idempotencia=str(uuid4()),importe=1,estado='aprobado')

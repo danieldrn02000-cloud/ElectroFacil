@@ -1,5 +1,5 @@
 from app.adapters.outbound.eventos.correos_pedidos import encolar_correo, encolar_pedido_creado
-from app.domain.policies.plazos_recoleccion import limites_recoleccion
+from app.domain.policies.plazos_recoleccion import limites_pedido_listo
 from app.adapters.outbound.pagos.pago_pedido_existente import verificar_sin_pago_en_curso
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -157,10 +157,8 @@ class PostgresFlujoPedidoRepository(FlujoPedidoRepository):
             else:
                 if not detalles or not all(d.listo for d in detalles): raise ValueError('Marca todos los productos como listos antes de marcar el pedido.')
                 p.estado_pedido = 'prorroga' if p.estado_pedido == 'prorroga' else 'listo'; p.listo_en = datetime.now(timezone.utc)
-                # Conservar el plazo del flujo existente: desde la programación o la preparación, lo que ocurra después.
                 if p.estado_pedido != 'prorroga':
-                    fecha = max(p.listo_en, p.fecha_programada)
-                    p.limite_retiro, p.limite_prorroga = limites_recoleccion(fecha)
+                    p.limite_retiro, p.limite_prorroga = limites_pedido_listo(p.listo_en, p.fecha_programada)
 
                 self._historial(p, actor, 'listo')
                 encolar_correo(self.db, p, p.listo_en)

@@ -1,7 +1,7 @@
 from app.domain.entities.pedido.orden_pedido import OrdenPedido as Entidad
 from app.domain.ports.pedido.orden_pedido_repository import OrdenPedidoRepository as Repository
 from datetime import datetime
-from app.domain.policies.plazos_recoleccion import limites_recoleccion
+from app.domain.policies.plazos_recoleccion import limites_pedido_listo
 from zoneinfo import ZoneInfo
 
 class Actualizar:
@@ -44,7 +44,7 @@ class Actualizar:
             if actual.listo_en is None:
                 datos['listo_en'] = ahora
                 programada = getattr(actual, 'fecha_programada', None)
-                retiro, prorroga = limites_recoleccion(max(ahora, programada) if programada else ahora)
+                retiro, prorroga = limites_pedido_listo(ahora, programada)
                 datos['limite_retiro'] = retiro
                 datos['limite_prorroga'] = prorroga
 

@@ -170,7 +170,6 @@ export function adaptarDatos(datos) {
       estadoPedido: pedido?.estado,
       metodo: pedido?.metodo,
       pago: pedido?.pago,
-      aprobado: r.revisado_por_id,
       reembolsado: formatearFecha(r.reembolsado_en ?? r.creado_en_mp),
     };
   });

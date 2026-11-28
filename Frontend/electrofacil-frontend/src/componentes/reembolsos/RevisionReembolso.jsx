@@ -5,8 +5,8 @@ export default function RevisionReembolso({ solicitud }) {
   return (
     <>
       <p>
-        <b>{solicitud.estado === "aprobado" ? "Aprobado" : "Denegado"} por (registro): </b>
-        {solicitud.revisado_por_id ?? "No registrado"}
+        <b>{solicitud.estado === "aprobado" ? "Aprobado" : "Denegado"} por: </b>
+        {solicitud.revisado_por_nombre ?? "No registrado"}
       </p>
       {solicitud.revisado_en && (
         <p><b>Revisado en: </b>{formatearFecha(solicitud.revisado_en)}</p>

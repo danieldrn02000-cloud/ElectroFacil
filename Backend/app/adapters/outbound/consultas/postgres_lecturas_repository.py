@@ -64,8 +64,11 @@ class PostgresLecturasRepository(LecturasRepository):
             if cliente:
                 consulta = consulta.filter(modelo.registro_usuario == registro)
         
-        elif recurso == "reembolsos" and cliente:
-            consulta = consulta.join(m.OrdenPedidoModel, modelo.pedido_id == m.OrdenPedidoModel.id).filter(m.OrdenPedidoModel.registro_usuario == registro)
+        elif recurso == "reembolsos":
+            if cliente:
+                consulta = consulta.join(m.OrdenPedidoModel, modelo.pedido_id == m.OrdenPedidoModel.id).filter(m.OrdenPedidoModel.registro_usuario == registro)
+            consulta = consulta.outerjoin(m.UsuarioModel, modelo.revisado_por_id == m.UsuarioModel.registro).add_columns(
+                m.UsuarioModel.nombre, m.UsuarioModel.apellidos)
         
         elif recurso == "sesiones" and rol != "administrador":
             consulta = consulta.filter(modelo.usuario_registro == registro)
@@ -92,6 +95,9 @@ class PostgresLecturasRepository(LecturasRepository):
                 'metodo':'efectivo' if p.metodo_pago=='pago fisico con efectivo' else 'tarjeta'} for p in filas]
         
         if recurso=='detalles':return [{**publico(d),'categoria_id':categoria,'sin_garantia':exclusion is not None} for d,categoria,exclusion in filas]
+        if recurso == "reembolsos":
+            return [{**publico(r), "revisado_por_nombre": " ".join(filter(None, (nombre, apellidos))).strip() or None}
+                    for r, nombre, apellidos in filas]
         if recurso == "items":
             return [{**publico(item), "producto": publico(producto)} for item, producto in filas]
         return [publico(fila) for fila in filas]

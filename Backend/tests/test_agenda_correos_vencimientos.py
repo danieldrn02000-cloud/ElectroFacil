@@ -8,6 +8,7 @@ import test_cancelacion_checkout as soporte
 from sqlalchemy.orm import Session
 from app.infrastructure.database import models as m
 from app.domain.policies.correos_pedido import siguiente_recordatorio
+from app.domain.policies.formato_fecha import formatear_fecha
 from app.domain.policies.vencimiento_pedido import siguiente_vencimiento
 from app.adapters.outbound.eventos import postgres_pedidos as eventos
 from app.adapters.outbound.eventos import reloj_agenda as reloj
@@ -70,6 +71,21 @@ class CorreosAgendaTests(unittest.TestCase):
         self.db.expire_all()
         self.assertEqual(self.db.query(m.NotificacionModel).count(),2)
         self.assertEqual(p.proximo_recordatorio_en.replace(tzinfo=timezone.utc),self.ahora+timedelta(hours=24))
+
+    def test_recordatorio_encolado_envia_el_limite_actualizado(self):
+        pedido = self.crear_pedido()
+        fecha_anterior = formatear_fecha(self.ahora + timedelta(days=2))
+        fecha_nueva = self.ahora + timedelta(days=3)
+        pedido.limite_prorroga = fecha_nueva
+        self.db.commit()
+
+        enviados = []
+        correo = SimpleNamespace(enviar_pedido=lambda *datos: enviados.append(datos))
+        procesar_correos(lambda: Session(self.engine), correo, ahora=self.ahora)
+
+        self.assertEqual(len(enviados), 1)
+        self.assertIn(formatear_fecha(fecha_nueva), enviados[0][2])
+        self.assertNotIn(fecha_anterior, enviados[0][2])
 
     def test_reinicio_recupera_solo_el_recordatorio_vigente(self):
         p=self.crear_pedido()

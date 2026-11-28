@@ -105,8 +105,9 @@ def procesar_correos(crear_sesion=None, correo=None, ahora=None):
                     detalle = m.DetallePedidoModel
                     productos = db.query(detalle.nombre_producto, detalle.cantidad, detalle.precio_unitario).filter_by(
                         orden_pedido_id=p.id, activo=True).order_by(detalle.id).all()
-                    # El primer envío guarda el texto que se reutilizará con la misma clave.
-                    texto = agregar_productos_al_correo(n.contexto['texto'], productos)
+                    # Antes de enviar, usar los límites vigentes; los reintentos conservan el texto enviado.
+                    texto = actuales[0][3] if n.tipo == 'pedido_recordatorio' else n.contexto['texto']
+                    texto = agregar_productos_al_correo(texto, productos)
                     n.contexto = {**n.contexto, 'texto': texto}
                 n.intentos += 1; n.ultimo_intento_en = ahora
                 try:

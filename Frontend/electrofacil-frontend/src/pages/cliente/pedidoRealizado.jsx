@@ -27,7 +27,7 @@ export default function PedidoRealizado({ seleccion: pedido, navegar }) {
           </li>
           <li>Recibirás un <strong>correo</strong> cuando tu pedido esté listo.</li>
           <li>
-            Tienes hasta <strong>dos dias habiles</strong> para recoger tu pedido.
+            Cuando esté listo, consulta la <strong>fecha límite de recolección</strong> en los detalles de tu pedido.
           </li>
           <li>
             Si el QR no funciona, proporciona el{" "}
