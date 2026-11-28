@@ -161,7 +161,7 @@ button[aria-busy="true"] { color: #000; }
 /* Conservar las medidas del texto anterior y centrar el icono sin alterar la topbar. */
 .topbar .boton-carrito-topbar { position: relative; }
 .boton-carrito-topbar .carrito-medida { visibility: hidden; }
-.icono-carrito-topbar { position: absolute; width: 32px; height: 32px; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.icono-carrito-topbar { position: absolute; width: 32px; height: 32px; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; color: var(--negro); }
 
 /* Categoría activa: contraste claro que no depende de hover ni del último clic. */
 .sidebar .categoria-sidebar.categoria-seleccionada { background: #d7ede5; color: var(--petroleo); }
