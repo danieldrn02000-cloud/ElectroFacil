@@ -41,7 +41,7 @@ export default function AnadirProducto({
             <select
               aria-label="Selecciona categoría"
               name="categoria_id"
-              defaultValue={p.categoria_id || ""}
+              defaultValue={p.categoria_id || "" }
               required
               disabled={enviando}
             >

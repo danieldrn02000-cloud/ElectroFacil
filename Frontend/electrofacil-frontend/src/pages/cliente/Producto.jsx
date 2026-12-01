@@ -13,7 +13,7 @@ export default function Producto({
     const documento = String(p.doc_tecnico_url ?? "").trim();
     return (
         <section className="detalle-producto">
-            <h1>{p.nombre}</h1>
+            <h1 className="titulo-producto">{p.nombre}</h1>
             <div className="dos-columnas producto">
                 {/*carga imagen grande */}
                 <Imagen grande src={p.imagen} texto="Imagen" />
@@ -24,26 +24,15 @@ export default function Producto({
                         {valor && valor !== "—" && <p><strong>Valor:</strong> {valor}</p>}
                         
                         <p><strong>Stock disponible:</strong> {p.stock}</p>
-                        <p><strong>Estado del producto:</strong> <span className={`estado-producto estado-producto-${p.estado}`}>{p.estado}</span></p>
+                        <p><strong></strong> <span className={`estado-producto estado-producto-${p.estado}`}>{p.estado}</span></p>
                         
                     </div>
                     
-                    {/*apartado para personal de la tienda */}
-                    {personal && (
-                        <div className="acciones">
-                            <Boton onClick={() => navegar("AnadirProducto", p)}>
-                                Editar producto
-                            </Boton>
-                            <Boton onClick={() => accion("eliminar-producto", p)}>
-                                Eliminar producto
-                            </Boton>
-                        </div>
-                    )}
-                    <AvisoDisponibilidad key={p.estado} estado={p.estado} personal={personal} />
                 {/*boton de añadir al carrito: ocupa el ancho de ambas columnas */}
-                
                 </div>
             </div>
+             
+            <AvisoDisponibilidad key={p.estado} estado={p.estado} personal={personal} />
                 <Boton
                     type="button"
                     className="ancho producto-anadir"
@@ -54,6 +43,19 @@ export default function Producto({
                 >
                     {personal ? "Añadir al pedido físico" : "Añadir al carrito"}
                 </Boton>
+
+                {/*apartado para personal de la tienda */}
+                    {personal && (
+                        <div className="acciones">
+                            <Boton onClick={() => navegar("AnadirProducto", p)}>
+                                Editar producto
+                            </Boton>
+                            <Boton onClick={() => accion("eliminar-producto", p)}>
+                                Eliminar producto
+                            </Boton>
+                        </div>
+                    )}
+
                 {/* El documento se abre en otra pestaña solo cuando existe. */}
                         {documento && <Boton type="button" className="producto-documento"
                             onClick={() => window.open(urlArchivo(documento), "_blank", "noopener,noreferrer")}>
