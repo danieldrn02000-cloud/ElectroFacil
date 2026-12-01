@@ -214,6 +214,7 @@
 .producto > .imagen.grande { background: #fff; color: #000; }
 .producto-documento { color: #000; background: var(--gris); font-size: 20px}
 .descripcion-producto { font-size: 25px; }
+.descripcion-texto {font-size: 20px}
 
 /* Categorías: sustituir todos los colores alternados por una única tarjeta petróleo. */
 .catalogos button:nth-child(n) { background: var(--petroleo); color: #fff; gap: 0; padding: 0; overflow: hidden; align-items: stretch; }

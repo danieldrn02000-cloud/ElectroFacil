@@ -61,8 +61,8 @@ export default function Producto({
                             onClick={() => window.open(urlArchivo(documento), "_blank", "noopener,noreferrer")}>
                             Ver documento técnico
                         </Boton>}
-                <p className= "descripcion-producto"> {p.descripcion && <strong>Descripción:</strong>} {p.descripcion}</p>
-                
+                <p className= "descripcion-producto"> {p.descripcion && <strong>Descripción:</strong>}</p>
+                <p className="descripcion-texto">{p.descripcion}</p>
         </section>
     );
 }
