@@ -203,7 +203,7 @@
 .producto-info button, .producto-info :is(input, select, textarea) { color: #000; }
 .producto > .imagen.grande { background: #fff; color: #000; }
 .producto-documento { color: #000; background: var(--naranja); font-size: 20px}
-.descripcion-producto { font-size: 30px;  }
+.descripcion-producto { font-size: 30px; }
 
 /* Categorías: sustituir todos los colores alternados por una única tarjeta petróleo. */
 .catalogos button:nth-child(n) { background: var(--petroleo); color: #fff; gap: 0; padding: 0; overflow: hidden; align-items: stretch; }
