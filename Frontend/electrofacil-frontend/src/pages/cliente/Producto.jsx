@@ -47,7 +47,7 @@ export default function Producto({
                 {/*apartado para personal de la tienda */}
                     {personal && (
                         <div className="acciones">
-                            <Boton onClick={() => navegar("AnadirProducto", p)}>
+                            <Boton className = "producto-aniadir"onClick={() => navegar("AnadirProducto", p)}>
                                 Editar producto
                             </Boton>
                             <Boton onClick={() => accion("eliminar-producto", p)}>
@@ -61,7 +61,7 @@ export default function Producto({
                             onClick={() => window.open(urlArchivo(documento), "_blank", "noopener,noreferrer")}>
                             Ver documento técnico
                         </Boton>}
-                <p className= "descripcion-producto"><strong>Descripción:</strong> {p.descripcion}</p>
+                <p className= "descripcion-producto"> {p.descripcion && <strong>Descripción:</strong>} {p.descripcion}</p>
                 
         </section>
     );
