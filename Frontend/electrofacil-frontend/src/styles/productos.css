@@ -93,7 +93,7 @@
 /* Detalle: documento dentro de la ficha y acción principal bajo ambas columnas. */
 .detalle-producto > h1 { overflow-wrap: anywhere; }
 .producto-info { display: flex; flex-direction: column; justify-content: center; min-height: 360px; overflow-wrap: anywhere; }
-.producto-info > p{font-size:20px;color:var(--menta);}
+.producto-info > p{font-size:25px;color:var(--menta);}
 
 .producto-documento { align-self: left; width: min(100%, 320px); margin-top: 16px; }
 .detalle-producto > .producto-anadir { display: block; width: 100%; min-height: 64px; margin-top: 38px; border-radius: 8px; }
@@ -196,7 +196,8 @@
 /* Controles e imágenes conservan su propia superficie; no heredan texto blanco sobre blanco. */
 .producto-info button, .producto-info :is(input, select, textarea) { color: #000; }
 .producto > .imagen.grande { background: #fff; color: #000; }
-.producto-documento { color: #000; background: #fff; }
+.producto-documento { color: #000; background: var(--naranja); }
+.descripcion-producto { font-size: 25px;  }
 
 /* Categorías: sustituir todos los colores alternados por una única tarjeta petróleo. */
 .catalogos button:nth-child(n) { background: var(--petroleo); color: #fff; gap: 0; padding: 0; overflow: hidden; align-items: stretch; }

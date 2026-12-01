@@ -22,14 +22,10 @@ export default function Producto({
                     <div className="recuadro producto-info">
                         <p><strong>Precio:</strong> ${p.precio.toFixed(2)}</p>
                         {valor && valor !== "—" && <p><strong>Valor:</strong> {valor}</p>}
-                        <p><strong>Descripción:</strong> {p.descripcion}</p>
+                        
                         <p><strong>Stock disponible:</strong> {p.stock}</p>
                         <p><strong>Estado del producto:</strong> <span className={`estado-producto estado-producto-${p.estado}`}>{p.estado}</span></p>
-                        {/* El documento se abre en otra pestaña solo cuando existe. */}
-                        {documento && <Boton type="button" className="producto-documento"
-                            onClick={() => window.open(urlArchivo(documento), "_blank", "noopener,noreferrer")}>
-                            Ver documento técnico
-                        </Boton>}
+                        
                     </div>
                     
                     {/*apartado para personal de la tienda */}
@@ -43,11 +39,11 @@ export default function Producto({
                             </Boton>
                         </div>
                     )}
+                    <AvisoDisponibilidad key={p.estado} estado={p.estado} personal={personal} />
+                {/*boton de añadir al carrito: ocupa el ancho de ambas columnas */}
+                
                 </div>
             </div>
-                
-                <AvisoDisponibilidad key={p.estado} estado={p.estado} personal={personal} />
-                {/*boton de añadir al carrito: ocupa el ancho de ambas columnas */}
                 <Boton
                     type="button"
                     className="ancho producto-anadir"
@@ -58,6 +54,13 @@ export default function Producto({
                 >
                     {personal ? "Añadir al pedido físico" : "Añadir al carrito"}
                 </Boton>
+                {/* El documento se abre en otra pestaña solo cuando existe. */}
+                        {documento && <Boton type="button" className="producto-documento"
+                            onClick={() => window.open(urlArchivo(documento), "_blank", "noopener,noreferrer")}>
+                            Ver documento técnico
+                        </Boton>}
+                <p className= "descripcion-producto"><strong>Descripción:</strong> {p.descripcion}</p>
+                
         </section>
     );
 }
