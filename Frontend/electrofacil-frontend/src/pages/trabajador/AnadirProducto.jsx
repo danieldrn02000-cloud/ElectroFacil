@@ -8,11 +8,13 @@ import ExistenciasProducto from "../../componentes/catalogo/ExistenciasProducto.
 
 export default function AnadirProducto({
   categorias,
+  categoriaInicialId,
   seleccion,
   accion,
   navegar,
 }) {
   const p = seleccion || {};
+  const categoriaInicial = categorias.find((c) => String(c.id) === categoriaInicialId);
   const { enviar, error, enviando } = useFormularioCatalogo(
     "producto",
     seleccion,
@@ -41,7 +43,7 @@ export default function AnadirProducto({
             <select
               aria-label="Selecciona categoría"
               name="categoria_id"
-              defaultValue={p.categoria_id || "" }
+              defaultValue={p.categoria_id ?? categoriaInicial?.id ?? ""}
               required
               disabled={enviando}
             >

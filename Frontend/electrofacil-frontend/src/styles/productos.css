@@ -119,6 +119,10 @@
 .catalogo-producto .campo-moneda input:focus { outline: none; }
 .catalogo-producto .campo-moneda:focus-within { outline: 2px solid #697782; outline-offset: 2px; }
 .catalogo-producto textarea { min-height: 150px; }
+.catalogo-producto :is(input, textarea)::placeholder,
+.catalogo-producto select:invalid,
+.catalogo-producto select option[value=""] { color: #6b6b6b; }
+.catalogo-producto select option:not([value=""]) { color: var(--negro); }
 .catalogo-producto input[type="file"] { max-width: 100%; font-size: 14px; }
 .catalogo-producto small, .catalogo-producto .ayuda-stock { display: block; line-height: 1.5; }
 .catalogo-producto output { display: block; font-weight: 600; }

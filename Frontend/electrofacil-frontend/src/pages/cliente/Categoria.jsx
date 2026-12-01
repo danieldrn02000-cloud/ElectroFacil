@@ -26,7 +26,9 @@ export default function Categoria({
             {/*Si es trabajador, le sale su panel correspondiente*/ }
             {personal && (
             <>
-                <Boton onClick={() => navegar("AnadirProducto")}>Nuevo producto</Boton>
+                <Boton onClick={() => navegar("AnadirProducto", todos ? null : { categoria_id: seleccion.id })}>
+                    Nuevo producto
+                </Boton>
                 {!todos && <><Boton onClick={() => navegar("AnadirCategoria", seleccion)}>
                 Editar categoría
                 </Boton>

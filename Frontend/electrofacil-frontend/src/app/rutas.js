@@ -59,15 +59,17 @@ export function leerRuta(inicial = "Bienvenida") {
     }
     //obtiene id de seleccion, si no hay no lo pone
     const idSeleccion = partes[1] ?? null;
+    const parametros = new URLSearchParams(window.location.search);
 
     // Los datos se recuperan de sus fuentes actuales; no revivir objetos antiguos del historial.
     return {
       pagina,
       idSeleccion,
-      accionUsuario: new URLSearchParams(window.location.search).get("accion") === "baja" ? "baja" : "suspender",
-      flujo: ["alta", "recuperacion"].includes(new URLSearchParams(window.location.search).get("flujo"))
-        ? new URLSearchParams(window.location.search).get("flujo") : "registro",
-      busqueda: new URLSearchParams(window.location.search).get("buscar") ?? "",
+      categoriaInicialId: pagina === "AnadirProducto" && idSeleccion === null ? parametros.get("categoria") : null,
+      accionUsuario: parametros.get("accion") === "baja" ? "baja" : "suspender",
+      flujo: ["alta", "recuperacion"].includes(parametros.get("flujo"))
+        ? parametros.get("flujo") : "registro",
+      busqueda: parametros.get("buscar") ?? "",
     };
   } catch {
     return {
@@ -87,6 +89,7 @@ export function crearDireccion(destino, dato = null, busqueda = "") {
   const id = CON_ID.has(pagina) && dato?.id != null? `/${encodeURIComponent(dato.id)}` : "";
   const parametros = new URLSearchParams();
   if (busqueda) parametros.set("buscar", busqueda);
+  if (pagina === "AnadirProducto" && !id && dato?.categoria_id != null) parametros.set("categoria", dato.categoria_id);
   if (pagina === "CodigoRegistro" && ["alta", "recuperacion"].includes(dato?.flujo)) parametros.set("flujo", dato.flujo);
   if (pagina === "MotivoSuspensionBaja" && ["suspender", "baja"].includes(dato?.accion)) parametros.set("accion", dato.accion);
   const consulta = parametros.size ? `?${parametros}` : "";

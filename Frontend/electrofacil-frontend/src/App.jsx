@@ -34,6 +34,7 @@ export default function App({ onAccion }) {
   const {
     pagina: paginaRuta,
     idSeleccion,
+    categoriaInicialId,
     ruta,
     busqueda,
     setBusqueda,
@@ -193,6 +194,7 @@ export default function App({ onAccion }) {
 
   const props = {
     idSeleccion,
+    categoriaInicialId,
     nuevosPedidos: avisosPedidos.nuevo,
     rol,
     navegar,
@@ -292,7 +294,7 @@ export default function App({ onAccion }) {
                 (cargandoCategorias || errorCategorias) ? (
                 <EstadoCategorias {...estadoCategorias} pagina={pagina} />
               ) : (
-                <Vista key={pagina + String(seleccion?.id || "")} {...props} />
+                <Vista key={`${pagina}:${seleccion?.id ?? ""}:${categoriaInicialId ?? ""}`} {...props} />
               )}
             </main>
           </div>

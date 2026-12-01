@@ -45,3 +45,25 @@ test('rutas de solicitudes resuelven su colección correcta y admiten enlaces di
     assert.equal(leerRuta().pagina, 'CategoriasSinGarantia');
     assert.equal(requiereSeleccion(leerRuta().pagina), false);
 });
+
+test('la categoría de origen de un producto nuevo se conserva en la consulta sin identificar un producto', () => {
+    const direccion = crearDireccion('AnadirProducto', { categoria_id: 8 });
+    assert.equal(direccion.url, '/AnadirProducto?categoria=8');
+    const url = new URL(direccion.url, 'https://electrofacil.test');
+    globalThis.window = { location: url };
+    const ruta = leerRuta();
+    assert.equal(ruta.categoriaInicialId, '8');
+    assert.equal(ruta.idSeleccion, null);
+    assert.equal(resolverSeleccion(ruta, { productos: [{ id: 8 }] }), null);
+    assert.equal(crearDireccion('AnadirProducto').url, '/AnadirProducto');
+});
+
+test('la ruta de edición conserva el identificador del producto y omite la categoría sugerida', () => {
+    const producto = { id: 8, categoria_id: 4 };
+    const direccion = crearDireccion('AnadirProducto', producto);
+    assert.equal(direccion.url, '/AnadirProducto/8');
+    globalThis.window = { location: new URL(`${direccion.url}?categoria=6`, 'https://electrofacil.test') };
+    const ruta = leerRuta();
+    assert.equal(ruta.categoriaInicialId, null);
+    assert.equal(resolverSeleccion(ruta, { productos: [producto] }), producto);
+});
