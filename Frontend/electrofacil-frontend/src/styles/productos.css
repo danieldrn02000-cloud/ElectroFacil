@@ -90,12 +90,21 @@
 }
 .producto > *, .catalogo-producto .dos-columnas > * { min-width: 0; }
 
-/* Detalle: documento dentro de la ficha y acción principal bajo ambas columnas. */
+/* Detalle del producto y acciones debajo de la ficha. */
+.detalle-producto { --separacion-acciones: 8px; }
 .detalle-producto > h1 { overflow-wrap: anywhere; }
 .producto-info { display: flex; flex-direction: column; justify-content: center; min-height: 360px; overflow-wrap: anywhere; }
 .producto-info > p{font-size:30px;color:var(--menta);}
 
-.producto-documento { align-self: left; width: min(100%, 320px); margin-top: 16px; }
+.detalle-producto > .acciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--separacion-acciones);
+}
+.detalle-producto > .producto-documento {
+  width: calc((100% - var(--separacion-acciones)) / 2);
+  margin-top: 16px;
+}
 .detalle-producto > .producto-anadir { display: block;
  width: 100%; min-height: 64px; margin-top: 38px; border-radius: 8px;font-size: 25px; color:#000 }
 
@@ -119,6 +128,7 @@
 .catalogo-producto .campo-moneda input:focus { outline: none; }
 .catalogo-producto .campo-moneda:focus-within { outline: 2px solid #697782; outline-offset: 2px; }
 .catalogo-producto textarea { min-height: 150px; }
+.catalogo-producto textarea[name="descripcion"] { display: block; margin-top: 8px; }
 .catalogo-producto :is(input, textarea)::placeholder,
 .catalogo-producto select:invalid,
 .catalogo-producto select option[value=""] { color: #6b6b6b; }
