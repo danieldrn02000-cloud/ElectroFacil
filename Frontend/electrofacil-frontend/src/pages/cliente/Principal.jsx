@@ -4,7 +4,7 @@ import IconoCategoria from "../../componentes/catalogo/IconoCategoria.jsx";
 export default function Principal({ categorias, navegar, rol }) {
   return (
     <>
-    <h1>¡Bienvenido a ElectroFacil!</h1>
+    <h1>¡Bienvenido a Electro<strong>Fácil</strong>!</h1>
       {/* Acceso de gestión exclusivo del personal, separado de las categorías. */}
       {["trabajador", "administrador"].includes(rol) && (
         <div className="catalogo-herramientas">

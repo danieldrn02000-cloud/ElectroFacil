@@ -36,7 +36,7 @@ export default function TopBar({
       </Boton>
       {/* Marca tipográfica informativa: no es un botón ni un enlace. */}
       <span className="marca-electrofacil" aria-label="ElectroFacil">
-        Electro<span>Facil</span>
+        Electro<span>Fácil</span>
       </span>
       <form
         className="busqueda"
