@@ -9,8 +9,11 @@ function DevolucionCliente({ pedido }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    //si no hay devolucion solicitada, no se hace la petición para obtener el código de devolución
     if (!pedido.devolucion_solicitada) return;
-    const control = new AbortController();
+
+    const control = new AbortController(); //control para abortar la petición si el componente se desmonta antes de que termine
+    //se obtiene el código de devolución del backend, se actualiza el estado con los datos obtenidos
     obtenerCodigoDevolucion(pedido.id, control.signal)
       .then(setDatos)
       .catch((fallo) => {
@@ -19,6 +22,7 @@ function DevolucionCliente({ pedido }) {
     return () => control.abort();
   }, [pedido.id, pedido.devolucion_solicitada]);
 
+  //solicitud al backend para generar el código de devolución, se actualiza el estado con los datos obtenidos
   async function solicitar() {
     setError("");
     setDatos(await solicitarDevolucion(pedido.id));
@@ -30,7 +34,7 @@ function DevolucionCliente({ pedido }) {
         <div aria-live="polite">
           <b>Código de devolución</b>{" "}
           <output className="codigo-recoleccion">{datos.codigo.slice(0, 3)} {datos.codigo.slice(3)}</output>
-          <p>Presenta este código en el mostrador de Cetrionic para recibir {moneda.format(datos.importe)} en efectivo.</p>
+          <p>Presenta este código en  mostrador para recibir {moneda.format(datos.importe)} en efectivo.</p>
         </div>
       ) : (
         <Boton type="button" className="reembolso-amarillo" onClick={solicitar}>
@@ -70,9 +74,11 @@ function DevolucionPersonal({ pedido, accion }) {
     <form className="pedido-devolucion" onSubmit={validar} aria-busy={enviando}>
       <div className="pedido-validar-devolucion">
         <label htmlFor="codigo-devolucion">Ingresa el código de devolución</label>
+        
         <input id="codigo-devolucion" type="text" inputMode="numeric" autoComplete="off"
           placeholder="XXX XXX" value={codigo} disabled={enviando} required
           onChange={(evento) => setCodigo(evento.target.value.replace(/[^0-9]/g, "").slice(0, 6))} />
+        
         <Boton type="submit" disabled={enviando || codigo.length !== 6} cargando={enviando}>Validar</Boton>
       </div>
       <p>Verifica el código para registrar la entrega de {moneda.format(pedido.importe_devolucion)} en efectivo.</p>

@@ -106,9 +106,9 @@ export default function InformacionPedido({ pedido, cerrar }) {
           dejan de ser válidos.
         </li>
         <li>
-          Si el pago aparece en espera de devolución, genera el código en el detalle
-          del pedido y preséntalo en mostrador para recibir el dinero en efectivo.
-          El personal registra la entrega al validar el código.
+          Si el pedido se cancela por vencimiento y ya pagaste, puedes solicitar 
+          la devolución de tu dinero.
+          Presesnta el código en mostrador para recibir el dinero en efectivo.
         </li>
         <li>
           Para un producto de un pedido pagado y entregado, puedes enviar una solicitud

@@ -170,7 +170,7 @@ export default function DetallePedido({
           {p.espera_devolucion && <p className="pedido-aviso-cancelacion" role="note">
             {personal
               ? "Este pedido cancelado tiene una devolución en efectivo."
-              : "Puedes obtener aquí el código para recibir en efectivo la devolución de este pedido cancelado."}
+              : "Tu pedido fue cancelado por limite de prrroga y tienen un pago registrado. Puedes solicitar la devolución de tu dinero. Presesnta el código en mostrador para recibir el dinero en efectivo."}
           </p>}
         </div>
       </div>
