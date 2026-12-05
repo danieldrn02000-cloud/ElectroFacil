@@ -10,7 +10,7 @@ export function prepararCatalogo(tipo, datos, id) {
     const icono = datos.icono?.size ? datos.icono : null;
     if (icono && icono.size > 128 * 1024) throw new Error("El icono no puede superar 128 KB.");
     if (icono && !icono.name.toLowerCase().endsWith(".svg")) throw new Error("Selecciona un icono SVG.");
-    return { id, nombre, activa: datos.activa === "on", icono };
+    return { id, nombre, icono };
   }
 
   const precio = Number(datos.precio);

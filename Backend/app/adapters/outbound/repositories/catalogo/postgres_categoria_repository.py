@@ -52,13 +52,13 @@ class PostgresRepository(Repositorio):
             consulta = consulta.filter(getattr(Modelo, campo) == valor)
         return [conversionModeloEntidad(m) for m in consulta.order_by(Modelo.id).offset(desplazamiento).limit(limite).all()]
 
-    def actualizar(self, entidad: Entidad, id: int) -> Entidad:
+    def actualizar(self, entidad: Entidad, id: int, *, campos: tuple[str, ...]) -> Entidad:
         modelo = self.db.get(Modelo, id)
         if modelo is None:
             raise LookupError("Registro no encontrado")
         try:
-            modelo.nombre = entidad.nombre
-            modelo.activa = entidad.activa
+            for campo in campos:
+                setattr(modelo, campo, getattr(entidad, campo))
             self.db.commit()
             self.db.refresh(modelo)
         except Exception:

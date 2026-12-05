@@ -9,13 +9,12 @@ export const obtenerMovimientos = (opciones) => listarLectura("movimientos", opc
 export const obtenerFranjas = (opciones) => listarLectura("franjas", opciones);
 
 // Escrituras de catálogo: la identidad y los permisos se comprueban en el backend.
-export async function guardarCategoria({ id, nombre, activa, icono }) {
-  const datos = id == null ? { nombre } : { nombre, activa };
+export async function guardarCategoria({ id, nombre, icono }) {
   const categoria = await peticion(
     id == null ? "/categorias/" : `/categorias/${id}`,
     {
       method: id == null ? "POST" : "PATCH",
-      body: JSON.stringify(datos),
+      body: JSON.stringify({ nombre }),
     },
     "No se pudo guardar la categoría.",
   );

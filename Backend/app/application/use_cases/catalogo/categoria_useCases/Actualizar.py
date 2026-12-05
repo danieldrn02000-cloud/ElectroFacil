@@ -30,4 +30,4 @@ class Actualizar:
             raise ValueError('El nombre es obligatorio y admite hasta 100 caracteres')
         
         entidad = Entidad(**datos)
-        return self.repositorio.actualizar(entidad, id)
+        return self.repositorio.actualizar(entidad, id, campos=tuple(cambios))

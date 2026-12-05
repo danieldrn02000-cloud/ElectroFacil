@@ -19,7 +19,7 @@ class CategoriaRepository(ABC):
          pass
         
     @abstractmethod
-    def actualizar(self, categoria: Categoria, id: int) -> Categoria:
+    def actualizar(self, categoria: Categoria, id: int, *, campos: tuple[str, ...]) -> Categoria:
        pass
 
     @abstractmethod
