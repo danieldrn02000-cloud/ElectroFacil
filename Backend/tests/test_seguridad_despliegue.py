@@ -139,6 +139,8 @@ class InstalacionPostgresTests(unittest.TestCase):
         import subprocess
         import sys
         from uuid import uuid4
+        from alembic.config import Config
+        from alembic.script import ScriptDirectory
         from sqlalchemy import create_engine, text
         from sqlalchemy.engine import make_url
         schema='despliegue_'+uuid4().hex
@@ -149,6 +151,9 @@ class InstalacionPostgresTests(unittest.TestCase):
             url=make_url(normalizar_url_conexion(base)).update_query_dict({'options':f'-csearch_path={schema}'})
             entorno={**os.environ,'DATABASE_URL':url.render_as_string(hide_password=False)}
             backend=Path(__file__).resolve().parents[1]
+            config=Config(str(backend/'alembic.ini'))
+            config.set_main_option('script_location',str(backend/'alembic'))
+            revision_actual=ScriptDirectory.from_config(config).get_current_head()
             def migrar(revision):
                 resultado=subprocess.run([sys.executable,'-m','alembic','upgrade',revision],cwd=backend,env=entorno,capture_output=True,text=True)
                 self.assertEqual(resultado.returncode,0,resultado.stderr[-2000:])
@@ -161,7 +166,7 @@ class InstalacionPostgresTests(unittest.TestCase):
                 migrar('head')
                 with engine.connect() as db:
                     self.assertEqual(db.execute(text('SELECT registro,estado FROM usuarios ORDER BY registro')).all(),[(22300925,'activo'),(22300926,'baja')])
-                    self.assertEqual(db.execute(text('SELECT version_num FROM alembic_version')).scalar(),'fb410d6e9a72')
+                    self.assertEqual(db.execute(text('SELECT version_num FROM alembic_version')).scalar(),revision_actual)
             finally:engine.dispose()
         finally:
             with admin.begin() as db:db.execute(text(f'DROP SCHEMA {schema} CASCADE'))

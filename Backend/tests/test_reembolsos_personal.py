@@ -268,6 +268,8 @@ class TransporteReembolsoTests(unittest.IsolatedAsyncioTestCase):
             (relevante if reembolsos else irrelevante)['recurso']='reembolsos'
             cola.put_nowait(irrelevante);cola.put_nowait(relevante)
             class Escucha:
+                conexion = None
+
                 def suscribir(self):return cola
                 def retirar(self,c):self.retirada=c
             escucha=Escucha()
