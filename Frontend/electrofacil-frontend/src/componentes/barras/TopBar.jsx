@@ -34,10 +34,18 @@ export default function TopBar({
         </svg>
         Categorías
       </Boton>
-      {/* Marca tipográfica informativa: no es un botón ni un enlace. */}
-      <span className="marca-electrofacil" aria-label="ElectroFacil">
+      <a
+        className="marca-electrofacil"
+        href="/Principal"
+        aria-label="ElectroFácil, página principal"
+        onClick={(evento) => {
+          if (evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+          evento.preventDefault();
+          navegar("Principal");
+        }}
+      >
         Electro<span>Fácil</span>
-      </span>
+      </a>
       <form
         className="busqueda"
         aria-busy={buscando}
