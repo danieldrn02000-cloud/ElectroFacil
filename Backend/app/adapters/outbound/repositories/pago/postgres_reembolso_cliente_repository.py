@@ -6,7 +6,7 @@ from app.domain.ports.pago.reembolso_cliente_repository import ReembolsoClienteR
 from app.infrastructure.database import models as m
 from app.adapters.outbound.repositories.catalogo.postgres_carrito_actual_repository import PostgresCarritoActualRepository
 from app.adapters.outbound.eventos.reembolsos import registrar_aviso_reembolso, notificar_reembolsos
-from app.domain.policies.elegibilidad_reembolso import validar_pedido_reembolsable, cancelado_pagado_por_prorroga
+from app.domain.policies.elegibilidad_reembolso import validar_pedido_reembolsable
 
 
 class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
@@ -75,7 +75,7 @@ class PostgresReembolsoClienteRepository(ReembolsoClienteRepository):
             self.db.query(m.CategoriaModel).filter_by(id=producto.categoria_id).with_for_update().one()
 
             #Se comprueba que la categoria no pertenezca al listado de exclusión
-            if not cancelado_pagado_por_prorroga(pedido) and self.db.query(m.CategoriaSinGarantiaModel).filter_by(categoria_id=producto.categoria_id).first():
+            if self.db.query(m.CategoriaSinGarantiaModel).filter_by(categoria_id=producto.categoria_id).first():
                 raise ValueError('La categoría de este producto no tiene garantía.')
 
             #comprueba reembolso

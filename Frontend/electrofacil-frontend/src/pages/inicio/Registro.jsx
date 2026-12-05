@@ -1,3 +1,4 @@
+import CampoContrasena from "../../componentes/acceso/CampoContrasena.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import { useRef, useState } from "react";
 import { Acceso, Campo } from "../../componentes/componentes.jsx";
@@ -70,20 +71,18 @@ export default function Registro({ accion, volver }) {
           required
         />
 
-        <Campo
+        <CampoContrasena
           titulo="Contraseña" name="password"
           placeholder="Ingresa al menos 8 caracteres, entre ellos al menos una letra y un numero"
-          type="password"
           autoComplete="new-password"
           minLength={8}
           aria-describedby="ayuda-password"
           required
         />
 
-        <Campo
+        <CampoContrasena
           titulo="Verificar contraseña" name="confirmacion"
           placeholder="Vuelve a escribir tu contraseña"
-          type="password"
           autoComplete="new-password"
           required
         />

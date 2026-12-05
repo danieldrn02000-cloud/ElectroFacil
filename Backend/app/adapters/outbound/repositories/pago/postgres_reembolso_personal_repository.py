@@ -55,7 +55,7 @@ class PostgresReembolsoPersonalRepository(ReembolsoPersonalRepository):
             if r.estado_solicitud != 'pendiente':
                 raise ValueError('Solo se pueden revisar solicitudes pendientes.')
             
-            validar_pedido_reembolsable(pedido)
+            validar_pedido_reembolsable(pedido, historico=True)
             
             if decision == 'aprobado':
                 if pedido.metodo_pago not in {'virtual', 'fisico', 'pago fisico con tarjeta', 'pago fisico con efectivo'}:
@@ -113,7 +113,7 @@ class PostgresReembolsoPersonalRepository(ReembolsoPersonalRepository):
             if not r.codigo or not compare_digest(r.codigo, codigo):
                 raise ValueError('El código de reembolso no es correcto.')
             if not r.finalizado:
-                validar_pedido_reembolsable(pedido)
+                validar_pedido_reembolsable(pedido, historico=True)
                 r.finalizado = True
                 r.reembolsado_en = datetime.now(timezone.utc)
                 notificar_reembolsos(self.db)

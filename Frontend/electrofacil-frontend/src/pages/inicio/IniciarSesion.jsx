@@ -1,3 +1,4 @@
+import CampoContrasena from "../../componentes/acceso/CampoContrasena.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import { Acceso, Campo } from "../../componentes/componentes.jsx";
 import AvisoIntentos from "../../componentes/acceso/AvisoIntentos.jsx";
@@ -18,10 +19,9 @@ export default function IniciarSesion({ navegar, volver, accion }) {
           autoComplete="username"
           disabled={enviando}
         />
-        <Campo
+        <CampoContrasena
           titulo="Contraseña" name="password"
           placeholder="Contraseña"
-          type="password"
           required
           autoComplete="current-password"
           disabled={enviando}

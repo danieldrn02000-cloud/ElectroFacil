@@ -350,3 +350,27 @@
   .acceso-codigo .codigo-registro input { min-height: 80px; }
   .acceso-codigo .codigo-registro > button[type="submit"] { min-height: 64px; }
 }
+
+.acceso .campo-contrasena {
+  position: relative;
+  margin-top: 6px;
+}
+
+.acceso .formulario .campo-contrasena input {
+  padding-right: 52px;
+}
+
+.acceso .campo-contrasena .contrasena-visibilidad {
+  position: absolute;
+  inset: 3px 3px 3px auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  background: transparent;
+  color: var(--petroleo);
+  transform: none;
+}

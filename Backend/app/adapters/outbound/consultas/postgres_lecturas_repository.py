@@ -1,6 +1,7 @@
 from app.domain.ports.lecturas_repository import LecturasRepository
 from app.infrastructure.database import models as m
 from sqlalchemy import or_, select
+from app.domain.policies.elegibilidad_reembolso import espera_devolucion
 
 # Mapa cerrado de modelos; ningún nombre de tabla o columna se toma del cliente.
 MODELOS = {
@@ -14,7 +15,7 @@ MODELOS = {
     "usuarios": m.UsuarioModel, "franjas": m.FranjaRecoleccionModel,
     "reembolsos": m.ReembolsoModel, "informes": m.InformeModel,
 }
-PRIVADOS = {"password_hash", "token_hash", "token_recoleccion_hash", "codigo_recoleccion_hash", "recoleccion_cifrada", "intentos_recoleccion", "recoleccion_bloqueada_hasta", "clave_idempotencia", "clave_evento", "clave_operacion", "contexto"}
+PRIVADOS = {"password_hash", "token_hash", "token_recoleccion_hash", "codigo_recoleccion_hash", "recoleccion_cifrada", "devolucion_cifrada", "intentos_devolucion", "devolucion_bloqueada_hasta", "intentos_recoleccion", "recoleccion_bloqueada_hasta", "clave_idempotencia", "clave_evento", "clave_operacion", "contexto"}
 
 #metodo que excluye los datos privados
 def publico(entidad):
@@ -89,6 +90,9 @@ class PostgresLecturasRepository(LecturasRepository):
             consulta = consulta.order_by(orden)
         filas = consulta.offset(desplazamiento).limit(limite).all()
 
+        if recurso == 'pedidos':
+            return [{**publico(p), 'espera_devolucion': espera_devolucion(p),
+                     'devolucion_solicitada': bool(p.devolucion_cifrada)} for p in filas]
         if recurso == 'pagos_fisicos':
             return [{'id':p.id, 'pedido_id':p.id, 'importe':str(p.total), 'status':'approved',
                 'creado_en':p.entregado_en, 'aprobado_en':p.entregado_en,

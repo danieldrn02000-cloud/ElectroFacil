@@ -124,16 +124,63 @@ class ReembolsoClienteTests(unittest.TestCase):
         self.db.commit()
         return p
 
-    def test_vencido_pagado_permite_reembolso_en_efectivo_aunque_no_tenga_garantia(self):
+    def test_vencido_pagado_usa_devolucion_en_pedido(self):
         self.preparar_vencido_pagado()
-        self.db.add(m.CategoriaSinGarantiaModel(nombre='Sin garantía',categoria_id=1));self.db.commit()
-        r=self.db.get(m.ReembolsoModel,self.solicitar()['id'])
-        self.assertEqual(r.metodo_devolucion,'efectivo')
-        self.assertEqual(r.importe,Decimal('24'))
-        self.assertEqual(r.pago_id,1)
-        self.assertEqual(self.db.get(m.ProductoModel,1).stock_fisico,100)
-        with self.assertRaises(ValueError):
-            self.uc.solicitar(self.actor,1,1,'Otra solicitud del mismo producto',uuid4())
+        with self.assertRaisesRegex(ValueError, 'pagado y entregado'):
+            self.solicitar()
+        self.assertEqual(self.db.query(m.ReembolsoModel).count(), 0)
+
+    def test_devolucion_liga_codigo_al_pedido_y_registra_efectivo_una_sola_vez(self):
+        from cryptography.fernet import Fernet
+        from app.adapters.outbound.repositories.pedido.postgres_devolucion_pedido_repository import PostgresDevolucionPedidoRepository
+
+        pedido = self.preparar_vencido_pagado()
+        trabajador = self.db.get(m.UsuarioModel, 124)
+        trabajador.rol = 'trabajador'
+        self.db.commit()
+        personal = SimpleNamespace(registro=124, rol='trabajador')
+        repo = PostgresDevolucionPedidoRepository(self.db, Fernet(Fernet.generate_key()))
+        modulo = 'app.adapters.outbound.repositories.pedido.postgres_devolucion_pedido_repository'
+        with patch(f'{modulo}.notificar_pedidos'), patch(f'{modulo}.generar_codigo_reembolso', return_value='000123'):
+            with self.assertRaises(PermissionError):
+                repo.solicitar(personal, 1, crear=True)
+            with self.assertRaises(LookupError):
+                repo.solicitar(self.actor, 1, crear=False)
+            self.assertEqual(repo.solicitar(self.actor, 1, crear=True), {'codigo': '000123', 'importe': '24.00'})
+            self.assertEqual(repo.solicitar(self.actor, 1, crear=False)['codigo'], '000123')
+            lectura = PostgresLecturasRepository(self.db).listar('pedidos', 124, 'trabajador', 10, 0)[0]
+            self.assertTrue(lectura['devolucion_solicitada'])
+            self.assertNotIn('devolucion_cifrada', lectura)
+            with self.assertRaises(PermissionError):
+                repo.finalizar(self.actor, 1, '000123')
+            with self.assertRaisesRegex(ValueError, 'no es correcto'):
+                repo.finalizar(personal, 1, '999999')
+            self.assertEqual(pedido.intentos_devolucion, 1)
+            self.assertEqual(repo.finalizar(personal, 1, '000123')['estado_pago'], 'devolucion completada')
+            with self.assertRaisesRegex(ValueError, 'ya fue registrada'):
+                repo.finalizar(personal, 1, '000123')
+            self.assertEqual(self.db.query(m.ReembolsoModel).count(), 0)
+            self.assertIsNone(pedido.devolucion_cifrada)
+            self.assertIsNotNone(pedido.devuelto_en)
+            self.assertEqual(self.db.query(m.HistorialPedidoModel).count(), 2)
+            self.assertEqual(self.db.get(m.ProductoModel, 1).stock_fisico, 100)
+
+    def test_devolucion_descuenta_reembolsos_historicos(self):
+        from cryptography.fernet import Fernet
+        from app.adapters.outbound.repositories.pedido.postgres_devolucion_pedido_repository import PostgresDevolucionPedidoRepository
+
+        self.preparar_vencido_pagado()
+        anterior = m.ReembolsoModel(pedido_id=1, importe=5, motivo='Reembolso histórico',
+            estado_solicitud='aprobado', finalizado=False, clave_idempotencia=uuid4())
+        self.db.add(anterior)
+        self.db.commit()
+        repo = PostgresDevolucionPedidoRepository(self.db, Fernet(Fernet.generate_key()))
+        with self.assertRaisesRegex(ValueError, 'reembolso abierto'):
+            repo.solicitar(self.actor, 1, crear=True)
+        anterior.finalizado = True
+        self.db.commit()
+        with patch('app.adapters.outbound.repositories.pedido.postgres_devolucion_pedido_repository.notificar_pedidos'):
+            self.assertEqual(repo.solicitar(self.actor, 1, crear=True)['importe'], '19.00')
 
     def test_no_habilita_cancelacion_voluntaria_ni_vencida_sin_pago(self):
         p=self.preparar_vencido_pagado()

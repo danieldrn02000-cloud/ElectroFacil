@@ -22,7 +22,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
         (!fecha || p.programacion.fecha === fecha) &&
         (!estado ||
           (estado === "reembolso pendiente"
-            ? p.pago === estado
+            ? p.espera_devolucion
             : p.estado === estado)) &&
         (!franja || p.programacion.hora === franja),
         
@@ -77,7 +77,7 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
             ].map((e) => (
               <option className={`estado-pedido estado-${e}`} key={e} value={e}>
                 {e === "reembolso pendiente"
-                  ? "ESPERA DE REEMBOLSO"
+                  ? "ESPERA DE DEVOLUCIÓN"
                   : e.toUpperCase()}
               </option>
             ))}
@@ -91,8 +91,8 @@ export default function Pedidos({ pedidos, navegar, cliente = false }) {
           <article key={p.id} className="pedido-listado">
             <h2>
               <span className={`estado-pedido estado-${p.estado}`}>
-                {p.pago === "reembolso pendiente"
-                  ? "ESPERA DE REEMBOLSO"
+                {p.espera_devolucion
+                  ? "ESPERA DE DEVOLUCIÓN"
                   : p.estado.toUpperCase()}
               </span>{" "}
               <span className="pedido-programada">{p.programada}</span>

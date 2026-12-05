@@ -31,7 +31,7 @@ class OrdenPedidoModel(Base):
         CheckConstraint("franja_id IS NOT NULL OR metodo_pago IN ('pago fisico con tarjeta', 'pago fisico con efectivo')", name="ck_pedido_franja_mostrador"),
         UniqueConstraint("carrito_id", name="uq_pedido_carrito"),
         CheckConstraint("estado_pedido IN ('pendiente', 'listo', 'cancelado', 'prorroga', 'finalizado', 'mostrador')", name="ck_ordenes_estado_pedido"),
-        CheckConstraint("estado_pago IN ('pendiente', 'rechazado', 'finalizado', 'reembolso', 'reembolso pendiente')", name="ck_ordenes_estado_pago")
+        CheckConstraint("estado_pago IN ('pendiente', 'rechazado', 'finalizado', 'reembolso', 'reembolso pendiente', 'devolucion completada')", name="ck_ordenes_estado_pago")
         )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -60,6 +60,12 @@ class OrdenPedidoModel(Base):
     recoleccion_cifrada: Mapped[str | None] = mapped_column(Text, nullable=True)
     intentos_recoleccion: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text('0'))
     recoleccion_bloqueada_hasta: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    devolucion_cifrada: Mapped[str | None] = mapped_column(Text)
+    importe_devolucion: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    devuelto_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    intentos_devolucion: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text('0'))
+    devolucion_bloqueada_hasta: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     usuario: Mapped[UsuarioModel] = relationship("UsuarioModel")
     franja: Mapped[FranjaRecoleccionModel] = relationship("FranjaRecoleccionModel")

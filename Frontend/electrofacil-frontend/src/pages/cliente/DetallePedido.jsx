@@ -1,6 +1,7 @@
+import DevolucionPedido from "../../componentes/pedidos/DevolucionPedido.jsx";
 import InformacionPedido from "../../componentes/pedidos/InformacionPedido.jsx";
 import Boton from "../../componentes/Boton.jsx";
-import { puedeSolicitarReembolso, canceladoPagadoPorProrroga } from '../../utils/reembolsosPedido.js';
+import { puedeSolicitarReembolso } from '../../utils/reembolsosPedido.js';
 import { formatearFechaPedido } from '../../utils/fechaPedido.js';
 import HistorialPedido from "../../componentes/HistorialPedido.jsx";
 import { Imagen } from "../../componentes/componentes.jsx";
@@ -19,10 +20,9 @@ export default function DetallePedido({
   const [mostrarQr, setMostrarQr] = useState(false);
   const [cancelando, setCancelando] = useState(false);
   const [mostrarInformacion, setMostrarInformacion] = useState(false);
-  const canceladoConPagoPorProrroga = canceladoPagadoPorProrroga(p);
-  const etiquetaPago = ({
+  const etiquetaPago = p.espera_devolucion ? "ESPERA DE DEVOLUCIÓN" : ({
     finalizado: "PAGADO",
-    "reembolso pendiente": "ESPERA DE REEMBOLSO",
+    "devolucion completada": "DEVOLUCIÓN COMPLETADA",
   })[p.pago] ?? (p.pago || "Sin estado registrado").toUpperCase();
   
   const editable = ["pendiente", "listo", "prorroga"].includes(p.estado) && !p.entregado_en && !p.cancelado_en;
@@ -167,10 +167,10 @@ export default function DetallePedido({
               </Boton>
             )}
 
-          {canceladoConPagoPorProrroga && <p className="pedido-aviso-cancelacion" role="note">
+          {p.espera_devolucion && <p className="pedido-aviso-cancelacion" role="note">
             {personal
-              ? "El pedido se canceló al vencer la prórroga y tiene un pago registrado pendiente de devolución."
-              : "Tu pedido fue cancelado automáticamente porque venció el límite de prórroga. Tu pago está registrado: puedes solicitar un reembolso desde esta página. La devolución se realiza en efectivo, tras la aprobación del personal."}
+              ? "Este pedido cancelado tiene una devolución en efectivo."
+              : "Puedes obtener aquí el código para recibir en efectivo la devolución de este pedido cancelado."}
           </p>}
         </div>
       </div>
@@ -213,6 +213,9 @@ export default function DetallePedido({
           </article>
         ))}
       </div>
+      {p.espera_devolucion && (
+        <DevolucionPedido key={p.id} pedido={p} personal={personal} accion={accion} />
+      )}
       {!personal && puedeSolicitarReembolso(p) && (
         <Boton
           className="reembolso-amarillo"

@@ -194,3 +194,23 @@
 .informacion-pedido li { margin-bottom: 10px; }
 .informacion-pedido .informacion-pedido-entendido { width: 100%; background: var(--menta); margin-top: 12px; }
 @media(max-width: 600px) { .pedido-fecha-cierre { flex-basis: 100%; margin-left: 0; } }
+
+.pedido-devolucion {
+  margin-top: 24px;
+}
+
+.pedido-validar-devolucion {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pedido-validar-devolucion input {
+  width: min(100%, 220px);
+  text-align: center;
+}
+
+.pedido-validar-devolucion button {
+  background: var(--menta);
+}

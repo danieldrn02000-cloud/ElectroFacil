@@ -2,7 +2,7 @@ import { useState } from "react";
 import Boton from "../../componentes/Boton.jsx";
 import { Imagen } from "../../componentes/componentes.jsx";
 import ConfirmarSolicitud from "../../componentes/reembolsos/ConfirmarSolicitud.jsx";
-import { puedeSolicitarReembolso, canceladoPagadoPorProrroga } from '../../utils/reembolsosPedido.js';
+import { puedeSolicitarReembolso } from '../../utils/reembolsosPedido.js';
 
 // Una sola línea histórica; la elegibilidad se verifica nuevamente en el servidor.
 export default function SolicitarReembolso({
@@ -12,16 +12,15 @@ export default function SolicitarReembolso({
 }) {
   const [seleccion, setSeleccion] = useState(null);
   const [confirmar, setConfirmar] = useState(false);
-  const vencido = canceladoPagadoPorProrroga(pedido);
   const detalles = puedeSolicitarReembolso(pedido)
-    ? pedido.detalles.filter((d) => vencido || !d.sin_garantia)
+    ? pedido.detalles.filter((d) => !d.sin_garantia)
     : [];
   const detalle = detalles.find((d) => d.id === seleccion);
 
   return (
     <section className="solicitar-reembolso">
       <h1>Crear solicitud de reembolso</h1>
-      {vencido ? <p>Tu pedido pagado fue cancelado porque venció la prórroga de recolección. Puedes solicitar la devolución en efectivo de los productos que no recibiste.</p> : <p>
+      <p>
         Si consideras que algún producto de tu pedido está defectuoso puedes
         iniciar una solicitud de reembolso, que será atendida por el personal de
         la tienda.{" "}
@@ -35,7 +34,7 @@ export default function SolicitarReembolso({
           Consulta la lista de categorías sin garantía
         </a>
         .
-      </p>}
+      </p>
       
       <p>
         <strong>Elige el producto para solicitar el reembolso.</strong> Solo

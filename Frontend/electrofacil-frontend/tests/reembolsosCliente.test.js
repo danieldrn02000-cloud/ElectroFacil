@@ -35,13 +35,11 @@ test('solicitudes históricas sin línea individual no se atribuyen a todos los 
     assert.deepEqual(reembolsos[0].detalles, []);
 });
 
-test('pedido pagado y vencido habilita reembolso; cancelación voluntaria o impaga no', async () => {
-    const {puedeSolicitarReembolso}=await import('../src/utils/reembolsosPedido.js');
-    const pedido={estado:'cancelado',pago:'reembolso pendiente',entregado_en:null,
-      cancelado_en:'2026-11-18T10:00:00-06:00',limite_prorroga:'2026-11-18T09:00:00-06:00',
-      motivo_cancelacion:'Venció el límite de prórroga para recoger el pedido.'};
-    assert.equal(puedeSolicitarReembolso(pedido),true);
-    assert.equal(puedeSolicitarReembolso({...pedido,pago:'pendiente'}),false);
-    assert.equal(puedeSolicitarReembolso({...pedido,motivo_cancelacion:'Cancelado por el cliente.'}),false);
-    assert.equal(puedeSolicitarReembolso({...pedido,cancelado_en:'2026-11-18T08:00:00-06:00'}),false);
+test('solo el pedido pagado y entregado habilita la solicitud de reembolso', async () => {
+    const { puedeSolicitarReembolso } = await import('../src/utils/reembolsosPedido.js');
+    const pedido = { estado: 'cancelado', pago: 'reembolso pendiente', espera_devolucion: true,
+        cancelado_en: '2026-11-18T10:00:00-06:00', entregado_en: null };
+    assert.equal(puedeSolicitarReembolso(pedido), false);
+    assert.equal(puedeSolicitarReembolso({ ...pedido, estado: 'finalizado', pago: 'finalizado',
+        cancelado_en: null, entregado_en: '2026-11-18T08:00:00-06:00' }), true);
 });

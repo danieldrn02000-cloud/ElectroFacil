@@ -56,3 +56,15 @@ export const reconocerAvisosPedidos = (hasta_evento, cliente = false) =>
     method: "POST",
     body: JSON.stringify({ hasta_evento }),
   });
+
+export const obtenerCodigoDevolucion = (pedido, signal) =>
+  peticion(`/pedidos-flujo/${pedido}/devolucion`, { signal, cache: "no-store" });
+
+export const solicitarDevolucion = (pedido) =>
+  peticion(`/pedidos-flujo/${pedido}/devolucion`, { method: "POST" });
+
+export const finalizarDevolucion = (pedido, codigo) =>
+  peticion(`/pedidos-flujo/${pedido}/devolucion/finalizar`, {
+    method: "POST",
+    body: JSON.stringify({ codigo }),
+  });

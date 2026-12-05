@@ -106,10 +106,15 @@ export default function InformacionPedido({ pedido, cerrar }) {
           dejan de ser válidos.
         </li>
         <li>
-          Si el pedido se cancela por vencimiento y ya pagaste, puedes solicitar
-          un reembolso. Espera a que el personal apruebe tu solicitud.
+          Si el pago aparece en espera de devolución, genera el código en el detalle
+          del pedido y preséntalo en mostrador para recibir el dinero en efectivo.
+          El personal registra la entrega al validar el código.
         </li>
-        <li>Los reembolsos se realizan unicamente en efectivo.</li>
+        <li>
+          Para un producto de un pedido pagado y entregado, puedes enviar una solicitud
+          de reembolso desde el pedido. El personal revisa la solicitud y puedes
+          seguirla en Mis reembolsos.
+        </li>
       </ul>
       <Boton className="informacion-pedido-entendido" onClick={cerrar}>
         Entendido

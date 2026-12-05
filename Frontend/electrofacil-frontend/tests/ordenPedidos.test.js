@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { compararPedidos } from '../src/utils/ordenPedidos.js';
-import { canceladoPorProrroga, canceladoPagadoPorProrroga } from '../src/utils/reembolsosPedido.js';
 import { formatearFechaPedido } from '../src/utils/fechaPedido.js';
 
 test('prioriza pendientes de 11, 12 y 13; después finalizados de 14 y 10', () => {
@@ -26,16 +25,10 @@ test('fecha de creación para mostrador y desempates estables sin fechas inváli
   assert.deepEqual([...datos].sort(compararPedidos).map((p)=>p.id),[1,2,3,4]);
 });
 
-test('el aviso de prórroga exige motivo real, vencimiento y un pago registrado', () => {
-  const p = { estado:'cancelado', pago:'reembolso pendiente', limite_prorroga:'2026-11-24T17:00:00Z',
-    cancelado_en:'2026-11-24T17:10:00Z', motivo_cancelacion:'Venció el límite de prórroga para recoger el pedido.' };
-  assert.equal(canceladoPagadoPorProrroga(p),true);
-  assert.equal(canceladoPagadoPorProrroga({...p,motivo_cancelacion:'Cancelado por el cliente.'}),false);
-  assert.equal(canceladoPagadoPorProrroga({...p,pago:'pendiente'}),false);
-  assert.equal(canceladoPorProrroga({...p,pago:'pendiente'}),true);
-  assert.equal(canceladoPagadoPorProrroga({...p,cancelado_en:'2026-11-24T16:00:00Z'}),false);
-  assert.match(formatearFechaPedido(p.cancelado_en),/Mar\./);
-  assert.doesNotMatch(formatearFechaPedido(p.cancelado_en),/T17:10/);
+test('formatea la fecha de cancelación con su día en la zona de la tienda', () => {
+  const fecha = '2026-11-24T17:10:00Z';
+  assert.match(formatearFechaPedido(fecha),/Mar\./);
+  assert.doesNotMatch(formatearFechaPedido(fecha),/T17:10/);
 });
 
 test('agrupa pendientes y listos por fecha ascendente y los demás grupos por fecha descendente', () => {
