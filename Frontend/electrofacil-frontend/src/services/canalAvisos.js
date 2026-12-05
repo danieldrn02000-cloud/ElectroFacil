@@ -31,6 +31,10 @@ export function conectarAvisos(url, obtenerResumen, recibir) {
       let dato;
       try { dato = JSON.parse(evento.data); } catch { return; }
       if (dato.tipo === 'latido') return;
+      if (dato.tipo === 'stock') {
+        recibir(dato);
+        return;
+      }
       if (!Number.isSafeInteger(dato.hasta_evento)) return;
       clearTimeout(respaldo);
       espera = 1000;

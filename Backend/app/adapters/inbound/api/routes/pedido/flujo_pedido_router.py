@@ -147,7 +147,10 @@ async def transmitir(websocket:WebSocket, cliente=False, reembolsos=False):
         await websocket.accept()
         #envia un resumen inicial
         # Registrar la cola antes de la instantánea evita pérdidas durante la conexión.
-        await websocket.send_json({'tipo':'resumen', **await asyncio.to_thread(estado_socket,identidad,cliente,reembolsos), 'refrescar':True})
+        await websocket.send_json({
+            'tipo': 'resumen', **await asyncio.to_thread(estado_socket, identidad, cliente, reembolsos),
+            'refrescar': True, 'sincronizar_stock': not reembolsos and escucha.conexion is not None,
+        })
         while True:
             # El vencimiento ya conocido no necesita consultar sesiones en PostgreSQL.
             vencimiento = identidad.expira_en
@@ -168,6 +171,10 @@ async def transmitir(websocket:WebSocket, cliente=False, reembolsos=False):
                 # Tras perder LISTEN pueden haberse perdido revocaciones: reconectar y autenticar.
                 await websocket.close(code=1012)
                 return
+            if dato.get('recurso') == 'stock':
+                if not reembolsos:
+                    await websocket.send_json({'tipo': 'stock'})
+                continue
             # Los módulos comparten LISTEN, pero cada socket conserva su estado y cursor propios.
             if dato.get('recurso') not in (None, 'pedidos', 'reembolsos'): continue
             if (dato.get('recurso') == 'reembolsos') != reembolsos: continue

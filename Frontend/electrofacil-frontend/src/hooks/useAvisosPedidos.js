@@ -11,6 +11,7 @@ export function useAvisosPedidos(sesion, agregarAviso, retirarGrupo) {
     nuevo: false,
     revision: 0,
   });
+  const [revisionStock, setRevisionStock] = useState(0);
   const ultimo = useRef(0);
   const procesador = useRef(null);
   //verifica identidad
@@ -23,6 +24,10 @@ export function useAvisosPedidos(sesion, agregarAviso, retirarGrupo) {
 
     function recibir(dato) {
       if (cerrado || dato.tipo === "latido") return;
+      if (dato.tipo === "stock" || dato.sincronizar_stock) {
+        setRevisionStock((revision) => revision + 1);
+        if (dato.tipo === "stock") return;
+      }
       const id = dato.hasta_evento;
     
       if (id < ultimo.current) return;
@@ -47,5 +52,5 @@ export function useAvisosPedidos(sesion, agregarAviso, retirarGrupo) {
     setEstado((anterior) => anterior.identidad === identidad ? { ...anterior, nuevo: (cliente ? (resultado.hay_listos ?? resultado.hay_nuevos) : resultado.hay_nuevos) || ultimo.current > hasta } : anterior);
   }, [identidad, cliente]);
   return { nuevo: estado.identidad === identidad && estado.nuevo,
-    revision: estado.revision, abrir };
+    revision: estado.revision, revisionStock, abrir };
 }

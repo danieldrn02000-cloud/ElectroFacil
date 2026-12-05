@@ -75,10 +75,9 @@ class EscuchaPedidos:
                                                                 autocommit=True, 
                                                                 connect_timeout=5, 
                                                                 application_name='electrofacil_listen_pedidos') as conexion:
-                    self.conexion = conexion
-
                     #ejecuta LISTEN electrofacil_pedidos
                     await conexion.execute(sql.SQL('LISTEN {}').format(sql.Identifier(CANAL)))
+                    self.conexion = conexion
                     self.lista.set()
                     self.distribuir({'tipo': 'sincronizar'})
                     espera = 1
@@ -94,6 +93,7 @@ class EscuchaPedidos:
                         except (ValueError, TypeError): pass
             except asyncio.CancelledError: raise
             except Exception:
+                self.conexion = None
                 logging.getLogger(__name__).warning('Escucha de pedidos desconectada; se reintentará la conexión PostgreSQL.')
                 self.distribuir({'tipo': 'sincronizar'})
 

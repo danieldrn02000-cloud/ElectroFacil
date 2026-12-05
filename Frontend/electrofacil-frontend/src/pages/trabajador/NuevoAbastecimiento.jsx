@@ -7,14 +7,15 @@ export default function NuevoAbastecimiento({ categorias, productos, accion, nav
   const [categoria, setCategoria] = useState("");
   const [productoId, setProductoId] = useState("");
   const [delta, setDelta] = useState("");
-  const [referencia, setReferencia] = useState("");
-  const [editada, setEditada] = useState(false);
+  const [referenciaEditada, setReferenciaEditada] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
   const ocupado = useRef(false);
   const intento = useRef(null);
   const producto = productos.find((p) => String(p.id) === productoId);
   const opciones = productos.filter((p) => String(p.categoria_id) === categoria && p.activo);
+  const editada = referenciaEditada !== null;
+  const referencia = referenciaEditada ?? producto?.stock_referencia ?? "";
   
   //para solucionar errore de navegador
   function generarUUID() {
@@ -38,8 +39,7 @@ export default function NuevoAbastecimiento({ categorias, productos, accion, nav
 }
  
   function seleccionar(id) {
-    const p = productos.find((p) => String(p.id) === id);
-    setProductoId(id); setReferencia(p?.stock_referencia ?? ""); setEditada(false); setDelta(""); setError("");
+    setProductoId(id); setReferenciaEditada(null); setDelta(""); setError("");
   }
   
   async function enviar(e) {
@@ -207,10 +207,7 @@ export default function NuevoAbastecimiento({ categorias, productos, accion, nav
             step="1"
             required
             disabled={!producto || enviando}
-            onChange={(e) => {
-              setReferencia(e.target.value);
-              setEditada(true);
-            }}
+            onChange={(e) => setReferenciaEditada(e.target.value)}
           />
           <small>
             Si el stock disponible está por debajo de este valor, los clientes

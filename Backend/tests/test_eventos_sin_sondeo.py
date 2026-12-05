@@ -14,8 +14,9 @@ from app.infrastructure.database import models as m
 
 
 class SocketTests(unittest.IsolatedAsyncioTestCase):
-    async def ejecutar_socket(self, mensajes, cerrar_en=None):
+    async def ejecutar_socket(self, mensajes, cerrar_en=None, *, cliente=True, reembolsos=False, escucha_activa=True):
         escucha = EscuchaPedidos()
+        if escucha_activa: escucha.conexion = object()
         cola = asyncio.Queue()
         for dato in mensajes: cola.put_nowait(dato)
         escucha.suscribir = Mock(return_value=cola)
@@ -39,9 +40,9 @@ class SocketTests(unittest.IsolatedAsyncioTestCase):
         with patch.dict('os.environ', {'CORS_ORIGINS': 'https://electrofacil.test'}), \
              patch.object(router, 'autenticar_socket', return_value=identidad) as autenticar, \
              patch.object(router, 'estado_socket', side_effect=resumen) as estado:
-            await asyncio.wait_for(router.transmitir(socket, cliente=True), 2)
+            await asyncio.wait_for(router.transmitir(socket, cliente=cliente, reembolsos=reembolsos), 2)
         escucha.retirar.assert_called_once_with(cola)
-        autenticar.assert_called_once_with('secreto', True)
+        autenticar.assert_called_once_with('secreto', cliente)
         return socket, estado.call_count
 
     async def test_latidos_no_consultan_avisos_ni_sesiones(self):
@@ -63,6 +64,26 @@ class SocketTests(unittest.IsolatedAsyncioTestCase):
         socket, consultas = await self.ejecutar_socket([{'tipo': 'sincronizar'}])
         self.assertEqual(socket.cierre, 1012)
         self.assertEqual(consultas, 1)
+
+    async def test_stock_llega_a_cliente_y_personal_sin_consultar_avisos(self):
+        for cliente in (True, False):
+            with self.subTest(cliente=cliente):
+                socket, consultas = await self.ejecutar_socket([
+                    {'tipo': 'actualizado', 'recurso': 'stock'}, {'tipo': 'latido'},
+                ], 'latido', cliente=cliente)
+                self.assertTrue(socket.enviados[0]['sincronizar_stock'])
+                self.assertEqual(socket.enviados[1:], [{'tipo': 'stock'}, {'tipo': 'latido'}])
+                self.assertEqual(consultas, 1)
+
+    async def test_stock_no_despierta_reembolsos_ni_se_sincroniza_sin_listen(self):
+        socket, consultas = await self.ejecutar_socket([
+            {'tipo': 'actualizado', 'recurso': 'stock'}, {'tipo': 'latido'},
+        ], 'latido', cliente=False, reembolsos=True)
+        self.assertFalse(socket.enviados[0]['sincronizar_stock'])
+        self.assertEqual(socket.enviados[1:], [{'tipo': 'latido'}])
+        self.assertEqual(consultas, 1)
+        socket, _ = await self.ejecutar_socket([{'tipo': 'latido'}], 'latido', escucha_activa=False)
+        self.assertFalse(socket.enviados[0]['sincronizar_stock'])
 
 
 class RelojTests(unittest.IsolatedAsyncioTestCase):

@@ -91,6 +91,7 @@ export default function App({ onAccion }) {
     avisosPedidos.revision,
     ruta,
     avisosReembolsos.revision,
+    avisosPedidos.revisionStock,
   );
   const {
     categoriasSinGarantia,

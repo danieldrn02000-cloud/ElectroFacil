@@ -76,6 +76,21 @@ test('un cierre por sesión inválida no dispara reintentos ni consultas', async
   assert.equal(obtener.mock.callCount(), 0);
 });
 
+test('la señal de stock no necesita cursor ni hace consultas de avisos', async (t) => {
+  const sockets = preparar(t), recibidos = [];
+  const obtener = t.mock.fn();
+  const cerrar = conectarAvisos('wss://ejemplo.test/ws', obtener, (dato) => recibidos.push(dato));
+  t.after(cerrar);
+  const resumen = { tipo: 'resumen', hasta_evento: 4, sincronizar_stock: true };
+  sockets[0].mensaje(resumen);
+  sockets[0].mensaje({ tipo: 'stock' });
+  sockets[0].mensaje({ tipo: 'latido' });
+  t.mock.timers.tick(60000);
+  await resolver();
+  assert.deepEqual(recibidos, [resumen, { tipo: 'stock' }]);
+  assert.equal(obtener.mock.callCount(), 0);
+});
+
 test('al cambiar de cuenta o salir se aborta el respaldo pendiente', async (t) => {
   const sockets = preparar(t), recibidos = [];
   let signal, completar;

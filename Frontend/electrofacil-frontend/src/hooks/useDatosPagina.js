@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CARGADORES, CONSULTAS_PAGINA } from "../app/consultasPagina.js";
 import { adaptarDatos } from "../adaptadores/datosInterfaz.js";
 
-export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null, revisionReembolsos = 0) {
+const PAGINAS_CON_STOCK = new Set(["Productos", "Categoria", "Producto", "Carrito", "NuevoAbastecimiento"]);
+
+export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null, revisionReembolsos = 0, revisionStock = 0) {
   // La identidad y los recursos identifican la respuesta; no reutilizar datos de otro usuario.
   const [resultado, setResultado] = useState(null);
   const [revision, setRevision] = useState(0);
@@ -14,11 +16,13 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null,
   const rutaCatalogo = ["Producto", "Productos", "Categoria"].includes(pagina) ? ruta : null;
   const revisionPedidos = ["Pedidos", "MisPedidos", "DetallePedido", "FinalizarPedido", "PedidoRealizado", "Reprogramacion", "CambioMetodoPago"].includes(pagina) ? revisionExterna : 0;
   const revisionSolicitudes = ['Reembolsos', 'DetalleReembolso', 'CategoriasSinGarantia'].includes(pagina) ? revisionReembolsos : 0;
-  const conservarDetalle = ['Reembolsos', 'CategoriasSinGarantia', "solicitarReembolso", "DetalleReembolso", "solicitudRealizada", "DetallePedido", "FinalizarPedido", "Reprogramacion", "CambioMetodoPago", "DetalleUsuario"].includes(pagina);
+  const muestraStock = PAGINAS_CON_STOCK.has(pagina);
+  const revisionExistencias = muestraStock ? revisionStock : 0;
+  const conservarDetalle = muestraStock || ['Reembolsos', 'CategoriasSinGarantia', "solicitarReembolso", "DetalleReembolso", "solicitudRealizada", "DetallePedido", "FinalizarPedido", "Reprogramacion", "CambioMetodoPago", "DetalleUsuario"].includes(pagina);
 
   const consultar = useCallback((signal) => {
     if (!sesion || !clave) return null;
-    const solicitud = { sesion, clave };
+    const solicitud = { sesion, clave, pendiente: true };
     ultimaConsulta.current = solicitud;
     const recursos = clave.split(",");
 
@@ -47,12 +51,13 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null,
             ? { ...anterior, errorActualizacion: error }
             : { sesion, clave, revision, colecciones: {}, error });
         throw error;
-      });
+      })
+      .finally(() => { solicitud.pendiente = false; });
     return solicitud;
   }, [sesion, clave, revision, conservarDetalle]);
 
   useEffect(() => {
-    const contexto = { sesion, clave };
+    const contexto = { sesion, clave, revisionExistencias, consultar };
     contextoActual.current = contexto;
     
     if (!sesion || !clave) return () => { contextoActual.current = null; ultimaConsulta.current = null; };
@@ -63,7 +68,7 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null,
       controlador.abort();
       if (contextoActual.current === contexto) { contextoActual.current = null; ultimaConsulta.current = null; }
     };
-  }, [sesion, clave, consultar, revisionPedidos, revisionSolicitudes, rutaCatalogo]);
+  }, [sesion, clave, consultar, revisionPedidos, revisionSolicitudes, revisionExistencias, rutaCatalogo]);
 
   // Refrescar sin invalidar la vista; si llega un evento WebSocket, esperar su lectura más reciente.
   const actualizarPedidos = useCallback(async () => {
@@ -106,8 +111,15 @@ export function useDatosPagina(sesion, pagina, revisionExterna = 0, ruta = null,
     actualizarDatos: actualizarPedidos,
     
     reintentarDatos: () => setRevision((valor) => valor + 1),
-    actualizarCarrito: (carritoActual) => setResultado((anterior) =>
-      anterior?.sesion === sesion && anterior.clave === "carritoActual"
-        ? { ...anterior, colecciones: { carritoActual } } : anterior),
+    actualizarCarrito: (carritoActual) => {
+      const contexto = contextoActual.current;
+      if (contexto?.sesion !== sesion || contexto.clave !== "carritoActual") return;
+      setResultado((anterior) => anterior?.sesion === sesion && anterior.clave === "carritoActual"
+        ? { ...anterior, colecciones: { carritoActual } } : anterior);
+      // Una lectura que coincidió con una escritura puede contener cantidades o stock anteriores.
+      if (ultimaConsulta.current?.pendiente || contexto.revisionExistencias !== revisionExistencias) {
+        contexto.consultar().promesa.catch(() => {});
+      }
+    },
   };
 }
